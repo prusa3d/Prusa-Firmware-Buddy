@@ -95,6 +95,17 @@ xyz_pos_t probe_offset; // Initialized by settings.load()
 #include <gcode/temperature/M104_M109.hpp>
 #include <config_store/store_instance.hpp>
 #include <marlin_vars.hpp>
+#include <filament.hpp>
+#include "printers.h"
+
+bool probe_should_check_angle_after() {
+  if constexpr (PRINTER_IS_PRUSA_iX()) {
+    // don't check angle_after for PA, it often causes MBL fails as the nozzle
+    // is sticking to the sheet and the pulling force fails the ckeck
+    return config_store().get_filament_type(active_extruder) != FilamentType(PresetFilamentType::PA);
+  }
+  return true;
+}
 
 #if HAS_AUTO_RETRACT()
   #include <feature/auto_retract/auto_retract.hpp>

@@ -44,11 +44,13 @@
     PROBE_PT_BIG_RAISE  // Raise to big clearance after run_z_probe
   };
 
+  bool probe_should_check_angle_after();
+
   struct RunZProbeParams {
     float expected_trigger_z;
     bool single_only = false;
     bool *endstop_triggered = nullptr;
-    bool check_angle_after = true;
+    bool check_angle_after = probe_should_check_angle_after();
   };
 
   float run_z_probe(const RunZProbeParams& params);
