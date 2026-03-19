@@ -48,7 +48,7 @@
     float expected_trigger_z;
     bool single_only = false;
     bool *endstop_triggered = nullptr;
-    bool is_nozzle_clean = false;
+    bool check_angle_after = true;
   };
 
   float run_z_probe(const RunZProbeParams& params);
