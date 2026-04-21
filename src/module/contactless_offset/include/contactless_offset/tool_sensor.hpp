@@ -21,7 +21,9 @@ public:
     virtual void stop() = 0;
 
     virtual std::optional<float> get_sample() = 0;
-    virtual float sampling_freq() const = 0;
+    /// Sampling period in microseconds as sent by the sensor.
+    /// 0 until a frame with a measured period has arrived since start().
+    virtual uint32_t sampling_period_microsecond() const = 0;
 
     virtual Error get_last_error() const = 0;
 };

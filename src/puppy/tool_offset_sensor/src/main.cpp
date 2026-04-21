@@ -94,9 +94,9 @@ struct DeltaCompressor {
     }
 
     // Feed a raw sample. Returns true when the message is full and ready to send.
-    bool feed(int32_t sample, uint32_t freq_16_8) {
+    bool feed(int32_t sample, uint32_t period_microsecond) {
         if (!has_first) {
-            msg.frequency = freq_16_8;
+            msg.period_microsecond = period_microsecond;
             msg.sample = sample;
             msg.deltas.count = 0;
             last_sample = sample;
@@ -108,15 +108,15 @@ struct DeltaCompressor {
         if (delta < INT16_MIN || delta > INT16_MAX || msg.deltas.count >= max_deltas) {
             // Delta overflow or batch full — message is ready to send.
             // The current sample will be the first of the next message.
-            // We intentionally do NOT update msg.frequency here: the frame
-            // being flushed should carry the frequency measured at the time
+            // We intentionally do NOT update msg.period_microsecond here: the frame
+            // being flushed should carry the period measured at the time
             // of its last successfully added sample, not the one that
-            // triggered the overflow. The new frequency will go into the
+            // triggered the overflow. The new period will go into the
             // next frame via flush().
             return true;
         }
 
-        msg.frequency = freq_16_8;
+        msg.period_microsecond = period_microsecond;
         msg.deltas.elements[msg.deltas.count++] = static_cast<int16_t>(delta);
         last_sample = sample;
         return false;
@@ -132,7 +132,7 @@ struct DeltaCompressor {
     }
 
     // Prepare the message for sending, start fresh with a new sample.
-    prusa3d_tool_offset_sensor_Data_1_0 flush(uint8_t &sequence, int32_t next_sample, uint32_t freq_16_8) {
+    prusa3d_tool_offset_sensor_Data_1_0 flush(uint8_t &sequence, int32_t next_sample, uint32_t period_microsecond) {
         msg.sequence = sequence++;
         auto result = msg;
 
@@ -140,7 +140,7 @@ struct DeltaCompressor {
         reset();
         has_first = true;
         msg.sample = next_sample;
-        msg.frequency = freq_16_8;
+        msg.period_microsecond = period_microsecond;
         last_sample = next_sample;
 
         return result;
@@ -222,11 +222,11 @@ struct ChannelState {
         // 28 bit resolution has too large dynamic range to fit into delta compression used during transfer
         // reducing resolution to 24bits keeps needed precision and allows data to be transferred reliably
         rate.record(now_us);
-        uint32_t freq = rate.get_frequency_16_8();
+        uint32_t period_microsecond = rate.get_period_microsecond();
         int32_t sample = static_cast<int32_t>(data_opt.value() >> 4);
 
-        if (delta.feed(sample, freq)) {
-            publish(delta.flush(seq, sample, freq));
+        if (delta.feed(sample, period_microsecond)) {
+            publish(delta.flush(seq, sample, period_microsecond));
         }
         return true;
     }

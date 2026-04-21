@@ -28,7 +28,7 @@ public:
     void start() override;
     void stop() override;
     std::optional<float> get_sample() override;
-    float sampling_freq() const override;
+    uint32_t sampling_period_microsecond() const override;
     Error get_last_error() const override;
 
     // Set callbacks invoked on start()/stop() to wire up the puppy layer.
@@ -52,7 +52,7 @@ public:
 
 private:
     AtomicCircularQueue<uint32_t, uint32_t, QUEUE_SIZE> sample_queue;
-    std::atomic<float> cached_frequency { 0 };
+    std::atomic<uint32_t> cached_period_microsecond { 0 };
     const uint16_t accepted_port_;
     uint8_t expected_sequence = 0;
     bool first_frame = true;

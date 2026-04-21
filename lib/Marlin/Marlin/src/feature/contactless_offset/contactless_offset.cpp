@@ -61,6 +61,7 @@
 #include <cmath>
 #include <concepts>
 #include <optional>
+#include <ratio>
 #include <sfl/segmented_vector.hpp>
 #include <option/has_indx_head.h>
 #include <option/tool_offset_sensor_geometry.h>
@@ -84,6 +85,7 @@ static constexpr size_t preprocess_edge_margin = 10;
 static constexpr uint8_t max_retries = 3;
 static constexpr float peak_width_mm = 0.6f;
 static constexpr float high_confidence_threshold = 0.9f;
+static constexpr float microseconds_per_second = static_cast<float>(std::micro::den);
 
 struct RawRecordedSample {
     uint32_t timestamp_us;
@@ -362,7 +364,11 @@ std::expected<MotionExecutionResult, const char *> execute_motion_with_recording
     }
 
     // Get sampling frequency before stopping the sensor
-    result.sensor_sampling_freq_hz = sensor.sampling_freq();
+    if (const uint32_t period = sensor.sampling_period_microsecond(); period != 0) {
+        result.sensor_sampling_freq_hz = microseconds_per_second / static_cast<float>(period);
+    } else {
+        result.sensor_sampling_freq_hz = 0;
+    }
     auto error = sensor.get_last_error();
     sensor.stop();
     samples_reporter.finish(result.sensor_sampling_freq_hz);

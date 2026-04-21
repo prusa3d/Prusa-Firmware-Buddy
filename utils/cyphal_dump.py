@@ -899,9 +899,7 @@ def pretty(port, what, data):
     elif port in ('prusa3d.tool_offset_sensor.Data_CH0.1',
                   'prusa3d.tool_offset_sensor.Data_CH1.1'):
         sequence, data = unpack_unsigned(data, 1)
-        # frequency is uint24, 16.8 fixed-point Hz
-        freq_raw, data = unpack_unsigned(data, 3)
-        freq_hz = freq_raw / 256.0
+        period_microsecond, data = unpack_unsigned(data, 3)
         sample, data = unpack_signed(data, 4)
         # deltas: dynamic array with 1-byte length prefix
         delta_count, data = unpack_unsigned(data, 1)
@@ -915,7 +913,7 @@ def pretty(port, what, data):
         for d in deltas:
             current += d
             values.append(current & 0x0FFFFFFF)
-        return f'seq={sequence} freq={freq_hz:.1f}Hz n={len(values)} samples={values}'
+        return f'seq={sequence} period={period_microsecond}us n={len(values)} samples={values}'
 
     elif port == 'prusa3d.tool_offset_sensor.Status.1':
         # SharedFault.1.0 (1 byte bitfield) + bool flags + sensor_errors

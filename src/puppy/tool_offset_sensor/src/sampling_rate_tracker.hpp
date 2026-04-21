@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <bsod/bsod.h>
 
-// Sliding ring buffer frequency tracker.
-// Records every skip-th sample timestamp, computes frequency from the span.
+// Sliding ring buffer period tracker.
+// Records every skip-th sample timestamp, computes period from the span.
 // Defaults: N=32 entries (128 bytes), skip=32 → ~1s window at ~1kHz.
 template <uint8_t N = 32>
 struct SamplingRateTracker {
@@ -34,8 +34,8 @@ struct SamplingRateTracker {
         }
     }
 
-    // Returns 16.8 fixed-point Hz, or 0 if not enough data.
-    uint32_t get_frequency_16_8() const {
+    // Returns period in microseconds rounded to nearest, or 0 if not enough data.
+    uint32_t get_period_microsecond() const {
         if (count < 2) {
             return 0;
         }
@@ -50,11 +50,8 @@ struct SamplingRateTracker {
         }
 
         // (count - 1) intervals recorded, each representing skip actual samples
-        // frequency = (count - 1) * skip / span_seconds
-        //           = (count - 1) * skip * 1'000'000 / span_us
-        // In 16.8 fixed-point: multiply by 256
-        uint64_t numerator = uint64_t(count - 1) * skip * 256'000'000ULL;
-        return static_cast<uint32_t>(numerator / span_us);
+        const uint32_t samples = uint32_t(count - 1) * skip;
+        return (span_us + samples / 2) / samples;
     }
 
     void reset() {

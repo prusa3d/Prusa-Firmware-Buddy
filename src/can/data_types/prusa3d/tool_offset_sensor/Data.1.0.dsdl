@@ -1,5 +1,5 @@
 # High-frequency data broadcasted by tool offset sensor
-# Packs ~28 samples + measured frequency into one FD CAN frame.
+# Packs ~28 samples + measured sampling period into one FD CAN frame.
 # Fixed overhead: 1 + 3 + 4 = 8 bytes, leaving room for up to 27 deltas.
 #
 # Bandwidth analysis:
@@ -15,8 +15,8 @@
 # starts at zero, gets incremented after transmission and wraps over.
 uint8 sequence
 
-# Measured sampling frequency in 16.8 fixed-point Hz.
-uint24 frequency
+# Measured sampling period in microseconds
+uint24 period_microsecond
 
 # First sample in the batch (absolute). LDC1612 produces 28-bit values.
 int32 sample

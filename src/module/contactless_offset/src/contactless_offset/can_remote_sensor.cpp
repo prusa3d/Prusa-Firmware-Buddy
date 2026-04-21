@@ -23,7 +23,7 @@ void CanRemoteSensor::start() {
     sample_queue.clear();
     expected_sequence = 0;
     first_frame = true;
-    cached_frequency = 0;
+    cached_period_microsecond = 0;
     running = true;
 
     // Registration with puppies is done externally via set_stream_callback
@@ -52,8 +52,8 @@ std::optional<float> CanRemoteSensor::get_sample() {
     return std::nullopt;
 }
 
-float CanRemoteSensor::sampling_freq() const {
-    return cached_frequency.load();
+uint32_t CanRemoteSensor::sampling_period_microsecond() const {
+    return cached_period_microsecond.load();
 }
 
 CanRemoteSensor::Error CanRemoteSensor::get_last_error() const {
@@ -98,7 +98,7 @@ void CanRemoteSensor::handle_data_frame(Bytes payload) {
     }
     expected_sequence = static_cast<uint8_t>(data.sequence + 1);
 
-    cached_frequency = static_cast<float>(data.frequency) / 256.0f;
+    cached_period_microsecond = data.period_microsecond;
 
     int32_t current = data.sample;
     if (!sample_queue.enqueue(static_cast<uint32_t>(current & 0x0FFFFFFF))) {
