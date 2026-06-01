@@ -376,7 +376,7 @@
     #define MIN_START_HEATBREAK_POWER 87 // Minimum PWM needed to start fan spinning reliably
     #define MIN_STOP_HEATBREAK_POWER 82 // Minimum PWM needed to keep fan spinning reliably
     #define HEATBREAK_FAN_KICK_CYCLES -1 // Output at least MIN_START_HEATBREAK_POWER once per cycles, -1 to deliver starting pulse just once
-    #define HEATBREAK_FAN_ALWAYS_ON_NOZZLE_TEMPERATURE 300 // Never switch off heatbreak fan when nozzle temperature is over
+    #define HEATBREAK_FAN_ALWAYS_ON_NOZZLE_TEMPERATURE 45 // Never switch off heatbreak fan when nozzle temperature is over
     #define DEFAULT_HEATBREAK_TEMPERATURE 45
     #define HEATBREAK_FAN_ID 1  //fan id for autocontroll
     #define HEATBREAK_PID_K1 0.995
