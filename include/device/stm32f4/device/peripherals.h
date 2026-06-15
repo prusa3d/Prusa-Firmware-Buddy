@@ -226,13 +226,12 @@ extern TIM_HandleTypeDef htim14;
     #define spi_accelerometer  2
     #define tim_burst_stepping 8
     #define tim_phase_stepping 13
+    #define spi_led            -1
     #if PRINTER_IS_PRUSA_iX()
         /// iX doesn't have touch screen
         #define i2c_touch -1
-        #define spi_led   4
     #else
         #define i2c_touch 3
-        #define spi_led   -1
     #endif
 #elif BOARD_IS_XLBUDDY()
     #define i2c_eeprom         2

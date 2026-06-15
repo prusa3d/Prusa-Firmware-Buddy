@@ -78,13 +78,6 @@ void hw_init_spi_side_leds();
     #include "hwio_pindef_XL.h"
 #else // Not special board with separate pin definition file.
 
-    #if PRINTER_IS_PRUSA_iX()
-        #include <device/peripherals.h>
-inline constexpr SPI_HandleTypeDef *hw_get_spi_side_strip() {
-    return &SPI_HANDLE_FOR(led);
-}
-    #endif
-
     /**
      * @name Define pins to be accessed from Marlin
      *

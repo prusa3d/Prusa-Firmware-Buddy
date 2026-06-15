@@ -29,13 +29,6 @@ extern "C" void ADC_IRQHandler() {
 TRACED_ISR(SPI3_IRQHandler, HAL_SPI_IRQHandler, &SPI_HANDLE_FOR(tmc));
 TRACED_ISR(DMA1_Stream5_IRQHandler, HAL_DMA_IRQHandler, SPI_HANDLE_FOR(tmc).hdmatx);
 
-#if PRINTER_IS_PRUSA_iX()
-
-// SPI for side leds on iX
-TRACED_ISR(DMA2_Stream1_IRQHandler, HAL_DMA_IRQHandler, SPI_HANDLE_FOR(led).hdmatx);
-
-#endif
-
 // SPI for flash memory
 TRACED_ISR(DMA2_Stream3_IRQHandler, HAL_DMA_IRQHandler, SPI_HANDLE_FOR(flash).hdmarx);
 TRACED_ISR(DMA2_Stream6_IRQHandler, HAL_DMA_IRQHandler, SPI_HANDLE_FOR(flash).hdmatx);
