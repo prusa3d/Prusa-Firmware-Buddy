@@ -1,9 +1,18 @@
 #include "filament_sensor_xbuddy_extension.hpp"
 
+#include <cinttypes>
+
 #include <feature/xbuddy_extension/xbuddy_extension.hpp>
+#include "metric.h"
+
+METRIC_DEF(metric_side, "side_fsensor", METRIC_VALUE_CUSTOM, 49, METRIC_DISABLED);
 
 void FSensorXBuddyExtension::cycle() {
     state = interpret_state();
+}
+
+void FSensorXBuddyExtension::record_state() {
+    metric_record_custom(&metric_side, ",n=%u st=%ui", id_.index, static_cast<unsigned>(get_state()));
 }
 
 int32_t FSensorXBuddyExtension::GetFilteredValue() const {

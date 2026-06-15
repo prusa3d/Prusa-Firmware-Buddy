@@ -10,6 +10,7 @@ public:
 
 protected:
     virtual void cycle() override;
+    virtual void record_state() override;
     virtual int32_t GetFilteredValue() const override;
 
 private:
