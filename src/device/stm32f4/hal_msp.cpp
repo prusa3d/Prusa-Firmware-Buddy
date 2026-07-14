@@ -595,7 +595,7 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi) {
         hdma_spi5_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
         hdma_spi5_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
         hdma_spi5_rx.Init.Mode = DMA_NORMAL;
-        hdma_spi5_rx.Init.Priority = DMA_PRIORITY_LOW;
+        hdma_spi5_rx.Init.Priority = DMA_PRIORITY_HIGH;
         hdma_spi5_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
         if (HAL_DMA_Init(&hdma_spi5_rx) != HAL_OK) {
             bsod_system();
@@ -749,7 +749,7 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi) {
         hdma_spi3_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
         hdma_spi3_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
         hdma_spi3_rx.Init.Mode = DMA_NORMAL;
-        hdma_spi3_rx.Init.Priority = DMA_PRIORITY_LOW;
+        hdma_spi3_rx.Init.Priority = DMA_PRIORITY_HIGH;
         hdma_spi3_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
         if (HAL_DMA_Init(&hdma_spi3_rx) != HAL_OK) {
             bsod_system();
