@@ -11,6 +11,10 @@
 
 LOG_COMPONENT_DEF(FileSystem, logging::Severity::info);
 
+bool filesystem_path_has_short_names(const char *path) {
+    return filesystem_fatfs_is_device(FindDevice(path));
+}
+
 void filesystem_init() {
 #if !defined(_RETARGETABLE_LOCKING)
     // #error dead code found by automatic analyses (see BFW-5461)

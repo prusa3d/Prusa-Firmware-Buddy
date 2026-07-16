@@ -828,6 +828,10 @@ FIL *filesystem_fastfs_get_underlying_struct(FILE *file) {
     return &fil->fil;
 }
 
+bool filesystem_fatfs_is_device(int dev) {
+    return device != -1 && dev == device;
+}
+
 int filesystem_fatfs_init() {
     if (device != -1) {
         // Already initialized

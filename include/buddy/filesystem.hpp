@@ -13,6 +13,11 @@
 void filesystem_init();
 void init_only_littlefs();
 
+/// True if the path is on a filesystem that keeps a distinct short (8.3, "SFN")
+/// and long ("LFN") name per file and matches names case-insensitively — i.e.
+/// FAT. Single-name filesystems (littlefs) have one case-sensitive name.
+bool filesystem_path_has_short_names(const char *path);
+
 static inline const char *process_path(const char *path, const char *dev_name) {
     unsigned int dev_name_len = strlen(dev_name);
     const char *device_path = path;
