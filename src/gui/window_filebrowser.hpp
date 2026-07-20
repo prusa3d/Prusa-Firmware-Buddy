@@ -6,7 +6,7 @@
 
 class WindowFileBrowser : public window_file_list_t {
 public:
-    WindowFileBrowser(window_t *parent, Rect16 rect, const char *media_path);
+    WindowFileBrowser(window_t *parent, Rect16 rect, const char *root, const char *media_path);
 
     void save_top_canonical();
     void clear_first_visible_canonical();

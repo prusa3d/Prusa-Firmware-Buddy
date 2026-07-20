@@ -9,6 +9,7 @@
 #include "i18n.h"
 #include <transfers/transfer.hpp>
 #include <buddy/filename_defs.hpp>
+#include <buddy/storage.hpp>
 #include <algorithm>
 
 LOG_COMPONENT_REF(GUI);
@@ -21,8 +22,8 @@ static char first_visible_canonical[filename_defs::filename_buffer_size];
 static constexpr char dirUp[] = "..";
 static constexpr char slash = '/';
 
-WindowFileBrowser::WindowFileBrowser(window_t *parent, Rect16 rect, const char *media_path)
-    : window_file_list_t(parent, rect) {
+WindowFileBrowser::WindowFileBrowser(window_t *parent, Rect16 rect, const char *root, const char *media_path)
+    : window_file_list_t(parent, rect, root) {
 
     // initialize the directory
     // here the strncpy is meant to be - need the rest of the buffer zeroed
@@ -38,8 +39,8 @@ WindowFileBrowser::WindowFileBrowser(window_t *parent, Rect16 rect, const char *
     } else {
         canonical_at_cursor = nullptr;
     }
-    // check if we are at least in the root directory, if not move to root directory
-    if (strstr(canonical_path, root) != canonical_path) {
+    // check if we are on this browser's storage, if not move to its root directory
+    if (storage::type(canonical_path) != storage::type(root)) {
         strlcpy(canonical_path, root, filename_defs::path_buffer_size);
         // invalidate cursor if we had to rewrite the path
         canonical_at_cursor = nullptr;

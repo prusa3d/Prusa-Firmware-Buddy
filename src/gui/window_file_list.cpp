@@ -59,7 +59,7 @@ void window_file_list_t::set_scroll_offset(int set) {
     WindowMenuVirtualBase::set_scroll_offset(actual);
 }
 
-bool window_file_list_t::IsPathRoot(const char *path) {
+bool window_file_list_t::IsPathRoot(const char *path) const {
     return (path[0] == 0 || (strcmp(path, root) == 0));
 }
 
@@ -148,8 +148,9 @@ const char *window_file_list_t::top_item_canonical() {
     return ldv.canonical_name_at(0).first;
 }
 
-window_file_list_t::window_file_list_t(window_t *parent, Rect16 rc)
+window_file_list_t::window_file_list_t(window_t *parent, Rect16 rc, const char *root)
     : WindowMenuVirtualSized(parent, rc, CloseScreenReturnBehavior::no)
+    , root(root)
     , ldv(max_items_on_screen_count()) {
 
     debug_assert(max_items_on_screen_count() <= item_buffer_size);

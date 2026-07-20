@@ -39,7 +39,7 @@ StringList walk_focus(window_file_list_t &fl, int direction) {
 TEST_CASE("window_file_list: empty directory", "[window_file_list]") {
     testFiles0 = {};
 
-    window_file_list_t fl(nullptr, rect_for_items(9));
+    window_file_list_t fl(nullptr, rect_for_items(9), "/usb");
     fl.Load(WF_SORT_BY_NAME, nullptr, nullptr);
 
     CHECK(fl.item_count() == 1); // just ".."
@@ -57,7 +57,7 @@ TEST_CASE("window_file_list: listing and knob navigation", "[window_file_list]")
     set_test_directory();
 
     // The whole ldv window fits on the screen
-    window_file_list_t fl(nullptr, rect_for_items(window_file_list_t::item_buffer_size));
+    window_file_list_t fl(nullptr, rect_for_items(window_file_list_t::item_buffer_size), "/usb");
     REQUIRE(fl.max_items_on_screen_count() == window_file_list_t::item_buffer_size);
 
     fl.Load(WF_SORT_BY_NAME, nullptr, nullptr);
@@ -84,7 +84,7 @@ TEST_CASE("window_file_list: listing and knob navigation", "[window_file_list]")
 TEST_CASE("window_file_list: Load focuses the given file", "[window_file_list]") {
     set_test_directory();
 
-    window_file_list_t fl(nullptr, rect_for_items(window_file_list_t::item_buffer_size));
+    window_file_list_t fl(nullptr, rect_for_items(window_file_list_t::item_buffer_size), "/usb");
 
     SECTION("cursor file within the first screen does not scroll") {
         fl.Load(WF_SORT_BY_NAME, "04.g", nullptr);
@@ -113,7 +113,7 @@ TEST_CASE("window_file_list: sort by time", "[window_file_list]") {
         { "newer.g", 20, false },
     };
 
-    window_file_list_t fl(nullptr, rect_for_items(9));
+    window_file_list_t fl(nullptr, rect_for_items(9), "/usb");
     fl.Load(WF_SORT_BY_TIME, nullptr, nullptr);
 
     REQUIRE(fl.focused_item_index() == 1);
@@ -127,7 +127,7 @@ TEST_CASE("window_file_list: screen smaller than the item buffer", "[window_file
     // Real printers show one item fewer than the item buffer holds - the buffer
     // is sized for the full screen height while the menu rect is smaller.
     constexpr int items_on_screen = window_file_list_t::item_buffer_size - 1;
-    window_file_list_t fl(nullptr, rect_for_items(items_on_screen));
+    window_file_list_t fl(nullptr, rect_for_items(items_on_screen), "/usb");
     REQUIRE(fl.max_items_on_screen_count() == items_on_screen);
 
     fl.Load(WF_SORT_BY_NAME, nullptr, nullptr);

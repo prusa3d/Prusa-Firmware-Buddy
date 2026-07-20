@@ -20,7 +20,9 @@ if(HAS_ANFC)
 endif()
 
 if(HAS_INTERNAL_STORAGE_FLASH)
-  target_sources(firmware PRIVATE screen_menu_internal_storage.cpp)
+  target_sources(
+    firmware PRIVATE screen_menu_internal_storage.cpp screen_menu_storage_selection.cpp
+    )
 endif()
 
 if(HAS_LOADCELL)

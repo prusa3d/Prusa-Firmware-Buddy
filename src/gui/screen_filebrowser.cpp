@@ -13,20 +13,38 @@
 #include "img_resources.hpp"
 #include <guiconfig/GuiDefaults.hpp>
 #include <buddy/filename_defs.hpp>
+#include <option/has_internal_storage_flash.h>
+#if HAS_INTERNAL_STORAGE_FLASH()
+    #include "screen/screen_menu_storage_selection.hpp"
+#endif
 
 #include "../Marlin/src/gcode/queue.h"
 #include "../Marlin/src/gcode/lcd/M73_PE.h"
 
 LOG_COMPONENT_REF(GUI);
 
-screen_filebrowser_data_t::screen_filebrowser_data_t()
+screen_filebrowser_data_t::screen_filebrowser_data_t(storage::Type type)
     : screen_t()
     , header(this)
-    , file_browser(this, GuiDefaults::RectScreenNoHeader, GCodeInfo::getInstance().GetGcodeFilepath()) {
+    , file_browser(this, GuiDefaults::RectScreenNoHeader, storage::root(type), GCodeInfo::getInstance().GetGcodeFilepath()) {
     header.SetIcon(&img::folder_full_16x16);
     header.SetText(_("PROJECTS"));
 
     CaptureNormalWindow(file_browser);
+}
+
+void screen_filebrowser_data_t::open() {
+#if HAS_INTERNAL_STORAGE_FLASH()
+    // The internal flash is always present, so USB being inserted means there
+    // are two storages to pick from.
+    if (marlin_vars().media_inserted) {
+        Screens::Access()->Open(ScreenFactory::Screen<ScreenMenuStorageSelection>);
+    } else {
+        Screens::Access()->Open(ScreenFactory::ScreenWithArg<screen_filebrowser_data_t>(storage::Type::internal));
+    }
+#else
+    Screens::Access()->Open(ScreenFactory::ScreenWithArg<screen_filebrowser_data_t>(storage::Type::usb));
+#endif
 }
 
 void screen_filebrowser_data_t::windowEvent([[maybe_unused]] window_t *sender, GUI_event_t event, void *param) {
@@ -55,6 +73,12 @@ void screen_filebrowser_data_t::windowEvent([[maybe_unused]] window_t *sender, G
 }
 
 void screen_filebrowser_data_t::checkMissingMedia(MediaState_t media_state) {
+    // Only a browser rooted on removable media (USB) is affected by media loss;
+    // internal storage is always present.
+    if (storage::type(browser().get_root()) != storage::Type::usb) {
+        return;
+    }
+
     if (media_state == MediaState_t::removed) {
         browser().clear_first_visible_canonical();
         close_screen();

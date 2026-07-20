@@ -49,7 +49,6 @@ public:
 class window_file_list_t : public WindowMenuVirtualSized<WindowMenuVirtualBase::default_item_buffer_size, sizeof(WindowMenuItem)> {
 
 public:
-    static constexpr const char *root = "/usb";
     using LDV = LazyDirView<item_buffer_size>;
 
 public:
@@ -64,19 +63,25 @@ public:
     char canonical_path[filename_defs::path_buffer_size]; // canonical path where we start the file dialog
 
 public:
-    window_file_list_t(window_t *parent, Rect16 rc); // height is calculated from LazyDirViewSize
+    window_file_list_t(window_t *parent, Rect16 rc, const char *root); // height is calculated from LazyDirViewSize
     void Load(WF_Sort_t sort, const char *canonical_at_cursor, const char *top_canonical);
 
     const char *top_item_canonical();
     const char *current_display(bool *isFile = nullptr) const;
     const char *current_canonical(bool *isFile = nullptr) const;
 
-    /// @return true if path is either empty or equal to the root path
-    static bool IsPathRoot(const char *path);
+    /// @return true if path is empty or is this list's root (mount) directory
+    bool IsPathRoot(const char *path) const;
+
+    /// @return the mount point this list is rooted at, e.g. "/usb"
+    const char *get_root() const { return root; }
 
 protected:
     void setup_item(ItemVariant &variant, int index) final;
 
 protected:
+    /// Mount point this list is rooted at, e.g. "/usb". Navigation never goes
+    /// above it.
+    const char *root;
     LDV ldv;
 };
