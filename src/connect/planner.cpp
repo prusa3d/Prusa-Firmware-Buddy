@@ -6,6 +6,7 @@
 #include <filename_type.hpp>
 #include <logging/log.hpp>
 #include <transfers/transfer.hpp>
+#include <buddy/filesystem.hpp>
 #include <buddy/storage.hpp>
 #include <option/websocket.h>
 #include <general_response.hpp>
@@ -60,7 +61,6 @@ using transfers::Decryptor;
 #endif
 using transfers::Download;
 using transfers::Monitor;
-using transfers::Storage;
 using transfers::Transfer;
 
 using Type = ChangedPath::Type;
@@ -207,11 +207,11 @@ namespace {
     Transfer::BeginResult init_transfer(const StartInlineDownload &download) {
         const char *dpath = download.path.path();
         if (!path_allowed(dpath)) {
-            return Storage { "Not allowed outside /usb" };
+            return transfers::Storage { "Path not on a writable storage" };
         }
 
         if (!filename_is_transferrable(dpath)) {
-            return Storage { "Unsupported file type" };
+            return transfers::Storage { "Unsupported file type" };
         }
 
         auto request = Download::Request(download.hash, download.team_id, download.orig_size);
@@ -223,11 +223,11 @@ namespace {
     Transfer::BeginResult init_transfer(const Printer::Config &config, const StartEncryptedDownload &download) {
         const char *dpath = download.path.path();
         if (!path_allowed(dpath)) {
-            return Storage { "Not allowed outside /usb" };
+            return transfers::Storage { "Path not on a writable storage" };
         }
 
         if (!filename_is_transferrable(dpath)) {
-            return Storage { "Unsupported file type" };
+            return transfers::Storage { "Unsupported file type" };
         }
 
         const auto [host, port] = host_and_port(config, download.port);
@@ -1161,8 +1161,14 @@ void Planner::background_done(BackgroundResult result) {
 bool Planner::downloads_allowed_by_recovery() const {
     // A storage other than USB recovers without USB, so downloads may start
     // even while the USB recovery is still pending; USB-destined downloads are
-    // rejected per command by download_blocked_by_recovery().
-    return storage::mounts().size() > 1 || transfer_recovery != TransferRecoveryState::WaitingForUSB;
+    // rejected per command by download_blocked_by_recovery(). Checks the
+    // actual mount: an unmounted internal storage can't take downloads.
+    for (const storage::Mount &mount : storage::mounts()) {
+        if (mount.type != storage::Type::usb && filesystem_is_mounted(mount.root)) {
+            return true;
+        }
+    }
+    return transfer_recovery != TransferRecoveryState::WaitingForUSB;
 }
 
 bool Planner::download_blocked_by_recovery(const char *path) const {

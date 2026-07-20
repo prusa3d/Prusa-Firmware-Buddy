@@ -3,6 +3,7 @@
 #include <sys/stat.h>
 
 #include <buddy/filename_defs.hpp>
+#include <buddy/storage.hpp>
 
 #include <array>
 #include <cstring>
@@ -16,11 +17,9 @@ size_t strlcpy(char *, const char *, size_t);
 }
 
 bool path_allowed(const char *path) {
-    constexpr const char *const usb = "/usb/";
-    // Note: allow even "bare" /usb
-    const bool is_on_usb = strncmp(path, usb, strlen(usb)) == 0 || strcmp(path, "/usb") == 0;
+    const bool on_storage = storage::type(path).has_value();
     const bool contains_upper = strstr(path, "/../") != nullptr;
-    return is_on_usb && !contains_upper;
+    return on_storage && !contains_upper;
 }
 
 void dedup_slashes(char *filename) {

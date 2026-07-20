@@ -11,10 +11,12 @@
 #include <timing.h>
 #include <state/printer_state.hpp>
 #include <transfers/transfer.hpp>
+#include <buddy/storage.hpp>
 #include <filament.hpp>
 #include <filament_list.hpp>
 #include <feature/filament_sensor/filament_sensor_states.hpp>
 
+#include <option/has_internal_storage_flash.h>
 #include <option/has_cancel_object.h>
 #if HAS_CANCEL_OBJECT()
     #include <feature/cancel_object/cancel_object.hpp>
@@ -399,6 +401,7 @@ namespace {
                         JSON_FIELD_STR("api_key", creds.pl_password) JSON_COMMA;
                     }
                     JSON_FIELD_ARR("storages");
+                    state.need_comma = false;
                     if (params.has_usb) {
                         JSON_OBJ_START;
                             // TODO: We may want to send a bit more info, just
@@ -412,7 +415,23 @@ namespace {
                             JSON_FIELD_INT("free_space", params.usb_space_free) JSON_COMMA;
                             JSON_FIELD_BOOL("is_sfn", true);
                         JSON_OBJ_END;
+                        state.need_comma = true;
                     }
+#if HAS_INTERNAL_STORAGE_FLASH()
+                    if (params.has_storage) {
+                        if (state.need_comma) {
+                            JSON_COMMA;
+                        }
+                        JSON_OBJ_START;
+                            JSON_FIELD_STR("mountpoint", storage::root(storage::Type::internal)) JSON_COMMA;
+                            JSON_FIELD_STR("type", "LOCAL") JSON_COMMA;
+                            JSON_FIELD_BOOL("read_only", false) JSON_COMMA;
+                            JSON_FIELD_INT("free_space", params.storage_space_free) JSON_COMMA;
+                            JSON_FIELD_BOOL("is_sfn", false) JSON_COMMA;
+                            JSON_FIELD_BOOL("rescan", true);
+                        JSON_OBJ_END;
+                    }
+#endif
                     JSON_ARR_END JSON_COMMA;
                     JSON_FIELD_OBJ("network_info");
                         if (state.lan.has_value()) {
@@ -726,6 +745,12 @@ namespace {
             } else if (event.type == EventType::FileChanged) {
                 // FIXME: This is just an educated guess, the exact protocol has not been decided yet.
                 JSON_FIELD_OBJ("data");
+                    // Report the free space of the storage the changed file lives on.
+#if HAS_INTERNAL_STORAGE_FLASH()
+                    if (params.has_storage && storage::type(event.path->path()) == storage::Type::internal) {
+                        JSON_FIELD_INT("free_space", params.storage_space_free) JSON_COMMA;
+                    } else
+#endif
                     if (params.has_usb) {
                         JSON_FIELD_INT("free_space", params.usb_space_free) JSON_COMMA;
                     }

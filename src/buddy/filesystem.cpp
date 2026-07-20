@@ -15,6 +15,10 @@ bool filesystem_path_has_short_names(const char *path) {
     return filesystem_fatfs_is_device(FindDevice(path));
 }
 
+bool filesystem_is_mounted(const char *path) {
+    return FindDevice(path) != -1;
+}
+
 uint64_t filesystem_get_free_space(const char *path) {
     const int device = FindDevice(path);
     if (filesystem_fatfs_is_device(device)) {

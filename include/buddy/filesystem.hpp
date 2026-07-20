@@ -24,6 +24,10 @@ bool filesystem_path_has_short_names(const char *path);
 /// else is a BSOD.
 uint64_t filesystem_get_free_space(const char *path);
 
+/// Whether the path resolves to a mounted filesystem. A cheap devoptab
+/// lookup, no I/O.
+bool filesystem_is_mounted(const char *path);
+
 /// Hint that a bulk transfer is streaming onto the storage backing `path`.
 /// While set, expensive filesystem maintenance on that storage is deferred -
 /// namely the littlefs free-space recomputation, a filesystem traversal that

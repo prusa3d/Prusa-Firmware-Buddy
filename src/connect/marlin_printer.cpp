@@ -11,6 +11,8 @@
 #include <crc32.h>
 #include <algorithm>
 
+#include <buddy/filesystem.hpp>
+#include <buddy/storage.hpp>
 #include <ini.h>
 #include <otp.hpp>
 #include <buddy/filename_defs.hpp>
@@ -65,7 +67,9 @@ static_assert(HAS_CHAMBER_FILTRATION_API());
     #include <feature/xbuddy_extension/xbuddy_extension.hpp>
 #endif
 
+#include <option/has_internal_storage_flash.h>
 #include <option/has_mmu2.h>
+
 #if HAS_MMU2()
     #include <mmu2/mmu2_fsm.hpp>
 #endif
@@ -383,20 +387,15 @@ Printer::Params MarlinPrinter::params() const {
     params.has_usb = marlin_vars().media_inserted;
     params.can_start_download = can_start_download;
 
-    struct statvfs fsbuf = {};
-    if (params.has_usb && statvfs("/usb/", &fsbuf) == 0) {
-        // Contrary to the "unix" documentation for statvfs, our FAT implementation stores:
-        // * Number of free *clusters*, not blocks in bfree.
-        // * Number of blocks per cluster in frsize.
-        //
-        // Do we dare fix it (should we), or would that potentially break
-        // something somewhere else?
-        //
-        // Do I even interpret the documentation correctly, or is the code right?
-        //
-        // (Either way, this yields the correct results now).
-        params.usb_space_free = static_cast<uint64_t>(fsbuf.f_frsize) * static_cast<uint64_t>(fsbuf.f_bsize) * static_cast<uint64_t>(fsbuf.f_bfree);
+    if (params.has_usb) {
+        params.usb_space_free = filesystem_get_free_space("/usb");
     }
+
+#if HAS_INTERNAL_STORAGE_FLASH()
+    // The chip is soldered on, but its filesystem may have failed to mount
+    params.has_storage = filesystem_is_mounted(storage::root(storage::Type::internal));
+    params.storage_space_free = filesystem_get_free_space(storage::root(storage::Type::internal));
+#endif
 
     return params;
 }
