@@ -11,7 +11,6 @@
 #include "prusa_api_helpers.hpp"
 
 #include <buddy/filename_defs.hpp>
-#include <buddy/storage.hpp>
 #include <marlin_client.hpp>
 #include <common/marlin_vars.hpp>
 #include <common/path_utils.h>
@@ -192,13 +191,6 @@ Selector::Accepted PrusaLinkApiV1::accept(const RequestParser &parser, handler::
         }
         switch (parser.method) {
         case Method::Put: {
-            // Writing to the internal storage is not wired up yet (it is
-            // advertised as read-only), so uploads and folder creation stay
-            // USB-only.
-            if (storage::type(filename) != storage::Type::usb) {
-                out.next = StatusPage(Status::Forbidden, parser);
-                return Accepted::Accepted;
-            }
             if (parser.create_folder) {
                 out.next = create_folder(filename, parser);
                 return Accepted::Accepted;

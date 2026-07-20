@@ -17,6 +17,7 @@ add_executable(
   ${CMAKE_CURRENT_SOURCE_DIR}/file_command_tests.cpp
   # ${CMAKE_CURRENT_SOURCE_DIR}/segmented_json_rendering.cpp
   # Tested files
+  ${CMAKE_SOURCE_DIR}/src/buddy/storage.cpp
   ${CMAKE_SOURCE_DIR}/lib/WUI/nhttp/common_selectors.cpp
   ${CMAKE_SOURCE_DIR}/lib/WUI/nhttp/file_info.cpp
   ${CMAKE_SOURCE_DIR}/lib/WUI/nhttp/file_command.cpp

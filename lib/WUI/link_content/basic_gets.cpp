@@ -493,7 +493,7 @@ JsonResult get_storage(size_t resume_point, JsonOutput &output) {
                     JSON_FIELD_STR_FORMAT("path", "%s/", storage::root(storage::Type::internal)) JSON_COMMA;
                     JSON_FIELD_STR("name", "internal") JSON_COMMA;
                     JSON_FIELD_STR("type", "LOCAL") JSON_COMMA;
-                    JSON_FIELD_BOOL("read_only", true) JSON_COMMA;
+                    JSON_FIELD_BOOL("read_only", false) JSON_COMMA;
                     JSON_FIELD_BOOL("available", filesystem_is_mounted(storage::root(storage::Type::internal)));
                 JSON_OBJ_END;
 #endif

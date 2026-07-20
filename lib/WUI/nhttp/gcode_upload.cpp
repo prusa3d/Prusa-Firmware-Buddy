@@ -4,9 +4,12 @@
 #include "../../src/common/filename_type.hpp"
 #include "../wui_api.h"
 
+#include <buddy/filesystem.hpp>
+#include <common/filepath_operation.h>
 #include <common/stat_retry.hpp>
 #include <path_utils.h>
 #include <transfers/files.hpp>
+#include <buddy/storage.hpp>
 #include <transfers/changed_path.hpp>
 
 #include <sys/stat.h>
@@ -40,13 +43,10 @@ using std::optional;
 using std::string_view;
 using std::tuple;
 using transfers::ChangedPath;
-using transfers::CHECK_FILENAME;
 using transfers::Monitor;
 using transfers::next_transfer_idx;
 using transfers::PartialFile;
 using transfers::transfer_name;
-using transfers::USB_MOUNT_POINT;
-using transfers::USB_MOUNT_POINT_LENGTH;
 
 using Type = ChangedPath::Type;
 using Incident = ChangedPath::Incident;
@@ -109,7 +109,7 @@ GcodeUpload::~GcodeUpload() {
         // case where we closed the file before renaming and failed to rename.
         // Even in that case we want to remove the temp file.
         tmp_upload_file.reset();
-        const auto fname = transfer_name(file_idx);
+        const auto fname = transfer_name(file_idx, upload.filepath.data());
         remove(fname.begin());
     } else {
         // Leftover open file in moved object :-O
@@ -136,6 +136,11 @@ GcodeUpload::UploadResult GcodeUpload::start(const RequestParser &parser, Upload
     }
 
     const char *path = uploadParams.filepath.data();
+
+    if (!storage::type(path).has_value()) {
+        return StatusPage(Status::NotFound, StatusPage::CloseHandling::ErrorClose, json_errors, nullopt, "Unknown storage");
+    }
+
     auto slot = Monitor::instance.allocate(Monitor::Type::Link, path, *parser.content_length, parser.print_after_upload);
     if (!slot.has_value()) {
         // FIXME: Is this the right status to return? Change would need to be
@@ -144,7 +149,7 @@ GcodeUpload::UploadResult GcodeUpload::start(const RequestParser &parser, Upload
     }
 
     const size_t file_idx = next_transfer_idx();
-    const auto fname = transfer_name(file_idx);
+    const auto fname = transfer_name(file_idx, path);
 
     auto preallocated = PartialFile::create(fname.begin(), *parser.content_length);
     if (const char **err = get_if<const char *>(&preallocated); err != nullptr) {
@@ -157,32 +162,25 @@ GcodeUpload::UploadResult GcodeUpload::start(const RequestParser &parser, Upload
 
 namespace {
 
-    GcodeUpload::Result prepend_usb_path(string_view filename, char *filepath_out, size_t filepath_size) {
-        if ((filename.length() + USB_MOUNT_POINT_LENGTH) >= filepath_size) {
-            // The Request header fields too large is a bit of a stretch...
+    std::variant<bool, GcodeUpload::Result> file_dir_exists(const char *path) {
+        // path is the full destination path (e.g. /internal/dir/file.gcode)
+        char last_dir[filename_defs::path_buffer_size];
+        if (strlcpy(last_dir, path, sizeof(last_dir)) >= sizeof(last_dir)) {
             return make_tuple(Status::RequestHeaderFieldsTooLarge, "File name too long");
         }
-        strlcpy(filepath_out, USB_MOUNT_POINT, USB_MOUNT_POINT_LENGTH + 1);
-        strncat(filepath_out, filename.data(), filename.length());
-        filepath_out[USB_MOUNT_POINT_LENGTH + filename.length()] = '\0';
-
-        return make_tuple(Status::Ok, nullptr);
-    }
-
-    std::variant<bool, GcodeUpload::Result> file_dir_exists(string_view path) {
-        size_t pos = path.find_last_of('/');
-        if (pos == path.npos) {
+        dirname(last_dir);
+        if (strcmp(last_dir, path) == 0) {
+            // no directory component in the path
             return true;
         }
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wvla" // TODO: person who knows a reasonable buffer size should refactor this code to not use variable length array
-        char last_dir[pos + USB_MOUNT_POINT_LENGTH + 1];
-#pragma GCC diagnostic pop
-        auto error = prepend_usb_path(path.substr(0, pos), last_dir, sizeof(last_dir));
-        if (std::get<0>(error) != Status::Ok) {
-            return error;
+        // The storage root itself always exists (and FatFs can't even stat its
+        // root directory).
+        const auto storage_type = storage::type(last_dir);
+        if (storage_type && strcmp(last_dir, storage::root(*storage_type)) == 0) {
+            return true;
         }
+
         struct stat st;
         if (stat(last_dir, &st) == 0) {
             if (S_ISDIR(st.st_mode)) {
@@ -195,18 +193,11 @@ namespace {
     }
 
     template <class F>
-    GcodeUpload::Result try_rename(const char *src, const char *dest_fname, bool overwrite, F f) {
-        char fn[filename_defs::filename_buffer_size];
-
-        auto error = prepend_usb_path(dest_fname, fn, sizeof(fn));
-        if (std::get<0>(error) != Status::Ok) {
-            return error;
-        }
-
+    GcodeUpload::Result try_rename(const char *src, std::span<char> fn, bool overwrite, F f) {
         struct stat st = {};
-        int stat_result = stat_retry(fn, &st);
+        int stat_result = stat_retry(fn.data(), &st);
         if (stat_result == 0 && S_ISREG(st.st_mode) && overwrite) {
-            int result = remove(fn);
+            int result = remove(fn.data());
             if (result == -1) {
                 remove(src);
                 switch (errno) {
@@ -226,11 +217,11 @@ namespace {
             return make_tuple(Status::Conflict, "File already exists");
         }
 
-        int result = rename(src, fn);
+        int result = rename(src, fn.data());
         if (result != 0) {
             // Backup errno before calling other things
             int old_errno = errno;
-            log_error(transfers, "rename %s -> %s: errno %d", src, fn, old_errno);
+            log_error(transfers, "rename %s -> %s: errno %d", src, fn.data(), old_errno);
             remove(src); // No check - no way to handle errors anyway.
             switch (old_errno) {
             case EISDIR:
@@ -243,7 +234,7 @@ namespace {
                 return make_tuple(Status::UnprocessableEntity, "Filename contains invalid characters");
             }
         } else {
-            return f(std::span(fn));
+            return f(fn);
         }
     }
 
@@ -264,7 +255,7 @@ namespace {
             debug_assert(f != nullptr);
             debug_assert(monitor_slot.has_value());
             bool cleanup_temp_file = true;
-            const auto fname = transfer_name(file_idx);
+            const auto fname = transfer_name(file_idx, filepath.data());
             tuple<http::Status, const char *> error { Status::InternalServerError, "Unknown error" };
             switch (result) {
             case Result::Ok: {
@@ -280,10 +271,9 @@ namespace {
 
                 // Close the file first, otherwise it can't be moved
                 f.reset();
-                // Remove the "/usb/" prefix
-                // FIXME: Why? Relict of old / Post / multipart upload?
-                const char *final_filename = filepath.data() + USB_MOUNT_POINT_LENGTH;
-                error = try_rename(fname.begin(), final_filename, overwrite, [&](std::span<char> filename) -> GcodeUpload::Result {
+                // The temp file is on the same storage as the destination, so
+                // rename it straight to its final full path.
+                error = try_rename(fname.begin(), std::span(filepath), overwrite, [&](std::span<char> filename) -> GcodeUpload::Result {
                     monitor_slot->done(Monitor::Outcome::Finished);
                     ChangedPath::instance.changed_path(filename.data(), Type::File, Incident::Created);
                     cleanup_temp_file = false;
@@ -300,7 +290,7 @@ namespace {
                 break;
             }
             case Result::CantWrite:
-                error = { Status::InsufficientStorage, "USB write error or USB full" };
+                error = { Status::InsufficientStorage, "Storage write error or storage full" };
                 break;
             case Result::Stopped:
                 error = { Status::ServiceTemporarilyUnavailable, "Upload stopped from connect" };
@@ -356,27 +346,40 @@ GcodeUpload::Result GcodeUpload::check_filename(const char *filename) const {
     }
 
     if (upload.overwrite) {
-        char filepath[filename_defs::filename_buffer_size];
-        auto error = prepend_usb_path(filename, filepath, sizeof(filepath));
-        if (std::get<0>(error) != Status::Ok) {
-            return error;
-        }
-
-        if (wui_is_file_being_printed(filepath)) {
+        if (wui_is_file_being_printed(filename)) {
             return make_tuple(Status::Conflict, "File is busy");
         } else {
             return make_tuple(Status::Ok, nullptr);
         }
     }
+    const auto storage_type = storage::type(filename);
+    if (!storage_type) {
+        return make_tuple(Status::InternalServerError, "Unknown storage");
+    }
+
+    // On a single-name filesystem (littlefs) there are no name encoding
+    // quirks for the probe below to catch and it would cost several metadata
+    // commits on the NAND; length is the only thing left to check.
+    if (!filesystem_path_has_short_names(filename)) {
+        if (strlen(basename_b(filename)) > filename_defs::max_filename_length) {
+            return make_tuple(Status::RequestHeaderFieldsTooLarge, "File name too long");
+        }
+        return make_tuple(Status::Ok, nullptr);
+    }
+
     // We try to create and then delete the file. This places an empty file
     // there for a really short while, but it's there anyway ‒ something could
     // detect it. Any better way to check if the file name is fine?
-    FILE *tmp = fopen(CHECK_FILENAME, "wb");
+    char check_path[filename_defs::path_buffer_size];
+    snprintf(check_path, sizeof(check_path), "%s/check.tmp", storage::root(*storage_type));
+    FILE *tmp = fopen(check_path, "wb");
     if (!tmp) {
         return make_tuple(Status::InternalServerError, "Failed to create a check temp file");
     }
     fclose(tmp);
-    return try_rename(CHECK_FILENAME, filename, false, [](std::span<const char> fname) -> GcodeUpload::Result {
+    char dest[filename_defs::path_buffer_size];
+    strlcpy(dest, filename, sizeof(dest));
+    return try_rename(check_path, std::span(dest), false, [](std::span<const char> fname) -> GcodeUpload::Result {
         remove(fname.data());
         return make_tuple(Status::Ok, nullptr);
     });
@@ -395,11 +398,8 @@ void GcodeUpload::step(string_view input, bool terminated_by_client, uint8_t *, 
         return;
     }
 
-    // remove the "/usb/" prefix
-    const char *filename = upload.filepath.data() + USB_MOUNT_POINT_LENGTH;
-
     static_cast<void>(input);
-    auto filename_error = check_filename(filename);
+    auto filename_error = check_filename(upload.filepath.data());
     if (std::get<0>(filename_error) != Status::Ok) {
         out = Step { read, 0, StatusPage(std::get<0>(filename_error), StatusPage::CloseHandling::ErrorClose, json_errors, nullopt, std::get<1>(filename_error)) };
         return;
