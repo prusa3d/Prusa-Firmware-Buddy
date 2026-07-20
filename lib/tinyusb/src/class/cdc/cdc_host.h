@@ -151,7 +151,7 @@ bool tuh_cdc_set_control_line_state(uint8_t idx, uint16_t line_state, tuh_xfer_c
 // Request to Set DTR
 TU_ATTR_ALWAYS_INLINE static inline bool tuh_cdc_set_dtr(uint8_t idx, bool dtr_state, tuh_xfer_cb_t complete_cb,
                                                          uintptr_t user_data) {
-  cdc_line_control_state_t line_state = {.dtr = dtr_state};
+  cdc_line_control_state_t line_state = {.dtr = dtr_state, .rts = 0};
   line_state.rts                      = tuh_cdc_get_rts(idx);
   return tuh_cdc_set_control_line_state(idx, line_state.value, complete_cb, user_data);
 }
@@ -159,7 +159,7 @@ TU_ATTR_ALWAYS_INLINE static inline bool tuh_cdc_set_dtr(uint8_t idx, bool dtr_s
 // Request to Set RTS
 TU_ATTR_ALWAYS_INLINE static inline bool tuh_cdc_set_rts(uint8_t idx, bool rts_state, tuh_xfer_cb_t complete_cb,
                                                          uintptr_t user_data) {
-  cdc_line_control_state_t line_state = {.rts = rts_state};
+  cdc_line_control_state_t line_state = {.dtr = 0, .rts = rts_state};
   line_state.dtr                      = tuh_cdc_get_dtr(idx);
   return tuh_cdc_set_control_line_state(idx, line_state.value, complete_cb, user_data);
 }
