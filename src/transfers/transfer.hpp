@@ -312,13 +312,12 @@ private:
 
     static IndexIter next_in_index(unique_file_ptr &index, Path &out);
 
-    // We have a file with list of transfers that are still in the form of directory.
+    // Each storage keeps a file listing the transfers that are still in the form
+    // of a directory (see transfer_index_path()).
     //
     // This is one line per file, LFN (at least the last segment).
     // These are candidates - that is, transfer listed here can be already moved
-    // into place, not exist, etc. It just helps us not to search the whole USB.
-    static constexpr const char *transfer_index = "/usb/.prusa_transfers.txt";
-
+    // into place, not exist, etc. It just helps us not to search the whole storage.
     static bool store_transfer_index(const char *path);
 
     //
@@ -348,7 +347,13 @@ public:
     };
     /// Looks for transfers that can be recovered with the `path` directory.
     /// If any is found, it returns RecoverySearchResult::Success and the `path` points to the destination_path of the transfer.
+    /// The currently running transfer (present in the index too) is never a candidate.
     static RecoverySearchResult search_transfer_for_recovery(Path &path);
+
+    /// Looks for a recoverable transfer in a single storage's index, skipping
+    /// the `skip_destination` entry (the running transfer) if non-null. Returns
+    /// Success (with `path` set) or NothingToRecover; never WaitingForUSB.
+    static RecoverySearchResult search_index_for_recovery(const char *storage_root, Path &path, const char *skip_destination);
 
     /// Goes through all the transfers in the `root_path` directory.
     /// If a transfer is fully downloaded (is missing the /download file), it is "cleaned up" (the partial file is moved to the destination file location).
@@ -356,7 +361,14 @@ public:
     /// If a download file is present, but empty, it failed and it is removed completely.
     ///
     /// After fully successful cleanup, the index file is removed.
-    static bool cleanup_transfers();
+    ///
+    /// With `skip_usb`, the USB storage is left untouched - used while its
+    /// recovery is still pending, so the cleanup can't eat a recoverable
+    /// transfer.
+    static bool cleanup_transfers(bool skip_usb);
+
+    /// Cleans up the transfers listed in a single storage's index file.
+    static bool cleanup_transfers_at(const char *index_path);
 
     /// Counts retries and either aborts or schedules a next attempt.
     void recoverable_failure(bool is_printing);

@@ -218,11 +218,28 @@ private:
     // We should not start any other transfer until the recovery is Finished.
     TransferRecoveryState transfer_recovery = TransferRecoveryState::WaitingForUSB;
 
+    /// Whether any new download may be started given the transfer recovery
+    /// state; reported to Connect as can_start_download.
+    ///
+    /// On printers with internal flash the internal storage is always present
+    /// and recovers without USB, so downloads are possible even while the USB
+    /// recovery is still pending.
+    bool downloads_allowed_by_recovery() const;
+
+    /// Whether this download destination must wait for a pending USB transfer
+    /// recovery (the recovery needs the transfer slot, so USB-destined
+    /// downloads can't start before it resolves).
+    bool download_blocked_by_recovery(const char *path) const;
+
     // Set to true every time a transfer is observed. Also on startup (there
     // might be a leftover from before boot).
     //
     // Used to prevent cleaning up all the time.
     bool need_transfer_cleanup = true;
+
+    // While the recovery waits for the USB, cleanup and recovery alternate
+    // in the sleeps; this remembers whose turn it was (see sleep()).
+    bool last_sleep_diverted_to_cleanup = false;
 
     /// Is there a command (possibly) waiting in the connection?
     ///

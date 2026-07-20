@@ -147,12 +147,14 @@ namespace {
     class TransferCleanup final : public Task {
     private:
         Planner &planner;
+        bool skip_usb;
 
     public:
-        TransferCleanup(Planner &planner)
-            : planner(planner) {}
+        TransferCleanup(Planner &planner, bool skip_usb)
+            : planner(planner)
+            , skip_usb(skip_usb) {}
         virtual TaskResult step() override {
-            planner.transfer_cleanup_finished(Transfer::cleanup_transfers());
+            planner.transfer_cleanup_finished(Transfer::cleanup_transfers(skip_usb));
             // No matter if we want to re-run the cleanup, we don't do it in
             // this sleep. Possibly in the next one.
             return TaskResult::TaskDone;
@@ -258,7 +260,7 @@ void sleep_raw(Duration sleep_for) {
 }
 
 Sleep Sleep::idle(Duration sleep_for) {
-    return Sleep(sleep_for, nullptr, nullptr, nullptr, false, false);
+    return Sleep(sleep_for, nullptr, nullptr, nullptr, {});
 }
 
 void Sleep::perform(Printer &printer, Planner &planner) {
@@ -283,10 +285,10 @@ void Sleep::perform(Printer &printer, Planner &planner) {
     add(&config_changed);
 
     TransferRecovery recovery(planner);
-    TransferCleanup cleanup(planner);
-    if (run_transfer_recovery) {
+    TransferCleanup cleanup(planner, tasks.cleanup_skip_usb);
+    if (tasks.run_transfer_recovery) {
         add(&recovery);
-    } else if (cleanup_transfers) {
+    } else if (tasks.cleanup_transfers) {
         // Note: We don't want to do both the recovery and cleanup in the same
         // sleep ‒ we don't want to do the cleanup before recovery.
         add(&cleanup);

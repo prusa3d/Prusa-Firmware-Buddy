@@ -1,4 +1,6 @@
 #include "transfer.hpp"
+#include "files.hpp"
+#include <buddy/storage.hpp>
 #include "changed_path.hpp"
 #include "download.hpp"
 
@@ -446,8 +448,21 @@ void Transfer::notify_success() {
     ChangedPath::instance.changed_path(slot.destination(), ChangedPath::Type::File, ChangedPath::Incident::Created);
 }
 
-bool Transfer::cleanup_transfers() {
-    auto index = unique_file_ptr(fopen(transfer_index, "r"));
+bool Transfer::cleanup_transfers(bool skip_usb) {
+    // Each storage has its own index; a storage that isn't mounted just yields
+    // no index (fopen fails), which counts as "nothing to clean up".
+    bool all_ok = true;
+    for (const storage::Mount &mount : storage::mounts()) {
+        if (skip_usb && mount.type == storage::Type::usb) {
+            continue;
+        }
+        all_ok = cleanup_transfers_at(transfer_index_path(mount.root).begin()) && all_ok;
+    }
+    return all_ok;
+}
+
+bool Transfer::cleanup_transfers_at(const char *index_path) {
+    auto index = unique_file_ptr(fopen(index_path, "r"));
     if (!index) {
         // No index means nothing to clean up, which is successful.
         return true;
@@ -496,7 +511,7 @@ DONE:
         // file, we lose it (once Link also starts using partial files). That's
         // probably rare and not a catastrophic failure.
         index.reset();
-        remove(transfer_index);
+        remove(index_path);
     }
 
     return all_ok;
@@ -570,8 +585,14 @@ void Transfer::done(State state, Monitor::Outcome outcome) {
 }
 
 bool Transfer::cleanup_finalize(Path &transfer_path) {
-    // move the partial file to temporary location
-    const char *temporary_filename = "/usb/prusa-temporary-file.gcode";
+    // Move the partial file to a temporary location on the same storage
+    const auto storage_type = storage::type(transfer_path.as_destination());
+    if (!storage_type) {
+        log_error(transfers, "Transfer destination not on a known storage");
+        return false;
+    }
+    char temporary_filename[filename_defs::path_buffer_size];
+    snprintf(temporary_filename, sizeof(temporary_filename), "%s/prusa-temporary-file.gcode", storage::root(*storage_type));
     remove(temporary_filename); // remove the file if there is some leftover already
 
     char SFN[filename_defs::path_buffer_size];
@@ -631,7 +652,13 @@ bool Transfer::cleanup_remove(Path &path) {
 }
 
 bool Transfer::store_transfer_index(const char *path) {
-    auto index = unique_file_ptr(fopen(transfer_index, "a"));
+    const auto storage_type = storage::type(path);
+    if (!storage_type) {
+        return false;
+    }
+    // The index lives on the same storage as the transfer, so a transfer on the
+    // internal flash is recoverable even without USB (and vice versa).
+    auto index = unique_file_ptr(fopen(transfer_index_path(storage::root(*storage_type)).begin(), "a"));
     if (index.get() == nullptr) {
         return false;
     }

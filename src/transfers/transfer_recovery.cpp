@@ -1,9 +1,15 @@
 #include "transfer.hpp"
 #include "transfer_recovery_private.hpp"
+#include "files.hpp"
+#include "monitor.hpp"
+#include <buddy/storage.hpp>
+#include <buddy/filename_defs.hpp>
 
 #include <string.h>
 #include <memory>
 #include <sys/stat.h>
+
+#include <option/has_internal_storage_flash.h>
 
 #include <logging/log.hpp>
 #include <version/version.hpp>
@@ -322,13 +328,46 @@ std::optional<Download::Request> Transfer::RestoredTransfer::get_download_reques
 }
 
 Transfer::RecoverySearchResult Transfer::search_transfer_for_recovery(Path &path) {
-    // First, check we already have the USB connected, because otherwise we
-    // would just assume there's no index file and nothing to recover.
-    if (Directory dir { "/usb" }; !dir) {
+    // The running transfer is present in the index too and must never be
+    // "recovered" from under itself. One snapshot is enough: Connect
+    // downloads start on this same task and Link uploads never enter the
+    // index.
+    char running_destination[filename_defs::path_buffer_size + filename_defs::max_filename_length] = "";
+    if (auto status = Monitor::instance.status(); status.has_value() && status->destination) {
+        strlcpy(running_destination, status->destination, sizeof(running_destination));
+    }
+    const char *skip = running_destination[0] ? running_destination : nullptr;
+
+#if HAS_INTERNAL_STORAGE_FLASH()
+    // The internal flash is always present, so recover from it without waiting
+    // for USB. This also means downloads to it aren't blocked by a missing USB
+    // (see Planner's can_start_download handling).
+    //
+    // Scan it only once: its result can only change across a reboot (an
+    // interrupted transfer implies one, completed and failed transfers clean
+    // their index entries themselves), and while waiting for USB this is
+    // re-polled several times a second - don't redo the littlefs scan each
+    // time.
+    static bool internal_exhausted = false;
+    if (!internal_exhausted) {
+        if (search_index_for_recovery(storage::root(storage::Type::internal), path, skip) == RecoverySearchResult::Success) {
+            return RecoverySearchResult::Success;
+        }
+        internal_exhausted = true;
+    }
+#endif
+
+    // USB may not be connected yet; otherwise we would assume there's no index
+    // file and nothing to recover from it.
+    if (Directory dir { storage::root(storage::Type::usb) }; !dir) {
         return RecoverySearchResult::WaitingForUSB;
     }
 
-    auto index = unique_file_ptr(fopen(transfer_index, "r"));
+    return search_index_for_recovery(storage::root(storage::Type::usb), path, skip);
+}
+
+Transfer::RecoverySearchResult Transfer::search_index_for_recovery(const char *storage_root, Path &path, const char *skip_destination) {
+    auto index = unique_file_ptr(fopen(transfer_index_path(storage_root).begin(), "r"));
     if (index.get() == nullptr) {
         return RecoverySearchResult::NothingToRecover;
     }
@@ -336,6 +375,9 @@ Transfer::RecoverySearchResult Transfer::search_transfer_for_recovery(Path &path
     for (;;) {
         switch (next_in_index(index, path)) {
         case IndexIter::Ok: {
+            if (skip_destination && strcmp(path.as_destination(), skip_destination) == 0) {
+                break;
+            }
             const auto r = transfers::transfer_check(path.as_destination(), TransferCheckValidOnly::yes);
             if (r.backup_file_found && r.partial_file_found) {
                 return RecoverySearchResult::Success;

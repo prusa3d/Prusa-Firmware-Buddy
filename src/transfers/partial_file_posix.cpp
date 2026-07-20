@@ -1,6 +1,7 @@
 #include "partial_file_posix.hpp"
 
 #include <common/bsod.h>
+#include <buddy/filesystem.hpp>
 #include <logging/log.hpp>
 #include <cstdio>
 #include <unistd.h>
@@ -26,7 +27,15 @@ PosixPartialFile::~PosixPartialFile() {
     file.reset();
 }
 
-PartialFile::Result PosixPartialFile::create(const char * /*path*/, unique_file_ptr file, size_t size) {
+PartialFile::Result PosixPartialFile::create(const char *path, unique_file_ptr file, size_t size) {
+    // Fail fast like the USB preallocation does: littlefs has no
+    // preallocation, so at least check the free space upfront.
+    if (filesystem_get_free_space(path) < size) {
+        file.reset();
+        remove(path);
+        return "Not enough free space";
+    }
+
     State initial_state { .total_size = size };
 
     return std::make_shared<PosixPartialFile>(std::move(file), initial_state);

@@ -18,6 +18,12 @@ namespace {
 
 } // namespace
 
+StoragePath transfer_index_path(const char *storage_root) {
+    StoragePath result = {};
+    snprintf(result.begin(), result.size(), "%s/.prusa_transfers.txt", storage_root);
+    return result;
+}
+
 size_t next_transfer_idx() {
     return transfer_idx.fetch_add(1, memory_order_relaxed);
 }

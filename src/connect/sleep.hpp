@@ -28,6 +28,14 @@ Timestamp now();
 void sleep_raw(Duration sleep_for);
 
 class Sleep {
+public:
+    /// Background maintenance to run during the sleep.
+    struct Tasks {
+        bool cleanup_transfers = false;
+        bool cleanup_skip_usb = false;
+        bool run_transfer_recovery = false;
+    };
+
 private:
     // Non-owning.
     //
@@ -35,8 +43,7 @@ private:
     BackgroundCmd *background_cmd;
     transfers::Transfer *transfer;
     http::Connection *wake_on_readable;
-    bool cleanup_transfers;
-    bool run_transfer_recovery;
+    Tasks tasks;
 
 #ifdef UNITTESTS
 public:
@@ -46,12 +53,11 @@ private:
     Duration milliseconds;
 
 public:
-    Sleep(Duration duration, BackgroundCmd *cmd, transfers::Transfer *transfer, http::Connection *wake_on_readable, bool cleanup_transfers, bool run_transfer_recovery)
+    Sleep(Duration duration, BackgroundCmd *cmd, transfers::Transfer *transfer, http::Connection *wake_on_readable, Tasks tasks)
         : background_cmd(cmd)
         , transfer(transfer)
         , wake_on_readable(wake_on_readable)
-        , cleanup_transfers(cleanup_transfers)
-        , run_transfer_recovery(run_transfer_recovery)
+        , tasks(tasks)
         , milliseconds(duration) {}
     static Sleep idle(Duration sleep_for);
     /// Sleeps up to the given time, processing any background tasks if possible.
