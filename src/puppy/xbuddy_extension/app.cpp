@@ -21,6 +21,9 @@
 #include <option/has_mmu2.h>
 #include <xbuddy_extension/modbus.hpp>
 
+#include "camera.hpp"
+#include "usb.hpp"
+
 #if HAS_TOOL_OFFSET_SENSOR()
     #include <tool_offset_sensor/modbus.hpp>
 #endif
@@ -393,6 +396,9 @@ void app::run() {
     MMU mmu;
 #endif
 
+    usb::UsbRegistry &usb_registry = usb::UsbRegistry::instance();
+    camera::CameraModbus &camera_modbus = camera::CameraModbus::instance();
+
     auto devices = std::to_array<modbus::Callbacks *>({
         &logic,
 #if HAS_AC_CONTROLLER()
@@ -408,6 +414,8 @@ void app::run() {
 #if HAS_MMU2()
             &mmu,
 #endif
+            &usb_registry,
+            &camera_modbus,
     });
     modbus::Dispatch modbus_dispatch { devices };
 

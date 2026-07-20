@@ -51,12 +51,18 @@ extern "C" {
 // CDC Host - needed for CP210x
 #define CFG_TUH_CDC 1
 
-// CP210x serial bridge support
+// CP210x serial bridge support (camera uses CP2102 10C4:EA60)
 #define CFG_TUH_CDC_CP210X 1
+#define CFG_TUH_CDC_CP210X_VID_PID_LIST \
+    { 0x10C4, 0xEA60 }
 
-// Disable other serial chip drivers (set to 1 if needed)
+// CH343 serial bridge support (camera uses CH343 1A86:55D3)
+#define CFG_TUH_CDC_CH34X 1
+#define CFG_TUH_CDC_CH34X_VID_PID_LIST \
+    { 0x1A86, 0x55D3 }
+
+// Disable other serial chip drivers
 #define CFG_TUH_CDC_FTDI   0
-#define CFG_TUH_CDC_CH34X  1
 #define CFG_TUH_CDC_PL2303 0
 
 // Disable HID, MSC, Vendor
@@ -68,9 +74,16 @@ extern "C" {
 // CDC Configuration
 //--------------------------------------------------------------------
 
+// Modbus RTU FC16 framing around the register data: slave + FC + addr(2) + count(2) + byte count + CRC(2)
+#define MODBUS_RTU_FC16_OVERHEAD 9
+// Modbus holding register is 16 bits
+#define MODBUS_REGISTER_SIZE 2
+// Largest camera write: 32 registers (63-char WiFi password, 64-char timelapse job name)
+#define CAMERA_MAX_WRITE_REGS 32
+
 // CDC RX/TX FIFO buffer sizes
 #define CFG_TUH_CDC_RX_BUFSIZE TUH_EPSIZE_BULK_MAX
-#define CFG_TUH_CDC_TX_BUFSIZE TUH_EPSIZE_BULK_MAX
+#define CFG_TUH_CDC_TX_BUFSIZE (MODBUS_RTU_FC16_OVERHEAD + MODBUS_REGISTER_SIZE * CAMERA_MAX_WRITE_REGS)
 
 // Set Line Coding on enumeration: 115200 baud, 1 stop bit, no parity, 8 data bits
 #define CFG_TUH_CDC_LINE_CODING_ON_ENUM \

@@ -54,6 +54,8 @@ public:
         IllegalValue = 3,
         // Generic error code.
         SlaveDeviceFailure = 4,
+        // Slave is busy. retry later.
+        SlaveDeviceBusy = 6,
         // We proxy some other device and it's not there.
         //
         // (Eg. in the case of MMU).

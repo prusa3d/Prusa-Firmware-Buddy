@@ -8,6 +8,9 @@
 #include "hal_memory.hpp"
 #include "task.h"
 #include <freertos/timing.hpp>
+#include "tusb.h"
+#include "camera.hpp"
+#include "usb.hpp"
 
 // This magical incantation is required for fw_descriptor integration in cmake to work.
 [[maybe_unused]] __attribute__((section(".fw_descriptor"), used)) const std::byte fw_descriptor[48] {};
@@ -22,7 +25,7 @@ extern uint32_t __shared_data_end__[];
 extern char _isr_stack_start[];
 extern char _isr_stack_end[];
 
-constexpr const size_t main_task_stack_size = 512 + 256;
+constexpr const size_t main_task_stack_size = 512 + 128;
 alignas(32) NON_SHARED_DATA StackType_t main_task_stack[main_task_stack_size];
 NON_SHARED_DATA StaticTask_t main_task_control_block;
 static void main_task_code(void *) {
@@ -47,6 +50,13 @@ static void cyphal_task_code(void *) {
     cyphal::transport().run();
 }
 
+constexpr const size_t usb_task_stack_size = 192;
+alignas(32) NON_SHARED_DATA static StackType_t usb_task_stack[usb_task_stack_size];
+NON_SHARED_DATA static StaticTask_t usb_task_control_block;
+static void usb_task_code(void *) {
+    camera::CameraModbus::instance().run();
+}
+
 extern "C" int main() {
     // Set up ISR stack overflow checking
     __set_MSPLIM(reinterpret_cast<uint32_t>(&_isr_stack_start));
@@ -55,10 +65,18 @@ extern "C" int main() {
     // because MPU would prevent us from accessing some important registers.
     hal::init();
 
+    // TinyUSB creates FreeRTOS kernel objects (queues, semaphores) which
+    // requires privilege. Init here before scheduler starts.
+    if (!tusb_init()) {
+        hal::panic();
+    }
+
     // Global objects constructing mutexes have to be created before we yield
     // control to FreeRTOS scheduler because MPU restricts calling them from
     // unprivileged task context.
     (void)cyphal::transport();
+    (void)camera::CameraModbus::instance();
+    (void)usb::UsbRegistry::instance();
 
     // Tasks have to be created before we yield control to FreeRTOS scheduler
     // because MPU would prevent them from accessing their control blocks.
@@ -79,12 +97,14 @@ extern "C" int main() {
         };
 
         {
+            // Privileged: calls TinyUSB CDC API (tuh_cdc_write/flush) which
+            // accesses NVIC registers via HCD driver (fsdev_int_disable).
             TaskHandle_t main_task_handle = xTaskCreateStatic(
                 main_task_code,
                 "main_task",
                 main_task_stack_size,
                 NULL,
-                tskIDLE_PRIORITY + 1,
+                (tskIDLE_PRIORITY + 1) | portPRIVILEGE_BIT,
                 main_task_stack,
                 &main_task_control_block);
             vTaskAllocateMPURegions(main_task_handle, mpu_regions);
@@ -112,6 +132,19 @@ extern "C" int main() {
                 cyphal_task_stack,
                 &cyphal_task_control_block);
             vTaskAllocateMPURegions(cyphal_task_handle, mpu_regions);
+        }
+
+        {
+            // Privileged (TinyUSB HCD/NVIC). +2 so USB events preempt the other tasks and are serviced promptly.
+            TaskHandle_t usb_task_handle = xTaskCreateStatic(
+                usb_task_code,
+                "usb_task",
+                usb_task_stack_size,
+                NULL,
+                (tskIDLE_PRIORITY + 2) | portPRIVILEGE_BIT,
+                usb_task_stack,
+                &usb_task_control_block);
+            vTaskAllocateMPURegions(usb_task_handle, mpu_regions);
         }
     }
 

@@ -18,6 +18,9 @@ target_include_directories(tinyusb_dependencies INTERFACE config/tinyusb)
 target_sources(
   firmware
   PRIVATE app.cpp
+          camera.cpp
+          camera_cache.cpp
+          camera_rtu.cpp
           cmsis.cpp
           cyphal_application.cpp
           cyphal_nfc_node.cpp
@@ -37,6 +40,7 @@ target_sources(
           stdlib.c
           stm32h503.s
           temperature.cpp
+          usb.cpp
   )
 target_link_libraries(
   firmware
@@ -75,9 +79,12 @@ endif()
 # functions that are not wrapped by `freertos`.
 target_link_libraries(firmware PRIVATE FreeRTOS::FreeRTOS)
 
+target_link_libraries(firmware PRIVATE tinyusb)
+
 target_link_libraries(firmware PUBLIC magic_enum)
 
 add_library(FreeRTOS_Config INTERFACE)
+target_link_libraries(FreeRTOS_Config INTERFACE STM32H5xx::CMSIS)
 target_include_directories(FreeRTOS_Config INTERFACE config/freertos)
 
 set(EXTENSION_STANDARD 1)
