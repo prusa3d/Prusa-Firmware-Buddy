@@ -2,6 +2,7 @@
 #include "../nhttp/headers.h"
 
 #include <buddy/filename_defs.hpp>
+#include <buddy/storage.hpp>
 
 namespace nhttp::link_content {
 
@@ -9,15 +10,10 @@ using http::Method;
 using http::Status;
 using std::nullopt;
 using std::optional;
-using std::string_view;
 using namespace handler;
 
 Selector::Accepted UsbFiles::accept(const RequestParser &parser, handler::Step &out) const {
-    const string_view uri = parser.uri();
-    const constexpr string_view prefix = "/usb/";
-
-    // We claim the /usb/ namespace.
-    if (uri.size() < prefix.size() || uri.substr(0, prefix.size()) != prefix) {
+    if (!storage::type(parser.uri())) {
         return Accepted::NextSelector;
     }
 

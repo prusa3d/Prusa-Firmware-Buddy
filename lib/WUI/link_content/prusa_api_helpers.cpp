@@ -2,6 +2,7 @@
 #include "wui_api.h"
 
 #include <transfers/changed_path.hpp>
+#include <buddy/storage.hpp>
 #include <common/path_utils.h>
 #include <print_utils.hpp>
 
@@ -74,11 +75,7 @@ bool parse_file_url(const RequestParser &parser, const size_t prefix_len, char *
             }
         }
 
-        /*
-         * Now, we make 100% sure the user won't get a file that's not
-         * on the USB drive (eg. our xflash).
-         */
-        if (strncmp(fname_real, "/usb/", 5) != 0 && strcmp(fname_real, "/usb") != 0) {
+        if (!storage::type(fname_real)) {
             out.next = StatusPage(Status::Forbidden, parser);
             return false;
         }

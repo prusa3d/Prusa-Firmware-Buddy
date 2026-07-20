@@ -6,6 +6,8 @@
 #include "netdev.h"
 #include <config_store/store_instance.hpp>
 #include <option/has_tool_mapping.h>
+#include <option/has_internal_storage_flash.h>
+#include <buddy/storage.hpp>
 
 #include <segmented_json_macros.h>
 #include <json_encode.h>
@@ -484,6 +486,18 @@ JsonResult get_storage(size_t resume_point, JsonOutput &output) {
                     JSON_FIELD_BOOL("read_only", false) JSON_COMMA;
                     JSON_FIELD_BOOL("available", usb_available());
                 JSON_OBJ_END;
+#if HAS_INTERNAL_STORAGE_FLASH()
+                JSON_COMMA;
+                JSON_OBJ_START
+                    JSON_FIELD_STR("path", "/internal/") JSON_COMMA;
+                    JSON_FIELD_STR("name", "internal") JSON_COMMA;
+                    JSON_FIELD_STR("type", "LOCAL") JSON_COMMA;
+                    JSON_FIELD_BOOL("read_only", true) JSON_COMMA;
+                    // The storage is always present, but its filesystem may have failed
+                    // to mount. Open the root directory to see whether it's usable.
+                    JSON_FIELD_BOOL("available", static_cast<bool>(Directory(storage::root(storage::Type::internal))));
+                JSON_OBJ_END;
+#endif
             JSON_ARR_END;
         JSON_OBJ_END;
     JSON_END;
