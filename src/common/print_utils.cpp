@@ -12,6 +12,7 @@
 #include "timing.h"
 #include "unistd.h"
 #include "tasks.hpp"
+#include <buddy/storage.hpp>
 #include <usb_host.h>
 #include <state/printer_state.hpp>
 #include <transfers/transfer.hpp>
@@ -32,6 +33,14 @@
     #include "power_panic.hpp"
 #endif
 
+#if HAS_POWER_PANIC()
+/// A print interrupted on the always-present internal storage can resume
+/// without waiting for USB media.
+static bool resume_pending_without_usb() {
+    return power_panic::state_stored() && storage::type(power_panic::stored_media_path()) != storage::Type::usb;
+}
+#endif
+
 /**
  * Restore print after power panic event.
  * Auto-start gcode.
@@ -43,7 +52,11 @@ void run_once_after_boot() {
         // the PP cycle due to a short power burst) OR brown-out has been detected. Clear the data
         // if the user pressed the reset button explicitly!
         bool reset_pp = !((HAL_RCC_CSR & (RCC_CSR_SFTRSTF | RCC_CSR_BORRSTF)));
-        if (!reset_pp && transfers::is_valid_file_or_transfer(power_panic::stored_media_path()) && usb_host::is_media_inserted_since_startup()) {
+        const char *media_path = power_panic::stored_media_path();
+        // A print interrupted on removable media (USB) can only be resumed once
+        // that media is back; the internal storage is always present.
+        const bool needs_usb = storage::type(media_path) == storage::Type::usb;
+        if (!reset_pp && transfers::is_valid_file_or_transfer(media_path) && (!needs_usb || usb_host::is_media_inserted_since_startup())) {
             // load the panic data and setup print progress early
             // resume and bypass g-code autostart
             power_panic::resume_print();
@@ -72,7 +85,12 @@ void print_utils_loop() {
 
     if (!TaskDeps::check(TaskDeps::Dependency::autostart_done) && ticks_ms() >= current_time + rescan_delay) {
         current_time += rescan_delay;
-        if (usb_host::is_media_inserted() && thermalManager.temperatures_ready() && TaskDeps::check(TaskDeps::Dependency::gui_ready)) {
+        const bool storage_ready = usb_host::is_media_inserted()
+#if HAS_POWER_PANIC()
+            || resume_pending_without_usb()
+#endif
+            ;
+        if (storage_ready && thermalManager.temperatures_ready() && TaskDeps::check(TaskDeps::Dependency::gui_ready)) {
             run_once_after_boot();
             TaskDeps::provide(TaskDeps::Dependency::autostart_done);
         } else if (current_time > max_rescan_time || !marlin_server::printer_idle()) {
