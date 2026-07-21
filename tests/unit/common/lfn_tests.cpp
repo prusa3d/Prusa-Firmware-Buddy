@@ -8,6 +8,13 @@
 #include <string>
 #include <vector>
 
+#include <buddy/filesystem.hpp>
+
+// Tests operate on FAT-like (short-name) paths.
+bool filesystem_path_has_short_names(const char *) {
+    return true;
+}
+
 namespace {
 
 constexpr char sentinel = 0x5a;
