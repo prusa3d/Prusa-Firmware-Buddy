@@ -7,6 +7,7 @@
 #include <filename_type.hpp>
 #include <buddy/filename_defs.hpp>
 #include <filepath_operation.h>
+#include <buddy/filesystem.hpp>
 #include <timing.h>
 #include <state/printer_state.hpp>
 #include <transfers/transfer.hpp>
@@ -1177,7 +1178,7 @@ tuple<JsonResult, size_t> GcodeMetaRenderer::render(uint8_t *buffer, size_t buff
 }
 
 DirRenderer::DirRenderer(const char *base_path, Directory dir)
-    : JsonRenderer(DirState { move(dir), base_path }) {}
+    : JsonRenderer(DirState { .dir = move(dir), .base_path = base_path, .has_short_names = filesystem_path_has_short_names(base_path) }) {}
 
 JsonResult DirRenderer::renderState(size_t resume_point, json::JsonOutput &output, DirState &state) const {
     // Keep the indentation of the JSON in here!
@@ -1226,7 +1227,10 @@ JsonResult DirRenderer::renderState(size_t resume_point, json::JsonOutput &outpu
 
         JSON_OBJ_START;
             JSON_FIELD_STR("name", state.ent->d_name) JSON_COMMA;
-            JSON_FIELD_STR("display_name", dirent_lfn(state.ent)) JSON_COMMA;
+            // On single-name filesystems the display name equals the name, omit the redundant field.
+            if (state.has_short_names) {
+                JSON_FIELD_STR("display_name", dirent_lfn(state.ent)) JSON_COMMA;
+            }
             JSON_FIELD_INT("size", state.childsize.value_or(0)) JSON_COMMA;
 #ifdef UNITTESTS
             // While "our" dirent contains time, the "real" one doesn't, so disable for unit tests

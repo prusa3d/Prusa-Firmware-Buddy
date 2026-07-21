@@ -56,6 +56,9 @@ struct DirState {
     size_t child_cnt = 0;
     bool first = true;
     bool read_only = false;
+    /// Whether the listed storage has distinct SFN/LFN (FatFS). If
+    /// not (LittleFS), display_name equals name and is omitted.
+    bool has_short_names = false;
     std::optional<size_t> childsize = std::nullopt;
     struct dirent *ent = nullptr;
 };

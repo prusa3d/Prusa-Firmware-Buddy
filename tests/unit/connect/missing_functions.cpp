@@ -77,3 +77,8 @@ void notify_reconfigure() {}
 
 void netdev_get_hostname(uint32_t netdev_id, char *buffer, size_t buffer_len) {}
 }
+
+// Tests operate on FAT-like (short-name) paths.
+bool filesystem_path_has_short_names(const char *path) {
+    return true;
+}
