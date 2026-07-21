@@ -32,6 +32,7 @@
 #include <usb_host.h>
 #include <usb_host.h>
 #include <lfn.h>
+#include <buddy/filesystem.hpp>
 #include <media_prefetch/media_prefetch.hpp>
 #include <gcode/gcode_reader_restore_info.hpp>
 #include <dirent.h>
@@ -1971,6 +1972,13 @@ void media_print_loop() {
 /// The SFN of the file could have been changed by the user during the pause (for example by re-uploading a damaged file).
 /// BFW-5775
 void update_sfn() {
+    // On a single-name filesystem (e.g. littlefs) the short name is the name and
+    // never changes, so there's nothing to refresh - and the scan below would be
+    // a wasted MT29F read with an incorrect case-insensitive match.
+    if (!filesystem_path_has_short_names(marlin_vars().media_SFN_path.get_ptr())) {
+        return;
+    }
+
     // Put into one struct so that we can squeeze it through a std::inplace_function capture
     struct {
         MutablePath filepath_sfn;
