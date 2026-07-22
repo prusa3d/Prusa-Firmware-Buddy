@@ -13,10 +13,13 @@
 
 #include "lfs.h"
 #include <algorithm>
+#include <atomic>
+#include <mutex>
 #include <cstdint>
 #include <cstddef>
 #include <freertos/mutex.hpp>
 #include <logging/log.hpp>
+#include <timing.h>
 #include <printers.h>
 
 LOG_COMPONENT_REF(FileSystem);
@@ -85,7 +88,58 @@ public:
             }
         }
 
+        std::lock_guard lock(state_mutex);
+        mounted = true;
         return &lfs;
+    }
+
+    /// Unmount the filesystem, e.g. before reformatting or destructive tests.
+    /// Serialized against get_free_space(); in-flight littlefs operations are waited out
+    /// via the littlefs API lock.
+    void deinit() {
+        std::lock_guard lock(state_mutex);
+        if (mounted) {
+            lfs_unmount(&lfs);
+            mounted = false;
+        }
+    }
+
+    /// Free space in bytes. Returns 0 when the filesystem is not mounted.
+    ///
+    /// Computed via lfs_fs_size() (a full traversal of the allocated blocks) and
+    /// cached. The cache is invalidated by any program/erase, but recomputed
+    /// at most once per free_recompute_interval_ms, and never while a
+    /// transfer is streaming onto this device (set_transfer_active()): the
+    /// traversal holds the littlefs lock long enough to stall the transfer,
+    /// and it gets more expensive as the committed file grows.
+    uint64_t get_free_space() {
+        std::lock_guard lock(state_mutex);
+        if (!mounted) {
+            return 0;
+        }
+        if (free_cache_dirty.load(std::memory_order_relaxed)
+            && !transfer_active.load(std::memory_order_relaxed)
+            && ticks_ms() - last_free_compute_ms >= free_recompute_interval_ms) {
+            free_cache_dirty.store(false, std::memory_order_relaxed);
+            const lfs_ssize_t used_blocks = lfs_fs_size(&lfs);
+            if (used_blocks < 0) {
+                // failed, retry next time
+                free_cache_dirty.store(true, std::memory_order_relaxed);
+            } else {
+                const uint32_t free_blocks = config.block_count > static_cast<uint32_t>(used_blocks)
+                    ? config.block_count - used_blocks
+                    : 0;
+                cached_free_bytes = static_cast<uint64_t>(free_blocks) * config.block_size;
+            }
+            last_free_compute_ms = ticks_ms();
+        }
+        return cached_free_bytes;
+    }
+
+    /// Hint that a bulk transfer is streaming onto this device. While set,
+    /// get_free_space() serves the cached value without recomputing (see get_free_space()).
+    void set_transfer_active(bool active) {
+        transfer_active.store(active, std::memory_order_relaxed);
     }
 
 private:
@@ -96,6 +150,22 @@ private:
     lfs_t lfs;
     lfs_config config;
     freertos::Mutex lfs_mutex;
+
+    /// Guards the mount lifecycle (mounted, deinit) against get_free_space().
+    /// Lock order: state_mutex before the littlefs API lock (lfs_mutex).
+    freertos::Mutex state_mutex;
+    bool mounted = false;
+
+    /// Set on every program/erase; makes get_free_space() recompute lfs_fs_size().
+    /// Atomic: set from the littlefs callbacks without state_mutex held.
+    std::atomic<bool> free_cache_dirty { true };
+    /// While set, get_free_space() defers the recomputation.
+    std::atomic<bool> transfer_active { false };
+    static constexpr uint32_t free_recompute_interval_ms = 5000;
+    // The rest of the cache state is guarded by state_mutex.
+    uint64_t cached_free_bytes = 0;
+    // Pre-biased so the first query recomputes right away (unsigned wrap)
+    uint32_t last_free_compute_ms = 0 - free_recompute_interval_ms;
 
     static constexpr lfs_size_t lookahead_size = 16;
 #if PRINTER_IS_PRUSA_MINI()
@@ -154,6 +224,7 @@ private:
             return LFS_ERR_INVAL;
         }
         auto &dev = self(c);
+        dev.free_cache_dirty.store(true, std::memory_order_relaxed);
         uint32_t addr = dev.get_address(block, off);
         dev.storage.program(addr, static_cast<const uint8_t *>(buffer), size);
         if (int err = dev.storage.fetch_error()) {
@@ -168,6 +239,7 @@ private:
             return LFS_ERR_INVAL;
         }
         auto &dev = self(c);
+        dev.free_cache_dirty.store(true, std::memory_order_relaxed);
         uint32_t addr = dev.get_address(block, 0);
         dev.storage.erase_block(addr);
         if (int err = dev.storage.fetch_error()) {

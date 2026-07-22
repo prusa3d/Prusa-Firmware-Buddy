@@ -8,6 +8,20 @@
 /// Initialize all persistent littlefs filesystems (NOR system, NAND internal).
 void filesystem_littlefs_init();
 
+/// True if `device` (a libsysbase device index) is a mounted littlefs device.
+bool filesystem_littlefs_is_device(int device);
+
+/// Free space in bytes on the littlefs mount identified by `device`. Returns 0
+/// if `device` is not a mounted littlefs device. Synchronized with
+/// mount/unmount() via a mutex.
+uint64_t filesystem_littlefs_get_free_space(int device);
+
+/// Hint that a bulk transfer is streaming onto the littlefs mount identified
+/// by `device`; defers the free-space recomputation behind
+/// filesystem_littlefs_get_free_space(). No-op if `device` is not a littlefs
+/// device.
+void filesystem_littlefs_set_transfer_active(int device, bool active);
+
 #if HAS_INTERNAL_STORAGE_FLASH()
 /// Unmount the internal storage filesystem, e.g. before erasing the chip.
 void internal_storage_unmount();

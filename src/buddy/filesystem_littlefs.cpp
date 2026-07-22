@@ -11,6 +11,11 @@
 
 DEFINE_LITTLEFS_DEVICE(system)
 
+static LittlefsFlashDevice<W25xFlash> &system_device_instance() {
+    static LittlefsFlashDevice<W25xFlash> instance(W25xFlash::instance(), W25xFlash::fs_start_address);
+    return instance;
+}
+
 #if HAS_INTERNAL_STORAGE_FLASH()
 DEFINE_LITTLEFS_DEVICE(internal)
 
@@ -37,11 +42,11 @@ static bool chip_erase_and_mount() {
     internal_ns::mount(lfs);
     return true;
 }
+
 #endif
 
 void filesystem_littlefs_init() {
-    static LittlefsFlashDevice<W25xFlash> system_device(W25xFlash::instance(), W25xFlash::fs_start_address);
-    if (lfs_t *lfs = system_device.init()) {
+    if (lfs_t *lfs = system_device_instance().init()) {
         system_ns::mount(lfs);
     }
 
@@ -66,9 +71,44 @@ void filesystem_littlefs_init() {
 #endif
 }
 
+bool filesystem_littlefs_is_device(int device) {
+    if (device != -1 && device == system_ns::ctx.device) {
+        return true;
+    }
 #if HAS_INTERNAL_STORAGE_FLASH()
+    if (device != -1 && device == internal_ns::ctx.device) {
+        return true;
+    }
+#endif
+    return false;
+}
+
+uint64_t filesystem_littlefs_get_free_space(int device) {
+    if (device != -1 && device == system_ns::ctx.device) {
+        return system_device_instance().get_free_space();
+    }
+#if HAS_INTERNAL_STORAGE_FLASH()
+    if (device != -1 && device == internal_ns::ctx.device) {
+        return internal_storage_device_instance().get_free_space();
+    }
+#endif
+    return 0;
+}
+
+void filesystem_littlefs_set_transfer_active([[maybe_unused]] int device, [[maybe_unused]] bool active) {
+#if HAS_INTERNAL_STORAGE_FLASH()
+    if (device != -1 && device == internal_ns::ctx.device) {
+        internal_storage_device_instance().set_transfer_active(active);
+    }
+#endif
+}
+
+#if HAS_INTERNAL_STORAGE_FLASH()
+/// Counterpart of chip_erase_and_mount(): unregister the devoptab first so
+/// new POSIX operations stop resolving, then tear down the littlefs state.
 void internal_storage_unmount() {
     internal_ns::unmount();
+    internal_storage_device_instance().deinit();
 }
 
 bool internal_storage_initialized() {

@@ -18,6 +18,19 @@ void init_only_littlefs();
 /// FAT. Single-name filesystems (littlefs) have one case-sensitive name.
 bool filesystem_path_has_short_names(const char *path);
 
+/// Free space in bytes on the filesystem backing `path`. FAT reports free
+/// clusters; littlefs computes it via lfs_fs_size() with a write-invalidated
+/// cache. `path` must be on a mounted FAT or littlefs filesystem, anything
+/// else is a BSOD.
+uint64_t filesystem_get_free_space(const char *path);
+
+/// Hint that a bulk transfer is streaming onto the storage backing `path`.
+/// While set, expensive filesystem maintenance on that storage is deferred -
+/// namely the littlefs free-space recomputation, a filesystem traversal that
+/// holds the littlefs lock long enough to stall the transfer;
+/// filesystem_get_free_space() serves the last computed value instead.
+void filesystem_set_transfer_active(const char *path, bool active);
+
 static inline const char *process_path(const char *path, const char *dev_name) {
     unsigned int dev_name_len = strlen(dev_name);
     const char *device_path = path;
