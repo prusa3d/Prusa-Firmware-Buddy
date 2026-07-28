@@ -3,7 +3,7 @@
 #include "link_content/static_file.h"
 #include "link_content/prusa_link_api_octo.h"
 #include "link_content/prusa_link_api_v1.h"
-#include "link_content/usb_files.h"
+#include "link_content/storage_files.hpp"
 #include "link_content/previews.h"
 #include "wui.h"
 #include "wui_api.h"
@@ -31,7 +31,7 @@ private:
         &validate_request,
         &prusa_link_api_v1,
         &prusa_link_api_octo,
-        &usb_files,
+        &storage_files,
         &previews,
         &static_file, // This touches the filesystem unconditionally, so we put it at the bottom.
 #if NETWORKING_BENCHMARK_ENABLED()

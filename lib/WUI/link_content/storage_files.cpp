@@ -1,8 +1,10 @@
-#include "usb_files.h"
+#include "storage_files.hpp"
 #include "../nhttp/headers.h"
 
 #include <buddy/filename_defs.hpp>
 #include <buddy/storage.hpp>
+
+#include <cstring>
 
 namespace nhttp::link_content {
 
@@ -12,12 +14,12 @@ using std::nullopt;
 using std::optional;
 using namespace handler;
 
-Selector::Accepted UsbFiles::accept(const RequestParser &parser, handler::Step &out) const {
+Selector::Accepted StorageFiles::accept(const RequestParser &parser, handler::Step &out) const {
     if (!storage::type(parser.uri())) {
         return Accepted::NextSelector;
     }
 
-    // Content of the USB drive is only for authenticated, don't ever try anything without it.
+    // Storage content is only for authenticated, don't ever try anything without it.
     if (!parser.check_auth(out)) {
         return Accepted::Accepted;
     }
@@ -33,7 +35,7 @@ Selector::Accepted UsbFiles::accept(const RequestParser &parser, handler::Step &
 
         if (f != nullptr) {
             /*
-             * This can send any file on the flash drive. But we are
+             * This can send any file on the storage. But we are
              * protected by the API key and it's the user's files, so
              * that's probably fine.
              */
@@ -48,6 +50,6 @@ Selector::Accepted UsbFiles::accept(const RequestParser &parser, handler::Step &
     return Accepted::Accepted;
 }
 
-const UsbFiles usb_files;
+const StorageFiles storage_files;
 
 } // namespace nhttp::link_content

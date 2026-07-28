@@ -12,7 +12,7 @@ target_sources(
             link_content/prusa_link_api_octo.cpp
             link_content/prusa_link_api_v1.cpp
             link_content/static_file.cpp
-            link_content/usb_files.cpp
+            link_content/storage_files.cpp
             netdev.c
             nhttp/common_selectors.cpp
             nhttp/file_command.cpp
