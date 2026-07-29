@@ -533,11 +533,12 @@ int filesystem_littlefs_lstat_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r
     return filesystem_littlefs_stat_r(ctx, r, file, st);
 }
 
-int filesystem_littlefs_utimes_r([[maybe_unused]] filesystem_littlefs_ctx_t *ctx, [[maybe_unused]] struct _reent *r,
+int filesystem_littlefs_utimes_r([[maybe_unused]] filesystem_littlefs_ctx_t *ctx, struct _reent *r,
     [[maybe_unused]] const char *filename,
     [[maybe_unused]] const struct timeval times[2]) {
 
-    // Timestamps not implemented for littlefs r->_errno = ENOTSUP;
+    // Timestamps not implemented for littlefs
+    r->_errno = ENOTSUP;
     return -1;
 }
 
