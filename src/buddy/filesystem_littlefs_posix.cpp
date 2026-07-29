@@ -24,6 +24,18 @@ LOG_COMPONENT_REF(FileSystem);
         return -1;            \
     }
 
+// The device can be unmounted at runtime (storage format/test). The devoptab
+// is unregistered first, but an operation already past the path resolution or
+// one on a file/dir opened before the unmount can still get here. The pointer
+// is latched into `lfs` once so the race degrades to littlefs I/O errors, not
+// a NULL dereference.
+#define PREPARE_LFS(lfs, retval) \
+    lfs_t *const lfs = ctx->lfs; \
+    if (lfs == NULL) {           \
+        r->_errno = EIO;         \
+        return retval;           \
+    }
+
 #define device            (ctx->device)
 #define devoptab_littlefs (*ctx->devoptab)
 
@@ -111,6 +123,7 @@ int filesystem_littlefs_open_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r,
     const char *path,
     int flags,
     [[maybe_unused]] int mode) {
+    PREPARE_LFS(lfs, -1);
 
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
@@ -124,7 +137,7 @@ int filesystem_littlefs_open_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r,
 
     enum lfs_open_flags lfs_flags = get_littlefs_flags(flags);
 
-    result = lfs_file_open(ctx->lfs, &(f->fil), path, lfs_flags);
+    result = lfs_file_open(lfs, &(f->fil), path, lfs_flags);
     r->_errno = get_errno(result);
 
     if (result < 0) {
@@ -140,9 +153,10 @@ int filesystem_littlefs_open_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r,
 }
 
 int filesystem_littlefs_close_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
-    result = lfs_file_close(ctx->lfs, &(f->fil));
+    result = lfs_file_close(lfs, &(f->fil));
     if (result < 0) {
         log_error(FileSystem, "lfs close: %d", result);
     }
@@ -152,15 +166,17 @@ int filesystem_littlefs_close_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r
 }
 
 int filesystem_littlefs_fsync_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
-    result = lfs_file_sync(ctx->lfs, &(f->fil));
+    result = lfs_file_sync(lfs, &(f->fil));
     r->_errno = get_errno(result);
 
     return RESULT;
 }
 
 ssize_t filesystem_littlefs_write_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct, const char *ptr, size_t len) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
 
@@ -174,7 +190,7 @@ ssize_t filesystem_littlefs_write_r(filesystem_littlefs_ctx_t *ctx, struct _reen
         return 0;
     }
 
-    result = lfs_file_write(ctx->lfs, &(f->fil), ptr, len);
+    result = lfs_file_write(lfs, &(f->fil), ptr, len);
     r->_errno = get_errno(result);
 
     if (result < 0) {
@@ -189,6 +205,7 @@ ssize_t filesystem_littlefs_write_r(filesystem_littlefs_ctx_t *ctx, struct _reen
 }
 
 ssize_t filesystem_littlefs_read_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct, char *ptr, size_t len) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
 
@@ -202,7 +219,7 @@ ssize_t filesystem_littlefs_read_r(filesystem_littlefs_ctx_t *ctx, struct _reent
         return 0;
     }
 
-    result = lfs_file_read(ctx->lfs, &(f->fil), ptr, len);
+    result = lfs_file_read(lfs, &(f->fil), ptr, len);
     r->_errno = get_errno(result);
 
     if (result < 0) {
@@ -213,10 +230,11 @@ ssize_t filesystem_littlefs_read_r(filesystem_littlefs_ctx_t *ctx, struct _reent
 }
 
 off_t filesystem_littlefs_seek_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct, off_t pos, int dir) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
 
-    result = lfs_file_seek(ctx->lfs, &(f->fil), pos, dir);
+    result = lfs_file_seek(lfs, &(f->fil), pos, dir);
     r->_errno = get_errno(result);
 
     // this function is called from lseek not fseek.
@@ -226,6 +244,7 @@ off_t filesystem_littlefs_seek_r(filesystem_littlefs_ctx_t *ctx, struct _reent *
 }
 
 int filesystem_littlefs_stat_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, const char *path, struct stat *st) {
+    PREPARE_LFS(lfs, -1);
     int result;
     struct lfs_info info;
     memset(&info, 0, sizeof(struct lfs_info));
@@ -238,7 +257,7 @@ int filesystem_littlefs_stat_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r,
 
     path = process_path(path, devoptab_littlefs.name);
 
-    result = lfs_stat(ctx->lfs, path, &info);
+    result = lfs_stat(lfs, path, &info);
     r->_errno = get_errno(result);
 
     if (result < 0) {
@@ -259,13 +278,14 @@ int filesystem_littlefs_stat_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r,
 
     st->st_dev = device;
     st->st_size = info.size;
-    st->st_blksize = ctx->lfs->cfg->block_size;
+    st->st_blksize = lfs->cfg->block_size;
     st->st_blocks = 1;
 
     return 0;
 }
 
 int filesystem_littlefs_fstat_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct, struct stat *st) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     memset(st, 0, sizeof(struct stat));
 
@@ -283,7 +303,7 @@ int filesystem_littlefs_fstat_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r
 
     st->st_dev = device;
     st->st_size = f->fil.ctz.size;
-    st->st_blksize = ctx->lfs->cfg->block_size;
+    st->st_blksize = lfs->cfg->block_size;
     st->st_blocks = 1;
 
     return 0;
@@ -299,6 +319,7 @@ int filesystem_littlefs_link_r([[maybe_unused]] filesystem_littlefs_ctx_t *ctx, 
 }
 
 int filesystem_littlefs_unlink_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, const char *path) {
+    PREPARE_LFS(lfs, -1);
     int result;
 
     if (IS_EMPTY(path)) {
@@ -308,7 +329,7 @@ int filesystem_littlefs_unlink_r(filesystem_littlefs_ctx_t *ctx, struct _reent *
 
     path = process_path(path, devoptab_littlefs.name);
 
-    result = lfs_remove(ctx->lfs, path);
+    result = lfs_remove(lfs, path);
     r->_errno = get_errno(result);
 
     return RESULT;
@@ -321,6 +342,7 @@ int filesystem_littlefs_chdir_r([[maybe_unused]] filesystem_littlefs_ctx_t *ctx,
 }
 
 int filesystem_littlefs_rename_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, const char *oldName, const char *newName) {
+    PREPARE_LFS(lfs, -1);
     int result;
 
     if (IS_EMPTY(oldName) || IS_EMPTY(newName)) {
@@ -331,7 +353,7 @@ int filesystem_littlefs_rename_r(filesystem_littlefs_ctx_t *ctx, struct _reent *
     oldName = process_path(oldName, devoptab_littlefs.name);
     newName = process_path(newName, devoptab_littlefs.name);
 
-    result = lfs_rename(ctx->lfs, oldName, newName);
+    result = lfs_rename(lfs, oldName, newName);
     r->_errno = get_errno(result);
 
     return RESULT;
@@ -354,6 +376,7 @@ int filesystem_littlefs_fchmod_r([[maybe_unused]] filesystem_littlefs_ctx_t *ctx
 }
 
 int filesystem_littlefs_mkdir_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, const char *path, [[maybe_unused]] int mode) {
+    PREPARE_LFS(lfs, -1);
     int result;
 
     if (IS_EMPTY(path)) {
@@ -363,7 +386,7 @@ int filesystem_littlefs_mkdir_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r
 
     path = process_path(path, devoptab_littlefs.name);
 
-    result = lfs_mkdir(ctx->lfs, path);
+    result = lfs_mkdir(lfs, path);
     if (result < 0 && result != LFS_ERR_EXIST) {
         log_error(FileSystem, "lfs mkdir %s: %d", path, result);
     }
@@ -373,6 +396,7 @@ int filesystem_littlefs_mkdir_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r
 }
 
 DIR_ITER *filesystem_littlefs_diropen_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, DIR_ITER *dirState, const char *path) {
+    PREPARE_LFS(lfs, NULL);
     int result;
 
     if (IS_EMPTY(path)) {
@@ -382,7 +406,7 @@ DIR_ITER *filesystem_littlefs_diropen_r(filesystem_littlefs_ctx_t *ctx, struct _
 
     path = process_path(path, devoptab_littlefs.name);
 
-    result = lfs_dir_open(ctx->lfs, static_cast<lfs_dir_t *>(dirState->dirStruct), path);
+    result = lfs_dir_open(lfs, static_cast<lfs_dir_t *>(dirState->dirStruct), path);
     r->_errno = get_errno(result);
 
     if (result < 0) {
@@ -393,15 +417,17 @@ DIR_ITER *filesystem_littlefs_diropen_r(filesystem_littlefs_ctx_t *ctx, struct _
 }
 
 int filesystem_littlefs_dirreset_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, DIR_ITER *dirState) {
+    PREPARE_LFS(lfs, -1);
     int result;
 
-    result = lfs_dir_rewind(ctx->lfs, static_cast<lfs_dir_t *>(dirState->dirStruct));
+    result = lfs_dir_rewind(lfs, static_cast<lfs_dir_t *>(dirState->dirStruct));
     r->_errno = get_errno(result);
 
     return RESULT;
 }
 
 int filesystem_littlefs_dirnext_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, DIR_ITER *dirState, char *filename, struct stat *filestat) {
+    PREPARE_LFS(lfs, -1);
     int result;
     struct lfs_info info;
 
@@ -410,7 +436,7 @@ int filesystem_littlefs_dirnext_r(filesystem_littlefs_ctx_t *ctx, struct _reent 
         return -1;
     }
 
-    result = lfs_dir_read(ctx->lfs, static_cast<lfs_dir_t *>(dirState->dirStruct), &info);
+    result = lfs_dir_read(lfs, static_cast<lfs_dir_t *>(dirState->dirStruct), &info);
     r->_errno = get_errno(result);
 
     if (result == 0) {
@@ -452,15 +478,17 @@ int filesystem_littlefs_dirnext_r(filesystem_littlefs_ctx_t *ctx, struct _reent 
 }
 
 int filesystem_littlefs_dirclose_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, DIR_ITER *dirState) {
+    PREPARE_LFS(lfs, -1);
     int result;
 
-    result = lfs_dir_close(ctx->lfs, static_cast<lfs_dir_t *>(dirState->dirStruct));
+    result = lfs_dir_close(lfs, static_cast<lfs_dir_t *>(dirState->dirStruct));
     r->_errno = get_errno(result);
 
     return RESULT;
 }
 
 int filesystem_littlefs_statvfs_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, const char *path, struct statvfs *buf) {
+    PREPARE_LFS(lfs, -1);
     if (IS_EMPTY(path)) {
         r->_errno = EINVAL;
         return -1;
@@ -469,27 +497,28 @@ int filesystem_littlefs_statvfs_r(filesystem_littlefs_ctx_t *ctx, struct _reent 
     memset(buf, 0, sizeof(struct statvfs));
 
     // littlefs has no sector/cluster split, so both the block size and fragment size are the erase block size.
-    buf->f_bsize = ctx->lfs->cfg->block_size;
-    buf->f_frsize = ctx->lfs->cfg->block_size;
-    buf->f_blocks = ctx->lfs->cfg->block_count;
+    buf->f_bsize = lfs->cfg->block_size;
+    buf->f_frsize = lfs->cfg->block_size;
+    buf->f_blocks = lfs->cfg->block_count;
     // Free space not reported here, it needs a full FS block traversal.
     buf->f_bfree = 0;
     buf->f_bavail = 0;
     buf->f_files = 0;
     buf->f_ffree = 0;
     buf->f_favail = 0;
-    buf->f_fsid = (device & 0xFFFF) | crc32to16(ctx->lfs->seed); // 16b for filesystems, 16b for driver per filesystem
+    buf->f_fsid = (device & 0xFFFF) | crc32to16(lfs->seed); // 16b for filesystems, 16b for driver per filesystem
     buf->f_flag = ST_NOSUID;
-    buf->f_namemax = ctx->lfs->cfg->name_max;
+    buf->f_namemax = lfs->cfg->name_max;
 
     return 0;
 }
 
 int filesystem_littlefs_ftruncate_r(filesystem_littlefs_ctx_t *ctx, struct _reent *r, void *fileStruct, off_t len) {
+    PREPARE_LFS(lfs, -1);
     PREPARE_FIL_EX(f, static_cast<FIL_EX *>(fileStruct));
     int result;
 
-    result = lfs_file_truncate(ctx->lfs, &(f->fil), len);
+    result = lfs_file_truncate(lfs, &(f->fil), len);
     r->_errno = get_errno(result);
 
     return RESULT;
