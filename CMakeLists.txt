@@ -283,7 +283,9 @@ target_link_libraries(
 # Configure tinyusb
 #
 add_library(tinyusb_dependencies INTERFACE)
-target_include_directories(tinyusb_dependencies INTERFACE include/tinyusb)
+if(BOARD IN_LIST BUDDY_BOARDS)
+  target_include_directories(tinyusb_dependencies INTERFACE include/tinyusb)
+endif()
 target_link_libraries(tinyusb_dependencies INTERFACE FreeRTOS::FreeRTOS FreeRTOS::CMSIS)
 
 #

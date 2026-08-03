@@ -13,6 +13,8 @@ else()
   target_compile_definitions(firmware PRIVATE BOOTLOADER_SIZE=0)
 endif()
 
+target_include_directories(tinyusb_dependencies INTERFACE config/tinyusb)
+
 target_sources(
   firmware
   PRIVATE app.cpp

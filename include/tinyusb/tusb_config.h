@@ -33,10 +33,7 @@ extern "C" {
 // COMMON CONFIGURATION
 //--------------------------------------------------------------------
 
-// defined by board.mk
-#ifndef CFG_TUSB_MCU
-    #error CFG_TUSB_MCU must be defined
-#endif
+#define CFG_TUSB_MCU OPT_MCU_STM32F4
 
 // RHPort number used for device can be defined by board.mk, default to port 0
 #ifndef BOARD_DEVICE_RHPORT_NUM
