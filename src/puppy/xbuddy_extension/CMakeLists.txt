@@ -1,6 +1,6 @@
 add_library(STM32H5_HAL_Config INTERFACE)
 target_compile_definitions(STM32H5_HAL_Config INTERFACE STM32H503xx USE_HAL_DRIVER)
-target_include_directories(STM32H5_HAL_Config INTERFACE config)
+target_include_directories(STM32H5_HAL_Config INTERFACE config/hal)
 
 target_compile_definitions(firmware PRIVATE STM32GENERIC STM32H5 STM32H5xx)
 
@@ -76,7 +76,7 @@ target_link_libraries(firmware PRIVATE FreeRTOS::FreeRTOS)
 target_link_libraries(firmware PUBLIC magic_enum)
 
 add_library(FreeRTOS_Config INTERFACE)
-target_include_directories(FreeRTOS_Config INTERFACE config)
+target_include_directories(FreeRTOS_Config INTERFACE config/freertos)
 
 set(EXTENSION_STANDARD 1)
 set(EXTENSION_IX 2)
