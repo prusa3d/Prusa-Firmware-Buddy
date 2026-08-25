@@ -4,11 +4,9 @@
 #pragma once
 
 #include "screen_menu.hpp"
-#include "MItem_hardware.hpp"
 #include "MItem_print.hpp"
 #include "MItem_tools.hpp"
 #include <gui/menu_item/menu_item_extensions/with_icon.hpp>
-#include "MItem_crash.hpp"
 #include "MItem_menus.hpp"
 #include "MItem_mmu.hpp"
 #include <device/board.h>
@@ -77,33 +75,21 @@ using ScreenMenuTune__ = ScreenMenu<EFooter::On, MI_RETURN,
 #else
     MI_FILAMENT_SENSOR,
 #endif
-#if HAS_LOADCELL() && !HAS_INDX()
-    MI_STUCK_FILAMENT_DETECTION,
-#endif
 #if XL_ENCLOSURE_SUPPORT()
     MI_ENCLOSURE_ENABLE,
     MI_ENCLOSURE,
 #endif
-    MI_STEALTH_MODE,
     MI_INPUT_SHAPER,
-    MI_FAN_CHECK,
-    MI_GCODE_VERIFY,
-#if HAS_EMERGENCY_STOP()
-    MI_EMERGENCY_STOP_ENABLE,
-#endif
 #if HAS_MMU2()
     MI_MMU_CUTTER,
     MI_MMU_INVOKE_MAINTENANCE,
 #endif // HAS_MMU2()
-#if HAS_CRASH_DETECTION()
-    MI_CRASH_DETECTION,
-    MI_CRASH_SENSITIVITY_XY,
-#endif
     MI_USER_INTERFACE,
 #if HAS_LIGHTS_MENU()
     MI_LIGHTS,
 #endif
     MI_NETWORK,
+    MI_PRINTER_FEATURES,
 #if DEVELOPMENT_ITEMS()
     MI_HARDWARE_TUNE,
 #endif
