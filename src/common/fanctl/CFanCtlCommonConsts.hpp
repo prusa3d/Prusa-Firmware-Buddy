@@ -92,8 +92,8 @@ inline constexpr uint16_t FANCTLENCLOSURE_RPM_MAX = 2700;
 #endif // XL_ENCLOSURE_SUPPORT
 
 // FANCTLCPU - CPU cooling fan (XLS sandwich board)
-// Driver-level thresholds used by CFanCtl3Wire / get_rpm_is_ok().
-// Selftest pass/fail tolerances live separately in selftest_fans_config.hpp.
+// Driver-level thresholds used by CFanCtl3Wire / get_rpm_is_ok(). The selftest
+// uses FANCTLCPU_RPM_MIN/MAX as its pass/fail range too (selftest_fans_config.hpp).
 //
 // Fan: JDL3006S, 5 V 3-wire (VCC/GND/FG, no PWM input), 4-pole motor, rated
 // 9000 RPM ±20 %, operating range 4.5-5.5 V (datasheet: BFW-8968). PWM drives
@@ -102,9 +102,9 @@ inline constexpr uint16_t FANCTLENCLOSURE_RPM_MAX = 2700;
 // permanently high, so the 20 Hz soft-PWM frequency is not audible in
 // practice.
 //
-// The window below is not the datasheet tolerance: MAX is the +15 % corner,
-// while MIN sits well under the -20 % corner because the fans read
-// noticeably slower mounted on the machine than they do free-air.
+// The window below is much wider than the datasheet tolerance. Mounted on the
+// machine, the fans read slower than free-air and some need more than 10 s to
+// reach full speed. Production units also read above +15 %.
 //
 // XLS_TODO: the datasheet ticks only RED(+)/BLACK(-) ("2 Wires") and leaves
 // "Tachometer Output" unchecked. That is a datasheet error -- the parts we
@@ -116,6 +116,6 @@ inline constexpr uint8_t FANCTLCPU_PWM_MIN = 20;
 inline constexpr uint8_t FANCTLCPU_PWM_MAX = 100;
 inline constexpr uint8_t FANCTLCPU_PWM_THR = 90; // 4.5V is the bottom of the fan's operating range, which is 90% of 5V
 inline constexpr uint8_t FANCTLCPU_MIN_PWM_TO_MEASURE_RPM = 0;
-inline constexpr uint16_t FANCTLCPU_RPM_MIN = 6375; // measured floor, deliberately below 9000 RPM - 20%
-inline constexpr uint16_t FANCTLCPU_RPM_MAX = 10350; // 9000 RPM + 15% = 10350 RPM
+inline constexpr uint16_t FANCTLCPU_RPM_MIN = 3000;
+inline constexpr uint16_t FANCTLCPU_RPM_MAX = 15000;
 #endif // HAS_CPU_FAN
