@@ -280,7 +280,19 @@ std::optional<struct stat> Transfer::get_transfer_partial_file_stat(MutablePath 
         return std::nullopt;
     }
 
-    return r.partial_file_stat;
+    auto st = r.partial_file_stat;
+    // A littlefs partial file grows as it downloads (no preallocation), so
+    // its on-disk size is not the size of the file being transferred. Report
+    // the final size from the transfer state, like the FAT preallocation does
+    // implicitly. Consumers (Connect FILE_INFO, file listings) expect the
+    // size of the file, not the download progress.
+    if (auto state = load_state(destination_path.get()); auto *s = get_if<PartialFile::State>(&state)) {
+        // An empty state means the backup was momentarily inaccessible
+        if (s->total_size != 0) {
+            st.st_size = s->total_size;
+        }
+    }
+    return st;
 }
 
 Transfer::RecoverResult Transfer::recover(const char *destination_path) {

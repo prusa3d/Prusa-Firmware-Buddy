@@ -214,7 +214,8 @@ public:
     static std::variant<Error, Complete, PartialFile::State> load_state(const char *path);
 
     /// If the path is a valid transfer (checked by "is_valid_transfer" above) it will return stat
-    /// of the partial file, otherwise nullopt is returned.
+    /// of the partial file, otherwise nullopt is returned. st_size is the
+    /// final size of the transferred file, not the downloaded amount.
     static std::optional<struct stat> get_transfer_partial_file_stat(MutablePath &destination_path);
 
     //
