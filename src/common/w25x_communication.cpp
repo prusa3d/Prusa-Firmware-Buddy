@@ -48,28 +48,47 @@ static void release_dma_from_isr(HAL_StatusTypeDef status) {
     dma_semaphore.release_from_isr();
 }
 
+/// Wait for a started DMA transfer to complete.
+/// The wait must be bounded: a lost completion interrupt (e.g. an SPI
+/// overrun with the error interrupt not delivered) would otherwise block
+/// forever while holding the w25x mutexes, hanging every flash user.
+static HAL_StatusTypeDef wait_for_dma(const HAL_StatusTypeDef status) {
+    // DMA transfer failed to start
+    if (status != HAL_OK) {
+        return status;
+    }
+
+    // DMA transfer finished before timeout
+    if (dma_semaphore.try_acquire_for(TIMEOUT_MS)) {
+        return dma_status;
+    }
+
+    // DMA transfer timed out
+    const HAL_StatusTypeDef abort_status = HAL_SPI_Abort(&SPI_HANDLE_FOR(flash));
+
+    // DMA transfer finished before abort
+    if (dma_semaphore.try_acquire_for(0)) {
+        return dma_status;
+    }
+
+    // Abort failed
+    if (abort_status != HAL_OK) {
+        return abort_status;
+    }
+
+    return HAL_TIMEOUT;
+}
+
 /// Receive data over DMA
 static HAL_StatusTypeDef receive_dma(uint8_t *buffer, uint32_t len) {
     assert(can_be_used_by_dma(buffer));
-    const HAL_StatusTypeDef status = HAL_SPI_Receive_DMA(&SPI_HANDLE_FOR(flash), buffer, len);
-    if (status == HAL_OK) {
-        dma_semaphore.acquire();
-        return dma_status;
-    } else {
-        return status;
-    }
+    return wait_for_dma(HAL_SPI_Receive_DMA(&SPI_HANDLE_FOR(flash), buffer, len));
 }
 
 /// Send data over DMA
 static HAL_StatusTypeDef send_dma(const uint8_t *buffer, uint32_t len) {
     assert(can_be_used_by_dma(buffer));
-    const HAL_StatusTypeDef status = HAL_SPI_Transmit_DMA(&SPI_HANDLE_FOR(flash), (uint8_t *)buffer, len);
-    if (status == HAL_OK) {
-        dma_semaphore.acquire();
-        return dma_status;
-    } else {
-        return status;
-    }
+    return wait_for_dma(HAL_SPI_Transmit_DMA(&SPI_HANDLE_FOR(flash), (uint8_t *)buffer, len));
 }
 
 int w25x_fetch_error() {
