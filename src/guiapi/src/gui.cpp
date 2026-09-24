@@ -165,6 +165,7 @@ uint8_t gui_get_nesting(void) { return guiloop_nesting; }
 void gui_bare_loop() {
     ++guiloop_nesting;
 
+    lcd::bare_communication_check();
     gui_handle_jogwheel();
 
     gui_redraw();
