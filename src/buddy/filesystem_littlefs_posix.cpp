@@ -6,7 +6,7 @@
 #include <sys/iosupport.h>
 #include <sys/stat.h>
 #include <sys/syslimits.h>
-#include <buddy/filesystem.h>
+#include <buddy/filesystem.hpp>
 #include <buddy/filesystem_littlefs_posix.hpp>
 #include <logging/log.hpp>
 #include "lfs.h"

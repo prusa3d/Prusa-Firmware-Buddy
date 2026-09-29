@@ -1,7 +1,7 @@
 #include <sys/iosupport.h>
 
-#include <buddy/filesystem.h>
-#include <buddy/filesystem_fatfs.h>
+#include <buddy/filesystem.hpp>
+#include <buddy/filesystem_fatfs.hpp>
 #include "filesystem_littlefs.hpp"
 #include <buddy/filesystem_root.h>
 #include <buddy/filesystem_semihosting.h>

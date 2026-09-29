@@ -10,10 +10,6 @@
 
 #define IS_EMPTY(s) (!s || !s[0])
 
-#if defined(__cplusplus)
-extern "C" {
-#endif // defined(__cplusplus)
-
 void filesystem_init();
 void init_only_littlefs();
 
@@ -38,7 +34,3 @@ static inline const char *process_path(const char *path, const char *dev_name) {
     // Device name not in the path, don't do any change
     return path;
 }
-
-#if defined(__cplusplus)
-} // extern "C"
-#endif // defined(__cplusplus)

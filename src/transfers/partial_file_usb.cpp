@@ -1,7 +1,7 @@
 #include "partial_file_usb.hpp"
 
 #include <buddy/fatfs.h>
-#include <buddy/filesystem_fatfs.h>
+#include <buddy/filesystem_fatfs.hpp>
 #include <common/unique_file_ptr.hpp>
 #include <common/bsod.h>
 #include <logging/log.hpp>

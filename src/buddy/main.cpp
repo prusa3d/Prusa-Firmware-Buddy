@@ -37,7 +37,7 @@
 #include <common/spi_flash_bus.hpp>
 #include <common/w25x.hpp>
 #include "timing.h"
-#include <buddy/filesystem.h>
+#include <buddy/filesystem.hpp>
 #include "adc.hpp"
 #include <buddy/logging.hpp>
 #include <i2c.hpp>

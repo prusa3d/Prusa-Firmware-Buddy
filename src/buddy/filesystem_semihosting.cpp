@@ -5,7 +5,7 @@
 #include <sys/unistd.h>
 #include <fcntl.h>
 
-#include <buddy/filesystem.h>
+#include <buddy/filesystem.hpp>
 #include <semihosting/semihosting.hpp>
 
 namespace fssemihosting {

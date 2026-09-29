@@ -8,8 +8,8 @@
 #include <sys/iosupport.h>
 #include <sys/stat.h>
 #include <sys/syslimits.h>
-#include <buddy/filesystem.h>
-#include <buddy/filesystem_fatfs.h>
+#include <buddy/filesystem.hpp>
+#include <buddy/filesystem_fatfs.hpp>
 #include <logging/log.hpp>
 #include <marlin_client.hpp>
 #include <usb_host.h>

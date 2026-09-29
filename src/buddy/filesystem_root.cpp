@@ -2,7 +2,7 @@
 #include <string.h>
 #include <sys/iosupport.h>
 #include <sys/syslimits.h>
-#include <buddy/filesystem.h>
+#include <buddy/filesystem.hpp>
 #include <buddy/filesystem_root.h>
 
 #define DIR_INDEX ((DIR *)dirState->dirStruct)->index
