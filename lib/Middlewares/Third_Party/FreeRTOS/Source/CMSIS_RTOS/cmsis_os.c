@@ -991,10 +991,7 @@ void *osPoolAlloc (osPoolId pool_id)
   }
 
   for (i = 0; i < pool_id->pool_sz; i++) {
-    index = pool_id->currentIndex + i;
-    if (index >= pool_id->pool_sz) {
-      index = 0;
-    }
+    index = (pool_id->currentIndex + i) % pool_id->pool_sz;
 
     if (pool_id->markers[index] == 0) {
       pool_id->markers[index] = 1;

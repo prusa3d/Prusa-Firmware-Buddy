@@ -11,19 +11,30 @@ add_library(
 
 target_include_directories(FreeRTOS PUBLIC Source/include)
 
-if(MCU MATCHES "STM32F4")
+if(MCU MATCHES "STM32F4"
+   OR MCU MATCHES "STM32G4"
+   OR MCU MATCHES "STM32MP15"
+   )
   target_sources(FreeRTOS PRIVATE Source/portable/GCC/ARM_CM4F/port.c)
   target_include_directories(FreeRTOS PUBLIC Source/portable/GCC/ARM_CM4F)
+  set_source_files_properties(Source/portable/GCC/ARM_CM4F/port.c PROPERTIES COMPILE_OPTIONS -fomit-frame-pointer)
 elseif(MCU MATCHES "STM32G0" OR MCU MATCHES "STM32C0")
   target_sources(FreeRTOS PRIVATE Source/portable/GCC/ARM_CM0/port.c)
   target_include_directories(FreeRTOS PUBLIC Source/portable/GCC/ARM_CM0)
-elseif(MCU MATCHES "STM32H5")
+  set_source_files_properties(Source/portable/GCC/ARM_CM0/port.c PROPERTIES COMPILE_OPTIONS -fomit-frame-pointer)
+elseif(MCU MATCHES "STM32H5" OR MCU MATCHES "STM32MP2")
   target_include_directories(FreeRTOS PUBLIC Source/portable/GCC/ARM_CM33_NTZ/non_secure)
   target_sources(FreeRTOS PRIVATE
     Source/portable/GCC/ARM_CM33_NTZ/non_secure/port.c
     Source/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.c
     Source/portable/GCC/ARM_CM33_NTZ/non_secure/mpu_wrappers_v2_asm.c
     Source/portable/Common/mpu_wrappers_v2.c
+    )
+  set_source_files_properties(
+    Source/portable/GCC/ARM_CM33_NTZ/non_secure/port.c
+    Source/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.c
+    Source/portable/GCC/ARM_CM33_NTZ/non_secure/mpu_wrappers_v2_asm.c
+    PROPERTIES COMPILE_OPTIONS -fomit-frame-pointer
     )
 else()
   message(FATAL_ERROR "Unknown HW platform of mcu \"${MCU}\"")
