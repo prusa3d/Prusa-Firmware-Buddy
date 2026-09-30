@@ -76,6 +76,13 @@ add_library(
   ${MBEDTLS_ROOT}/library/x509_csr.c
   )
 
+# bignum.c's MULADDC assembly clobbers r7, which is the frame pointer on Thumb-1. mbedtls only
+# guards against this at -O0 (assuming any -Ox implies -fomit-frame-pointer), but our debug build
+# passes -fno-omit-frame-pointer explicitly, so opt this one file back out.
+set_source_files_properties(
+  ${MBEDTLS_ROOT}/library/bignum.c PROPERTIES COMPILE_OPTIONS -fomit-frame-pointer
+  )
+
 target_include_directories(
   mbedTLS PUBLIC ${MBEDTLS_ROOT}/include ${MBEDTLS_ROOT}/include/mbedtls
                  ${CMAKE_BINARY_DIR}/include
