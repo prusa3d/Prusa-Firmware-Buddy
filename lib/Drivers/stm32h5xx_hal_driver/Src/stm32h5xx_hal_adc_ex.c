@@ -851,7 +851,7 @@ HAL_StatusTypeDef HAL_ADCEx_InjectedStop_IT(ADC_HandleTypeDef *hadc)
   *         conversions.
   * @param hadc ADC handle of ADC master (handle of ADC slave must not be used)
   * @param pData Destination Buffer address.
-  * @param Length Length of data to be transferred from ADC peripheral to memory (in bytes).
+  * @param Length Length of data to be transferred from ADC peripheral to memory.
   * @retval HAL status
   */
 HAL_StatusTypeDef HAL_ADCEx_MultiModeStart_DMA(ADC_HandleTypeDef *hadc, uint32_t *pData, uint32_t Length)
@@ -1907,11 +1907,13 @@ HAL_StatusTypeDef HAL_ADCEx_InjectedConfigChannel(ADC_HandleTypeDef *hadc,
   /*    mode is disabled.                                                     */
   if (LL_ADC_INJ_IsConversionOngoing(hadc->Instance) == 0UL)
   {
-    if (pConfigInjected->InjectedChannel == ADC_CHANNEL_0)
+    if ((pConfigInjected->InjectedChannel == ADC_CHANNEL_0)
+        || ((pConfigInjected->InjectedChannel == ADC_CHANNEL_1)
+            && (pConfigInjected->InjectedSingleDiff == ADC_DIFFERENTIAL_ENDED))
+       )
     {
       LL_ADC_EnableChannel0_GPIO(hadc->Instance);
     }
-
     /* If auto-injected mode is disabled: no constraint                       */
     if (pConfigInjected->AutoInjectedConv == DISABLE)
     {

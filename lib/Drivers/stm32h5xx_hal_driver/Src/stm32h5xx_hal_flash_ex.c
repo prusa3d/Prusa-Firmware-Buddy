@@ -261,9 +261,6 @@ HAL_StatusTypeDef HAL_FLASHEx_Erase_IT(FLASH_EraseInitTypeDef *pEraseInit)
   /* Check the parameters */
   assert_param(IS_FLASH_TYPEERASE(pEraseInit->TypeErase));
 
-  /* Process Locked */
-  __HAL_LOCK(&pFlash);
-
   /* Reset error code */
   pFlash.ErrorCode = HAL_FLASH_ERROR_NONE;
 
@@ -272,8 +269,7 @@ HAL_StatusTypeDef HAL_FLASHEx_Erase_IT(FLASH_EraseInitTypeDef *pEraseInit)
 
   if (status != HAL_OK)
   {
-    /* Process Unlocked */
-    __HAL_UNLOCK(&pFlash);
+    return status;
   }
   else
   {
@@ -593,6 +589,38 @@ HAL_StatusTypeDef HAL_FLASHEx_OBK_Swap(uint32_t SwapOffset)
 
     /* Wait for last operation to be completed */
     status = FLASH_WaitForLastOperation(FLASH_TIMEOUT_VALUE);
+  }
+
+  return status;
+}
+/**
+  * @brief  Swap the FLASH Option Bytes Keys (OBK) with interrupt enabled
+  * @param  SwapOffset Specifies the number of keys to be swapped.
+  *         This parameter can be a value between 0 (no OBK data swapped) and 511 (all OBK data swapped).
+  *         Typical value are available in @ref FLASH_OBK_SWAP_Offset
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASHEx_OBK_Swap_IT(uint32_t SwapOffset)
+{
+  HAL_StatusTypeDef status;
+  __IO uint32_t *reg_obkcfgr;
+
+  /* Wait for last operation to be completed */
+  status = FLASH_WaitForLastOperation(FLASH_TIMEOUT_VALUE);
+
+  if (status == HAL_OK)
+  {
+    /* Access to SECOBKCFGR or NSOBKCFGR registers depends on operation type */
+    reg_obkcfgr = IS_FLASH_SECURE_OPERATION() ? &(FLASH->SECOBKCFGR) : &(FLASH_NS->NSOBKCFGR);
+
+  /* Enable End of Operation and Error interrupts */
+  (*reg_obkcfgr) |= (FLASH_IT_EOP | FLASH_IT_WRPERR | FLASH_IT_PGSERR | FLASH_IT_STRBERR | FLASH_IT_INCERR);
+
+    /* Set OBK swap offset */
+    MODIFY_REG((*reg_obkcfgr), FLASH_OBKCFGR_SWAP_OFFSET, (SwapOffset << FLASH_OBKCFGR_SWAP_OFFSET_Pos));
+
+    /* Set OBK swap request */
+    SET_BIT((*reg_obkcfgr), FLASH_OBKCFGR_SWAP_SECT_REQ);
   }
 
   return status;
@@ -1026,7 +1054,6 @@ static void FLASH_OB_EnableWRP(uint32_t WRPSector, uint32_t Banks)
 {
   /* Check the parameters */
   assert_param(IS_FLASH_BANK(Banks));
-
   if ((Banks & FLASH_BANK_1) == FLASH_BANK_1)
   {
     /* Enable Write Protection for bank 1 */
@@ -1930,21 +1957,23 @@ void HAL_FLASHEx_GetEccInfo(FLASH_EccInfoTypeDef *pData)
         break;
 #endif /* FLASH_SR_OBKERR */
 #if defined (FLASH_EDATAR_EDATA_EN)
-      case FLASH_ECC_AREA_EDATA:
+      case FLASH_ECC_AREA_EDATA_BANK1:
         /* check flash high-cycle data bank */
-        if ((correction_reg & FLASH_ECCR_BK_ECC) == FLASH_ECCR_BK_ECC)
-        {
           /*
            * addr_reg is the address returned by the ECC register along with an offset value depends on area
            * To calculate the exact address set by user while an ECC occurred, we must subtract the offset value,
            * In addition, the address returned by ECC registers represents 128-bit flash word (multiply by 4),
           */
-          pData->Address = FLASH_EDATA_BASE + FLASH_BANK_SIZE + ((addr_reg - FLASH_ADDRESS_OFFSET_EDATA) * 4U);
-        }
-        else
-        {
           pData->Address = FLASH_EDATA_BASE + ((addr_reg - FLASH_ADDRESS_OFFSET_EDATA) * 4U);
-        }
+        break;
+      case FLASH_ECC_AREA_EDATA_BANK2:
+        /* check flash high-cycle data bank */
+          /*
+           * addr_reg is the address returned by the ECC register along with an offset value depends on area
+           * To calculate the exact address set by user while an ECC occurred, we must subtract the offset value,
+           * In addition, the address returned by ECC registers represents 128-bit flash word (multiply by 4),
+          */
+          pData->Address = FLASH_EDATA_BASE + FLASH_EDATA_BANK_SIZE + ((addr_reg - FLASH_ADDRESS_OFFSET_EDATA) * 4U);
         break;
 #endif /* FLASH_EDATAR_EDATA_EN */
       case FLASH_ECC_AREA_OTP:
