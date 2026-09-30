@@ -7,6 +7,6 @@
 	remote = git@github.com:STMicroelectronics/cmsis_device_h5.git
 	branch = main
 	commit = 9a778e0f162bd21200647adafb922d50b2c60f81
-	parent = 18d6caf049b66e8d476534b2c9e5c2a2ade5e60f
+	parent = 3e42f04d3b284773e4005369741e40ec0edf30df
 	method = merge
-	cmdver = 0.4.5
+	cmdver = 0.4.9
