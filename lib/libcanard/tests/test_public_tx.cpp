@@ -62,7 +62,7 @@ TEST_CASE("TxBasic0")
     meta.priority    = CanardPriorityLow;
     meta.transfer_id = 22;
     que.setMTU(CANARD_MTU_CAN_CLASSIC);
-    ins.setNodeID(42);
+    ins.setNodeID(10);
     REQUIRE(2 == que.push(&ins.getInstance(), 1'000'000'000'100ULL, meta, 8, payload.data()));  // 8 bytes --> 2 frames
     REQUIRE(3 == que.getSize());
     REQUIRE(3 == alloc.getNumAllocatedFragments());
@@ -307,7 +307,7 @@ TEST_CASE("TxBasic0")
 
     // Invalid transfer.
     meta.transfer_kind  = CanardTransferKindMessage;
-    meta.remote_node_id = 42;
+    meta.remote_node_id = 10;
     meta.transfer_id    = 123;
     REQUIRE(-CANARD_ERROR_INVALID_ARGUMENT ==
             que.push(&ins.getInstance(), 1'000'000'005'000ULL, meta, 8, payload.data()));
@@ -379,7 +379,7 @@ TEST_CASE("TxBasic1")
     meta.priority    = CanardPriorityLow;
     meta.transfer_id = 22;
     que.setMTU(CANARD_MTU_CAN_CLASSIC);
-    ins.setNodeID(42);
+    ins.setNodeID(10);
     REQUIRE(2 == que.push(&ins.getInstance(), 1'000'000'000'100ULL, meta, 8, payload.data()));  // 8 bytes --> 2 frames
     REQUIRE(3 == que.getSize());
     REQUIRE(3 == alloc.getNumAllocatedFragments());
@@ -620,7 +620,7 @@ TEST_CASE("TxBasic1")
 
     // Invalid transfer.
     meta.transfer_kind  = CanardTransferKindMessage;
-    meta.remote_node_id = 42;
+    meta.remote_node_id = 10;
     meta.transfer_id    = 123;
     REQUIRE(-CANARD_ERROR_INVALID_ARGUMENT ==
             que.push(&ins.getInstance(), 1'000'000'005'000ULL, meta, 8, payload.data()));

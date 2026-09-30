@@ -30,7 +30,7 @@ TEST_CASE("RoundtripSimple")
     };
 
     helpers::Instance ins_rx;
-    ins_rx.setNodeID(111);
+    ins_rx.setNodeID(15);
 
     const auto get_random_priority = []() {
         return static_cast<CanardPriority>(getRandomNatural(CANARD_PRIORITY_MAX + 1U));
@@ -58,7 +58,7 @@ TEST_CASE("RoundtripSimple")
 
     helpers::Instance ins_tx;
     helpers::TxQueue  que_tx(1024UL * 1024U * 1024U, CANARD_MTU_CAN_FD);
-    ins_tx.setNodeID(99);
+    ins_tx.setNodeID(3);
     ins_tx.getAllocator().setAllocationCeiling(1024UL * 1024U * 1024U);
 
     using Pending = std::tuple<CanardTransferMetadata, std::size_t, void*>;

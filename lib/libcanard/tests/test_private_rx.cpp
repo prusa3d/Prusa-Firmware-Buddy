@@ -52,12 +52,12 @@ TEST_CASE("rxTryParseFrame")
     REQUIRE(!parse(543210U, 0U, {0, 1, 2, 3, 4, 5, 6}));  // MFT NON-LAST FRAME PAYLOAD CAN'T BE SHORTER THAN 7
 
     // MESSAGE
-    REQUIRE(parse(123456U, 0b001'00'0'11'0110011001100'0'0100111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
+    REQUIRE(parse(123456U, 0b001'00'0'11'0110011001100'0'0000111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
     REQUIRE(model.timestamp_usec == 123456U);
     REQUIRE(model.priority == CanardPriorityImmediate);
     REQUIRE(model.transfer_kind == CanardTransferKindMessage);
     REQUIRE(model.port_id == 0b0110011001100U);
-    REQUIRE(model.source_node_id == 0b0100111U);
+    REQUIRE(model.source_node_id == 0b0000111U);
     REQUIRE(model.destination_node_id == CANARD_NODE_ID_UNSET);
     REQUIRE(model.transfer_id == 23U);
     REQUIRE(model.start_of_transfer);
@@ -73,20 +73,20 @@ TEST_CASE("rxTryParseFrame")
     REQUIRE(model.payload[6] == 6);
     // SIMILAR BUT INVALID
     // NO TAIL BYTE
-    REQUIRE(!parse(123456U, 0b001'00'0'11'0110011001100'0'0100111U, {}));
+    REQUIRE(!parse(123456U, 0b001'00'0'11'0110011001100'0'0000111U, {}));
     // BAD TOGGLE
-    REQUIRE(!parse(123456U, 0b001'00'0'11'0110011001100'0'0100111U, {0, 1, 2, 3, 4, 5, 6, 0b100'00000U | 23U}));
+    REQUIRE(!parse(123456U, 0b001'00'0'11'0110011001100'0'0000111U, {0, 1, 2, 3, 4, 5, 6, 0b100'00000U | 23U}));
     // BAD RESERVED R07
-    REQUIRE(!parse(123456U, 0b001'00'0'11'0110011001100'1'0100111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
+    REQUIRE(!parse(123456U, 0b001'00'0'11'0110011001100'1'0000111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
     // BAD RESERVED R23
-    REQUIRE(!parse(123456U, 0b001'00'1'11'0110011001100'0'0100111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
+    REQUIRE(!parse(123456U, 0b001'00'1'11'0110011001100'0'0000111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
     // BAD RESERVED R07 R23
-    REQUIRE(!parse(123456U, 0b001'00'1'11'0110011001100'1'0100111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
+    REQUIRE(!parse(123456U, 0b001'00'1'11'0110011001100'1'0000111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
     // ANON NOT SINGLE FRAME
-    REQUIRE(!parse(123456U, 0b001'01'0'11'0110011001100'0'0100111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
+    REQUIRE(!parse(123456U, 0b001'01'0'11'0110011001100'0'0000111U, {0, 1, 2, 3, 4, 5, 6, 0b101'00000U | 23U}));
 
     // ANONYMOUS MESSAGE
-    REQUIRE(parse(12345U, 0b010'01'0'00'0110011001101'0'0100111U, {0b111'00000U | 0U}));
+    REQUIRE(parse(12345U, 0b010'01'0'00'0110011001101'0'0000111U, {0b111'00000U | 0U}));
     REQUIRE(model.timestamp_usec == 12345U);
     REQUIRE(model.priority == CanardPriorityFast);
     REQUIRE(model.transfer_kind == CanardTransferKindMessage);
@@ -99,23 +99,23 @@ TEST_CASE("rxTryParseFrame")
     REQUIRE(model.toggle);
     REQUIRE(model.payload_size == 0);
     // SAME BUT RESERVED 21 22 SET (and ignored)
-    REQUIRE(parse(12345U, 0b010'01'0'11'0110011001101'0'0100111U, {0b111'00000U | 0U}));
+    REQUIRE(parse(12345U, 0b010'01'0'11'0110011001101'0'0000111U, {0b111'00000U | 0U}));
     REQUIRE(model.port_id == 0b0110011001101U);
     // SIMILAR BUT INVALID
-    REQUIRE(!parse(12345U, 0b010'01'0'11'0110011001100'0'0100111U, {}));                   // NO TAIL BYTE
-    REQUIRE(!parse(12345U, 0b010'01'0'11'0110011001100'0'0100111U, {0b110'00000U | 0U}));  // BAD TOGGLE
-    REQUIRE(!parse(12345U, 0b010'01'0'11'0110011001100'1'0100111U, {0b111'00000U | 0U}));  // BAD RESERVED 07
-    REQUIRE(!parse(12345U, 0b010'01'1'11'0110011001100'0'0100111U, {0b111'00000U | 0U}));  // BAD RESERVED 23
-    REQUIRE(!parse(12345U, 0b010'01'1'11'0110011001100'1'0100111U, {0b111'00000U | 0U}));  // BAD RESERVED 07 23
+    REQUIRE(!parse(12345U, 0b010'01'0'11'0110011001100'0'0000111U, {}));                   // NO TAIL BYTE
+    REQUIRE(!parse(12345U, 0b010'01'0'11'0110011001100'0'0000111U, {0b110'00000U | 0U}));  // BAD TOGGLE
+    REQUIRE(!parse(12345U, 0b010'01'0'11'0110011001100'1'0000111U, {0b111'00000U | 0U}));  // BAD RESERVED 07
+    REQUIRE(!parse(12345U, 0b010'01'1'11'0110011001100'0'0000111U, {0b111'00000U | 0U}));  // BAD RESERVED 23
+    REQUIRE(!parse(12345U, 0b010'01'1'11'0110011001100'1'0000111U, {0b111'00000U | 0U}));  // BAD RESERVED 07 23
 
     // REQUEST
-    REQUIRE(parse(999'999U, 0b011'11'0000110011'0011010'0100111U, {0, 1, 2, 3, 0b011'00000U | 31U}));
+    REQUIRE(parse(999'999U, 0b011'11'0000110011'0011010'0000111U, {0, 1, 2, 3, 0b011'00000U | 31U}));
     REQUIRE(model.timestamp_usec == 999'999U);
     REQUIRE(model.priority == CanardPriorityHigh);
     REQUIRE(model.transfer_kind == CanardTransferKindRequest);
     REQUIRE(model.port_id == 0b0000110011U);
-    REQUIRE(model.source_node_id == 0b0100111U);
-    REQUIRE(model.destination_node_id == 0b0011010U);
+    REQUIRE(model.source_node_id == 0b0000111U);
+    REQUIRE(model.destination_node_id == 0b0001010U);
     REQUIRE(model.transfer_id == 31U);
     REQUIRE(!model.start_of_transfer);
     REQUIRE(model.end_of_transfer);
@@ -126,19 +126,19 @@ TEST_CASE("rxTryParseFrame")
     REQUIRE(model.payload[2] == 2);
     REQUIRE(model.payload[3] == 3);
     // SIMILAR BUT INVALID
-    REQUIRE(!parse(999'999U, 0b011'11'0000110011'0011010'0100111U, {}));                                // NO TAIL BYTE
-    REQUIRE(!parse(999'999U, 0b011'11'0000110011'0011010'0100111U, {0, 1, 2, 3, 0b110'00000U | 31U}));  // BAD TOGGLE
-    REQUIRE(!parse(999'999U, 0b011'11'1000110011'0011010'0100111U, {0, 1, 2, 3, 0b011'00000U | 31U}));  // BAD RESERVED
-    REQUIRE(!parse(999'999U, 0b011'11'0000110011'0100111'0100111U, {0, 1, 2, 3, 0b011'00000U | 31U}));  // SRC == DST
+    REQUIRE(!parse(999'999U, 0b011'11'0000110011'0011010'0000111U, {}));                                // NO TAIL BYTE
+    REQUIRE(!parse(999'999U, 0b011'11'0000110011'0011010'0000111U, {0, 1, 2, 3, 0b110'00000U | 31U}));  // BAD TOGGLE
+    REQUIRE(!parse(999'999U, 0b011'11'1000110011'0011010'0000111U, {0, 1, 2, 3, 0b011'00000U | 31U}));  // BAD RESERVED
+    REQUIRE(!parse(999'999U, 0b011'11'0000110011'0100111'0000111U, {0, 1, 2, 3, 0b011'00000U | 31U}));  // SRC == DST
 
     // RESPONSE
-    REQUIRE(parse(888'888U, 0b100'10'0000110011'0100111'0011010U, {255, 0b010'00000U | 1U}));
+    REQUIRE(parse(888'888U, 0b100'10'0000110011'0100111'0001010U, {255, 0b010'00000U | 1U}));
     REQUIRE(model.timestamp_usec == 888'888U);
     REQUIRE(model.priority == CanardPriorityNominal);
     REQUIRE(model.transfer_kind == CanardTransferKindResponse);
     REQUIRE(model.port_id == 0b0000110011U);
-    REQUIRE(model.source_node_id == 0b0011010U);
-    REQUIRE(model.destination_node_id == 0b0100111U);
+    REQUIRE(model.source_node_id == 0b0001010U);
+    REQUIRE(model.destination_node_id == 0b0000111U);
     REQUIRE(model.transfer_id == 1U);
     REQUIRE(!model.start_of_transfer);
     REQUIRE(model.end_of_transfer);
@@ -146,10 +146,10 @@ TEST_CASE("rxTryParseFrame")
     REQUIRE(model.payload_size == 1);
     REQUIRE(model.payload[0] == 255);
     // SIMILAR BUT INVALID
-    REQUIRE(!parse(888'888U, 0b100'10'0000110011'0100111'0011010U, {}));                        // NO TAIL BYTE
-    REQUIRE(!parse(888'888U, 0b100'10'0000110011'0100111'0011010U, {255, 0b100'00000U | 1U}));  // BAD TOGGLE
-    REQUIRE(!parse(888'888U, 0b100'10'1000110011'0100111'0011010U, {255, 0b010'00000U | 1U}));  // BAD RESERVED
-    REQUIRE(!parse(888'888U, 0b100'10'0000110011'0011010'0011010U, {255, 0b010'00000U | 1U}));  // SRC == DST
+    REQUIRE(!parse(888'888U, 0b100'10'0000110011'0100111'0001010U, {}));                        // NO TAIL BYTE
+    REQUIRE(!parse(888'888U, 0b100'10'0000110011'0100111'0001010U, {255, 0b100'00000U | 1U}));  // BAD TOGGLE
+    REQUIRE(!parse(888'888U, 0b100'10'1000110011'0100111'0001010U, {255, 0b010'00000U | 1U}));  // BAD RESERVED
+    REQUIRE(!parse(888'888U, 0b100'10'0000110011'0011010'0001010U, {255, 0b010'00000U | 1U}));  // SRC == DST
 }
 
 TEST_CASE("rxSessionWritePayload")
@@ -296,7 +296,7 @@ TEST_CASE("rxSessionUpdate")
     frame.priority            = CanardPrioritySlow;
     frame.transfer_kind       = CanardTransferKindMessage;
     frame.port_id             = 2'222;
-    frame.source_node_id      = 55;
+    frame.source_node_id      = 7;
     frame.destination_node_id = CANARD_NODE_ID_UNSET;
     frame.transfer_id         = 11;
     frame.start_of_transfer   = true;
@@ -337,7 +337,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 11);
     REQUIRE(transfer.payload_size == 3);
     REQUIRE(0 == std::memcmp(transfer.payload, "\x01\x01\x01", 3));
@@ -373,7 +373,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 12);
     REQUIRE(transfer.payload_size == 3);
     REQUIRE(0 == std::memcmp(transfer.payload, "\x03\x03\x03", 3));
@@ -410,7 +410,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 12);
     REQUIRE(transfer.payload_size == 3);
     REQUIRE(0 == std::memcmp(transfer.payload, "\x05\x05\x05", 3));
@@ -434,7 +434,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 11);
     REQUIRE(transfer.payload_size == 3);
     REQUIRE(0 == std::memcmp(transfer.payload, "\x05\x05\x05", 3));
@@ -512,7 +512,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 13);
     REQUIRE(transfer.payload_size == 16);
     REQUIRE(0 == std::memcmp(transfer.payload, "\x06\x06\x06\x06\x06\x06\x06\x07\x07\x07\x07\x07\x07\x07\x09\x09", 16));
@@ -613,7 +613,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 10);
     REQUIRE(transfer.payload_size == 10);
     REQUIRE(0 == std::memcmp(transfer.payload, "\x0B\x0B\x0B\x0B\x0B\x0B\x0B\x0D\x0D\x0D", 10));
@@ -660,7 +660,7 @@ TEST_CASE("rxSessionUpdate")
     REQUIRE(transfer.metadata.priority == CanardPrioritySlow);
     REQUIRE(transfer.metadata.transfer_kind == CanardTransferKindMessage);
     REQUIRE(transfer.metadata.port_id == 2'222);
-    REQUIRE(transfer.metadata.remote_node_id == 55);
+    REQUIRE(transfer.metadata.remote_node_id == 7);
     REQUIRE(transfer.metadata.transfer_id == 0);
     REQUIRE(transfer.payload_size == 7);  // ONE CRC BYTE BACKTRACKED!
     REQUIRE(0 == std::memcmp(transfer.payload, "\x0E\x0E\x0E\x0E\x0E\x0E\x0E", 7));

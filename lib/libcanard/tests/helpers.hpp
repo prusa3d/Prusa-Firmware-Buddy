@@ -157,7 +157,7 @@ private:
         return out;
     }
 
-    const std::array<std::uint8_t, 256> canary_ = makeCanary();
+    std::array<std::uint8_t, 256> canary_ = makeCanary();
 
     mutable std::recursive_mutex                   lock_;
     std::unordered_map<std::uint8_t*, std::size_t> allocated_;

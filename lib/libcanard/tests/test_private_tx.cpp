@@ -7,12 +7,12 @@
 
 TEST_CASE("SessionSpecifier")
 {
-    REQUIRE(0b000'00'0'11'1001100110011'0'1010101 ==
-            exposed::txMakeMessageSessionSpecifier(0b1001100110011, 0b1010101));
-    REQUIRE(0b000'11'0100110011'0101010'1010101 ==
-            exposed::txMakeServiceSessionSpecifier(0b0100110011, true, 0b1010101, 0b0101010));
-    REQUIRE(0b000'10'0100110011'1010101'0101010 ==
-            exposed::txMakeServiceSessionSpecifier(0b0100110011, false, 0b0101010, 0b1010101));
+    REQUIRE(0b000'00'0'11'1001100110011'0'0000101 ==
+            exposed::txMakeMessageSessionSpecifier(0b1001100110011, 0b0000101));
+    REQUIRE(0b000'11'0100110011'0001010'0000101 ==
+            exposed::txMakeServiceSessionSpecifier(0b0100110011, true, 0b0000101, 0b0001010));
+    REQUIRE(0b000'10'0100110011'0000101'0001010 ==
+            exposed::txMakeServiceSessionSpecifier(0b0100110011, false, 0b0001010, 0b0000101));
 }
 
 TEST_CASE("adjustPresentationLayerMTU")
@@ -48,21 +48,21 @@ TEST_CASE("txMakeCANID")
     };
 
     // MESSAGE TRANSFERS
-    REQUIRE(0b000'00'0'11'1001100110011'0'1010101 ==  // Regular message.
+    REQUIRE(0b000'00'0'11'1001100110011'0'0000101 ==  // Regular message.
             txMakeCANID(mk_meta(CanardPriorityExceptional,
                                 CanardTransferKindMessage,
                                 0b1001100110011,
                                 CANARD_NODE_ID_UNSET),
                         0,
                         "",
-                        0b1010101,
+                        0b0000101,
                         7U));
     REQUIRE(
-        0b111'00'0'11'1001100110011'0'1010101 ==  // Regular message.
+        0b111'00'0'11'1001100110011'0'0000101 ==  // Regular message.
         txMakeCANID(mk_meta(CanardPriorityOptional, CanardTransferKindMessage, 0b1001100110011, CANARD_NODE_ID_UNSET),
                     0,
                     "",
-                    0b1010101,
+                    0b0000101,
                     7U));
     REQUIRE(static_cast<std::int32_t>(0b010'01'0'11'1001100110011'0'0000000U |
                                       (exposed::crcAdd(0xFFFFU, 3, "\x01\x02\x03") & CANARD_NODE_ID_MAX)) ==
@@ -91,24 +91,24 @@ TEST_CASE("txMakeCANID")
         txMakeCANID(mk_meta(PriorityAlias{123}.prio, CanardTransferKindMessage, 0b1001100110011, CANARD_NODE_ID_UNSET),
                     0,
                     "",
-                    0b1010101,
+                    0b0000101,
                     7U));
 
     // SERVICE TRANSFERS
-    REQUIRE(0b000'11'0100110011'0101010'1010101 ==  // Request.
-            txMakeCANID(mk_meta(CanardPriorityExceptional, CanardTransferKindRequest, 0b0100110011, 0b0101010),
+    REQUIRE(0b000'11'0100110011'0001010'0000101 ==  // Request.
+            txMakeCANID(mk_meta(CanardPriorityExceptional, CanardTransferKindRequest, 0b0100110011, 0b0001010),
                         0,
                         "",
-                        0b1010101,
+                        0b0000101,
                         7U));
-    REQUIRE(0b111'10'0100110011'0101010'1010101 ==  // Response.
-            txMakeCANID(mk_meta(CanardPriorityOptional, CanardTransferKindResponse, 0b0100110011, 0b0101010),
+    REQUIRE(0b111'10'0100110011'0001010'0000101 ==  // Response.
+            txMakeCANID(mk_meta(CanardPriorityOptional, CanardTransferKindResponse, 0b0100110011, 0b0001010),
                         0,
                         "",
-                        0b1010101,
+                        0b0000101,
                         7U));
     REQUIRE(-CANARD_ERROR_INVALID_ARGUMENT ==  // Anonymous service transfers not permitted.
-            txMakeCANID(mk_meta(CanardPriorityExceptional, CanardTransferKindRequest, 0b0100110011, 0b0101010),
+            txMakeCANID(mk_meta(CanardPriorityExceptional, CanardTransferKindRequest, 0b0100110011, 0b0001010),
                         0,
                         "",
                         CANARD_NODE_ID_UNSET,
@@ -117,19 +117,19 @@ TEST_CASE("txMakeCANID")
             txMakeCANID(mk_meta(CanardPrioritySlow, CanardTransferKindResponse, 0b0100110011, CANARD_NODE_ID_UNSET),
                         0,
                         "",
-                        0b1010101,
+                        0b0000101,
                         7U));
     REQUIRE(-CANARD_ERROR_INVALID_ARGUMENT ==  // Bad service-ID.
-            txMakeCANID(mk_meta(CanardPriorityNominal, CanardTransferKindResponse, 0xFFFFU, 0b0101010),
+            txMakeCANID(mk_meta(CanardPriorityNominal, CanardTransferKindResponse, 0xFFFFU, 0b0001010),
                         0,
                         "",
-                        0b1010101,
+                        0b0000101,
                         7U));
     REQUIRE(-CANARD_ERROR_INVALID_ARGUMENT ==  // Bad priority.
-            txMakeCANID(mk_meta(PriorityAlias{123}.prio, CanardTransferKindResponse, 0b0100110011, 0b0101010),
+            txMakeCANID(mk_meta(PriorityAlias{123}.prio, CanardTransferKindResponse, 0b0100110011, 0b0001010),
                         0,
                         "",
-                        0b1010101,
+                        0b0000101,
                         7U));
 }
 
