@@ -1,0 +1,12 @@
+; DO NOT EDIT (unless you know what you are doing)
+;
+; This subdirectory is a git "subrepo", and this file is maintained by the
+; git-subrepo command. See https://github.com/ingydotnet/git-subrepo#readme
+;
+[subrepo]
+	remote = git@github.com:STMicroelectronics/cmsis_device_g4.git
+	branch = v1.2.2
+	commit = 371d9ecec9acc4d8b4baad36c8dc60cb9895baf7
+	parent = 58f1220aac11aa76898918c072fc986097e9f6c3
+	method = merge
+	cmdver = 0.4.5
