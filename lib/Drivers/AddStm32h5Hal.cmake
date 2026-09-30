@@ -46,6 +46,7 @@ add_library(
     stm32h5xx_hal_driver/Src/stm32h5xx_ll_lpuart.c
     stm32h5xx_hal_driver/Src/stm32h5xx_hal_tim.c
     stm32h5xx_hal_driver/Src/stm32h5xx_hal_sd.c
+    stm32h5xx_hal_driver/Src/stm32h5xx_hal_sdio.c
     stm32h5xx_hal_driver/Src/stm32h5xx_hal_i2c_ex.c
     stm32h5xx_hal_driver/Src/stm32h5xx_hal_irda.c
     stm32h5xx_hal_driver/Src/stm32h5xx_hal_smartcard_ex.c
@@ -114,6 +115,9 @@ add_library(
     stm32h5xx_hal_driver/Src/stm32h5xx_ll_comp.c
     stm32h5xx_hal_driver/Src/stm32h5xx_hal_crc_ex.c
   )
+
+# Always optimize this library because we need space
+target_compile_options(STM32H5_HAL PRIVATE -Os)
 
 target_include_directories(STM32H5_HAL PUBLIC stm32h5xx_hal_driver/Inc)
 target_link_libraries(STM32H5_HAL PUBLIC STM32H5xx::CMSIS STM32H5_HAL_Config)

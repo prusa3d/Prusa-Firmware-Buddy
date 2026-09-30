@@ -7,6 +7,6 @@
 	remote = git@github.com:STMicroelectronics/stm32h5xx_hal_driver.git
 	branch = main
 	commit = fd6209e798a1923b65d055efe3048a8d3459d069
-	parent = 3074f04309654a9be887da647e5a5ace30bb1089
+	parent = 1c79e69ebc2be877fb98cfbeaa37bd60e4d0084b
 	method = merge
 	cmdver = 0.4.9
