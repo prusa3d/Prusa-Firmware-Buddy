@@ -77,8 +77,8 @@ add_library(
   )
 
 # bignum.c's MULADDC assembly clobbers r7, which is the frame pointer on Thumb-1. mbedtls only
-# guards against this at -O0 (assuming any -Ox implies -fomit-frame-pointer), but our debug build
-# passes -fno-omit-frame-pointer explicitly, so opt this one file back out.
+# guards against this at -O0 (assuming any -Ox implies -fomit-frame-pointer), so opt this one file
+# back out for builds that pass -fno-omit-frame-pointer.
 set_source_files_properties(
   ${MBEDTLS_ROOT}/library/bignum.c PROPERTIES COMPILE_OPTIONS -fomit-frame-pointer
   )
