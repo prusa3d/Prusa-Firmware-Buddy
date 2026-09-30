@@ -1,0 +1,12 @@
+; DO NOT EDIT (unless you know what you are doing)
+;
+; This subdirectory is a git "subrepo", and this file is maintained by the
+; git-subrepo command. See https://github.com/ingydotnet/git-subrepo#readme
+;
+[subrepo]
+	remote = git@github.com:STMicroelectronics/stm32g4xx_hal_driver.git
+	branch = v1.2.2
+	commit = 19bed7c9f84aa74aba98c6d1ea54bed39bd8e61a
+	parent = 3cc5a676fcb20780fde540c9b514de47d3471e61
+	method = merge
+	cmdver = 0.4.5
