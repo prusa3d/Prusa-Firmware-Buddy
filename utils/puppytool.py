@@ -87,6 +87,7 @@ class Hardware(Enum):
     MODULARBED = 43
     XBUDDY_EXTENSION = 44
     INDX_HEAD = 45
+    HTCONTROLLER = 47
 
 
 class MessageId(Enum):

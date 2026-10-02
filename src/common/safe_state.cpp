@@ -30,6 +30,7 @@ void hwio_safe_state(void) {
     // Reset all dwarfs to enable fans
     // Keep splitter powered to keep fans on.
     // Avoid power panic to keep fans on.
+    // The sixth line resets the HT controller into its bootloader, heater off.
     dwarf1Reset.set();
     dwarf2Reset.set();
     dwarf3Reset.set();

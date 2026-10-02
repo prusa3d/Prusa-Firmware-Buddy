@@ -822,7 +822,7 @@ endif()
 
 set_feature_for_printers(HAS_HEATBED_SCREWS_DURING_TRANSPORT "COREONEL" "COREONEL_INDX")
 
-set_feature_for_printers(HAS_HTCONTROLLER "XL")
+set_feature_for_printers_master_board(HAS_HTCONTROLLER "XL")
 
 # Use websocket to talk to Connect instead of many http requests.
 #
@@ -1062,6 +1062,7 @@ define_boolean_option(HAS_PUPPIES ${HAS_PUPPIES})
 if(HAS_DWARF
    OR HAS_INDX_HEAD
    OR HAS_PUPPY_MODULARBED
+   OR HAS_HTCONTROLLER
    )
   set(HAS_PUPPY_BOOTSTRAP YES)
 else()

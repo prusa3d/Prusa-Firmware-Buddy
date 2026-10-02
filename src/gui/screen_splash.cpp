@@ -15,6 +15,7 @@
 #include <option/has_tool_offset_sensor.h>
 #include <option/has_xbuddy_extension.h>
 #include <option/has_xl_can.h>
+#include <option/has_htcontroller.h>
 #include <option/resources.h>
 #include <version/version.hpp>
 
@@ -105,6 +106,10 @@ ScreenSplash::ScreenSplash()
                 { BootstrapStage::looking_for_xl_can, 1 },
                 { BootstrapStage::flashing_xl_can, 10 },
                 { BootstrapStage::verifying_xl_can, 1 },
+    #endif
+    #if HAS_HTCONTROLLER()
+                { BootstrapStage::flashing_htcontroller, 10 },
+                { BootstrapStage::verifying_htcontroller, 1 },
     #endif
 #endif
 #if HAS_HT_HOTEND()
@@ -200,6 +205,12 @@ static const char *message(BootstrapStage stage) {
         return "Flashing XL-CAN";
     case BootstrapStage::verifying_xl_can:
         return "Verifying XL-CAN";
+    #endif
+    #if HAS_HTCONTROLLER()
+    case BootstrapStage::flashing_htcontroller:
+        return "Flashing HT controller";
+    case BootstrapStage::verifying_htcontroller:
+        return "Verifying HT controller";
     #endif
 #endif
 #if HAS_HT_HOTEND()

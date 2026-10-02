@@ -58,6 +58,12 @@ static BootstrapStage flashing_stage(PuppyType puppy_type) {
 #else
         break;
 #endif
+    case HTCONTROLLER:
+#if HAS_HTCONTROLLER()
+        return BootstrapStage::flashing_htcontroller;
+#else
+        break;
+#endif
     }
     bsod_unreachable();
 }
@@ -79,6 +85,12 @@ static BootstrapStage check_fingerprint_stage(PuppyType puppy_type) {
     case INDX_HEAD:
 #if HAS_INDX_HEAD()
         return BootstrapStage::verifying_indx_head;
+#else
+        break;
+#endif
+    case HTCONTROLLER:
+#if HAS_HTCONTROLLER()
+        return BootstrapStage::verifying_htcontroller;
 #else
         break;
 #endif
@@ -385,7 +397,10 @@ inline void write_dock_reset_pin(Dock dock, buddy::hw::Pin::State state) {
     case Dock::DWARF_5:
         dwarf5Reset.write(state);
         break;
-    case Dock::DWARF_6:
+#endif
+#if HAS_HTCONTROLLER()
+    case Dock::HTCONTROLLER:
+        // Wired to the sixth dwarf dock
         dwarf6Reset.write(state);
         break;
 #endif
@@ -741,5 +756,6 @@ constexpr bool is_equal_address(Dock dock, modbus::ServerAddress server_address)
 
 static_assert(is_equal_address(Dock::XBUDDY_EXTENSION, modbus::ServerAddress::xbuddy_extension));
 static_assert(is_equal_address(Dock::XL_CAN, modbus::ServerAddress::xl_can));
+static_assert(is_equal_address(Dock::HTCONTROLLER, modbus::ServerAddress::htcontroller));
 
 } // namespace buddy::puppies

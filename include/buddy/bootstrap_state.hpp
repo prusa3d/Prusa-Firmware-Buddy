@@ -12,6 +12,7 @@
 #include <option/has_xbuddy_extension.h>
 #include <option/has_indx_head.h>
 #include <option/has_xl_can.h>
+#include <option/has_htcontroller.h>
 #include <option/has_ht_hotend.h>
 #include <option/resources.h>
 
@@ -71,6 +72,10 @@ enum class BootstrapStage : uint8_t {
     looking_for_xl_can,
     flashing_xl_can,
     verifying_xl_can,
+    #endif
+    #if HAS_HTCONTROLLER()
+    flashing_htcontroller,
+    verifying_htcontroller,
     #endif
 #endif
 #if HAS_HT_HOTEND()

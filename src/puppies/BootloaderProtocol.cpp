@@ -23,8 +23,8 @@ static PuppyBus::Pause pause_for_address(uint8_t address) {
     case PuppyBootstrap::get_boot_address_for_dock(Dock::DWARF_3):
     case PuppyBootstrap::get_boot_address_for_dock(Dock::DWARF_4):
     case PuppyBootstrap::get_boot_address_for_dock(Dock::DWARF_5):
-    case PuppyBootstrap::get_boot_address_for_dock(Dock::DWARF_6):
-        // Legacy bootloaders (MODULAR_BED, Dwarf).
+    case PuppyBootstrap::get_boot_address_for_dock(Dock::HTCONTROLLER):
+        // Legacy-timing G0 bootloaders (MODULAR_BED, Dwarf, HT controller).
         return PuppyBus::Pause::Long;
 
     case PuppyBootstrap::get_boot_address_for_dock(Dock::XBUDDY_EXTENSION):

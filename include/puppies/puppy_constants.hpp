@@ -11,6 +11,7 @@
 #include <option/has_puppies.h>
 #include <option/has_indx_head.h>
 #include <option/has_xl_can.h>
+#include <option/has_htcontroller.h>
 
 namespace buddy::puppies {
 
@@ -22,6 +23,7 @@ enum PuppyType : size_t {
     DWARF,
     MODULARBED,
     INDX_HEAD,
+    HTCONTROLLER,
 };
 
 /// Dock is a location where a Puppy can live
@@ -33,7 +35,10 @@ enum class Dock : uint8_t {
     DWARF_3,
     DWARF_4,
     DWARF_5,
-    DWARF_6,
+
+    /// Chamber heater controller of the 5-tool XL. Takes the sixth dwarf
+    /// dock: its reset line and bus addresses, which no XL uses for a tool.
+    HTCONTROLLER,
 
     /// Custom bootstrap procedure
     /// Between the printer and INDX_HEAD/MMU on some printers
@@ -50,13 +55,14 @@ enum class Dock : uint8_t {
     XL_CAN,
 };
 
+static_assert(std::to_underlying(Dock::HTCONTROLLER) == 6, "Must stay 7th puppy, it reuses the dwarf 6 dock wiring");
 static_assert(std::to_underlying(Dock::XBUDDY_EXTENSION) == 7, "Must stay 8th puppy, because we are unable to do dynamic address assignment on startup on xBuddy");
 static_assert(std::to_underlying(Dock::INDX_HEAD) == 8, "Must stay 9th puppy, because we are unable to do dynamic address assignment on startup on xBuddy");
 static_assert(std::to_underlying(Dock::XL_CAN) == 9, "Reserved as 10th dock for the XLS XL-CAN, same as XBUDDY_EXTENSION");
 
 // DOCKS is the set of puppies driven by the standard PuppyBootstrap loop.
 // Some puppies (XL-CAN, XBE) have a custom bootstrap process and are not handled here.
-#if HAS_PUPPY_MODULARBED() || HAS_DWARF() || HAS_INDX_HEAD()
+#if HAS_PUPPY_MODULARBED() || HAS_DWARF() || HAS_INDX_HEAD() || HAS_HTCONTROLLER()
 constexpr auto DOCKS = std::to_array({
     #if HAS_PUPPY_MODULARBED()
     Dock::MODULAR_BED,
@@ -67,7 +73,9 @@ constexpr auto DOCKS = std::to_array({
         Dock::DWARF_3,
         Dock::DWARF_4,
         Dock::DWARF_5,
-        Dock::DWARF_6,
+    #endif
+    #if HAS_HTCONTROLLER()
+        Dock::HTCONTROLLER,
     #endif
     #if HAS_INDX_HEAD()
         Dock::INDX_HEAD,
@@ -96,8 +104,10 @@ constexpr const char *to_string(Dock k) {
         return "DWARF_4";
     case Dock::DWARF_5:
         return "DWARF_5";
-    case Dock::DWARF_6:
-        return "DWARF_6";
+#endif
+#if HAS_HTCONTROLLER()
+    case Dock::HTCONTROLLER:
+        return "HTCONTROLLER";
 #endif
 #if HAS_INDX_HEAD()
     case Dock::INDX_HEAD:
@@ -121,8 +131,11 @@ constexpr PuppyType to_puppy_type(Dock dock) {
     case Dock::DWARF_3:
     case Dock::DWARF_4:
     case Dock::DWARF_5:
-    case Dock::DWARF_6:
         return DWARF;
+#endif
+#if HAS_HTCONTROLLER()
+    case Dock::HTCONTROLLER:
+        return HTCONTROLLER;
 #endif
 #if HAS_INDX_HEAD()
     case Dock::INDX_HEAD:
@@ -148,6 +161,10 @@ constexpr bool is_dynamicly_addressable(PuppyType puppy) {
     case INDX_HEAD:
         return false;
 #endif
+#if HAS_HTCONTROLLER()
+    case HTCONTROLLER:
+        return false;
+#endif
     default:
         std::abort();
     }
@@ -164,7 +181,6 @@ constexpr size_t to_dwarf_index(Dock dock) {
     case Dock::DWARF_3:
     case Dock::DWARF_4:
     case Dock::DWARF_5:
-    case Dock::DWARF_6:
         return std::to_underlying(dock) - std::to_underlying(Dock::DWARF_1);
     default:
         std::abort();
@@ -206,6 +222,14 @@ inline constexpr PuppyInfo get_puppy_info(PuppyType puppy) {
             45,
         };
 #endif
+#if HAS_HTCONTROLLER()
+    case HTCONTROLLER:
+        return {
+            "htcontroller",
+            "/system/res/puppies/fw-htcontroller.bin",
+            47,
+        };
+#endif
     default:
         std::abort();
     }
@@ -230,11 +254,13 @@ inline constexpr std::optional<const char *> get_crash_dump_path(Dock dock) {
         return "/system/dump_dwarf4.dmp";
     case Dock::DWARF_5:
         return "/system/dump_dwarf5.dmp";
-    case Dock::DWARF_6:
-        return "/system/dump_dwarf6.dmp";
 #endif
 #if HAS_INDX_HEAD()
     case Dock::INDX_HEAD:
+        return {};
+#endif
+#if HAS_HTCONTROLLER()
+    case Dock::HTCONTROLLER:
         return {};
 #endif
     default:
