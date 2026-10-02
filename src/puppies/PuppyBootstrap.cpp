@@ -30,6 +30,11 @@
     #include <puppies/xl_can.hpp>
 #endif
 
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <puppies/htcontroller.hpp>
+#endif
+
 LOG_COMPONENT_REF(Puppies);
 
 namespace buddy::puppies {
@@ -514,6 +519,11 @@ PuppyBootstrap::DiscoverResult PuppyBootstrap::discover_once(PuppyType type, Boo
 #if HAS_INDX_HEAD()
         if (type == INDX_HEAD) {
             indx.set_otp(*reinterpret_cast<const OTP_v5 *>(otp));
+        }
+#endif
+#if HAS_HTCONTROLLER()
+        if (type == HTCONTROLLER) {
+            htcontroller.set_otp(*reinterpret_cast<const OTP_v5 *>(otp));
         }
 #endif
         // The XL-CAN bridge is brought up out-of-band by xl_can_bootstrap(),

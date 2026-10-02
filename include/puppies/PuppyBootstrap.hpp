@@ -37,6 +37,11 @@ public:
         [[nodiscard]] bool is_dock_occupied(Dock k) const {
             return docks_preset & (1 << static_cast<uint16_t>(k));
         }
+
+        /// sets that this dock is free
+        void set_dock_free(Dock k) {
+            docks_preset &= ~(1 << static_cast<uint16_t>(k));
+        }
     };
 
     /**

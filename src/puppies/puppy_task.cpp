@@ -63,6 +63,11 @@
     #include <puppies/cyphal_node_table_host.hpp>
 #endif
 
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <puppies/htcontroller.hpp>
+#endif
+
 #if HAS_TOOL_OFFSET_SENSOR()
     #include <puppies/cyphal_bridge_host.hpp>
 #endif
@@ -210,12 +215,17 @@ static void verify_puppies_running(PuppyModbus &bus) {
         xl_can_ok = !buddy::puppies::xl_can.is_enabled() || (buddy::puppies::xl_can.ping(bus) != CommunicationStatus::ERROR);
     #endif
 
-        if (num_dwarfs_dead == 0 && modular_bed_ok && indx_head_ok && xl_can_ok) {
+        bool htcontroller_ok = true;
+    #if HAS_HTCONTROLLER()
+        htcontroller_ok = !htcontroller.is_enabled() || (htcontroller.ping(bus) != CommunicationStatus::ERROR);
+    #endif
+
+        if (num_dwarfs_dead == 0 && modular_bed_ok && indx_head_ok && xl_can_ok && htcontroller_ok) {
             log_info(Puppies, "All puppies are reacheable. Continuing");
             return;
         } else if (ticks_diff(reacheability_wait_start + WAIT_TIME, ticks_ms()) > 0) {
-            log_info(Puppies, "Puppies not ready (dwarfs_num: %d/%d, bed: %i, indx: %i, xl_can: %i), waiting another 200 ms",
-                num_dwarfs_ok, num_dwarfs_ok + num_dwarfs_dead, static_cast<int>(modular_bed_ok), static_cast<int>(indx_head_ok), static_cast<int>(xl_can_ok));
+            log_info(Puppies, "Puppies not ready (dwarfs_num: %d/%d, bed: %i, indx: %i, xl_can: %i, htcontroller: %i), waiting another 200 ms",
+                num_dwarfs_ok, num_dwarfs_ok + num_dwarfs_dead, static_cast<int>(modular_bed_ok), static_cast<int>(indx_head_ok), static_cast<int>(xl_can_ok), static_cast<int>(htcontroller_ok));
             osDelay(200);
             continue;
         } else {
@@ -321,6 +331,19 @@ static void puppy_task_loop(PuppyModbus &bus) {
                 CommunicationStatus status = indx.refresh(bus);
                 if (status == CommunicationStatus::ERROR) {
                     log_error(Puppies, "Loop exit: indx.refresh() ERROR");
+    #if !PUPPY_TASK_DEBUG()
+                    return;
+    #endif
+                }
+
+                worked |= status == CommunicationStatus::OK;
+            }
+#endif
+#if HAS_HTCONTROLLER()
+            if (htcontroller.is_enabled()) {
+                CommunicationStatus status = htcontroller.refresh(bus);
+                if (status == CommunicationStatus::ERROR) {
+                    log_error(Puppies, "Loop exit: htcontroller.refresh() ERROR");
     #if !PUPPY_TASK_DEBUG()
                     return;
     #endif
@@ -444,6 +467,12 @@ static bool puppy_initial_scan(PuppyModbus &bus) {
         return false;
     }
 
+#endif
+
+#if HAS_HTCONTROLLER()
+    if (htcontroller.is_enabled() && htcontroller.initial_scan(bus) == CommunicationStatus::ERROR) {
+        return false;
+    }
 #endif
 
 #if HAS_XL_CAN()
@@ -684,6 +713,10 @@ void run() {
 
         // once some puppies are detected, consider this minimal puppy config (do no allow disconnection of puppy while running)
         minimal_puppy_config = bootstrap_result;
+    #if HAS_HTCONTROLLER()
+        // The chamber heater board is optional: a recovery without it continues instead of failing
+        minimal_puppy_config.set_dock_free(Dock::HTCONTROLLER);
+    #endif
 
     #if HAS_DWARF()
         for (const auto dwarf_dock : DWARFS) {
@@ -692,6 +725,9 @@ void run() {
                 dwarfs[PhysicalToolIndex::from_raw(dwarf_index)].set_enabled(bootstrap_result.is_dock_occupied(dwarf_dock));
             }
         }
+    #endif
+    #if HAS_HTCONTROLLER()
+        htcontroller.set_enabled(bootstrap_result.is_dock_occupied(Dock::HTCONTROLLER));
     #endif
         // No set_enabled() for the bridge here: it is deliberately absent
         // from DOCKS, so is_dock_occupied(Dock::XL_CAN) is always false and
