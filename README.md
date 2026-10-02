@@ -65,14 +65,15 @@ If you want to contribute to the codebase, please read the [Contribution Guideli
 
 #### XL and Puppies
 
-With the XL, the situation gets a bit more complex. The firmware of XLBuddy contains firmwares for the puppies (Dwarf and Modularbed) to flash them when necessary. We support several ways of dealing with those firmwares when developing:
+With the XL, the situation gets a bit more complex. The firmware of XLBuddy contains firmwares for the puppies (Dwarf, Modularbed and the HT controller of the 5-tool XL) to flash them when necessary. We support several ways of dealing with those firmwares when developing:
 
-1. Build Dwarf/Modularbed firmware automatically and flash it on startup by XLBuddy (the default)
-    - The Dwarf & ModularBed firmware will be built from this repo.
+1. Build Dwarf/Modularbed/HT controller firmware automatically and flash it on startup by XLBuddy (the default)
+    - The Dwarf, ModularBed & HT controller firmware will be built from this repo.
     - The puppies are going to be flashed on startup by the XLBuddy. The puppies have to be running the [Puppy Bootloader](http://github.com/prusa3d/Prusa-Bootloader-Puppy).
+    - The HT controller lives in the sixth dwarf dock (reset line `dwarf6Reset`, bootloader address 0x10, Modbus address 0x20) and its bootloader reports hardware type 47. It is optional: an empty dock is simply skipped.
 
-2. Use pre-built Dwarf/Modularbed firmware and flash it on startup by xlBuddy
-    - Specify the location of the .bin file with `DWARF_BINARY_PATH`/`MODULARBED_BINARY_PATH`.
+2. Use pre-built Dwarf/Modularbed/HT controller firmware and flash it on startup by xlBuddy
+    - Specify the location of the .bin file with `DWARF_BINARY_PATH`/`MODULARBED_BINARY_PATH`/`HTCONTROLLER_BINARY_PATH`.
     - For example
     ```
     cmake .. --preset xl_release_boot -DDWARF_BINARY_PATH=/Downloads/dwarf-4.4.0-boot.bin
