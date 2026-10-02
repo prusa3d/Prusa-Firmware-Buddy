@@ -1,6 +1,9 @@
 #include "hal.hpp"
 #include "logging.hpp"
+#include "modbus.hpp"
+#include "timing.h"
 
+#include <cinttypes>
 #include <cstddef>
 #include <cstdlib>
 
@@ -17,16 +20,35 @@ LOG_COMPONENT_DEF(HTController, logging::Severity::info);
 
 namespace {
 
+/// xlBuddy polls us continuously once we are up and only pulses our reset line
+/// during its own bootstrap. When the bus goes quiet (xlBuddy rebooted, cable
+/// unplugged) we reset ourselves back into the bootloader, where the heater
+/// stays off, instead of running unsupervised.
+constexpr uint32_t bus_silence_reset_ms = 30'000;
+
+void check_bus_silence() {
+    if (ticks_diff(ticks_ms(), htcontroller::modbus_task::last_request_ms()) > static_cast<int32_t>(bus_silence_reset_ms)) {
+        log_error(HTController, "No Modbus request for %" PRIu32 " ms, resetting", bus_silence_reset_ms);
+        freertos::delay(10); // let the log line out
+        hal::reset();
+    }
+}
+
 void main_task_code(void *) {
     while (true) {
         freertos::delay(1000);
+        check_bus_silence();
         log_info(HTController, "1s tick alive");
     }
 }
 
-constexpr size_t main_task_stack_size = 512;
+constexpr size_t main_task_stack_size = 2048 / sizeof(StackType_t);
 alignas(32) StackType_t main_task_stack[main_task_stack_size];
 StaticTask_t main_task_control_block;
+
+constexpr size_t modbus_task_stack_size = 1024 / sizeof(StackType_t);
+alignas(32) StackType_t modbus_task_stack[modbus_task_stack_size];
+StaticTask_t modbus_task_control_block;
 
 } // namespace
 
@@ -34,6 +56,15 @@ extern "C" int main() {
     hal::init();
     htcontroller::logging_init();
     log_info(HTController, "Starting");
+
+    [[maybe_unused]] TaskHandle_t modbus_task_handle = xTaskCreateStatic(
+        [](void *) { htcontroller::modbus_task::run(); },
+        "modbus_task",
+        modbus_task_stack_size,
+        nullptr,
+        tskIDLE_PRIORITY + 2,
+        modbus_task_stack,
+        &modbus_task_control_block);
 
     [[maybe_unused]] TaskHandle_t main_task_handle = xTaskCreateStatic(
         main_task_code,

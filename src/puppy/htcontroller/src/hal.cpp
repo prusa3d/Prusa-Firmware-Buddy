@@ -28,6 +28,7 @@ void HAL_MspInit(void) {
 void hal::init() {
     HAL_Init();
     hal::init_clock();
+    hal::rs485::init();
 }
 
 // 12 MHz HSE crystal, PLL: VCO = 12 MHz * 16 = 192 MHz, SYSCLK = VCO / 3 = 64 MHz

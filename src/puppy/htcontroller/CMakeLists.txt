@@ -27,8 +27,10 @@ target_sources(
           "${CMAKE_SOURCE_DIR}/src/logging/log_dest_shared.cpp"
           "${CMAKE_SOURCE_DIR}/src/logging/log_puppy.cpp"
           src/hal.cpp
+          src/hal_rs485.cpp
           src/logging.cpp
           src/main.cpp
+          src/modbus.cpp
           src/startup.s
           src/stdlib.cpp
           src/system.cpp
@@ -50,6 +52,8 @@ target_link_libraries(
           buddy_utils
           freertos
           BuddyHeaders
+          htcontroller
+          modbus
           cortex-m0-atomic
           Segger
   )
