@@ -49,7 +49,7 @@ namespace {
     Status apply_control(const ControlRegs &control) {
         constexpr uint16_t pwm_max = 255;
         constexpr uint16_t temperature_invalid = ::htcontroller::modbus::temperature_invalid;
-        const bool pwm_ok = control.heater_pwm_max <= pwm_max && std::ranges::all_of(control.fan_pwm, [](uint16_t pwm) { return pwm <= pwm_max; });
+        const bool pwm_ok = control.heater_pwm_max <= pwm_max && std::ranges::all_of(control.fan_pwm, [](uint16_t pwm) { return pwm <= pwm_max || pwm == ::htcontroller::modbus::fan_pwm_auto; });
         const bool targets_ok = control.chamber_target_temp != temperature_invalid && control.bed_target_temp != temperature_invalid;
         if (!pwm_ok || !targets_ok) {
             return Status::IllegalValue;

@@ -62,18 +62,18 @@ void HtController::set_desired(std::atomic<uint16_t> &target, uint16_t value) {
 }
 
 void HtController::set_chamber_target_temperature(std::optional<float> celsius) {
-    set_desired(chamber_target_temp_dc, to_decidegree(celsius));
+    set_desired(chamber_target_temp_dc, std::min(to_decidegree(celsius), htcontroller::modbus::chamber_target_temp_max));
 }
 
 void HtController::set_heater_pwm_max(uint8_t pwm) {
     set_desired(heater_pwm_max_desired, pwm);
 }
 
-void HtController::set_fan_pwm(size_t fan, uint8_t pwm) {
+void HtController::set_fan_pwm(size_t fan, std::optional<uint8_t> pwm) {
     if (fan >= fan_pwm_desired.size()) {
         return;
     }
-    set_desired(fan_pwm_desired[fan], pwm);
+    set_desired(fan_pwm_desired[fan], pwm.value_or(htcontroller::modbus::fan_pwm_auto));
 }
 
 void HtController::set_bed_z_position(float mm) {

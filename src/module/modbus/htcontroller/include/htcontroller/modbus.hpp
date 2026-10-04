@@ -19,6 +19,16 @@ static constexpr size_t fan_count = 2;
 /// that is not available (sensor missing, not measured yet, ...).
 static constexpr uint16_t temperature_invalid = 0xFFFF;
 
+/// Control::fan_pwm value handing the fan speed to the controller (full speed while
+/// the chamber is heating, off otherwise). Deliberately not 0, so a zeroed register
+/// file commands the fans off rather than silently giving them up. Whatever the
+/// master writes, the controller keeps its own minimum airflow while the heater runs.
+static constexpr uint16_t fan_pwm_auto = 0xFFFF;
+
+/// Highest Control::chamber_target_temp the master may ask for (decidegree Celsius,
+/// 60 °C); the master clamps its writes to it.
+static constexpr uint16_t chamber_target_temp_max = 600;
+
 /// MODBUS register file for reporting current status of the HT controller to xlBuddy.
 struct Status {
     static constexpr uint16_t address = 0x8000;
@@ -39,9 +49,9 @@ struct Status {
 struct Control {
     static constexpr uint16_t address = 0x9000;
 
-    uint16_t chamber_target_temp; ///< chamber target temperature (decidegree Celsius), 0 = heating off
+    uint16_t chamber_target_temp; ///< chamber target temperature (decidegree Celsius), 0 = heating off, at most chamber_target_temp_max
     uint16_t heater_pwm_max; ///< upper limit of the heater duty the controller may apply (0-255)
-    std::array<uint16_t, fan_count> fan_pwm; ///< heater fan target PWM (0-255)
+    std::array<uint16_t, fan_count> fan_pwm; ///< heater fan PWM (0-255), or fan_pwm_auto to let the controller decide
     uint16_t bed_z_position; ///< current bed Z position (mm)
     uint16_t bed_target_temp; ///< bed target temperature (decidegree Celsius), 0 = off
 

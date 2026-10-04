@@ -41,12 +41,15 @@ public:
     /// The fields are read one by one, so a snapshot may mix two consecutive status reads.
     [[nodiscard]] std::optional<Status> get_status() const;
 
-    /// Chamber target temperature (Celsius), nullopt = heating off.
+    /// Chamber target temperature (Celsius), nullopt = heating off. Clamped to the
+    /// controller's maximum (htcontroller::modbus::chamber_target_temp_max).
     void set_chamber_target_temperature(std::optional<float> celsius);
     /// Upper limit of the heater duty the controller may apply (0-255).
     void set_heater_pwm_max(uint8_t pwm);
-    /// Heater fan target PWM (0-255).
-    void set_fan_pwm(size_t fan, uint8_t pwm);
+    /// Heater fan PWM (0-255), nullopt (the default) leaves the speed to the controller:
+    /// full speed while heating, off otherwise. The controller keeps its own minimum
+    /// airflow while the heater runs, whatever is requested here.
+    void set_fan_pwm(size_t fan, std::optional<uint8_t> pwm);
     /// Current bed Z position (mm), the controller uses it to estimate the chamber volume to heat.
     void set_bed_z_position(float mm);
     /// Bed target temperature (Celsius), nullopt = off.
@@ -103,7 +106,8 @@ private:
 
     std::atomic<uint16_t> chamber_target_temp_dc { 0 };
     std::atomic<uint16_t> heater_pwm_max_desired { 0 };
-    std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_pwm_desired {};
+    std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_pwm_desired { htcontroller::modbus::fan_pwm_auto, htcontroller::modbus::fan_pwm_auto };
+    static_assert(htcontroller::modbus::fan_count == 2, "fan_pwm_desired initializer lists one fan_pwm_auto per fan");
     std::atomic<uint16_t> bed_z_position_mm { 0 };
     std::atomic<uint16_t> bed_target_temp_dc { 0 };
     /// Something changed since the last successful write (or a write failed)
