@@ -3,6 +3,7 @@
 
 #include "PuppyModbus.hpp"
 
+#include <array>
 #include <atomic>
 #include <freertos/mutex.hpp>
 #include <htcontroller/modbus.hpp>
@@ -15,20 +16,41 @@ namespace buddy::puppies {
 ///
 /// The controller sits in the sixth dwarf dock and is optional: is_enabled()
 /// reflects whether the puppy bootstrap discovered one.
+///
+/// The controller runs the heating loop itself. xlBuddy sends it the targets and
+/// limits (Control register file) and reads back the measurements (Status register
+/// file). Setters and getters are lock-free and may be called from any task; the
+/// bus traffic happens in refresh() from the puppy task, one Modbus access per call.
 class HtController final {
 public:
-    /// Read the status block to verify the controller answers at its Modbus address.
-    CommunicationStatus ping(PuppyModbus &);
+    /// Last status the controller sent, converted to application units.
+    struct Status {
+        std::optional<float> chamber_temp; ///< chamber air temperature (Celsius)
+        std::optional<float> outlet_temp; ///< heater outlet air temperature (Celsius)
+        std::optional<float> ribs_temp; ///< heater ribs temperature (Celsius)
+        std::array<uint16_t, htcontroller::modbus::fan_count> fan_rpm; ///< heater fan speed (RPM)
+        uint8_t heater_pwm; ///< heater duty actually applied (0-255)
+        float heater_avg_power; ///< average heater power since the previous status read (0-1)
+        uint16_t fault_flags; ///< raw fault flags, 0 when healthy
+        uint16_t node_state; ///< htcontroller::modbus::node_state_*
+    };
 
-    /// Initial post-bootstrap scan; currently just ping().
-    CommunicationStatus initial_scan(PuppyModbus &);
+    // These are called from whatever task that needs them.
 
-    /// Periodic refresh from the puppy task.
-    CommunicationStatus refresh(PuppyModbus &);
+    /// nullopt until the first successful status read, and again after one fails.
+    /// The fields are read one by one, so a snapshot may mix two consecutive status reads.
+    [[nodiscard]] std::optional<Status> get_status() const;
 
-    /// Last status block the controller sent; nullopt until the first
-    /// successful read, and again after one fails.
-    [[nodiscard]] std::optional<htcontroller::modbus::Status> get_status() const;
+    /// Chamber target temperature (Celsius), nullopt = heating off.
+    void set_chamber_target_temperature(std::optional<float> celsius);
+    /// Upper limit of the heater duty the controller may apply (0-255).
+    void set_heater_pwm_max(uint8_t pwm);
+    /// Heater fan target PWM (0-255).
+    void set_fan_pwm(size_t fan, uint8_t pwm);
+    /// Current bed Z position (mm), the controller uses it to estimate the chamber volume to heat.
+    void set_bed_z_position(float mm);
+    /// Bed target temperature (Celsius), nullopt = off.
+    void set_bed_target_temperature(std::optional<float> celsius);
 
     void set_otp(const OTP_v5 &);
     [[nodiscard]] OTP_v5 get_otp() const;
@@ -36,18 +58,73 @@ public:
     [[nodiscard]] bool is_enabled() const { return enabled.load(); }
     void set_enabled(bool e) { enabled.store(e); }
 
+    // These are called from the puppy task.
+
+    /// Read the status block to verify the controller answers at its Modbus address.
+    CommunicationStatus ping(PuppyModbus &);
+
+    /// Initial post-bootstrap scan: ping() and schedule a write of the current control values.
+    CommunicationStatus initial_scan(PuppyModbus &);
+
+    /// Periodic refresh from the puppy task, at most one Modbus access per call.
+    CommunicationStatus refresh(PuppyModbus &);
+
 private:
+    using StatusRegs = htcontroller::modbus::Status;
+    using ControlRegs = htcontroller::modbus::Control;
+
+    /// Status is only informative for now, no need to poll it hard
+    static constexpr uint32_t status_max_age_ms = 250;
+    /// The Control file is rewritten at least this often so the controller sees a changing activity
+    static constexpr uint32_t control_heartbeat_ms = 250;
+
+    /// Serializes the puppy task's Modbus operations (ping/initial_scan vs refresh).
     mutable freertos::Mutex mutex;
     std::atomic<bool> enabled { false };
     OTP_v5 otp = {};
 
-    using Status = htcontroller::modbus::Status;
-    ModbusInputRegisterBlock<Status::address, Status> status;
+    // --- Read-side state, published by refresh_input(), read lock-free by getters ---
 
-    /// Whether `status` holds a value the controller actually sent.
-    bool status_valid = false;
+    /// Register block with the read timestamp used for max_age; puppy task only.
+    ModbusInputRegisterBlock<StatusRegs::address, StatusRegs> status;
+
+    /// True only after all status fields below are published, false after a failed read.
+    std::atomic<bool> status_valid { false };
+    std::atomic<uint16_t> chamber_temp_dc { htcontroller::modbus::temperature_invalid };
+    std::atomic<uint16_t> outlet_temp_dc { htcontroller::modbus::temperature_invalid };
+    std::atomic<uint16_t> ribs_temp_dc { htcontroller::modbus::temperature_invalid };
+    std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_rpm {};
+    std::atomic<uint16_t> heater_pwm { 0 };
+    std::atomic<uint16_t> heater_avg_power_permille { 0 };
+    std::atomic<uint16_t> fault_flags { 0 };
+    std::atomic<uint16_t> node_state { htcontroller::modbus::node_state_initializing };
+
+    // --- Desired write-side state, set lock-free by setters, written by write_control() ---
+
+    std::atomic<uint16_t> chamber_target_temp_dc { 0 };
+    std::atomic<uint16_t> heater_pwm_max_desired { 0 };
+    std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_pwm_desired {};
+    std::atomic<uint16_t> bed_z_position_mm { 0 };
+    std::atomic<uint16_t> bed_target_temp_dc { 0 };
+    /// Something changed since the last successful write (or a write failed)
+    std::atomic<bool> control_dirty { true };
+
+    static_assert(std::atomic<bool>::is_always_lock_free);
+    static_assert(std::atomic<uint16_t>::is_always_lock_free);
+
+    // Puppy task only
+    uint16_t control_activity = 0;
+    uint32_t control_last_write_ms = 0;
+    RefreshCycle<HtController> refresh_cycle;
 
     CommunicationStatus refresh_input(PuppyModbus &, uint32_t max_age);
+
+    // Refresh cycle steps, caller holds `mutex`
+    CommunicationStatus refresh_status(PuppyModbus &);
+    CommunicationStatus write_control(PuppyModbus &);
+
+    /// Store a desired value, mark the control file dirty if it changed
+    void set_desired(std::atomic<uint16_t> &target, uint16_t value);
 };
 
 extern HtController htcontroller;
