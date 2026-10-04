@@ -1,6 +1,8 @@
 /// @file
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 
 /// This file defines MODBUS register files, to be shared between client and server.
@@ -10,6 +12,13 @@
 
 namespace htcontroller::modbus {
 
+/// Number of heater fans
+static constexpr size_t fan_count = 2;
+
+/// Temperatures are transferred in decidegrees Celsius; this value marks a reading
+/// that is not available (sensor missing, not measured yet, ...).
+static constexpr uint16_t temperature_invalid = 0xFFFF;
+
 /// MODBUS register file for reporting current status of the HT controller to xlBuddy.
 struct Status {
     static constexpr uint16_t address = 0x8000;
@@ -17,6 +26,29 @@ struct Status {
     uint16_t node_state; ///< see node_state_* constants
     uint16_t uptime_s; ///< seconds since the application started, wraps
     uint16_t fault_flags; ///< bitfield of fault flags, 0 when healthy
+    uint16_t chamber_temp_dc; ///< chamber air temperature (decidegree Celsius, temperature_invalid when unavailable)
+    uint16_t outlet_temp_dc; ///< heater outlet air temperature (decidegree Celsius, temperature_invalid when unavailable)
+    uint16_t ribs_temp_dc; ///< heater ribs temperature (decidegree Celsius, temperature_invalid when unavailable)
+    std::array<uint16_t, fan_count> fan_rpm; ///< heater fan speed (RPM)
+    uint16_t heater_pwm; ///< heater duty actually applied (0-255)
+    uint16_t heater_avg_power; ///< average heater duty since the previous Status read (0-1000, permille of full power)
+};
+
+/// MODBUS register file with the commands from xlBuddy to the HT controller.
+/// The controller runs the heating loop itself; xlBuddy only provides the targets and limits.
+struct Control {
+    static constexpr uint16_t address = 0x9000;
+
+    uint16_t chamber_target_temp; ///< chamber target temperature (decidegree Celsius), 0 = heating off
+    uint16_t heater_pwm_max; ///< upper limit of the heater duty the controller may apply (0-255)
+    std::array<uint16_t, fan_count> fan_pwm; ///< heater fan target PWM (0-255)
+    uint16_t bed_z_position; ///< current bed Z position (mm)
+    uint16_t bed_target_temp; ///< bed target temperature (decidegree Celsius), 0 = off
+
+    /// A value that changes with every write, so the controller can tell that
+    /// xlBuddy is alive. A value that stops changing means the master is dead
+    /// in some way and the controller can act accordingly.
+    uint16_t activity;
 };
 
 // Values for Status::node_state
