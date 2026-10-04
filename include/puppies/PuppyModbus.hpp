@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <array>
 #include <cstring>
+#include <functional>
 #include <type_traits>
 #include <optional>
 #include <limits>
@@ -98,6 +99,38 @@ enum class CommunicationStatus {
 CommunicationStatus aggregate_communication_status(std::initializer_list<CommunicationStatus> statuses);
 
 class PuppyModbus;
+
+/// Round-robin refresh of a puppy: at most one Modbus access per run().
+///
+/// Each step performs one bus access and returns OK/ERROR, or SKIPPED when it has
+/// nothing to do right now (cached data fresh enough, nothing dirty to write).
+/// run() continues with the next step in the same call, returns the first OK/ERROR,
+/// or SKIPPED once every step has been tried once without any of them touching the bus.
+/// The puppy keeps the step table (typically `static constexpr`), this class only owns
+/// the cursor so that consecutive calls continue where the previous one stopped.
+template <typename Puppy>
+class RefreshCycle {
+public:
+    using Step = CommunicationStatus (Puppy::*)(PuppyModbus &);
+
+    template <size_t N>
+    [[nodiscard]] CommunicationStatus run(Puppy &self, PuppyModbus &bus, const std::array<Step, N> &steps) {
+        static_assert(N > 0);
+        for (size_t tried = 0; tried < N; ++tried) {
+            const Step step = steps[cursor % N];
+            cursor = (cursor + 1) % N;
+
+            const CommunicationStatus status = std::invoke(step, self, bus);
+            if (status != CommunicationStatus::SKIPPED) {
+                return status;
+            }
+        }
+        return CommunicationStatus::SKIPPED;
+    }
+
+private:
+    size_t cursor = 0;
+};
 
 [[deprecated("Puppy modbus should be accessed exclusively by puppy task, see BFW-8185")]] extern PuppyModbus puppyModbus;
 
