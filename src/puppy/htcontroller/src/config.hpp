@@ -77,10 +77,17 @@ constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly af
 constexpr uint32_t power_window_ms = 50; // the control window
 
 // -- Chamber regulator ---------------------------------------------------------------------------------------------
-// A proportional band on the CHAMBER thermistor (PA4): full power at or below the setpoint, falling linearly to zero
-// at setpoint + band. The output is a fraction of the limiter's budget, so the band is linear in watts.
+// A proportional band on the CHAMBER thermistor (PA4) with an integral term: full power at or below the setpoint,
+// falling linearly to zero at setpoint + band, the integrator working the band's bias off so the chamber holds at
+// the setpoint. The output is a fraction of the limiter's budget, so the band is linear in watts.
+//
+// DECISION, from the chamber identification on two 18 h prints: a 4 K band (80 W/K) rang with a 10 min period while
+// the bed sat between the sensor and the heater inlet (150 s transport delay, gain margin 1.55) and held 61-62 C.
+// The 7 K band (45.7 W/K) with Ti = 10 min keeps a gain margin of 2.55 at that delay, stays stable at 200 s with
+// 30 % more heater gain, and holds the chamber within +-0.5 K of 60 C for 90 % of the print.
 constexpr int32_t reg_setpoint_milli_c = 60'000; // the value from reset; xlBuddy's target replaces it
-constexpr uint32_t reg_band_milli_k = 4000; // zero heater power at 64 C
+constexpr uint32_t reg_band_milli_k = 7000; // zero heater power at setpoint + 7 K
+constexpr uint32_t reg_ti_ms = 600'000; // integral time 10 min; 0 restores the pure band
 constexpr uint32_t reg_period_ms = 5000; // boxcar mean of the 50 ms samples inside it (~100)
 constexpr uint16_t reg_fan_permille = PERMILLE_MAX; // both fans while regulating, unless xlBuddy says otherwise
 // DECISION: the highest chamber target xlBuddy may ask for.

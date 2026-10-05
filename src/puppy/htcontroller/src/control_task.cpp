@@ -128,7 +128,13 @@ namespace {
     };
     constinit HeaterLimiter limiter(limiter_config);
 
-    constexpr Regulator::Config regulator_config { reg_setpoint_milli_c, chamber_target_max_milli_c, reg_band_milli_k, reg_period_ms };
+    constexpr Regulator::Config regulator_config {
+        .setpoint_milli_c = reg_setpoint_milli_c,
+        .setpoint_max_milli_c = chamber_target_max_milli_c,
+        .band_milli_k = reg_band_milli_k,
+        .period_ms = reg_period_ms,
+        .ti_ms = reg_ti_ms,
+    };
     constinit Regulator regulator(therm_chamber, regulator_config); // holds the CHAMBER air; outlet and ribs are cut-offs only
 
     // -- Loop state ------------------------------------------------------------------------------------------------
@@ -263,6 +269,37 @@ namespace {
         return cut;
     }
 
+    /// Runs the regulator and turns its output into a heater duty; 0 while it is stopped or a cut-off holds the heater.
+    uint16_t regulate(uint32_t now_ms, bool cut) {
+        if (!regulator.enabled()) {
+            return 0;
+        }
+        if (cut) {
+            // A heater that is held off must not be integrated against. Deliberately also on the self-clearing
+            // cuts: a short master silence costs the integrated bias. Freeze it instead if that proves too slow.
+            regulator.reset_integral();
+        }
+        if (regulator.update(now_ms)) {
+            if (regulator.average_valid()) {
+                log_info(HTController, "Regulator tick: avg %" PRId32 " mC, power %u, integral %" PRId32 " ppm, limit %u, heater %" PRId32 " mA",
+                    regulator.average_milli_c(), static_cast<unsigned>(regulator.output()), regulator.integral_ppm(),
+                    static_cast<unsigned>(limiter.limit()), current.heater_ma());
+            } else {
+                log_warning(HTController, "Regulator tick: no valid chamber sample this period, output 0");
+            }
+        }
+        if (cut) {
+            return 0;
+        }
+        // The output is a fraction of full power and the ceiling is the duty that delivers full power,
+        // re-solved every window as the element's resistance moves -- so the duty is re-derived every window too.
+        const uint16_t requested = static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * regulator.output()) / PERMILLE_MAX);
+        if (requested > 0) {
+            heater.set_enable(true);
+        }
+        return requested;
+    }
+
     /// Hands what this window measured and applied to the Modbus task.
     void publish(uint16_t applied) {
         taskENTER_CRITICAL();
@@ -290,29 +327,8 @@ namespace {
         const mb::Control control = follow_command(now_ms);
         const bool cut = evaluate_cut_offs(now_ms);
 
-        // -- Regulator ---------------------------------------------------------------------------------------------
-        uint16_t requested = 0;
-        if (regulator.enabled()) {
-            if (regulator.update(now_ms)) {
-                if (regulator.average_valid()) {
-                    log_info(HTController, "Regulator tick: avg %" PRId32 " mC, power %u, limit %u, heater %" PRId32 " mA",
-                        regulator.average_milli_c(), static_cast<unsigned>(regulator.output()), static_cast<unsigned>(limiter.limit()),
-                        current.heater_ma());
-                } else {
-                    log_warning(HTController, "Regulator tick: no valid chamber sample this period, output 0");
-                }
-            }
-            // The output is a fraction of full power and the ceiling is the duty that delivers full power,
-            // re-solved every window as the element's resistance moves -- so the duty is re-derived every window too.
-            if (!cut) {
-                requested = static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * regulator.output()) / PERMILLE_MAX);
-                if (requested > 0) {
-                    heater.set_enable(true);
-                }
-            }
-        }
         // The master's duty cap, a MIN like the limiter, never a bypass
-        requested = std::min(requested, pwm_to_permille(control.heater_pwm_max));
+        const uint16_t requested = std::min(regulate(now_ms, cut), pwm_to_permille(control.heater_pwm_max));
 
         limiter.update(requested, duty_ran, power_mw, current.is_zeroed(), cut);
 

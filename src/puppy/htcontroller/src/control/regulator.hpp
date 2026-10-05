@@ -1,12 +1,12 @@
 #pragma once
 
-#include "permille.hpp"
 #include "thermistor.hpp"
 
 #include <cstdint>
 
-/// Fixed-setpoint chamber regulator on one thermistor: a plain proportional band. Full power at or below the
-/// setpoint, falling linearly to zero at setpoint + band.
+/// Fixed-setpoint chamber regulator on one thermistor: a proportional band with an optional integral term. Full
+/// power at or below the setpoint, falling linearly to zero at setpoint + band; with an integral the band's bias is
+/// worked off so the chamber holds AT the setpoint instead of 1-3 K inside the band.
 ///
 /// Samples arrive every control window (50 ms) and are averaged over one regulation period (5 s); the output is solved
 /// once per period on that mean. It is a FRACTION of full power, in per-mille: the controller multiplies it by the
@@ -14,10 +14,16 @@
 /// whatever the element's resistance, and the band is linear in watts. The limiter still sits underneath as a MIN --
 /// the element draws 20 A cold against a 15 A hardware latch and nothing here is allowed to bypass that.
 ///
-/// P only: a band has no memory, so there is nothing to wind up, and zero heater power at setpoint + band is
-/// guaranteed whatever the room or the bed. Where it settles inside the band depends on how much power holding takes:
-/// at the setpoint when that is the whole budget (a cold room, no bed), towards the top when it is next to nothing
-/// (a 38 C room with the bed on, which alone holds ~60 C).
+/// With ti_ms == 0 this is a pure proportional band: a band has no memory, so there is nothing to wind up, and zero
+/// heater power at setpoint + band is guaranteed whatever the room or the bed. Where it settles inside the band
+/// depends on how much power holding takes: at the setpoint when that is the whole budget (a cold room, no bed),
+/// towards the top when it is next to nothing (a 38 C room with the bed on, which alone holds ~60 C).
+///
+/// With ti_ms > 0 an integrator (series form, Kp * e * T / Ti) removes that offset. It is kept in ppm of full power so
+/// a 0.1 K error does not round to zero, integrates only while the unclamped demand is inside (0, 1000) per-mille so
+/// it cannot wind up against a saturated output, and is clamped to [-1000, 0] per-mille: it can only take the band's
+/// positive bias away, never add power above the band, so warm-up and the zero-power ceiling are unchanged. Reset on
+/// start, stop and while a cut-off holds the heater.
 ///
 /// What it does NOT stop is heat already delivered: the heater feeds the lower space and the chamber sensor sees it
 /// later, so with a long enough lag the chamber still runs past the top of the band after the heater is off.
@@ -30,7 +36,13 @@ public:
         int32_t setpoint_max_milli_c; ///< set_setpoint_milli_c() clamps to this
         uint32_t band_milli_k; ///< power falls to zero this far above the setpoint; 0 = on/off at the setpoint
         uint32_t period_ms; ///< e.g. 5000
+        uint32_t ti_ms; ///< integral time; 0 = pure proportional band
     };
+
+    /// The integrator's unit and range: ppm of full power, and only ever a reduction of the band's bias.
+    static constexpr int32_t full_power_ppm = 1'000'000;
+    static constexpr int32_t integral_min = -full_power_ppm;
+    static constexpr int32_t integral_max = 0;
 
     constexpr Regulator(const Thermistor &sensor, const Config &config)
         : sensor_(&sensor)
@@ -60,10 +72,16 @@ public:
     /// Once per control window. Returns true when a period closed and output() holds a new value.
     bool update(uint32_t now_ms);
 
-    /// Per-mille of full power: 1000 at or below the setpoint, 0 at or above setpoint + band.
+    /// Per-mille of full power: 0 at or above setpoint + band, otherwise the band's demand less what the integrator
+    /// has worked off.
     [[nodiscard]] uint16_t output() const { return output_; }
     [[nodiscard]] bool average_valid() const { return avg_valid_; }
     [[nodiscard]] int32_t average_milli_c() const { return avg_milli_c_; }
+
+    /// The integrator, in ppm of full power. A cut-off that holds the heater resets it: integrating against a heater
+    /// that is not running would be windup by another name.
+    [[nodiscard]] int32_t integral_ppm() const { return integral_ppm_; }
+    void reset_integral() { integral_ppm_ = 0; }
 
 private:
     const Thermistor *sensor_;
@@ -78,4 +96,5 @@ private:
     int32_t avg_milli_c_ { 0 };
     bool avg_valid_ { false };
     uint16_t output_ { 0 };
+    int32_t integral_ppm_ { 0 };
 };
