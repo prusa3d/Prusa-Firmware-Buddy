@@ -26,6 +26,7 @@ target_sources(
           "${CMAKE_SOURCE_DIR}/src/logging/log_dest_rtt.cpp"
           "${CMAKE_SOURCE_DIR}/src/logging/log_dest_shared.cpp"
           "${CMAKE_SOURCE_DIR}/src/logging/log_puppy.cpp"
+          src/control/current_sensor.cpp
           src/control/thermistor.cpp
           src/hal.cpp
           src/hal_rs485.cpp
