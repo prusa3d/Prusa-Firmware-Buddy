@@ -28,6 +28,7 @@ target_sources(
           "${CMAKE_SOURCE_DIR}/src/logging/log_puppy.cpp"
           src/control/current_sensor.cpp
           src/control/heater_limiter.cpp
+          src/control/regulator.cpp
           src/control/thermistor.cpp
           src/hal.cpp
           src/hal_rs485.cpp
