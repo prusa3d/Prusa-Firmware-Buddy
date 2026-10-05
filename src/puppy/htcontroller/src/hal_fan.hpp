@@ -14,7 +14,7 @@ namespace hal {
 /// not ported yet, so a fan reports no speed.
 class Fan final {
 public:
-    Fan(PwmOutput pwm, GPIOPin supply)
+    constexpr Fan(PwmOutput pwm, GPIOPin supply)
         : pwm_(pwm)
         , supply_(supply) {}
 

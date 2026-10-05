@@ -2,11 +2,6 @@
 
 #include <algorithm>
 
-uint16_t HeaterLimiter::soft_start() const {
-    const uint32_t d = (budget_mw_ * PERMILLE_MAX) / config_.worst_case_mw;
-    return static_cast<uint16_t>(std::min<uint32_t>(d, PERMILLE_MAX));
-}
-
 bool HeaterLimiter::set_budget_mw(uint32_t mw) {
     if (mw > config_.max_budget_mw) {
         return false;

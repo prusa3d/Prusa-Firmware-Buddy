@@ -1,3 +1,5 @@
+#include "config.hpp"
+#include "control_task.hpp"
 #include "hal.hpp"
 #include "logging.hpp"
 #include "modbus.hpp"
@@ -50,12 +52,26 @@ constexpr size_t modbus_task_stack_size = 1024 / sizeof(StackType_t);
 alignas(32) StackType_t modbus_task_stack[modbus_task_stack_size];
 StaticTask_t modbus_task_control_block;
 
+constexpr size_t control_task_stack_size = htcontroller::config::control_task_stack_words;
+alignas(32) StackType_t control_task_stack[control_task_stack_size];
+StaticTask_t control_task_control_block;
+
 } // namespace
 
 extern "C" int main() {
     hal::init();
     htcontroller::logging_init();
     log_info(HTController, "Starting");
+
+    // The heating loop runs above the Modbus task: it is the one that keeps the heater safe
+    [[maybe_unused]] TaskHandle_t control_task_handle = xTaskCreateStatic(
+        [](void *) { htcontroller::control_task::run(); },
+        "control_task",
+        control_task_stack_size,
+        nullptr,
+        tskIDLE_PRIORITY + 3,
+        control_task_stack,
+        &control_task_control_block);
 
     [[maybe_unused]] TaskHandle_t modbus_task_handle = xTaskCreateStatic(
         [](void *) { htcontroller::modbus_task::run(); },

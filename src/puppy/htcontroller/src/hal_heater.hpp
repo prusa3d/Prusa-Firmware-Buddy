@@ -25,7 +25,7 @@ public:
         uint32_t rail_settle_ms; ///< the capacitor bank is still charging this long after the rail comes up
     };
 
-    Heater(PwmOutput pwm, GPIOPin enable, GPIOPin fault_in, GPIOPin fault_reset, const Config &config)
+    constexpr Heater(PwmOutput pwm, GPIOPin enable, GPIOPin fault_in, GPIOPin fault_reset, const Config &config)
         : pwm_(pwm)
         , enable_(enable)
         , fault_in_(fault_in)

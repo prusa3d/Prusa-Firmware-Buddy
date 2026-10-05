@@ -32,7 +32,7 @@ public:
         uint32_t period_ms; ///< e.g. 5000
     };
 
-    Regulator(const Thermistor &sensor, const Config &config)
+    constexpr Regulator(const Thermistor &sensor, const Config &config)
         : sensor_(&sensor)
         , config_(config)
         , setpoint_milli_c_(config.setpoint_milli_c)

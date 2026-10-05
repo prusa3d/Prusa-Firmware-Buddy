@@ -19,10 +19,13 @@ static constexpr size_t fan_count = 2;
 /// that is not available (sensor missing, not measured yet, ...).
 static constexpr uint16_t temperature_invalid = 0xFFFF;
 
+/// Highest temperature a valid reading can carry; a hotter one is reported as this,
+/// never as temperature_invalid.
+static constexpr uint16_t temperature_max = temperature_invalid - 1;
+
 /// Control::fan_pwm value handing the fan speed to the controller (full speed while
 /// the chamber is heating, off otherwise). Deliberately not 0, so a zeroed register
-/// file commands the fans off rather than silently giving them up. Whatever the
-/// master writes, the controller keeps its own minimum airflow while the heater runs.
+/// file commands the fans off rather than silently giving them up.
 static constexpr uint16_t fan_pwm_auto = 0xFFFF;
 
 /// Highest Control::chamber_target_temp the master may ask for (decidegree Celsius,

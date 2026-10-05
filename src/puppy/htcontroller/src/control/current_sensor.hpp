@@ -19,7 +19,7 @@ struct ShuntConfig {
 /// windows to settle before the first non-zero heater duty.
 class CurrentSensor final {
 public:
-    CurrentSensor(const uint16_t *raw_source, const uint16_t *min_source, const uint16_t *max_source,
+    constexpr CurrentSensor(const uint16_t *raw_source, const uint16_t *min_source, const uint16_t *max_source,
         const uint32_t *vdda_mv, const ShuntConfig &config)
         : raw_source_(raw_source)
         , min_source_(min_source)

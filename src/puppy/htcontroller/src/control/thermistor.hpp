@@ -34,7 +34,7 @@ public:
     /// one that is not there.
     using Reading = std::variant<NoData, Open, Shorted, Measurement>;
 
-    Thermistor(const char *name, const uint16_t *raw_source, const NtcConfig &config)
+    constexpr Thermistor(const char *name, const uint16_t *raw_source, const NtcConfig &config)
         : name_(name)
         , raw_source_(raw_source)
         , config_(config) {}

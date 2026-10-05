@@ -47,8 +47,7 @@ public:
     /// Upper limit of the heater duty the controller may apply (0-255).
     void set_heater_pwm_max(uint8_t pwm);
     /// Heater fan PWM (0-255), nullopt (the default) leaves the speed to the controller:
-    /// full speed while heating, off otherwise. The controller keeps its own minimum
-    /// airflow while the heater runs, whatever is requested here.
+    /// full speed while heating, off otherwise.
     void set_fan_pwm(size_t fan, std::optional<uint8_t> pwm);
     /// Current bed Z position (mm), the controller uses it to estimate the chamber volume to heat.
     void set_bed_z_position(float mm);

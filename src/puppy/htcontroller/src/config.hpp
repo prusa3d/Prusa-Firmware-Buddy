@@ -83,9 +83,6 @@ constexpr int32_t reg_setpoint_milli_c = 60'000; // the value from reset; xlBudd
 constexpr uint32_t reg_band_milli_k = 4000; // zero heater power at 64 C
 constexpr uint32_t reg_period_ms = 5000; // boxcar mean of the 50 ms samples inside it (~100)
 constexpr uint16_t reg_fan_permille = PERMILLE_MAX; // both fans while regulating, unless xlBuddy says otherwise
-// The floor under xlBuddy's fan request while the heater runs: the master may slow the fans, never starve the
-// element. ASSUMED: the airflow a 320 W run needs is not measured yet.
-constexpr uint16_t fan_heating_min_permille = 300;
 // DECISION: the highest chamber target xlBuddy may ask for.
 constexpr int32_t chamber_target_max_milli_c = 60'000;
 

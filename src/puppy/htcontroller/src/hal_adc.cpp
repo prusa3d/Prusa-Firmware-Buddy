@@ -157,27 +157,6 @@ void AdcScanner::close_window() {
     }
 }
 
-uint8_t AdcScanner::slot_of(uint32_t adc_channel) const {
-    for (uint8_t i = 0; i < config_.slot_count; ++i) {
-        if (config_.slots[i].adc_channel == adc_channel) {
-            return i;
-        }
-    }
-    bsod_system(); // a channel nobody scans: a mistake in the slot list, never something to read from another slot
-}
-
-const uint16_t *AdcScanner::raw_channel(uint32_t adc_channel) const {
-    return &channel_raw_[slot_of(adc_channel)];
-}
-
-const uint16_t *AdcScanner::min_channel_ptr(uint32_t adc_channel) const {
-    return &channel_min_[slot_of(adc_channel)];
-}
-
-const uint16_t *AdcScanner::max_channel_ptr(uint32_t adc_channel) const {
-    return &channel_max_[slot_of(adc_channel)];
-}
-
 void adc::init_peripherals() {
     using namespace htcontroller::config;
 

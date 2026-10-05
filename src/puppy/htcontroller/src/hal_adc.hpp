@@ -36,7 +36,7 @@ public:
     };
 
     /// The buffer belongs to the board, so its size is a board decision and this class stays allocation-free.
-    AdcScanner(uint16_t *buffer, uint16_t scans, const Config &config)
+    constexpr AdcScanner(uint16_t *buffer, uint16_t scans, const Config &config)
         : buffer_(buffer)
         , scans_(scans)
         , config_(config) {}
@@ -48,19 +48,20 @@ public:
     /// Closes the accumulator into the published raws below and starts a new window.
     void close_window();
 
-    /// Averaged counts for one slot, and for every slot carrying a given channel (that is the oversampled one).
-    /// A channel absent from the slot list is a wiring error and dies.
-    [[nodiscard]] const uint16_t *raw_slot(uint8_t slot) const { return &raw_[slot]; }
-    [[nodiscard]] const uint16_t *raw_channel(uint32_t adc_channel) const;
+    /// Averaged counts for one slot, and for every slot carrying the channel of a given slot (that is the
+    /// oversampled one). Addressed by slot, not channel, so the pointer is a constant expression: the sensors reading
+    /// it are constant-initialised and no constructor runs at boot.
+    [[nodiscard]] constexpr const uint16_t *raw_slot(uint8_t slot) const { return &raw_[slot]; }
+    [[nodiscard]] constexpr const uint16_t *channel_raw_ptr(uint8_t slot) const { return &channel_raw_[slot]; }
 
-    /// Per-conversion extremes over the window for one channel. NOT switching peaks: the sense chain is filtered far
-    /// slower than the PWM, so by the time current reaches the ADC it is already averaged and these sit close to the
-    /// mean. The spread is still worth watching -- it reads out how well the input bank holds the rail up.
-    [[nodiscard]] const uint16_t *min_channel_ptr(uint32_t adc_channel) const;
-    [[nodiscard]] const uint16_t *max_channel_ptr(uint32_t adc_channel) const;
+    /// Per-conversion extremes over the window for the channel of a slot. NOT switching peaks: the sense chain is
+    /// filtered far slower than the PWM, so by the time current reaches the ADC it is already averaged and these sit
+    /// close to the mean. The spread is still worth watching -- it reads out how well the input bank holds the rail up.
+    [[nodiscard]] constexpr const uint16_t *channel_min_ptr(uint8_t slot) const { return &channel_min_[slot]; }
+    [[nodiscard]] constexpr const uint16_t *channel_max_ptr(uint8_t slot) const { return &channel_max_[slot]; }
 
     [[nodiscard]] uint32_t vdda_mv() const { return vdda_mv_; }
-    [[nodiscard]] const uint32_t *vdda_mv_ptr() const { return &vdda_mv_; }
+    [[nodiscard]] constexpr const uint32_t *vdda_mv_ptr() const { return &vdda_mv_; }
     [[nodiscard]] uint32_t samples() const { return samples_; }
     [[nodiscard]] uint32_t window_ms() const { return window_ms_; }
     /// Near-overrun count, NOT proof of integrity: the cursor is modulo the buffer with no generation counter, so a
@@ -70,7 +71,6 @@ public:
 
 private:
     [[nodiscard]] uint16_t dma_write_scan() const;
-    [[nodiscard]] uint8_t slot_of(uint32_t adc_channel) const;
 
     uint16_t *buffer_;
     uint16_t scans_;

@@ -30,6 +30,7 @@ target_sources(
           src/control/heater_limiter.cpp
           src/control/regulator.cpp
           src/control/thermistor.cpp
+          src/control_task.cpp
           src/hal.cpp
           src/hal_adc.cpp
           src/hal_fan.cpp

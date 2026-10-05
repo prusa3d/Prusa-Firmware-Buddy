@@ -2,6 +2,7 @@
 
 #include "permille.hpp"
 
+#include <algorithm>
 #include <cstdint>
 
 /// Holds the heater on a power budget by re-solving the element's resistance every window.
@@ -26,7 +27,7 @@ public:
         int32_t load_present_mw;
     };
 
-    explicit HeaterLimiter(const Config &config)
+    constexpr explicit HeaterLimiter(const Config &config)
         : config_(config)
         , budget_mw_(config.default_budget_mw) {
         reset_to_soft_start();
@@ -34,7 +35,7 @@ public:
 
     /// Back to the opening duty. The previous ceiling was solved at a different resistance and may be unsafe for a
     /// colder element, so a stop or a fault never holds it.
-    void reset_to_soft_start() { limit_ = soft_start(); }
+    constexpr void reset_to_soft_start() { limit_ = soft_start(); }
 
     /// Once per control window: the duty asked for, the duty the window ran at and the power it measured.
     void update(uint16_t requested, uint16_t ran_at, int32_t measured_mw, bool have_measurement, bool faulted);
@@ -46,7 +47,10 @@ public:
 
     /// Opening duty for a run, scaled budget/worst-case so the first window -- which has no measurement to solve
     /// from -- lands on budget for ANY budget. A fixed value is only ever safe for one.
-    [[nodiscard]] uint16_t soft_start() const;
+    [[nodiscard]] constexpr uint16_t soft_start() const {
+        const uint32_t d = (budget_mw_ * PERMILLE_MAX) / config_.worst_case_mw;
+        return static_cast<uint16_t>(std::min<uint32_t>(d, PERMILLE_MAX));
+    }
 
 private:
     Config config_;

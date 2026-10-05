@@ -1,5 +1,7 @@
 #include "modbus.hpp"
 
+#include "config.hpp"
+#include "control_task.hpp"
 #include "hal.hpp"
 #include "timing.h"
 
@@ -9,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <optional>
 #include <htcontroller/modbus.hpp>
 #include <modbus/modbus.hpp>
 #include <modbus/register_file.hpp>
@@ -25,39 +28,44 @@ namespace {
 
     // Shared between the Modbus task (writer) and the heater control (reader).
     // Wider than a word, so guarded by a critical section instead of being atomic.
-    ControlCommand last_control_value {};
+    ControlRegs last_control_value {};
     bool last_control_valid = false;
 
+    uint16_t to_decidegree(std::optional<int32_t> milli_c) {
+        if (!milli_c || *milli_c < 0) {
+            return ::htcontroller::modbus::temperature_invalid;
+        }
+        return static_cast<uint16_t>(std::min<int32_t>(*milli_c / config::milli_c_per_decidegree, ::htcontroller::modbus::temperature_max));
+    }
+
     void fill_status(StatusRegs &status) {
-        // Transport only for now: the sensing and the heater loop are not implemented
-        // yet, so everything that will come from them is reported as unavailable / idle.
+        const auto snapshot = control_task::take_snapshot();
         status = StatusRegs {
-            .node_state = ::htcontroller::modbus::node_state_operational,
+            .node_state = snapshot.operational ? ::htcontroller::modbus::node_state_operational : ::htcontroller::modbus::node_state_initializing,
             .uptime_s = static_cast<uint16_t>(ticks_ms() / 1000),
             .fault_flags = 0,
-            .chamber_temp_dc = ::htcontroller::modbus::temperature_invalid,
-            .outlet_temp_dc = ::htcontroller::modbus::temperature_invalid,
-            .ribs_temp_dc = ::htcontroller::modbus::temperature_invalid,
-            .fan_rpm = {},
-            .heater_pwm = 0,
-            // The control loop will accumulate duty * dt between two reads; this read
-            // then reports the average and restarts the accumulation.
-            .heater_avg_power = 0,
+            .chamber_temp_dc = to_decidegree(snapshot.temps_milli_c[0]),
+            .outlet_temp_dc = to_decidegree(snapshot.temps_milli_c[1]),
+            .ribs_temp_dc = to_decidegree(snapshot.temps_milli_c[2]),
+            .fan_rpm = {}, // no tachometer yet
+            .heater_pwm = static_cast<uint16_t>(static_cast<uint32_t>(snapshot.applied_permille) * config::modbus_pwm_max / PERMILLE_MAX),
+            // Average duty since the previous read; the read restarts the accumulation
+            .heater_avg_power = static_cast<uint16_t>(snapshot.duty_windows ? snapshot.duty_sum_permille / snapshot.duty_windows : 0),
         };
     }
 
     Status apply_control(const ControlRegs &control) {
-        constexpr uint16_t pwm_max = 255;
         constexpr uint16_t temperature_invalid = ::htcontroller::modbus::temperature_invalid;
-        const bool pwm_ok = control.heater_pwm_max <= pwm_max && std::ranges::all_of(control.fan_pwm, [](uint16_t pwm) { return pwm <= pwm_max || pwm == ::htcontroller::modbus::fan_pwm_auto; });
+        const bool pwm_ok = control.heater_pwm_max <= config::modbus_pwm_max
+            && std::ranges::all_of(control.fan_pwm, [](uint16_t pwm) { return pwm <= config::modbus_pwm_max || pwm == ::htcontroller::modbus::fan_pwm_auto; });
         const bool targets_ok = control.chamber_target_temp != temperature_invalid && control.bed_target_temp != temperature_invalid;
-        if (!pwm_ok || !targets_ok) {
+        if (!pwm_ok || !targets_ok
+            || control.chamber_target_temp > ::htcontroller::modbus::chamber_target_temp_max) {
             return Status::IllegalValue;
         }
 
-        const ControlCommand command { .control = control, .received_ms = ticks_ms() };
         taskENTER_CRITICAL();
-        last_control_value = command;
+        last_control_value = control;
         last_control_valid = true;
         taskEXIT_CRITICAL();
         return Status::Ok;
@@ -83,10 +91,10 @@ uint32_t last_request_ms() {
     return last_request_ms_value.load();
 }
 
-std::optional<ControlCommand> last_control() {
+std::optional<ControlRegs> last_control() {
     taskENTER_CRITICAL();
     const bool valid = last_control_valid;
-    const ControlCommand command = last_control_value;
+    const ControlRegs command = last_control_value;
     taskEXIT_CRITICAL();
     if (!valid) {
         return std::nullopt;
