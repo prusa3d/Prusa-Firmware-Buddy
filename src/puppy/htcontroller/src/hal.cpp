@@ -13,6 +13,12 @@ void hal::reset() {
     NVIC_SystemReset();
 }
 
+void hal::check(HAL_StatusTypeDef status) {
+    if (status != HAL_OK) {
+        bsod_system();
+    }
+}
+
 namespace hal {
 void init_clock();
 } // namespace hal
@@ -55,6 +61,16 @@ void hal::init_clock() {
         RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
         RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
         if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK) {
+            bsod_system();
+        }
+    }
+
+    {
+        // The ADC runs from the core clock so its prescaler arithmetic is the same as in the reference design
+        RCC_PeriphCLKInitTypeDef periph = {};
+        periph.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+        periph.AdcClockSelection = RCC_ADCCLKSOURCE_SYSCLK;
+        if (HAL_RCCEx_PeriphCLKConfig(&periph) != HAL_OK) {
             bsod_system();
         }
     }

@@ -31,6 +31,10 @@ target_sources(
           src/control/regulator.cpp
           src/control/thermistor.cpp
           src/hal.cpp
+          src/hal_adc.cpp
+          src/hal_fan.cpp
+          src/hal_heater.cpp
+          src/hal_pwm.cpp
           src/hal_rs485.cpp
           src/logging.cpp
           src/main.cpp

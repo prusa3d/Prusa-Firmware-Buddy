@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <stm32g0xx_hal.h>
 #include <utils/byte_utils.hpp>
 
 namespace hal {
@@ -12,6 +13,9 @@ void init();
 
 [[noreturn]] void panic();
 [[noreturn]] void reset();
+
+/// Dies on a failed HAL call: peripheral setup has no sensible recovery.
+void check(HAL_StatusTypeDef status);
 
 /// Half-duplex RS485 link to xlBuddy (puppy bus), driven from the Modbus task
 namespace rs485 {

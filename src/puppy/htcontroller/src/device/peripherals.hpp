@@ -49,6 +49,12 @@
 #define FAN_HEATER_1_ENABLE_Pin       GPIO_PIN_9
 
 namespace hal::peripherals {
+/// Heater PWM, see hal_heater.hpp
+extern TIM_HandleTypeDef htim1;
+/// Fan PWM, see hal_fan.hpp
+extern TIM_HandleTypeDef htim3;
+/// ADC scan trigger, see hal_adc.hpp
+extern TIM_HandleTypeDef htim6;
 /// HAL tick and microsecond time base, see timing.h
 extern TIM_HandleTypeDef htim7;
 } // namespace hal::peripherals
