@@ -1,0 +1,118 @@
+#pragma once
+
+#include <control/permille.hpp>
+#include <htcontroller/modbus.hpp>
+
+#include <cstdint>
+
+/// Every tunable of the HT controller heating loop, in one place.
+///
+/// Each value carries a provenance tag:
+///   NETLIST  - read from the KiCad netlist of PCB-FDM-XL-HTController
+///   NOTE     - the designer's annotation on a schematic sheet
+///   MEASURED - measured on silicon
+///   ASSUMED  - a guess that nothing has contradicted yet
+///   DECISION - set by the PD-12024 integration, differs from the reference on purpose
+/// Nothing outside this header may carry a number that describes the hardware or the regulation.
+namespace htcontroller::config {
+
+// -- Timers --------------------------------------------------------------------------------------------------------
+// One APB with prescaler 1, so every timer sees the 64 MHz core clock.
+
+// Heater on TIM1_CH2: NOTE "f = 20kHz"; 64 MHz / 20 kHz = 3200 exactly, three times finer than the per-mille interface.
+constexpr uint32_t heater_pwm_psc = 0;
+constexpr uint32_t heater_pwm_arr = 3199;
+
+// Fans on TIM3, 25 kHz (64 MHz / 2560), inside the fans' 20-30 kHz specification.
+constexpr uint32_t fan_pwm_psc = 0;
+constexpr uint32_t fan_pwm_arr = 2559;
+
+// ADC trigger on TIM6. 20 kHz / 4330.76 Hz = 4.618, so successive scans land 0.618 of a PWM period apart (the golden
+// ratio), spreading the samples over the whole period. Do NOT round to a divisor of 20 kHz.
+constexpr uint32_t adc_trig_psc = 0;
+constexpr uint32_t adc_trig_arr = 14777;
+constexpr uint32_t adc_sample_rate_hz = 4331;
+constexpr uint16_t adc_dma_scans = 256; // 59 ms of headroom for the fold loop
+
+// VDDA of the factory VREFINT calibration: 3.0 V on the G0 family, NOT the 3.3 V of the part this design came from.
+constexpr uint32_t vrefint_cal_mv = 3000;
+
+// -- Current sense -------------------------------------------------------------------------------------------------
+// 2 mOhm shunt into a TSC103 at gain 100 (NOTE: 0.2 V/A). MEASURED against a current probe at ~14 A: the chain
+// reads 0.87 % low, so 200000 x 13.82/13.94. The shunt carries the heater AND both fans.
+constexpr uint32_t shunt_uv_per_a = 198278;
+constexpr uint32_t rail_mv = 24000; // ASSUMED: no rail voltage sense anywhere on this board
+
+// Firmware over-current trip, below the 15.17 A hardware latch (R13 = 8k2 || 4k7, the rework fitted on every board)
+// so firmware reacts first. 9 % above a 320 W run (13.33 A) and below the sense chain's 16.6 A clip. DECISION: the
+// reference HEAD carried a temporary 17 A latch-test value; this is the production figure.
+constexpr int32_t fw_trip_ma = 15000;
+
+// -- Heater power budget -------------------------------------------------------------------------------------------
+// The limiter's budget. The only bound is arithmetic: the limiter computes budget * 1000 in uint32, so anything
+// past ~4294 W overflows; 2 kW leaves a wide margin.
+constexpr uint32_t budget_max_mw = 2'000'000;
+constexpr uint32_t budget_default_mw = 320'000;
+
+// The element's MINIMUM resistance (PTC, Curie region), which sizes the soft start. ASSUMED: 20 A cold (~1.2 ohm)
+// and the 0.515x Curie ratio borrowed from ELDEV-584's element.
+constexpr uint32_t heater_r_min_mohm = 620;
+constexpr uint32_t worst_case_mw = (rail_mv * rail_mv) / heater_r_min_mohm;
+
+// Limiter dynamics: opening slew ~400 per-mille/s, unit gain so each window applies its solution in full (MEASURED:
+// a damped loop lags a PTC more than it gains in noise), a cut deeper than 10 % is a real excursion and goes
+// undamped, under 5 W the load is absent.
+constexpr uint16_t limiter_slew_per_window = 20;
+constexpr uint8_t limiter_gain_num = 1;
+constexpr uint8_t limiter_gain_den = 1;
+constexpr uint8_t limiter_hard_cut_pct = 90;
+constexpr int32_t limiter_load_present_mw = 5000;
+
+// -- Heater cut-offs (the reference's own, kept as tested; error reporting is a separate task) ----------------------
+constexpr int32_t trip_milli_c = 130'000; // ASSUMED: over-temperature on any of the three sensors
+constexpr uint32_t command_timeout_ms = 5000; // dead-man's switch on the master's activity counter, DECISION: keep
+constexpr uint32_t fault_reset_pulse_ms = 2; // ~D_RS_RESET low this long at boot, never at runtime
+constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly after D_ENABLE rises; no heater until then
+constexpr uint32_t power_window_ms = 50; // the control window
+
+// -- Chamber regulator ---------------------------------------------------------------------------------------------
+// A proportional band on the CHAMBER thermistor (PA4): full power at or below the setpoint, falling linearly to zero
+// at setpoint + band. The output is a fraction of the limiter's budget, so the band is linear in watts.
+constexpr int32_t reg_setpoint_milli_c = 60'000; // the value from reset; xlBuddy's target replaces it
+constexpr uint32_t reg_band_milli_k = 4000; // zero heater power at 64 C
+constexpr uint32_t reg_period_ms = 5000; // boxcar mean of the 50 ms samples inside it (~100)
+constexpr uint16_t reg_fan_permille = PERMILLE_MAX; // both fans while regulating, unless xlBuddy says otherwise
+// The floor under xlBuddy's fan request while the heater runs: the master may slow the fans, never starve the
+// element. ASSUMED: the airflow a 320 W run needs is not measured yet.
+constexpr uint16_t fan_heating_min_permille = 300;
+// DECISION: the highest chamber target xlBuddy may ask for.
+constexpr int32_t chamber_target_max_milli_c = 60'000;
+
+// -- Thermistors ---------------------------------------------------------------------------------------------------
+// 100 k NTC to ground, pull-up to 3V3, read at the divider node. The pull-up differs per channel on purpose: 4k7 on
+// the element ribs peaks the divider's sensitivity at ~103 C, 33k 0.1 % on the two air channels at ~49 C.
+constexpr float ntc_r25_ohm = 100000.0f; // MEASURED
+constexpr float ntc_beta_k = 4390.0f; // ASSUMED: room temperature lands right, beta sets the slope
+constexpr float ntc_pullup_heater_ribs_ohm = 4700.0f; // PA5, netlist A_NTC_HEATER
+constexpr float ntc_pullup_heater_outlet_ohm = 33000.0f; // PB2, netlist A_NTC_CHAMBER
+constexpr float ntc_pullup_chamber_ohm = 33000.0f; // PA4, netlist A_NTC_AMBIENT
+// 12-bit readings; a node sitting at either rail is a sensor fault, not a temperature.
+constexpr uint16_t adc_full_scale = 4095;
+constexpr uint16_t ntc_open_raw = 4060; // at or above: node at 3V3, sensor open
+constexpr uint16_t ntc_short_raw = 20; // at or below: node at ground, sensor shorted
+
+// -- Modbus scaling ------------------------------------------------------------------------------------------------
+constexpr uint16_t modbus_pwm_max = 255; // Control::heater_pwm_max, Control::fan_pwm, Status::heater_pwm
+constexpr int32_t milli_c_per_decidegree = 100;
+
+// -- Control task --------------------------------------------------------------------------------------------------
+// Folds the ADC DMA buffer every pass (it flags an overrun past 3/4 of adc_dma_scans, i.e. ~44 ms) and closes a
+// control window every power_window_ms.
+constexpr uint32_t control_task_period_ms = 10;
+constexpr uint32_t control_task_stack_words = 384;
+constexpr uint32_t temp_log_period_ms = 1000;
+
+static_assert(chamber_target_max_milli_c == modbus::chamber_target_temp_max * milli_c_per_decidegree,
+    "the regulator's clamp and the register map's cap must agree");
+
+} // namespace htcontroller::config
