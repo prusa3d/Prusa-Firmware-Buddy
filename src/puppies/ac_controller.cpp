@@ -102,21 +102,19 @@ void AcController::turn_off_bed_leds() {
     }
 }
 
-void AcController::set_rgbw_led(std::array<uint8_t, 4> rgbw) {
+void AcController::set_rgbw_led(leds::ColorRGBW color) {
     Lock lock(mutex);
     if (led_animation_type != ac_controller::AnimationType::STATIC_COLOR) {
         led_animation_type = ac_controller::AnimationType::STATIC_COLOR;
         led_config_dirty.store(true);
     }
-    if (led_rgbw != rgbw) {
-        led_rgbw = rgbw;
+    if (led_color != color) {
+        led_color = color;
         led_config_dirty.store(true);
     }
 }
 
-void AcController::set_progress_percent(uint8_t percent) {
-    constexpr auto progress_color = leds::ColorRGBW { 0, 150, 255, 0 };
-
+void AcController::set_progress_percent(uint8_t percent, leds::ColorRGBW color, leds::ColorRGBW background) {
     Lock lock(mutex);
     if (led_animation_type != ac_controller::AnimationType::PROGRESS_PERCENT) {
         led_animation_type = ac_controller::AnimationType::PROGRESS_PERCENT;
@@ -126,9 +124,12 @@ void AcController::set_progress_percent(uint8_t percent) {
         led_progress_percent = percent;
         led_config_dirty.store(true);
     }
-    const std::array<uint8_t, 4> progress_rgbw { progress_color.r, progress_color.g, progress_color.b, progress_color.w };
-    if (led_rgbw != progress_rgbw) {
-        led_rgbw = progress_rgbw;
+    if (led_color != color) {
+        led_color = color;
+        led_config_dirty.store(true);
+    }
+    if (led_background != background) {
+        led_background = background;
         led_config_dirty.store(true);
     }
 }
@@ -181,11 +182,15 @@ CommunicationStatus AcController::refresh(PuppyModbus &bus) {
 
     ModbusHoldingRegisterBlock<LedConfig_t::address, LedConfig_t> led_block {};
     led_block.value.animation_type = std::to_underlying(led_animation_type);
-    led_block.value.led_r = led_rgbw[0];
-    led_block.value.led_g = led_rgbw[1];
-    led_block.value.led_b = led_rgbw[2];
-    led_block.value.led_w = led_rgbw[3];
+    led_block.value.led_r = led_color.r;
+    led_block.value.led_g = led_color.g;
+    led_block.value.led_b = led_color.b;
+    led_block.value.led_w = led_color.w;
     led_block.value.progress_percent = led_progress_percent;
+    led_block.value.background_r = led_background.r;
+    led_block.value.background_g = led_background.g;
+    led_block.value.background_b = led_background.b;
+    led_block.value.background_w = led_background.w;
     led_block.dirty = led_was_dirty;
 
     using xbuddy_extension::NodeName;

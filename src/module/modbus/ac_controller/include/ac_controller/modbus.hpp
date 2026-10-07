@@ -40,6 +40,10 @@ struct LedConfig {
     uint16_t led_b; ///< LED blue component (0-255)
     uint16_t led_w; ///< LED white component (0-255)
     uint16_t progress_percent; /// Progress percentage to display on bed led strip (0-100) (0 = not set)
+    uint16_t background_r; ///< Progress bar background red component (0-255)
+    uint16_t background_g; ///< Progress bar background green component (0-255)
+    uint16_t background_b; ///< Progress bar background blue component (0-255)
+    uint16_t background_w; ///< Progress bar background white component (0-255)
 };
 
 } // namespace ac_controller::modbus

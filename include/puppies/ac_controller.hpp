@@ -11,6 +11,7 @@
 #include <freertos/mutex.hpp>
 #include <option/has_ac_controller.h>
 #include <optional>
+#include <utils/led_color.hpp>
 
 static_assert(HAS_AC_CONTROLLER());
 
@@ -33,8 +34,9 @@ public:
     void set_bed_fan_pwm(uint8_t);
     void set_psu_fan_pwm(uint8_t);
     void turn_off_bed_leds();
-    void set_rgbw_led(std::array<uint8_t, 4> rgbw);
-    void set_progress_percent(uint8_t percent);
+    void set_rgbw_led(leds::ColorRGBW color);
+    /// @param background color of the part of the strip the progress has not reached yet
+    void set_progress_percent(uint8_t percent, leds::ColorRGBW color, leds::ColorRGBW background);
 
     // These are called from the puppy task.
     CommunicationStatus refresh(PuppyModbus &);
@@ -94,7 +96,8 @@ private:
 
     // Plain mutex-protected write state for multi-field LED writes.
     ac_controller::AnimationType led_animation_type {};
-    std::array<uint8_t, 4> led_rgbw {};
+    leds::ColorRGBW led_color;
+    leds::ColorRGBW led_background;
     uint8_t led_progress_percent { 0 };
 
     CommunicationStatus refresh_input(PuppyModbus &, uint32_t max_age);

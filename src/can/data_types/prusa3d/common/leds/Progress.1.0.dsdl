@@ -1,6 +1,7 @@
 # Show progress bar
 
-prusa3d.common.leds.RGBWColor.1.0 color # Progress bar color
+prusa3d.common.leds.RGBWColor.1.0 color # Color of the part of the strip the progress has reached
+prusa3d.common.leds.RGBWColor.1.0 background # Color of the rest of the strip
 float32 progress # How much progress [0, 1]
 
 @sealed

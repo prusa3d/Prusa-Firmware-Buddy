@@ -11,6 +11,10 @@ namespace leds {
 
 using namespace marlin_server;
 
+// Print progress bar
+constexpr ColorRGBW progress_color { 0, 150, 255 };
+constexpr ColorRGBW progress_background { 85, 85, 85 };
+
 static ac_controller::AnimationType marlin_to_anim_state() {
 
     const marlin_server::State printer_state = marlin_vars().print_state;
@@ -84,10 +88,10 @@ void AcControllerLedsHandler::update(ColorRGBW &color, uint8_t progress_percent)
         buddy::puppies::ac_controller.turn_off_bed_leds();
         break;
     case ac_controller::AnimationType::STATIC_COLOR:
-        buddy::puppies::ac_controller.set_rgbw_led({ color.r, color.g, color.b, color.w });
+        buddy::puppies::ac_controller.set_rgbw_led(color);
         break;
     case ac_controller::AnimationType::PROGRESS_PERCENT:
-        buddy::puppies::ac_controller.set_progress_percent(progress_percent);
+        buddy::puppies::ac_controller.set_progress_percent(progress_percent, progress_color, progress_background);
         break;
     }
 }

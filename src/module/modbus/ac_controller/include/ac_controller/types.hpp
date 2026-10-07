@@ -46,6 +46,7 @@ enum class AnimationType : uint16_t {
 
 struct LedConfig {
     std::optional<ColorRGBW> color; ///< LED color
+    std::optional<ColorRGBW> background; ///< Color of the part of the progress bar the progress has not reached yet
     std::optional<uint8_t> progress_percent; /// Progress percentage to display on bed led strip (0-100)
     std::optional<AnimationType> animation_type; /// Animation type
 

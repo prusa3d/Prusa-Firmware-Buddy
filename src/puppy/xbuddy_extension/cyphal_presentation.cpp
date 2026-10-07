@@ -111,6 +111,13 @@ TRAITS(prusa3d_ac_controller_Config_Request_1_0, CanardTransferKindRequest)
 TRAITS(prusa3d_ac_controller_Status_1_0, CanardTransferKindMessage)
 TRAITS(prusa3d_common_leds_Config_1_0, CanardTransferKindMessage)
 
+/// Black when the color is not specified
+[[nodiscard]] static constexpr prusa3d_common_leds_RGBWColor_1_0 convert(const std::optional<ac_controller::ColorRGBW> &color) {
+    return color
+        .transform([](const ac_controller::ColorRGBW &c) { return prusa3d_common_leds_RGBWColor_1_0 { .red = c.r, .green = c.g, .blue = c.b, .white = c.w }; })
+        .value_or(prusa3d_common_leds_RGBWColor_1_0 {});
+}
+
 static std::optional<float> convert(const prusa3d_common_TargetTemperature_1_0 &target_temperature) {
     if (target_temperature._tag_ == 0) {
         return {};
@@ -497,29 +504,16 @@ private:
 #if HAS_AC_CONTROLLER()
         prusa3d_common_leds_Config_1_0 request;
 
-        // If we have progress, send progress mode (which includes color)
+        // If we have progress, send progress mode (which includes the colors)
         if (r.progress_percent.has_value()) {
             request._tag_ = 2; // progress mode
             request.progress.progress = static_cast<float>(r.progress_percent.value()) / 100.0f; // Convert percent to [0, 1]
-            // Set color for progress bar (default to black if not specified)
-            if (r.color.has_value()) {
-                request.progress.color.red = r.color->r;
-                request.progress.color.green = r.color->g;
-                request.progress.color.blue = r.color->b;
-                request.progress.color.white = r.color->w;
-            } else {
-                request.progress.color.red = 0;
-                request.progress.color.green = 0;
-                request.progress.color.blue = 0;
-                request.progress.color.white = 0;
-            }
+            request.progress.color = convert(r.color);
+            request.progress.background = convert(r.background);
         } else if (r.color.has_value()) {
             // Static color mode (no progress)
             request._tag_ = 1;
-            request.color.red = r.color->r;
-            request.color.green = r.color->g;
-            request.color.blue = r.color->b;
-            request.color.white = r.color->w;
+            request.color = convert(r.color);
         } else {
             // Off mode
             request._tag_ = 0;
