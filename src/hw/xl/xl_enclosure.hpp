@@ -59,6 +59,14 @@ public:
     inline bool is_enabled() const { return is_enabled_; }
     inline bool is_active() const { return active_mode == EnclosureMode::Active; }
 
+    /// Fan PWM requested by the user (M106 P3), or pwm_auto to leave the fan to the automatic control.
+    /// A manual PWM is a lower bound: filtration and the safety overrides may still run the fan faster.
+    void set_fan_target_pwm(PWM255OrAuto target) { fan_target_pwm_ = target.has_value() ? target->value : fan_target_auto; }
+    [[nodiscard]] PWM255OrAuto fan_target_pwm() const {
+        const uint16_t target = fan_target_pwm_;
+        return target == fan_target_auto ? PWM255OrAuto(pwm_auto) : PWM255OrAuto(PWM255(static_cast<PWM255::Value>(target)));
+    }
+
 private:
     enum class EnclosureMode {
         Idle = 0,
@@ -105,6 +113,11 @@ private:
     bool is_temp_valid_ : 1 = false;
 
     std::atomic<buddy::Temperature> enclosure_temp_ = NAN;
+
+    /// PWM255 value, or fan_target_auto
+    std::atomic<uint16_t> fan_target_pwm_ = fan_target_auto;
+    static constexpr uint16_t fan_target_auto = PWM255::max + 1;
+    static_assert(std::atomic<uint16_t>::is_always_lock_free);
 };
 
 extern Enclosure xl_enclosure;

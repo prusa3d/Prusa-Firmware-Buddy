@@ -192,6 +192,10 @@ void Chamber::reset() {
     std::lock_guard _lg(mutex_);
     target_temperature_ = std::nullopt;
 
+#if XL_ENCLOSURE_SUPPORT()
+    xl_enclosure.set_fan_target_pwm(pwm_auto);
+#endif
+
 #if HAS_XBUDDY_EXTENSION()
     xbuddy_extension().set_fan_target_pwm(XBuddyExtension::Fan::cooling_fan_1, pwm_auto);
     xbuddy_extension().set_fan_target_pwm(XBuddyExtension::Fan::filtration_fan, pwm_auto);

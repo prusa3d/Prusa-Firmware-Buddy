@@ -8,6 +8,7 @@
 #include "fanctl.hpp"
 #include "gcode_info.hpp"
 #include "filament.hpp"
+#include <algorithm>
 #include <ctime>
 #include <tools_mapping.hpp>
 #include <marlin_server.hpp>
@@ -122,7 +123,7 @@ PWM255 Enclosure::calculate_pwm(int32_t mcu_modular_bed_temp) {
         return PWM255::from_percent(50);
 
     case EnclosureMode::Active:
-        return buddy::chamber_filtration().output_pwm();
+        return std::max(buddy::chamber_filtration().output_pwm(), fan_target_pwm().value_or(PWM255 { 0 }));
     }
 
     bsod_unreachable();

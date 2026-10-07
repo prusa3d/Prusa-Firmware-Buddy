@@ -47,6 +47,11 @@
     #include <puppies/Dwarf.hpp>
 #endif
 
+#include <option/xl_enclosure_support.h>
+#if XL_ENCLOSURE_SUPPORT()
+    #include <hw/xl/xl_enclosure.hpp>
+#endif
+
 #include "../gcode.h"
 #include "../../module/motion.h"
 #include "../../module/temperature.h"
@@ -115,11 +120,7 @@ static void set_fan_speed(uint8_t fan, std::optional<PhysicalToolIndex> tool, ui
 
 #if XL_ENCLOSURE_SUPPORT()
     case 3:
-        // Enclosure fan has no automatic control through M106
-        if (set_auto) {
-            return;
-        }
-        Fans::enclosure().set_pwm(speed);
+        xl_enclosure.set_fan_target_pwm(pwm_or_auto);
         return;
 #endif
 
@@ -255,7 +256,10 @@ static void set_fan_speed(uint8_t fan, std::optional<PhysicalToolIndex> tool, ui
  * - `S` sets a manual PWM that replaces the automatic control until `M106 P<n> R` or reboot
  * - `M107 P<n>` sets manual PWM 0 (fan truly off); use `R` to return to automatic control
  *
- *Enclosure fan (index 3) don't support T parameter
+ *#### Enclosure fan (P3, XL)
+ * - `S` sets a minimum PWM; filtration and the overheating protection may still run the fan faster
+ * - The manual PWM holds until `M106 P3 R` or the end of the print; it only drives the fan while the enclosure is enabled
+ * - The enclosure fan doesn't support the T parameter
  */
 void GcodeSuite::M106() {
     const uint8_t p = parser.byteval('P', 0);
