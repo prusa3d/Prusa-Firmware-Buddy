@@ -18,7 +18,7 @@
 #include <option/xbuddy_extension_variant.h>
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()
     #include <feature/xbuddy_extension/xbuddy_extension.hpp>
-    #include <feature/xbuddy_extension/cooling.hpp>
+    #include <feature/chamber/fan_cooling.hpp>
     #include <marlin_client.hpp>
 #endif
 

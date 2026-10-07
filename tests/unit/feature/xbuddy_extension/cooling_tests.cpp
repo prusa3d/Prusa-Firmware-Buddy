@@ -1,4 +1,4 @@
-#include <feature/xbuddy_extension/cooling.hpp>
+#include <feature/chamber/fan_cooling.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 

@@ -2,7 +2,7 @@
 
 #include <option/xbuddy_extension_variant.h>
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()
-    #include "cooling.hpp"
+    #include <feature/chamber/fan_cooling.hpp>
 #endif
 
 #include <optional>
