@@ -63,8 +63,8 @@ public:
     // !!!!!!!! this function should be called in regular time intervals given by dt_s !!!!!!!!
     [[nodiscard]] FanPWM compute_pwm_step(Temperature current_temperature, std::optional<Temperature> target_temperature, FanPWMOrAuto target_pwm, FanPWM max_auto_pwm);
 
-    constexpr bool get_overheating_temp_flag() { return overheating_temp_flag; };
-    constexpr bool get_critical_temp_flag() { return critical_temp_flag; };
+    constexpr bool get_overheating_temp_flag() const { return overheating_temp_flag; };
+    constexpr bool get_critical_temp_flag() const { return critical_temp_flag; };
 
     uint8_t ramp_breakpoint_pwm = 0;
     float ramp_slope = 10.0f;
