@@ -16,6 +16,11 @@
 #include "client_fsm_types.hpp"
 #include <general_response.hpp>
 #include <warning_type.hpp>
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <feature/chamber/overheating_alarm.hpp>
+    #include <feature/chamber/xl_chamber_cooling.hpp>
+#endif
 
 /*
  *  Timers    - description                                - measuring time during
@@ -67,6 +72,11 @@ public:
         return target == fan_target_auto ? PWM255OrAuto(pwm_auto) : PWM255OrAuto(PWM255(static_cast<PWM255::Value>(target)));
     }
 
+#if HAS_HTCONTROLLER()
+    /// False while the chamber overheating protection is active and the chamber heater must stay off
+    [[nodiscard]] bool chamber_alarm_free() const { return chamber_alarm_free_; }
+#endif
+
 private:
     enum class EnclosureMode {
         Idle = 0,
@@ -102,7 +112,16 @@ private:
      */
     bool is_mcu_overheating(int32_t mcu_modular_bed_temp);
 
+#if HAS_HTCONTROLLER()
+    /// Fan PWM when the chamber is heated by the HT controller: the chamber cooling step with its
+    /// overheating protection replaces calculate_pwm()
+    PWM255 calculate_pwm_heated_chamber(int32_t mcu_modular_bed_temp);
+#endif
+
     static constexpr uint32_t tick_delay_sec = 1;
+
+    /// Drives the fan while its presence is tested, so that it has an RPM to measure
+    static constexpr PWM255 fan_test_pwm = PWM255::from_percent(50);
 
     EnclosureMode active_mode;
     uint32_t last_sec;
@@ -113,6 +132,12 @@ private:
     bool is_temp_valid_ : 1 = false;
 
     std::atomic<buddy::Temperature> enclosure_temp_ = NAN;
+
+#if HAS_HTCONTROLLER()
+    buddy::XlChamberCooling chamber_cooling_;
+    buddy::ChamberOverheatingAlarm chamber_alarm_;
+    std::atomic<bool> chamber_alarm_free_ = true;
+#endif
 
     /// PWM255 value, or fan_target_auto
     std::atomic<uint16_t> fan_target_pwm_ = fan_target_auto;

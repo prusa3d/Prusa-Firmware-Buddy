@@ -18,6 +18,11 @@
 #include <option/has_chamber_filtration_api.h>
 #include <feature/chamber_filtration/chamber_filtration.hpp>
 #include <utils/math/ema.hpp>
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <feature/chamber/chamber.hpp>
+    #include <puppies/htcontroller.hpp>
+#endif
 
 static_assert(XL_ENCLOSURE_SUPPORT() && HAS_CHAMBER_FILTRATION_API());
 
@@ -120,7 +125,7 @@ PWM255 Enclosure::calculate_pwm(int32_t mcu_modular_bed_temp) {
         return PWM255(0);
 
     case EnclosureMode::Test:
-        return PWM255::from_percent(50);
+        return fan_test_pwm;
 
     case EnclosureMode::Active:
         return std::max(buddy::chamber_filtration().output_pwm(), fan_target_pwm().value_or(PWM255 { 0 }));
@@ -128,6 +133,32 @@ PWM255 Enclosure::calculate_pwm(int32_t mcu_modular_bed_temp) {
 
     bsod_unreachable();
 }
+
+#if HAS_HTCONTROLLER()
+PWM255 Enclosure::calculate_pwm_heated_chamber(int32_t mcu_modular_bed_temp) {
+    const auto output = chamber_cooling_.step({
+        .chamber_temp = buddy::chamber().current_temperature(),
+        .target = buddy::chamber().target_temperature(),
+        .fan_target = fan_target_pwm(),
+        .filtration_pwm = buddy::chamber_filtration().output_pwm(),
+        .mcu_overheated = is_mcu_overheating(mcu_modular_bed_temp),
+        .fan_spinning = Fans::enclosure().get_actual_rpm() > 0,
+        .enclosure_active = is_active(),
+    });
+
+    using Alarm = buddy::XlChamberCooling::Alarm;
+    chamber_alarm_free_ = output.alarm == Alarm::none;
+    if (chamber_alarm_.step(output.alarm == Alarm::overheating, output.alarm == Alarm::critical)) {
+        // Outside of a print nothing would clear it, and the heater would come back after recovery
+        buddy::chamber().set_target_temperature(std::nullopt);
+    }
+
+    if (active_mode == EnclosureMode::Test) {
+        return std::max(output.fan_pwm, fan_test_pwm);
+    }
+    return output.fan_pwm;
+}
+#endif
 
 bool Enclosure::is_mcu_overheating(int32_t mcu_modular_bed_temp) {
     static constexpr int32_t mb_mcu_max_temp = 80; // °C
@@ -180,6 +211,10 @@ void Enclosure::loop(int32_t mcu_modular_bed_temp, int16_t dwarf_board_temp, flo
     update_enclosure_temperature(dwarf_board_temp, nozzle_temp);
 
     // Control Fan PWM
-    PWM255 fan_pwm = calculate_pwm(mcu_modular_bed_temp);
+#if HAS_HTCONTROLLER()
+    const PWM255 fan_pwm = buddy::puppies::htcontroller.is_enabled() ? calculate_pwm_heated_chamber(mcu_modular_bed_temp) : calculate_pwm(mcu_modular_bed_temp);
+#else
+    const PWM255 fan_pwm = calculate_pwm(mcu_modular_bed_temp);
+#endif
     Fans::enclosure().set_pwm(fan_pwm.value);
 }
