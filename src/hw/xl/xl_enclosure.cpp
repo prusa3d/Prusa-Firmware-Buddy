@@ -18,6 +18,7 @@
 #include <option/has_chamber_filtration_api.h>
 #include <feature/chamber_filtration/chamber_filtration.hpp>
 #include <utils/math/ema.hpp>
+#include <metric.h>
 #include <option/has_htcontroller.h>
 #if HAS_HTCONTROLLER()
     #include <feature/chamber/chamber.hpp>
@@ -152,6 +153,9 @@ PWM255 Enclosure::calculate_pwm_heated_chamber(int32_t mcu_modular_bed_temp) {
         // Outside of a print nothing would clear it, and the heater would come back after recovery
         buddy::chamber().set_target_temperature(std::nullopt);
     }
+
+    METRIC_DEF(metric_chamber_alarm, "chamber_alarm", METRIC_VALUE_INTEGER, 1000, METRIC_DISABLED);
+    metric_record_integer(&metric_chamber_alarm, static_cast<int>(output.alarm));
 
     if (active_mode == EnclosureMode::Test) {
         return std::max(output.fan_pwm, fan_test_pwm);

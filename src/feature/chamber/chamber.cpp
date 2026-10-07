@@ -113,11 +113,32 @@ void Chamber::step_htcontroller_nolock() {
     thermistor_temperature_ = status.has_value() ? status->chamber_temp : std::nullopt;
 
     // Low targets are reached by the enclosure fan; the overheating protection holds the heater off
-    const bool heat = XlChamberCooling::mode(target_temperature_) == XlChamberCooling::Mode::heating && xl_enclosure.chamber_alarm_free();
+    const auto mode = XlChamberCooling::mode(target_temperature_);
+    const bool heat = mode == XlChamberCooling::Mode::heating && xl_enclosure.chamber_alarm_free();
+    const auto heater_target = heat ? target_temperature_ : std::nullopt;
     puppies::htcontroller.set_heater_pwm_max(htcontroller_heater_pwm_max);
-    puppies::htcontroller.set_chamber_target_temperature(heat ? target_temperature_ : std::nullopt);
+    puppies::htcontroller.set_chamber_target_temperature(heater_target);
     puppies::htcontroller.set_bed_target_temperature(static_cast<float>(thermalManager.degTargetBed()));
     puppies::htcontroller.set_bed_z_position(current_position.z);
+
+    METRIC_DEF(metric_htc_target, "htc_ttemp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
+    metric_record_float(&metric_htc_target, heater_target.value_or(NAN));
+
+    if (!status.has_value()) {
+        return;
+    }
+    // Custom metric values are limited to 48 characters, so the status is split into two data points
+    METRIC_DEF(metric_htc_heater, "htc_heater", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
+    metric_record_custom(&metric_htc_heater, " pwm=%ui,power=%.3f,faults=%ui,mode=%ui",
+        static_cast<unsigned>(status->heater_pwm), static_cast<double>(status->heater_avg_power),
+        static_cast<unsigned>(status->fault_flags), static_cast<unsigned>(mode));
+    METRIC_DEF(metric_htc_fans, "htc_fans", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
+    metric_record_custom(&metric_htc_fans, " rpm0=%ui,rpm1=%ui",
+        static_cast<unsigned>(status->fan_rpm[0]), static_cast<unsigned>(status->fan_rpm[1]));
+    METRIC_DEF(metric_htc_outlet, "htc_outlet_temp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
+    metric_record_float(&metric_htc_outlet, status->outlet_temp.value_or(NAN));
+    METRIC_DEF(metric_htc_ribs, "htc_ribs_temp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
+    metric_record_float(&metric_htc_ribs, status->ribs_temp.value_or(NAN));
 }
 #endif
 
