@@ -9,7 +9,7 @@
 
 namespace buddy {
 
-/// Algorithm for controlling the cooling on the xbuddy extension.
+/// Algorithm for controlling the chamber cooling fans.
 class FanCooling {
 public:
     using FanPWM = PWM255;
@@ -30,6 +30,15 @@ public:
 
     /// Temperature at which the print is stopped and fans at full power, not matter what
     static constexpr Temperature critical_temp = 68.0f;
+
+    /// Temperature at which the normal fan control may be restored, after emergency temperature
+    static constexpr Temperature recovery_temp = 60.0f;
+#elif PRINTER_IS_PRUSA_XL()
+    /// Temperature at which the fans start spinning at full speed, no matter what
+    static constexpr Temperature overheating_temp = 65.0f;
+
+    /// Temperature at which the print is stopped and fans at full power, not matter what
+    static constexpr Temperature critical_temp = 70.0f;
 
     /// Temperature at which the normal fan control may be restored, after emergency temperature
     static constexpr Temperature recovery_temp = 60.0f;

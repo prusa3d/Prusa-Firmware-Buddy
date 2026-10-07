@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <feature/chamber_filtration/chamber_filtration.hpp>
 #include <bsod/bsod.h>
+#include <option/has_xbuddy_extension.h>
+#include <option/xl_enclosure_support.h>
 
 namespace buddy {
 
@@ -36,12 +38,19 @@ FanCooling::FanPWM FanCooling::compute_auto_regulation_step(Temperature current_
     const auto filtration_backend = chamber_filtration().backend();
     float ramp_mult = 1.0f; // Parameter multipliers for filters.
     switch (filtration_backend) {
+#if HAS_XBUDDY_EXTENSION()
     case ChamberFiltrationBackend::xbe_official_filter:
         ramp_mult = 3.0f;
         break;
     case ChamberFiltrationBackend::xbe_filter_on_cooling_fans:
         ramp_mult = 2.0f;
         break;
+#endif
+#if XL_ENCLOSURE_SUPPORT()
+    case ChamberFiltrationBackend::xl_enclosure:
+        // The enclosure fan is the only chamber fan, filtration does not change its airflow
+        break;
+#endif
     case ChamberFiltrationBackend::none:
         // no multipliers for no filtration
         break;
