@@ -18,7 +18,7 @@ TEST_CASE("ModularBedFanControl") {
     }
 
     SECTION("max_pwm at and above temp_full_c") {
-        CHECK(fan.update(65) == ModularBedFanControl::max_pwm);
+        CHECK(fan.update(ModularBedFanControl::temp_full_c) == ModularBedFanControl::max_pwm);
         CHECK(fan.update(80) == ModularBedFanControl::max_pwm);
     }
 

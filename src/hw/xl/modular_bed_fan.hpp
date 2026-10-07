@@ -13,9 +13,9 @@ class ModularBedFanControl {
 public:
     static constexpr int temp_on_c = 50; ///< [°C] at/above: fan runs
     static constexpr int temp_off_c = 48; ///< [°C] below: a running fan stops (hysteresis)
-    static constexpr int temp_full_c = 65; ///< [°C] at/above: run at max_pwm
+    static constexpr int temp_full_c = 75; ///< [°C] at/above: run at max_pwm
     static constexpr uint8_t min_pwm = 76; ///< ~30 % of 255; the fan may not spin below this
-    static constexpr uint8_t max_pwm = 153; ///< 60 % of 255
+    static constexpr uint8_t max_pwm = 255; ///< full speed
 
     static ModularBedFanControl &instance();
 
