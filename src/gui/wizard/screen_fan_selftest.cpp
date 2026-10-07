@@ -22,6 +22,7 @@
 #include <selftest_fans.hpp>
 
 #include <option/xl_enclosure_support.h>
+#include <option/has_htcontroller.h>
 #if XL_ENCLOSURE_SUPPORT()
     #include <xl_enclosure.hpp>
 #endif
@@ -195,7 +196,7 @@ namespace frame {
 #endif
 
 #if HAS_CHAMBER_API()
-            switch (buddy::chamber().backend()) {
+            switch (buddy::chamber().fan_backend()) {
 
     #if XL_ENCLOSURE_SUPPORT()
             case buddy::Chamber::Backend::xl_enclosure:
@@ -215,6 +216,9 @@ namespace frame {
                 break;
     #endif
 
+    #if HAS_HTCONTROLLER()
+            case buddy::Chamber::Backend::htcontroller: // fan_backend() maps it to the enclosure fan or none
+    #endif
             case buddy::Chamber::Backend::none:
                 break;
             }
@@ -323,8 +327,11 @@ namespace frame {
 #if HAS_CHAMBER_API()
             uint8_t enclosure_fan_count = 0;
 
-            switch (buddy::chamber().backend()) {
+            switch (buddy::chamber().fan_backend()) {
 
+    #if HAS_HTCONTROLLER()
+            case buddy::Chamber::Backend::htcontroller: // fan_backend() maps it to the enclosure fan or none
+    #endif
             case buddy::Chamber::Backend::none:
                 break;
 

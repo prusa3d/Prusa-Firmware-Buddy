@@ -5,10 +5,13 @@
 #include <option/xl_enclosure_support.h>
 #include <option/has_chamber_vents.h>
 #include <option/has_xbuddy_extension.h>
+#include <option/has_htcontroller.h>
 #include <temperature.hpp>
 #include <freertos/mutex.hpp>
 #include <printers.h>
 #include <utils/compact_optional.hpp>
+
+static_assert(!HAS_HTCONTROLLER() || XL_ENCLOSURE_SUPPORT(), "The HT controller chamber is cooled by the XL enclosure fan");
 
 // TODO: Migrate XL Enclosure to use this API (& unify)
 // TODO: Add support for controlling MK4 enclosure through GPIO expander
@@ -56,6 +59,10 @@ public: // Common/utilities
 #if XL_ENCLOSURE_SUPPORT()
         xl_enclosure,
 #endif
+#if HAS_HTCONTROLLER()
+        /// XL chamber heated by the HT controller, cooled by the enclosure fan
+        htcontroller,
+#endif
 #if HAS_XBUDDY_EXTENSION()
         xbuddy_extension,
 #endif
@@ -63,6 +70,11 @@ public: // Common/utilities
 
     /// \returns the current backend that the chamber is using
     Backend backend() const;
+
+    /// \returns the backend whose fan cools the chamber and is covered by the fan selftest.
+    /// The HT controller has no fan of its own: it uses the enclosure fan when the enclosure
+    /// is enabled, otherwise none.
+    Backend fan_backend() const;
 
     /// Does the chamber control logic
     /// !!! Only to be called from the marlin thread
@@ -120,6 +132,15 @@ private:
 #endif
 
     Capabilities capabilities_nolock() const;
+
+#if HAS_HTCONTROLLER()
+    /// The controller is polled and written on the puppy bus every 250 ms, a finer step changes nothing
+    static constexpr uint32_t htcontroller_step_period_ms = 100;
+    uint32_t htcontroller_last_step_ms_ = 0;
+
+    /// Exchanges the chamber temperature and the heating target with the HT controller
+    void step_htcontroller_nolock();
+#endif
 };
 
 Chamber &chamber();

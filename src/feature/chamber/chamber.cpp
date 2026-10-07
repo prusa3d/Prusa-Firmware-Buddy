@@ -22,6 +22,14 @@
     #include <feature/xbuddy_extension/xbuddy_extension.hpp>
 #endif
 
+#if HAS_HTCONTROLLER()
+    #include "xl_chamber_cooling.hpp"
+    #include <common/timing.h>
+    #include <module/motion.h>
+    #include <module/temperature.h>
+    #include <puppies/htcontroller.hpp>
+#endif
+
 #if PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
     #define HAS_CHAMBER_TEMPERATURE_THERMISTOR_POSITION_OFFSET() 1
 #elif PRINTER_IS_PRUSA_XL()
@@ -45,7 +53,15 @@ constexpr buddy::Temperature chamber_maxtemp = 65;
 constexpr buddy::Temperature chamber_maxtemp_safety_margin = 5;
 } // namespace
 #elif PRINTER_IS_PRUSA_XL()
-// Not used for chamber on XL
+    #if HAS_HTCONTROLLER()
+namespace {
+static_assert(htcontroller::modbus::chamber_target_temp_max % 10 == 0);
+/// The HT controller refuses chamber targets above this
+constexpr buddy::Temperature htcontroller_chamber_maxtemp = htcontroller::modbus::chamber_target_temp_max / 10;
+/// The HT controller limits the heater power itself
+constexpr uint8_t htcontroller_heater_pwm_max = 255;
+} // namespace
+    #endif
 #else
     #error
 #endif
@@ -62,13 +78,20 @@ void Chamber::step() {
 
     std::lock_guard _lg(mutex_);
 
+#if HAS_HTCONTROLLER()
+    if (backend() == Backend::htcontroller) {
+        step_htcontroller_nolock();
+    } else
+#endif
+    {
 #if XL_ENCLOSURE_SUPPORT()
-    thermistor_temperature_ = xl_enclosure.get_enclosure_temperature();
+        thermistor_temperature_ = xl_enclosure.get_enclosure_temperature();
 
 #elif HAS_XBUDDY_EXTENSION()
-    // Dummy, untested implementation.
-    thermistor_temperature_ = xbuddy_extension().chamber_temperature();
+        // Dummy, untested implementation.
+        thermistor_temperature_ = xbuddy_extension().chamber_temperature();
 #endif
+    }
 
     METRIC_DEF(metric_chamber_temp, "chamber_temp", METRIC_VALUE_FLOAT, 1000, METRIC_ENABLED);
     if (thermistor_temperature_.has_value()) {
@@ -78,8 +101,39 @@ void Chamber::step() {
     }
 }
 
+#if HAS_HTCONTROLLER()
+void Chamber::step_htcontroller_nolock() {
+    const uint32_t now = ticks_ms();
+    if (ticks_diff(now, htcontroller_last_step_ms_) < static_cast<int32_t>(htcontroller_step_period_ms)) {
+        return;
+    }
+    htcontroller_last_step_ms_ = now;
+
+    const auto status = puppies::htcontroller.get_status();
+    thermistor_temperature_ = status.has_value() ? status->chamber_temp : std::nullopt;
+
+    // Low targets are reached by the enclosure fan; the overheating protection holds the heater off
+    const bool heat = XlChamberCooling::mode(target_temperature_) == XlChamberCooling::Mode::heating && xl_enclosure.chamber_alarm_free();
+    puppies::htcontroller.set_heater_pwm_max(htcontroller_heater_pwm_max);
+    puppies::htcontroller.set_chamber_target_temperature(heat ? target_temperature_ : std::nullopt);
+    puppies::htcontroller.set_bed_target_temperature(static_cast<float>(thermalManager.degTargetBed()));
+    puppies::htcontroller.set_bed_z_position(current_position.z);
+}
+#endif
+
 Chamber::Capabilities Chamber::capabilities_nolock() const {
     switch (backend()) {
+
+#if HAS_HTCONTROLLER()
+    case Backend::htcontroller:
+        return Capabilities {
+            .temperature_reporting = true,
+            .heating = true,
+            .cooling = xl_enclosure.is_active() && !xl_enclosure.fan_target_pwm().has_value(),
+            .always_show_temperature_control = true,
+            .max_temp = htcontroller_chamber_maxtemp,
+        };
+#endif
 
 #if XL_ENCLOSURE_SUPPORT()
     case Backend::xl_enclosure:
@@ -114,7 +168,23 @@ Chamber::Capabilities Chamber::capabilities() const {
     return capabilities_nolock();
 }
 
+Chamber::Backend Chamber::fan_backend() const {
+    const Backend current = backend();
+#if HAS_HTCONTROLLER()
+    if (current == Backend::htcontroller) {
+        return xl_enclosure.is_enabled() ? Backend::xl_enclosure : Backend::none;
+    }
+#endif
+    return current;
+}
+
 Chamber::Backend Chamber::backend() const {
+#if HAS_HTCONTROLLER()
+    if (puppies::htcontroller.is_enabled()) {
+        return Backend::htcontroller;
+    }
+#endif
+
 #if XL_ENCLOSURE_SUPPORT()
     if (xl_enclosure.is_enabled()) {
         return Backend::xl_enclosure;

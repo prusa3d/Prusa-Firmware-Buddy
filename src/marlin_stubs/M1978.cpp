@@ -22,6 +22,7 @@
 #endif
 
 #include <option/xl_enclosure_support.h>
+#include <option/has_htcontroller.h>
 #if XL_ENCLOSURE_SUPPORT()
     #include <xl_enclosure.hpp>
 #endif
@@ -311,7 +312,7 @@ private:
         config_store().selftest_result.set(result);
 
 #if HAS_CHAMBER_API()
-        switch (buddy::chamber().backend()) {
+        switch (buddy::chamber().fan_backend()) {
 
     #if XL_ENCLOSURE_SUPPORT()
         case buddy::Chamber::Backend::xl_enclosure:
@@ -325,6 +326,9 @@ private:
             break;
     #endif
 
+    #if HAS_HTCONTROLLER()
+        case buddy::Chamber::Backend::htcontroller: // fan_backend() maps it to the enclosure fan or none
+    #endif
         case buddy::Chamber::Backend::none:
             break;
         }
@@ -529,7 +533,7 @@ void M1978() {
 #endif
 
 #if HAS_CHAMBER_API()
-    switch (buddy::chamber().backend()) {
+    switch (buddy::chamber().fan_backend()) {
 
     #if XL_ENCLOSURE_SUPPORT()
     case buddy::Chamber::Backend::xl_enclosure: {
@@ -550,6 +554,9 @@ void M1978() {
         break;
     #endif
 
+    #if HAS_HTCONTROLLER()
+    case buddy::Chamber::Backend::htcontroller: // fan_backend() maps it to the enclosure fan or none
+    #endif
     case buddy::Chamber::Backend::none:
         break;
     }
