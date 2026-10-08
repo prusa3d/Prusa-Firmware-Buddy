@@ -4,6 +4,7 @@
 #include <common/filepath_operation.h>
 #include <marlin_events.h>
 #include <tool_index.hpp>
+#include <option/has_toolchanger.h>
 #include <connect/tools.hpp>
 #include <cstdarg>
 #include <cstdint>
@@ -60,8 +61,15 @@ bool PhysicalToolIndex::is_enabled() const {
     return true;
 }
 
+// Mirrors the firmware
 PhysicalToolIndex VirtualToolIndexExtension::to_physical() const {
+#if HAS_TOOLCHANGER()
+    static_assert(PhysicalToolIndex::count == VirtualToolIndex::count);
+    return PhysicalToolIndex::from_raw(static_cast<const VirtualToolIndex &>(*this).to_raw());
+#else
+    static_assert(PhysicalToolIndex::count == 1);
     return PhysicalToolIndex::from_raw(0);
+#endif
 }
 
 extern "C" {

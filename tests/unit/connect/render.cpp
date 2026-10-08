@@ -3,6 +3,11 @@
 
 #include "mock_printer.h"
 
+#include <option/has_mmu2.h>
+#include <option/has_spool_join.h>
+#include <option/has_tool_mapping.h>
+#include <option/has_toolchanger.h>
+
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_message.hpp>
 
@@ -26,6 +31,36 @@ constexpr const char *print_file = "/usb/box.gco";
 constexpr const char *rejected_event_printing = R"({"reason":"Job ID doesn't match","state":"PRINTING","command_id":11,"event":"REJECTED"})";
 constexpr const char *rejected_event_idle = R"({"state":"IDLE","command_id":11,"event":"REJECTED"})";
 constexpr const char *rejected_event_idle_no_job = R"({"reason":"No job in progress","state":"IDLE","command_id":11,"event":"REJECTED"})";
+
+// Pins each configuration to the printer it stands for, independently of the counts the code under test reads
+#if HAS_TOOLCHANGER()
+static_assert(PhysicalToolIndex::count == 5 && VirtualToolIndex::count == 5);
+#elif HAS_MMU2()
+static_assert(PhysicalToolIndex::count == 1 && VirtualToolIndex::count == 5);
+#else
+static_assert(PhysicalToolIndex::count == 1 && VirtualToolIndex::count == 1);
+#endif
+// Same derivation as the firmware's build options
+static_assert(HAS_TOOL_MAPPING() == (HAS_MMU2() || HAS_TOOLCHANGER()));
+static_assert(HAS_SPOOL_JOIN() == (HAS_MMU2() || HAS_TOOLCHANGER()));
+
+// The mock printer enables only the first head, the rest render as null
+string other_heads() {
+    string result;
+    for (uint8_t i = 1; i < PhysicalToolIndex::count; i++) {
+        result += ",\"" + std::to_string(i) + "\":null";
+    }
+    return result;
+}
+
+const string tool_count = std::to_string(PhysicalToolIndex::count);
+
+// An MMU-capable printer reports the absent feeder in INFO
+#if HAS_MMU2()
+const string info_head_feeder = ",\"feeder\":null";
+#else
+const string info_head_feeder = "";
+#endif
 
 Printer::Params params_printing() {
     static SharedBuffer buffer;
@@ -66,6 +101,31 @@ string render_chunked(const Printer &printer, const Action &action, size_t chunk
         between_chunks();
     }
 }
+
+#if HAS_TOOLCHANGER()
+// All heads but 3 installed, head 2 picked; each head differs so a mixed-up index shows
+Printer::Params params_toolchanger() {
+    auto params = params_idle();
+    params.physical_tool_mask = 0b10111;
+    params.virtual_tool_mask = params.physical_tool_mask;
+    params.active_physical_tool = PhysicalToolIndex::from_raw(2);
+    for (const auto tool : PhysicalToolIndex::all()) {
+        params.physical_tools[tool] = Printer::PhysicalToolInfo {
+            .temp_nozzle = 20.0f + tool.to_raw(),
+            .nozzle_diameter = 0.4f,
+        };
+    }
+    auto &picked = params.physical_tools[PhysicalToolIndex::from_raw(2)];
+    picked.target_nozzle = 215;
+    picked.print_fan_rpm = 1500;
+    picked.heatbreak_fan_rpm = 3000;
+    params.physical_tools[PhysicalToolIndex::from_raw(1)].nozzle_diameter = 0.6f;
+    params.physical_tools[PhysicalToolIndex::from_raw(1)].high_flow = true;
+    params.physical_tools[PhysicalToolIndex::from_raw(4)].nozzle_diameter = 0.25f;
+    params.physical_tools[PhysicalToolIndex::from_raw(4)].hardened = true;
+    return params;
+}
+#endif
 
 } // namespace
 
@@ -108,7 +168,7 @@ TEST_CASE("connect::Render", "[connect]") {
             "\"flow\":0,"
             "\"chamber\":{\"temp\":0.0,\"target_temp\":0,\"fan_1_rpm\":0,\"fan_2_rpm\":0,\"fan_pwm_target\":-1,\"led_intensity\":0},"
             "\"axis_z\":0.00,"
-            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":200.0,\"nozzle_target_temp\":195,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":1234,\"odometer_e\":5678}},"
+            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":200.0,\"nozzle_target_temp\":195,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":1234,\"odometer_e\":5678}" + other_heads() + "},"
             "\"state\":\"PRINTING\""
         "}";
         // clang-format on
@@ -127,7 +187,7 @@ TEST_CASE("connect::Render", "[connect]") {
             "\"axis_x\":0.00,"
             "\"axis_y\":0.00,"
             "\"axis_z\":0.00,"
-            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}},"
+            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}" + other_heads() + "},"
             "\"state\":\"IDLE\""
         "}";
         // clang-format on
@@ -149,7 +209,7 @@ TEST_CASE("connect::Render", "[connect]") {
             "\"axis_x\":0.00,"
             "\"axis_y\":0.00,"
             "\"axis_z\":0.00,"
-            "\"tools\":{\"0\":null},"
+            "\"tools\":{\"0\":null" + other_heads() + "},"
             "\"state\":\"IDLE\""
         "}";
         // clang-format on
@@ -170,7 +230,7 @@ TEST_CASE("connect::Render", "[connect]") {
             "\"axis_x\":0.00,"
             "\"axis_y\":0.00,"
             "\"axis_z\":0.00,"
-            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":false,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}},"
+            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":false,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}" + other_heads() + "},"
             "\"state\":\"IDLE\""
         "}";
         // clang-format on
@@ -198,7 +258,7 @@ TEST_CASE("connect::Render", "[connect]") {
             "\"axis_x\":0.00,"
             "\"axis_y\":0.00,"
             "\"axis_z\":0.00,"
-            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}},"
+            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}" + other_heads() + "},"
             "\"state\":\"IDLE\""
         "}";
         // clang-format on
@@ -219,7 +279,7 @@ TEST_CASE("connect::Render", "[connect]") {
             "\"axis_x\":0.00,"
             "\"axis_y\":0.00,"
             "\"axis_z\":0.00,"
-            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}},"
+            "\"tools\":{\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}" + other_heads() + "},"
             "\"command_id\":13,"
             "\"state\":\"IDLE\""
         "}";
@@ -333,13 +393,12 @@ TEST_CASE("connect::Render", "[connect]") {
                             "\"nozzle_diameter\":0.40,"
                             "\"nozzle_hardened\":false,"
                             "\"nozzle_high_flow\":false"
-                        "},"
-                        "\"feeder\":null,"
+                        "}" + info_head_feeder + ","
                         "\"material_package_instance\":null"
-                    "}"
+                    "}" + other_heads() +
                 "},"
                 "\"addon_power\":false,"
-                "\"tool_count\":1"
+                "\"tool_count\":" + tool_count +
             "},"
             "\"state\":\"IDLE\","
             "\"command_id\":11,"
@@ -370,10 +429,10 @@ TEST_CASE("connect::Render", "[connect]") {
                 "\"storages\":[],"
                 "\"network_info\":{\"hostname\":\"\"},"
                 "\"tools\":{"
-                    "\"0\":null"
+                    "\"0\":null" + other_heads() +
                 "},"
                 "\"addon_power\":false,"
-                "\"tool_count\":1"
+                "\"tool_count\":" + tool_count +
             "},"
             "\"state\":\"IDLE\","
             "\"command_id\":11,"
@@ -414,8 +473,7 @@ TEST_CASE("connect::Render", "[connect]") {
                             "\"nozzle_diameter\":0.40,"
                             "\"nozzle_hardened\":false,"
                             "\"nozzle_high_flow\":false"
-                        "},"
-                        "\"feeder\":null,"
+                        "}" + info_head_feeder + ","
                         "\"material_package_instance\":{"
                             "\"class\":\"FFF\","
                             "\"package\":{"
@@ -434,10 +492,10 @@ TEST_CASE("connect::Render", "[connect]") {
                                 "}"
                             "}"
                         "}"
-                    "}"
+                    "}" + other_heads() +
                 "},"
                 "\"addon_power\":false,"
-                "\"tool_count\":1"
+                "\"tool_count\":" + tool_count +
             "},"
             "\"state\":\"IDLE\","
             "\"command_id\":11,"
@@ -478,8 +536,7 @@ TEST_CASE("connect::Render", "[connect]") {
                             "\"nozzle_diameter\":0.40,"
                             "\"nozzle_hardened\":false,"
                             "\"nozzle_high_flow\":false"
-                        "},"
-                        "\"feeder\":null,"
+                        "}" + info_head_feeder + ","
                         "\"material_package_instance\":{"
                             "\"class\":\"FFF\","
                             "\"package\":{"
@@ -499,10 +556,10 @@ TEST_CASE("connect::Render", "[connect]") {
                                 "}"
                             "}"
                         "}"
-                    "}"
+                    "}" + other_heads() +
                 "},"
                 "\"addon_power\":false,"
-                "\"tool_count\":1"
+                "\"tool_count\":" + tool_count +
             "},"
             "\"state\":\"IDLE\","
             "\"command_id\":11,"
@@ -510,6 +567,68 @@ TEST_CASE("connect::Render", "[connect]") {
         "}";
         // clang-format on
     }
+
+#if HAS_TOOLCHANGER()
+    SECTION("Telemetry - several heads") {
+        params.emplace(params_toolchanger());
+        action = SendTelemetry { SendTelemetry::Mode::Full };
+        // clang-format off
+        expected = "{"
+            "\"temp_bed\":0.0,"
+            "\"target_bed\":0.0,"
+            "\"speed\":0,"
+            "\"flow\":0,"
+            "\"chamber\":{\"temp\":0.0,\"target_temp\":0,\"fan_1_rpm\":0,\"fan_2_rpm\":0,\"fan_pwm_target\":-1,\"led_intensity\":0},"
+            "\"axis_x\":0.00,"
+            "\"axis_y\":0.00,"
+            "\"axis_z\":0.00,"
+            "\"tools\":{"
+                "\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":false,\"nozzle_temp\":20.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0},"
+                "\"1\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":false,\"nozzle_temp\":21.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0},"
+                "\"2\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":22.0,\"nozzle_target_temp\":215,\"heatbreak_fan_rpm\":3000,\"print_fan_rpm\":1500,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0},"
+                "\"3\":null,"
+                "\"4\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":false,\"nozzle_temp\":24.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}"
+            "},"
+            "\"state\":\"IDLE\""
+        "}";
+        // clang-format on
+    }
+
+    SECTION("Event - info - several heads") {
+        action = Event {
+            EventType::Info,
+            11,
+        };
+        params.emplace(params_toolchanger());
+
+        // clang-format off
+        expected = "{"
+            "\"data\":{"
+                "\"firmware\":\"TST-1234\","
+                "\"printer_type\":\"2.3.0\","
+                "\"sn\":\"FAKE-1234\","
+                "\"appendix\":false,"
+                "\"fingerprint\":\"DEADBEEF\","
+                "\"transfer_paused\":true,"
+                "\"storages\":[],"
+                "\"network_info\":{\"hostname\":\"\"},"
+                "\"tools\":{"
+                    "\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"features\":{\"nozzle_diameter\":0.40,\"nozzle_hardened\":false,\"nozzle_high_flow\":false},\"material_package_instance\":null},"
+                    "\"1\":{\"type\":\"FFF_PRINT_HEAD\",\"features\":{\"nozzle_diameter\":0.60,\"nozzle_hardened\":false,\"nozzle_high_flow\":true},\"material_package_instance\":null},"
+                    "\"2\":{\"type\":\"FFF_PRINT_HEAD\",\"features\":{\"nozzle_diameter\":0.40,\"nozzle_hardened\":false,\"nozzle_high_flow\":false},\"material_package_instance\":null},"
+                    "\"3\":null,"
+                    "\"4\":{\"type\":\"FFF_PRINT_HEAD\",\"features\":{\"nozzle_diameter\":0.25,\"nozzle_hardened\":true,\"nozzle_high_flow\":false},\"material_package_instance\":null}"
+                "},"
+                "\"addon_power\":false,"
+                "\"tool_count\":5"
+            "},"
+            "\"state\":\"IDLE\","
+            "\"command_id\":11,"
+            "\"event\":\"INFO\""
+        "}";
+        // clang-format on
+    }
+#endif
 
     SECTION("Event - transfer info, no transfer") {
         action = Event {
@@ -700,7 +819,7 @@ TEST_CASE("connect::Render - the material is sampled once per tool", "[connect]"
     const string with_asa = render_chunked(printer, action, 1024, [] {});
     REQUIRE(with_pla != with_asa);
 
-    // The test printer has a single tool. Swapping its material after every chunk, at every possible place in the
+    // The test printer enables a single tool. Swapping its material after every chunk, at every possible place in the
     // message, must still give the whole message of one of the two materials, never a mix of both.
     for (size_t chunk_size = 40; chunk_size <= 256; chunk_size++) {
         CAPTURE(chunk_size);

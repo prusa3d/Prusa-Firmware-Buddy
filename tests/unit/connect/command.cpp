@@ -1,6 +1,9 @@
 #include <command.hpp>
 
-#include <module/prusa/tool_mapper.hpp>
+#include <option/has_tool_mapping.h>
+#if HAS_TOOL_MAPPING()
+    #include <module/prusa/tool_mapper.hpp>
+#endif
 #include <buddy/filename_defs.hpp>
 #include <option/websocket.h>
 #include <cstring>
@@ -114,6 +117,7 @@ TEST_CASE("connect::Start print", "[connect]") {
     REQUIRE(strcmp(command_test<StartPrint>("{\"command\": \"START_PRINT\", \"args\": [\"/usb/x.gcode\"], \"kwargs\": {\"path\": \"/usb/x.gcode\"}}").path.path(), "/usb/x.gcode") == 0);
 }
 
+#if HAS_TOOL_MAPPING()
 TEST_CASE("connect::Start print - tool mapping", "[connect]") {
     auto cmd = command_test<StartPrint>("{\"command\": \"START_PRINT\", \"kwargs\": {\"path\": \"/usb/x.gcode\", \"tool_mapping\": {\"1\": [2, 3], \"3\": [4, 5, 1]}}}");
     ToolMapping expected;
@@ -137,6 +141,7 @@ TEST_CASE("connect::Start print - tool mapping too many tools", "[connect]") {
 TEST_CASE("connect::Start print - tool mapping 7th tool", "[connect]") {
     command_test<BrokenCommand>("{\"command\": \"START_PRINT\", \"kwargs\": {\"path\": \"/usb/x.gcode\", \"tool_mapping\": {\"7\": [2, 3, 4, 5]}}}");
 }
+#endif
 
 TEST_CASE("connect::Start print - SFN", "[connect]") {
     REQUIRE(strcmp(command_test<StartPrint>("{\"command\": \"START_PRINT\", \"args\": [\"/usb/x.gcode\"], \"kwargs\": {\"path_sfn\": \"/usb/x.gcode\"}}").path.path(), "/usb/x.gcode") == 0);
