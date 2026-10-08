@@ -549,10 +549,18 @@ void OPTBackend_NFCV::run_next_discovery() {
     // list of found uids in this procedure, we compare them in the end with known uids to detect lost tags
     std::bitset<MAX_KNOWN_TAGS> found_tags {};
 
-    // let's do the procedure until all the tags answer to Inventory command
-    while (const auto inv_res = reader.inventory()) {
+    // StayQuiet has no response, so we can't tell whether a tag complied; the cap is what bounds the pass
+    for (size_t iteration = 0;; ++iteration) {
+        if (iteration == max_discovery_iterations) {
+            log_warning(Opt, "discovery pass hit the iteration cap on antenna %u", static_cast<unsigned>(discovery_antenna));
+            break;
+        }
+
+        const auto inv_res = reader.inventory();
+        if (!inv_res.has_value()) {
+            break;
+        }
         const auto uid = inv_res.value();
-        debug_assert(uid[nfcv::UID_MSB_INDEX] == nfcv::UID_MSB);
 
         // Prevent the tag to repeatedly answering to inventory (it will still answer to addressed commands (the rest of them))
         if (const auto res = reader.stay_quiet(uid); !res.has_value()) {
@@ -560,6 +568,11 @@ void OPTBackend_NFCV::run_next_discovery() {
             // range mid-discovery or the link is unreliable
             log_warning(Opt, "stay_quiet failed for a just-inventoried tag: %s", nfcv::to_str(res.error()));
             // The tag is probably gone - just skip it for now
+            continue;
+        }
+
+        if (uid[nfcv::UID_MSB_INDEX] != nfcv::UID_MSB) {
+            log_info(Opt, "ignoring a responder with a malformed UID");
             continue;
         }
 

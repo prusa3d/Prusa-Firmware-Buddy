@@ -19,6 +19,10 @@ public:
     static constexpr size_t MAX_ANTENNA_COUNT = 2;
     static constexpr size_t MAX_KNOWN_TAGS = 8;
 
+    /// Bounds the Inventory round trips of one discovery pass, so a tag ignoring StayQuiet can't stall it and withhold its result.
+    /// Other tags still answer some of the rounds, so they are likely detected despite such a tag.
+    static constexpr size_t max_discovery_iterations = 32;
+
     /// How long a field bring-up may re-arbitrate a contended field before giving up.
     /// An IO operation is host-requested and worth waiting out a neighbour's whole hold for.
     static constexpr uint32_t field_up_retry_timeout_ms = 3000;

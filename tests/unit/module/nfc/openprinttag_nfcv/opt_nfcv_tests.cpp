@@ -78,6 +78,9 @@ struct TagData {
     /// Whether the tag should not respond to Inventory commands
     bool stay_quiet = false;
 
+    /// Whether the tag keeps answering Inventory after a StayQuiet command
+    bool ignores_stay_quiet = false;
+
     using Passwords = std::array<nfcv::SLIX2Password, std::to_underlying(nfcv::SLIX2PasswordID::_password_count)>;
     static size_t password_index(nfcv::SLIX2PasswordID id) {
         return std::countr_zero(std::to_underlying(id));
@@ -237,7 +240,7 @@ struct EventLogger : public nfcv::ReaderWriterInterface {
 
     nfcv::Result<void> nfcv_command_impl(const nfcv::command::StayQuiet &command) {
         return tag_op(command, [](auto &, auto &tag) {
-            tag.stay_quiet = true;
+            tag.stay_quiet = !tag.ignores_stay_quiet;
         });
     }
 
@@ -775,6 +778,52 @@ TEST_CASE("Test NFC-V tag discovery and tag lost detection", "[nfcv][openprintta
                                                     Inventory {},
                                                     FieldDown {},
                                                 }));
+    }
+
+    SECTION("Test discovery pass terminates against a tag ignoring StayQuiet") {
+        logger.tags[data::uid1] = TagData {
+            .info = data::tag_info1,
+            .antennas = { 0 },
+            .ignores_stay_quiet = true,
+        };
+
+        REQUIRE(poll(reader, event, 1));
+        REQUIRE(std::holds_alternative<OPTBackend::TagDetectedEvent>(event));
+        CHECK(std::get<OPTBackend::TagDetectedEvent>(event).tag == 0);
+
+        const auto inventory_count = std::ranges::count_if(logger.events, [](const Event &e) { return std::holds_alternative<Inventory>(e); });
+        CHECK(inventory_count == OPTBackend_NFCV::max_discovery_iterations);
+
+        // Reported only once
+        CHECK_FALSE(reader.get_event(event, 1));
+    }
+
+    SECTION("Test responder with a malformed UID does not starve valid tags") {
+        // Sorts before the valid tag, so it is the first responder
+        nfcv::UID malformed_uid = data::make_uid(0);
+        malformed_uid[nfcv::UID_MSB_INDEX] = std::byte { 0x00 };
+        logger.tags[malformed_uid] = TagData {
+            .info = data::tag_info1,
+            .antennas = { 0 },
+        };
+        logger.tags[data::uid1] = TagData {
+            .info = data::tag_info1,
+            .antennas = { 0 },
+        };
+
+        REQUIRE(poll(reader, event, 1));
+        REQUIRE(std::holds_alternative<OPTBackend::TagDetectedEvent>(event));
+        CHECK(std::get<OPTBackend::TagDetectedEvent>(event).tag == 0);
+        CHECK(std::ranges::none_of(logger.events, [&](const Event &e) {
+            const SystemInfo *info = std::get_if<SystemInfo>(&e);
+            return info != nullptr && info->uid == malformed_uid;
+        }));
+        CHECK(std::ranges::any_of(logger.events, [](const Event &e) {
+            const SystemInfo *info = std::get_if<SystemInfo>(&e);
+            return info != nullptr && info->uid == data::uid1;
+        }));
+
+        CHECK_FALSE(reader.get_event(event, 1));
     }
 }
 
