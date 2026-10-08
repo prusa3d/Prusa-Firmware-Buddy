@@ -71,6 +71,15 @@ TEST_CASE("Test NFC-V decode - single buffer decoding", "[nfcv][decode]") {
     });
 }
 
+TEST_CASE("Test NFC-V decode - frame ending mid-byte is rejected", "[nfcv][decode]") {
+    std::array<std::byte, 6> buffer = { std::byte { 0xb7 }, std::byte { 0x3a }, std::byte { 0x4a }, std::byte { 0x15 }, std::byte { 0x00 }, std::byte { 0x66 } };
+
+    // In place, exactly as the driver does it
+    auto res = nfcv::decode(std::span<const std::byte> { buffer }, std::span<std::byte> { buffer });
+    REQUIRE(!res.has_value());
+    CHECK(res.error() == nfcv::Error::response_format_invalid);
+}
+
 TEST_CASE("Test NFC-V response deserialization - Inventory response", "[nfcv][deserialization]") {
     static constexpr nfcv::UID expected_uid = { std::byte { 19 }, std::byte { 123 }, std::byte { 90 }, std::byte { 4 }, std::byte { 9 }, std::byte { 1 }, std::byte { 4 }, std::byte { 224 } };
     const std::array<uint8_t, 12> input = { 0, 0, 19, 123, 90, 4, 9, 1, 4, 224, 176, 178 };

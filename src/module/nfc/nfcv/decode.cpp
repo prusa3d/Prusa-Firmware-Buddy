@@ -5,7 +5,8 @@
 #include <utility>
 #include <cstdint>
 #include <algorithm>
-#include <bsod/bsod.h>
+#include <bit>
+#include <cstdlib>
 #include <utils/byte_utils.hpp>
 
 nfcv::Result<WritableBytes> nfcv::decode(const Bytes &input, const WritableBytes &output) {
@@ -38,7 +39,10 @@ nfcv::Result<WritableBytes> nfcv::decode(const Bytes &input, const WritableBytes
 
         const auto out_byte_pos = bit_pos / BITS_IN_BYTE;
         if (resp_byte == NFCV_RESPONSE_EOF) {
-            debug_assert(bit_pos % BITS_IN_BYTE == 0);
+            // A frame ending mid-byte is malformed
+            if (bit_pos % BITS_IN_BYTE != 0) {
+                return std::unexpected(Error::response_format_invalid);
+            }
             return std::span { output.data(), out_byte_pos };
         }
 
