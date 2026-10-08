@@ -173,14 +173,15 @@ OPTReader::IOResult<const OPTReader::TagMetadata *> OPTReader::read_metadata(Tag
     for (UncheckedPayloadPos tlv_pos = tag_info.tlv_span.offset;;) {
         static constexpr auto tlv_data_size = 4;
 
-        if (tlv_pos + tlv_data_size > tag_info.tlv_span.end()) {
-            // We've either run out of the chip memory or the remaining TLVs are smaller han tlv_data_size (terminator is single byte for example)
+        const UncheckedPayloadSpan tlv_data_span { .offset = tlv_pos, .size = tlv_data_size };
+        if (!tag_info.tlv_span.contains(tlv_data_span)) {
+            // We've either run out of the chip memory or the remaining TLVs are smaller than tlv_data_size (terminator is single byte for example)
             // Either way, our NDEF record is definitely not there
             return tag_invalid_error;
         }
 
         // Read the TLV record
-        const auto io_result = read_unchecked_span({ .offset = tlv_pos, .size = tlv_data_size });
+        const auto io_result = read_unchecked_span(tlv_data_span);
         if (!io_result) {
             return handle_error(io_result.error());
         }
@@ -210,6 +211,9 @@ OPTReader::IOResult<const OPTReader::TagMetadata *> OPTReader::read_metadata(Tag
 
         // We've found the NDEF TLV -> break this loop
         ndef_message_span = { .offset = tlv_pos, .size = value_length };
+        if (!tag_info.tlv_span.contains(ndef_message_span)) {
+            return tag_invalid_error;
+        }
         break;
     }
 
@@ -225,7 +229,7 @@ OPTReader::IOResult<const OPTReader::TagMetadata *> OPTReader::read_metadata(Tag
         // Copy the header so that we can reuse the read buffer (and also for alignment)
         NDEFRecordFullHeader ndef_header;
         const UncheckedPayloadSpan header_span { .offset = record_offset, .size = sizeof(NDEFRecordFullHeader) };
-        if (header_span.end() > ndef_message_span.end()) {
+        if (!ndef_message_span.contains(header_span)) {
             // We'd get outside of the NDEF TLV, the tag is either malformed or the last message is smaller than NDEFRecordFullHeader
             // Messages so small couldn't be what we are looking for
             return tag_invalid_error;
@@ -244,11 +248,16 @@ OPTReader::IOResult<const OPTReader::TagMetadata *> OPTReader::read_metadata(Tag
             return tag_invalid_error;
         }
 
+        const UncheckedPayloadSpan record_span { .offset = record_offset, .size = ndef_header.record_length() };
+        if (!ndef_message_span.contains(record_span)) {
+            return tag_invalid_error;
+        }
+
         // Calculate offset of the next NDEF record
         if (ndef_header.message_end) {
             next_record_offset.reset();
         } else {
-            next_record_offset = record_offset + ndef_header.record_length();
+            next_record_offset = record_span.end();
         }
 
         if (

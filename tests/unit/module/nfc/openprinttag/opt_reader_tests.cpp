@@ -952,4 +952,19 @@ TEST_CASE("OPTReader::malformed_ndef_structure") {
 
         CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
     }
+
+    SECTION("NDEF TLV value reaching past the TLV area") {
+        mock.tag_data[0] = to_byte_string({ 0, 0, 0, 0, 0x03, 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+        // Only the TLV header is read, the record is not looked at
+        CHECK(mock.log.reads.size() == 1);
+    }
+
+    SECTION("Record reaching past the NDEF message") {
+        mock.tag_data[0] = make_minimal_tag({ 0xA0 });
+        mock.tag_data[0][5] = std::byte(static_cast<uint8_t>(mock.tag_data[0][5]) - 1); // NDEF TLV length
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+    }
 }
