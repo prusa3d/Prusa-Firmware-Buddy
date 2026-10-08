@@ -31,12 +31,12 @@ include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
 add_library(catch_main ${CMAKE_CURRENT_SOURCE_DIR}/test_main.cpp)
 target_link_libraries(catch_main PRIVATE Catch2::Catch2WithMain)
 
-# registers given target as a catch test
+# registers given target as a catch test, extra arguments go to catch_discover_tests
 function(add_catch_test target)
   target_link_libraries(${target} catch_main Catch2::Catch2)
   target_include_directories(${target} PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit/include)
   # Universal BSOD implementation that fails the tests
-  catch_discover_tests(${target} ADD_TAGS_AS_LABELS)
+  catch_discover_tests(${target} ADD_TAGS_AS_LABELS ${ARGN})
   add_dependencies(tests ${target})
 endfunction()
 
