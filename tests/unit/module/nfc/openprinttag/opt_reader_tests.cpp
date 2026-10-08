@@ -113,7 +113,7 @@ public:
         }
 
         target = {
-            .tlv_span = PayloadSpan::from_offset_end(4, tag_data[tag].size()),
+            .tlv_span = UncheckedPayloadSpan::from_offset_end(4, static_cast<PayloadPos>(tag_data[tag].size())),
         };
 
         return {};
@@ -616,7 +616,7 @@ TEST_CASE("OPTReader::edge_cases") {
         const auto main_region_span = (**reader.read_metadata(0)).main_region().span;
 
         // Zero out the whole main region - that means that there is no cbor container tag at the beginning
-        std::fill(tag_data.begin() + main_region_span.offset, tag_data.begin() + main_region_span.end(), std::byte(0));
+        std::fill(tag_data.begin() + main_region_span.offset, tag_data.begin() + main_region_span.offset + main_region_span.size, std::byte(0));
 
         mock.tag_data[0] = tag_data;
         reader.invalidate_cache(0);
@@ -787,4 +787,169 @@ TEST_CASE("OPTReader::regression_1") {
 
     // Regression test for a bug traced to a nanocbor implementation (BFW-936)
     CHECK(reader.read_field_float(TagField { .tag = 0, .section = Section::main, .field = 999 }) == std::unexpected(OPTReader::Error::field_not_present));
+}
+
+TEST_CASE("UncheckedPayloadPos") {
+    constexpr UncheckedPayloadPos unchecked_zero = 0;
+    constexpr UncheckedPayloadPos unchecked_max = 0xFFFF;
+
+    STATIC_REQUIRE(unchecked_zero.checked() == PayloadPos { 0 });
+    STATIC_REQUIRE(unchecked_max.checked() == PayloadPos { 0xFFFF });
+    STATIC_REQUIRE(!(unchecked_max + 1).checked().has_value());
+    STATIC_REQUIRE(!(unchecked_zero - 1).checked().has_value());
+
+    // Leaves the range and comes back
+    STATIC_REQUIRE((unchecked_max + 2 - 4).checked() == PayloadPos { 0xFFFD });
+
+    STATIC_REQUIRE(UncheckedPayloadPos(PayloadPos { 1234 }).checked() == PayloadPos { 1234 });
+    STATIC_REQUIRE(UncheckedPayloadPos(uint8_t { 200 }).checked() == PayloadPos { 200 });
+
+    // Negative constants are representable, but not valid positions
+    constexpr UncheckedPayloadPos negative = -4;
+    STATIC_REQUIRE(!negative.checked().has_value());
+
+    // Constant evaluation rejects signed overflow, so this proves there's none
+    constexpr UncheckedPayloadPos doubled = [] {
+        UncheckedPayloadPos result = 0xFFFF;
+        for (int i = 0; i < 64; i++) {
+            result = result + result;
+        }
+        return result;
+    }();
+    STATIC_REQUIRE(doubled > unchecked_max);
+    STATIC_REQUIRE(doubled + doubled == doubled);
+    STATIC_REQUIRE(!doubled.checked().has_value());
+
+    // Constants beyond the saturation limit are clamped as well
+    STATIC_REQUIRE(UncheckedPayloadPos(std::numeric_limits<std::intmax_t>::max()) == doubled);
+
+    // The negative direction saturates as well
+    constexpr UncheckedPayloadPos negative_saturated = unchecked_zero - doubled - doubled;
+    STATIC_REQUIRE(negative_saturated < unchecked_zero);
+    STATIC_REQUIRE(negative_saturated - doubled == negative_saturated);
+    STATIC_REQUIRE(!negative_saturated.checked().has_value());
+}
+
+TEST_CASE("UncheckedPayloadSpan") {
+    constexpr UncheckedPayloadSpan span { .offset = 4, .size = 4 };
+
+    STATIC_REQUIRE(span.contains({ .offset = 4, .size = 4 }));
+    STATIC_REQUIRE(span.contains({ .offset = 5, .size = 2 }));
+    STATIC_REQUIRE(!span.contains({ .offset = 5, .size = 4 }));
+
+    // Negative size, ending within the span
+    STATIC_REQUIRE(!span.contains(UncheckedPayloadSpan::from_offset_end(6, 2)));
+
+    STATIC_REQUIRE(UncheckedPayloadSpan { .offset = 4, .size = 8 }.checked() == PayloadSpan { .offset = 4, .size = 8 });
+
+    // Ends exactly at the limit
+    STATIC_REQUIRE(UncheckedPayloadSpan { .offset = 0xFFF0, .size = 0xF }.checked() == PayloadSpan { .offset = 0xFFF0, .size = 0xF });
+
+    // End past the 16-bit range
+    STATIC_REQUIRE(!UncheckedPayloadSpan { .offset = 0xFFF0, .size = 0x11 }.checked().has_value());
+
+    // Negative size
+    STATIC_REQUIRE(!UncheckedPayloadSpan::from_offset_end(6, 2).checked().has_value());
+}
+
+TEST_CASE("PayloadSpan::contains") {
+    constexpr PayloadSpan span { .offset = 4, .size = 4 };
+
+    STATIC_REQUIRE(span.contains({ .offset = 5, .size = 2 }));
+
+    // End past the 16-bit range must not wrap around
+    STATIC_REQUIRE(!span.contains({ .offset = 0xFFFC, .size = 8 }));
+}
+
+namespace {
+
+ByteString to_byte_string(const std::vector<uint8_t> &bytes) {
+    ByteString result;
+    for (const uint8_t b : bytes) {
+        result.push_back(std::byte { b });
+    }
+    return result;
+}
+
+/// Builds a tag consisting of one NDEF TLV with one OpenPrintTag record, whose payload is the given meta region (padded to the maximum meta region size).
+/// The tag starts with a placeholder for the capability container, the TLV area starts after it.
+ByteString make_minimal_tag(const std::vector<uint8_t> &meta_region) {
+    static constexpr std::string_view mime_type = OPTReader::Params {}.mime_type;
+    static constexpr size_t cc_size = 4;
+    static constexpr uint8_t record_header = 0x80 /* message begin */ | 0x40 /* message end */ | 0x10 /* short record */ | 0x02 /* MIME type */;
+
+    std::vector<uint8_t> payload = meta_region;
+    payload.resize(OPTReader::max_meta_region_size);
+
+    std::vector<uint8_t> tag(cc_size, 0);
+    const size_t record_size = 3 + mime_type.size() + payload.size();
+    tag.push_back(0x03); // NDEF TLV
+    tag.push_back(static_cast<uint8_t>(record_size));
+    tag.push_back(record_header);
+    tag.push_back(static_cast<uint8_t>(mime_type.size()));
+    tag.push_back(static_cast<uint8_t>(payload.size()));
+    tag.insert(tag.end(), mime_type.begin(), mime_type.end());
+    tag.insert(tag.end(), payload.begin(), payload.end());
+
+    return to_byte_string(tag);
+}
+
+} // namespace
+
+TEST_CASE("OPTReader::explicit_main_region") {
+    OPTBackend_Mock mock;
+    OPTReader reader(mock);
+
+    SECTION("Region inside of the payload") {
+        // { main_region_offset: 16, main_region_size: 16 }
+        mock.tag_data[0] = make_minimal_tag({ 0xA2, 0x00, 0x10, 0x01, 0x10 });
+
+        auto meta_r = reader.read_metadata(0);
+        REQUIRE(meta_r.has_value());
+        REQUIRE(*meta_r != nullptr);
+
+        // The payload starts after the capability container, TLV header, record header and MIME type
+        CHECK((*meta_r)->region[Region::main].span == PayloadSpan { .offset = 37 + 16, .size = 16 });
+    }
+
+    SECTION("Region reaching past the payload") {
+        // { main_region_offset: 16, main_region_size: 0xFFF0 } - the region ends exactly at 0x10000 relative to the payload
+        mock.tag_data[0] = make_minimal_tag({ 0xA2, 0x00, 0x10, 0x01, 0x19, 0xFF, 0xF0 });
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+    }
+
+    SECTION("Region offset past the payload") {
+        // { main_region_offset: 8, main_region_size: 8, aux_region_offset: 64 } - the deduced aux size is negative, its end matches the payload end
+        mock.tag_data[0] = make_minimal_tag({ 0xA3, 0x00, 0x08, 0x01, 0x08, 0x02, 0x18, 0x40 });
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+    }
+}
+
+TEST_CASE("OPTReader::malformed_ndef_structure") {
+    OPTBackend_Mock mock;
+    OPTReader reader(mock);
+
+    SECTION("Tag smaller than the TLV area start") {
+        mock.tag_data[0] = to_byte_string({ 0, 0 });
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+        CHECK(mock.log.reads.empty());
+    }
+
+    SECTION("TLV length pushing the position past the 16-bit range") {
+        // Non-NDEF TLV with a 0xFFFC length
+        mock.tag_data[0] = to_byte_string({ 0, 0, 0, 0, 0x00, 0xFF, 0xFF, 0xFC, 0, 0, 0, 0, 0, 0, 0, 0 });
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+    }
+
+    SECTION("Record with a huge payload length") {
+        // Not the last record, 4 B payload length of 0xFFFFFFFA. The TLV value is padded by one byte,
+        // because the reader reads the full 7 B record header.
+        mock.tag_data[0] = to_byte_string({ 0, 0, 0, 0, 0x03, 0x07, 0x82, 0x00, 0xFF, 0xFF, 0xFF, 0xFA, 0x00 });
+
+        CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+    }
 }

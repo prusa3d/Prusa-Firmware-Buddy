@@ -281,7 +281,7 @@ OPTBackend::IOResult<void> OPTBackend_NFCV::read_tag_info(TagID tag, TagInfo &ta
 
     target = {
         // TLV starts right after the CC and ends with the tag
-        .tlv_span = PayloadSpan::from_offset_end(sizeof(cc), cc.memory_length_8 * 8),
+        .tlv_span = UncheckedPayloadSpan::from_offset_end(sizeof(cc), static_cast<PayloadPos>(cc.memory_length_8 * 8)),
     };
 
     return {};

@@ -1,6 +1,8 @@
 #include "ndef.hpp"
 
+#include <algorithm>
 #include <cstdlib>
+#include <limits>
 #include <cstring>
 #include <bit>
 
@@ -65,7 +67,7 @@ PayloadPos NDEFRecordFullHeader::dynamic_field_length(DynamicField field) const 
             static_assert(std::endian::native == std::endian::little);
             result = std::byteswap(result);
         }
-        return result;
+        return std::min<uint32_t>(result, std::numeric_limits<PayloadPos>::max());
     }
     }
 

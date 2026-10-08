@@ -117,7 +117,7 @@ OPTBackend::IOResult<void> OPTBackend_Stub::read_tag_info(TagID tag, TagInfo &ta
     }
 
     target = TagInfo {
-        .tlv_span = PayloadSpan::from_offset_end(4, tag_size_),
+        .tlv_span = UncheckedPayloadSpan::from_offset_end(4, tag_size_),
     };
     return {};
 }

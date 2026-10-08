@@ -65,15 +65,16 @@ public:
     /// \returns offset of the dynamic field relative to the dynamic_data start
     PayloadPos dynamic_field_data_offset(DynamicField field) const;
 
+    /// The payload length saturates at 0xFFFF; such a record can't fit a TLV-bounded NDEF message anyway
     PayloadPos dynamic_field_length(DynamicField field) const;
 
     /// \returns span of the dynamic field relative to the header start
-    PayloadSpan dynamic_field_span(DynamicField field) const {
-        return PayloadSpan { .offset = dynamic_field_offset(field), .size = dynamic_field_length(field) };
+    UncheckedPayloadSpan dynamic_field_span(DynamicField field) const {
+        return UncheckedPayloadSpan { .offset = dynamic_field_offset(field), .size = dynamic_field_length(field) };
     }
 
     /// \returns total record length, including the payload
-    PayloadPos record_length() const {
+    UncheckedPayloadPos record_length() const {
         return dynamic_field_span(DynamicField::payload).end();
     }
 };
