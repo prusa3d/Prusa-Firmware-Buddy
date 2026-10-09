@@ -11,6 +11,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_message.hpp>
 
+#include <array>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -855,24 +856,49 @@ TEST_CASE("connect::Render - tool set and active tool are sampled once per respo
         action = Event { EventType::Info, 11 };
     }
 
+#if HAS_TOOLCHANGER()
+    auto params = params_toolchanger();
+#else
     auto params = params_idle();
+#endif
     MockPrinter printer(params);
 
-    const string in_one_go = render_chunked(printer, action, 1024, [] {});
+    const auto set_tools = [&](bool changed) {
+        using ActiveTool = decltype(params.active_physical_tool);
+        params.active_physical_tool = changed ? ActiveTool(NoTool {}) : PhysicalToolIndex::from_raw(HAS_TOOLCHANGER() ? 2 : 0);
+#if HAS_TOOLCHANGER()
+        params.physical_tool_mask = changed ? 0b01001 : 0b10111;
+        params.virtual_tool_mask = params.physical_tool_mask;
+#elif HAS_MMU2()
+        // The head stays, the MMU switches; with it on, the head carries the feeder
+        params.tool_args.mmu_enabled = changed;
+        params.virtual_tool_mask = changed ? 0b11011 : 1;
+        params.active_virtual_tool_mask = changed ? 0b00010 : 0;
+#else
+        params.physical_tool_mask = changed ? 0 : 1;
+#endif
+    };
 
-    // The tools change after every chunk; the chunk sizes move the change points across the whole message,
-    // the tool loops included. The smallest chunk still fits the longest field.
-    for (size_t chunk_size = 40; chunk_size <= 256; chunk_size++) {
-        CAPTURE(chunk_size);
-        params.physical_tool_mask = 1;
-        params.active_physical_tool = PhysicalToolIndex::from_raw(0);
-        bool changed = false;
-        const string chunked = render_chunked(printer, action, chunk_size, [&] {
-            changed = !changed;
-            params.physical_tool_mask = changed ? 0 : 1;
-            params.active_physical_tool = changed ? decltype(params.active_physical_tool)(NoTool {}) : PhysicalToolIndex::from_raw(0);
-        });
-        REQUIRE(chunked == in_one_go);
+    const auto render_as = [&](bool changed) {
+        set_tools(changed);
+        return render_chunked(printer, action, 1024, [] {});
+    };
+    const std::array<string, 2> in_one_go = { render_as(false), render_as(true) };
+    REQUIRE(in_one_go[0] != in_one_go[1]);
+
+    // The tools change after every chunk, starting from either tool set; the chunk sizes move the change points
+    // across the whole message, the tool loops included. The smallest chunk still fits the longest field.
+    for (const bool start : { false, true }) {
+        for (size_t chunk_size = 40; chunk_size <= 256; chunk_size++) {
+            CAPTURE(start, chunk_size);
+            set_tools(start);
+            bool changed = start;
+            const string chunked = render_chunked(printer, action, chunk_size, [&] {
+                changed = !changed;
+                set_tools(changed);
+            });
+            REQUIRE(chunked == in_one_go[start]);
+        }
     }
 }
 
