@@ -9,6 +9,7 @@
 #include <option/has_per_tool_temperatures.h>
 #include <option/has_extruder_fsensor.h>
 #include <option/has_side_fsensor.h>
+#include <option/has_htcontroller.h>
 
 #include <inc/MarlinConfigPre.h>
 #include <fs_autoload_autolock.hpp>
@@ -78,6 +79,20 @@ public:
 
 #endif
 
+#if HAS_HTCONTROLLER()
+
+class MI_INFO_HT_OUTLET_TEMPERATURE : public MenuItemAutoUpdatingLabel<float> {
+public:
+    MI_INFO_HT_OUTLET_TEMPERATURE();
+};
+
+class MI_INFO_HT_RIBS_TEMPERATURE : public MenuItemAutoUpdatingLabel<float> {
+public:
+    MI_INFO_HT_RIBS_TEMPERATURE();
+};
+
+#endif
+
 using ScreenMenuSensorInfo_ = BasicScreenMenu<
 #if PRINTER_IS_PRUSA_MINI()
     // Take very minimalist approach for the Mini, we're low on FLASH right now :(
@@ -95,6 +110,10 @@ using ScreenMenuSensorInfo_ = BasicScreenMenu<
     MI_INFO_BED_TEMP,
     #if HAS_CHAMBER_API()
     MI_CHAMBER_TEMP,
+    #endif
+    #if HAS_HTCONTROLLER()
+    MI_INFO_HT_OUTLET_TEMPERATURE,
+    MI_INFO_HT_RIBS_TEMPERATURE,
     #endif
     MI_INFO_NOZZLE_TEMP,
     #if HAS_PER_TOOL_TEMPERATURES()
