@@ -8,6 +8,12 @@
 #include <feature/host_actions.h>
 #include <utils/progress.hpp>
 #include <fsm/safety_timer_phases.hpp>
+#include <option/has_chamber_api.h>
+#include <option/has_htcontroller.h>
+
+#if HAS_CHAMBER_API() && HAS_HTCONTROLLER()
+    #include <feature/chamber/chamber.hpp>
+#endif
 
 namespace {
 void handle_resuming_abort() {
@@ -50,7 +56,7 @@ SafetyTimer::NozzleTargetTemperatures SafetyTimer::original_hotend_targets() con
     } else {
         NozzleTargetTemperatures result;
         for (auto tool : PhysicalToolIndex::all()) {
-            result[tool] = Temperature::degTargetHotend(tool);
+            result[tool] = ::Temperature::degTargetHotend(tool);
         }
         return result;
     }
@@ -175,8 +181,17 @@ void SafetyTimer::trigger() {
 #endif
 
         if (disable_all) {
-            has_anything_to_disable |= (Temperature::degTargetBed() > 0);
+            has_anything_to_disable |= (::Temperature::degTargetBed() > 0);
         }
+
+#if HAS_CHAMBER_API() && HAS_HTCONTROLLER()
+        // The HT controller keeps the chamber target like the bed does, so it times out together with the
+        // bed. The stored target decides, not the heating capability: a fault may hold the capability off
+        // while the target survives and resumes the heating later unattended.
+        // Backends that only cool are left alone: an idle cooling target costs nothing.
+        const bool disable_chamber = disable_all && chamber().backend() == buddy::Chamber::Backend::htcontroller && chamber().target_temperature().has_value();
+        has_anything_to_disable |= disable_chamber;
+#endif
 
         if (has_anything_to_disable) {
 #ifdef ACTION_ON_SAFETY_TIMER_EXPIRED
@@ -184,12 +199,18 @@ void SafetyTimer::trigger() {
 #endif
 
             if (disable_all) {
-                Temperature::disable_all_heaters();
+                ::Temperature::disable_all_heaters();
+#if HAS_CHAMBER_API() && HAS_HTCONTROLLER()
+                if (disable_chamber) {
+                    // The recursion guard keeps this from restarting the timer we just expired
+                    chamber().set_target_temperature(std::nullopt);
+                }
+#endif
 #if HAS_HUMAN_INTERACTIONS()
                 marlin_server::set_warning(WarningType::HeatersTimeout);
 #endif
             } else {
-                Temperature::disable_hotend();
+                ::Temperature::disable_hotend();
 #if HAS_HUMAN_INTERACTIONS()
                 marlin_server::set_warning(WarningType::NozzleTimeout);
 #endif
@@ -218,7 +239,7 @@ void SafetyTimer::trigger() {
     host_action_safety_timer_expired();
 #endif
 
-    Temperature::disable_hotend();
+    ::Temperature::disable_hotend();
 #if HAS_HUMAN_INTERACTIONS()
     marlin_server::set_warning(WarningType::NozzleTimeout);
 #endif
@@ -239,7 +260,7 @@ void SafetyTimer::step() {
         trigger();
     }
 
-    if (state_ == State::restoring && Temperature::are_hotend_temperatures_reached(Temperature::RequireCooling::all_tools)) {
+    if (state_ == State::restoring && ::Temperature::are_hotend_temperatures_reached(::Temperature::RequireCooling::all_tools)) {
         state_ = State::idle;
     }
 }
