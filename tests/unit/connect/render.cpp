@@ -127,6 +127,19 @@ Printer::Params params_toolchanger() {
 }
 #endif
 
+#if HAS_MMU2()
+// The MMU on, slot 2 disabled, slot 1 loaded, a command in progress
+Printer::Params params_mmu() {
+    auto params = params_idle();
+    params.tool_args.mmu_enabled = true;
+    params.virtual_tool_mask = 0b11011;
+    params.active_virtual_tool_mask = 0b00010;
+    params.progress_code = 3;
+    params.command_code = 'L';
+    return params;
+}
+#endif
+
 } // namespace
 
 TEST_CASE("connect::Render", "[connect]") {
@@ -621,6 +634,74 @@ TEST_CASE("connect::Render", "[connect]") {
                 "},"
                 "\"addon_power\":false,"
                 "\"tool_count\":5"
+            "},"
+            "\"state\":\"IDLE\","
+            "\"command_id\":11,"
+            "\"event\":\"INFO\""
+        "}";
+        // clang-format on
+    }
+#endif
+
+#if HAS_MMU2()
+    SECTION("Telemetry - MMU") {
+        params.emplace(params_mmu());
+        action = SendTelemetry { SendTelemetry::Mode::Full };
+        // clang-format off
+        expected = "{"
+            "\"temp_bed\":0.0,"
+            "\"target_bed\":0.0,"
+            "\"speed\":0,"
+            "\"flow\":0,"
+            "\"chamber\":{\"temp\":0.0,\"target_temp\":0,\"fan_1_rpm\":0,\"fan_2_rpm\":0,\"fan_pwm_target\":-1,\"led_intensity\":0},"
+            "\"axis_x\":0.00,"
+            "\"axis_y\":0.00,"
+            "\"axis_z\":0.00,"
+            "\"tools\":{"
+                "\"0\":{\"type\":\"FFF_PRINT_HEAD\",\"active\":true,\"nozzle_temp\":0.0,\"nozzle_target_temp\":null,\"heatbreak_fan_rpm\":0,\"print_fan_rpm\":0,\"feeder\":{\"mmu_progress_code\":3,\"mmu_command_in_progress\":\"L\"}},"
+                "\"0.0\":{\"active\":false,\"type\":\"FFF_FEEDER_SLOT\",\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0},"
+                "\"0.1\":{\"active\":true,\"type\":\"FFF_FEEDER_SLOT\",\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0},"
+                "\"0.2\":null,"
+                "\"0.3\":{\"active\":false,\"type\":\"FFF_FEEDER_SLOT\",\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0},"
+                "\"0.4\":{\"active\":false,\"type\":\"FFF_FEEDER_SLOT\",\"consumed_weight\":null,\"odometer_id\":0,\"odometer_e\":0}"
+            "},"
+            "\"state\":\"IDLE\""
+        "}";
+        // clang-format on
+    }
+
+    SECTION("Event - info - MMU") {
+        action = Event {
+            EventType::Info,
+            11,
+        };
+        params.emplace(params_mmu());
+
+        // clang-format off
+        expected = "{"
+            "\"data\":{"
+                "\"firmware\":\"TST-1234\","
+                "\"printer_type\":\"2.3.0\","
+                "\"sn\":\"FAKE-1234\","
+                "\"appendix\":false,"
+                "\"fingerprint\":\"DEADBEEF\","
+                "\"transfer_paused\":true,"
+                "\"storages\":[],"
+                "\"network_info\":{\"hostname\":\"\"},"
+                "\"tools\":{"
+                    "\"0\":{"
+                        "\"type\":\"FFF_PRINT_HEAD\","
+                        "\"features\":{\"nozzle_diameter\":0.40,\"nozzle_hardened\":false,\"nozzle_high_flow\":false},"
+                        "\"feeder\":{\"type\":\"MMU\",\"model\":\"MMU3\",\"base_model\":\"MMU3\",\"slot_count\":5}"
+                    "},"
+                    "\"0.0\":{\"type\":\"FFF_FEEDER_SLOT\",\"material_package_instance\":null},"
+                    "\"0.1\":{\"type\":\"FFF_FEEDER_SLOT\",\"material_package_instance\":null},"
+                    "\"0.2\":null,"
+                    "\"0.3\":{\"type\":\"FFF_FEEDER_SLOT\",\"material_package_instance\":null},"
+                    "\"0.4\":{\"type\":\"FFF_FEEDER_SLOT\",\"material_package_instance\":null}"
+                "},"
+                "\"addon_power\":false,"
+                "\"tool_count\":1"
             "},"
             "\"state\":\"IDLE\","
             "\"command_id\":11,"
