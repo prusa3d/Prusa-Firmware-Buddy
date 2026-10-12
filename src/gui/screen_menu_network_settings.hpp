@@ -11,7 +11,6 @@
 
 // ------------------- ETHERNET -----------------------
 using ScreenMenuEthernetSettings_ = ScreenMenu<EFooter::Off, MI_RETURN, //
-    MI_NET_IP_VER_t,
     WMI_NET<MI_NET_IP, NETDEV_ETH_ID>,
     WMI_NET<MI_IP4_ADDR, NETDEV_ETH_ID>,
     WMI_NET<MI_IP4_NMSK, NETDEV_ETH_ID>,
@@ -33,7 +32,6 @@ using ScreenMenuWifiSettings_ = ScreenMenu<EFooter::Off, MI_RETURN, //
     MI_WIFI_STATUS_t,
     MI_WIFI_SIGNAL_t,
     MI_WIFI_SSID, MI_WIFI_SETUP,
-    MI_NET_IP_VER_t,
     WMI_NET<MI_NET_IP, NETDEV_ESP_ID>,
     WMI_NET<MI_IP4_ADDR, NETDEV_ESP_ID>,
     WMI_NET<MI_IP4_NMSK, NETDEV_ESP_ID>,

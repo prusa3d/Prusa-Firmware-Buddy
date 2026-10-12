@@ -101,12 +101,6 @@ public:
     const NetDeviceID device_id;
 };
 
-class MI_NET_IP_VER_t : public MenuItemSwitch {
-public:
-    MI_NET_IP_VER_t();
-    // virtual void OnChange(size_t old_index) override; //TODO
-};
-
 #define UNKNOWN_ADDR "N/A"
 #define ADDR_LEN     sizeof("255.255.255.255")
 #define UNKNOWN_MAC  "N/A"
