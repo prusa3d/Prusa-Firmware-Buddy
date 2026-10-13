@@ -1,6 +1,5 @@
 #include <sys/iosupport.h>
 
-#include <bsod/bsod.h>
 #include <buddy/filesystem.hpp>
 #include <buddy/filesystem_fatfs.hpp>
 #include "filesystem_littlefs.hpp"
@@ -24,7 +23,10 @@ uint64_t filesystem_get_free_space(const char *path) {
     if (filesystem_littlefs_is_device(device)) {
         return filesystem_littlefs_get_free_space(device);
     }
-    bsod_unreachable();
+
+    // The device can be unmounted at any time by a USB unplug or the internal
+    // storage format/test.
+    return 0;
 }
 
 void filesystem_set_transfer_active(const char *path, bool active) {
