@@ -6,12 +6,13 @@
 ///   void read(uint32_t addr, uint8_t *data, uint32_t len)
 ///   void program(uint32_t addr, const uint8_t *data, uint32_t len)
 ///   void erase_block(uint32_t addr)
-///   int fetch_error()
+///   int fetch_error()  (bad blocks reported as flash_err_bad_block)
 ///   uint32_t erase_block_size() const
 ///   uint32_t block_count() const
 #pragma once
 
 #include "lfs.h"
+#include <common/flash_storage_error.hpp>
 #include <algorithm>
 #include <atomic>
 #include <mutex>
@@ -228,6 +229,10 @@ private:
         uint32_t addr = dev.get_address(block, off);
         dev.storage.program(addr, static_cast<const uint8_t *>(buffer), size);
         if (int err = dev.storage.fetch_error()) {
+            if (err == flash_err_bad_block) {
+                log_warning(FileSystem, "lfs prog blk %lu: bad block", (unsigned long)block);
+                return LFS_ERR_CORRUPT;
+            }
             log_error(FileSystem, "lfs prog blk %lu: %d", (unsigned long)block, err);
             return LFS_ERR_IO;
         }
@@ -243,6 +248,10 @@ private:
         uint32_t addr = dev.get_address(block, 0);
         dev.storage.erase_block(addr);
         if (int err = dev.storage.fetch_error()) {
+            if (err == flash_err_bad_block) {
+                log_warning(FileSystem, "lfs erase blk %lu: bad block", (unsigned long)block);
+                return LFS_ERR_CORRUPT;
+            }
             log_error(FileSystem, "lfs erase blk %lu: %d", (unsigned long)block, err);
             return LFS_ERR_IO;
         }
