@@ -3,7 +3,6 @@
 
 #include <gui/basic_screen_menu.hpp>
 #include <gui/MItem_network.hpp>
-#include <lang/i18n.h>
 #include <netdev.h>
 #include <option/has_esp.h>
 
@@ -16,8 +15,6 @@ using ScreenMenuEthernetSettingsBase = BasicScreenMenu<
     WMI_NET<MI_MAC_ADDR, NETDEV_ETH_ID>>;
 
 class ScreenMenuEthernetSettings final : public ScreenMenuEthernetSettingsBase {
-    constexpr static const char *label = N_("ETHERNET SETTINGS");
-
 public:
     ScreenMenuEthernetSettings();
 };
@@ -35,8 +32,6 @@ using ScreenMenuWifiSettingsBase = BasicScreenMenu<
     WMI_NET<MI_MAC_ADDR, NETDEV_ESP_ID>>;
 
 class ScreenMenuWifiSettings final : public ScreenMenuWifiSettingsBase {
-    constexpr static const char *label = N_("WI-FI SETTINGS");
-
 public:
     ScreenMenuWifiSettings();
 };

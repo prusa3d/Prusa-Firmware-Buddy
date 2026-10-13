@@ -3,13 +3,10 @@
 
 #include <gui/basic_screen_menu.hpp>
 #include <i_window_menu_item.hpp>
-#include <lang/i18n.h>
 #include <WindowMenuInfo.hpp>
 #include <WindowMenuItems.hpp>
 
 class MI_CONNECT_ENABLED : public WI_ICON_SWITCH_OFF_ON_t {
-    constexpr static const char *label = N_("Enabled");
-
 public:
     MI_CONNECT_ENABLED();
 
@@ -20,8 +17,6 @@ protected:
 };
 
 class MI_CONNECT_STATUS : public WI_INFO_t {
-    constexpr static const char *const label = N_("Status");
-
 public:
     MI_CONNECT_STATUS();
 
@@ -29,8 +24,6 @@ public:
 };
 
 class MI_CONNECT_ERROR : public WI_INFO_t {
-    constexpr static const char *const label = N_("Error");
-
 public:
     MI_CONNECT_ERROR();
 
@@ -38,8 +31,6 @@ public:
 };
 
 class MI_CONNECT_HOST : public WiInfo<32> {
-    static constexpr const char *label = N_("Hostname");
-
 public:
     MI_CONNECT_HOST();
 
@@ -47,8 +38,6 @@ public:
 };
 
 class MI_CONNECT_LOAD_SETTINGS : public IWindowMenuItem {
-    static constexpr const char *const label = N_("Load Settings");
-
 public:
     MI_CONNECT_LOAD_SETTINGS();
 
@@ -57,8 +46,6 @@ protected:
 };
 
 class MI_CONNECT_REGISTER : public IWindowMenuItem {
-    static constexpr const char *const label = N_("Add Printer to Connect");
-
 public:
     MI_CONNECT_REGISTER();
 
@@ -75,8 +62,6 @@ using ScreenMenuConnectBase = BasicScreenMenu<
     MI_CONNECT_LOAD_SETTINGS>;
 
 class ScreenMenuConnect final : public ScreenMenuConnectBase {
-
 public:
-    constexpr static const char *label = "PRUSA CONNECT";
     ScreenMenuConnect();
 };

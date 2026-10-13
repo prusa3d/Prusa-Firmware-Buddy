@@ -4,5 +4,6 @@
 #include <lang/i18n.h>
 
 ScreenMenuNetwork::ScreenMenuNetwork()
-    : ScreenMenuNetworkBase(_(label)) {
-}
+    : ScreenMenuNetworkBase {
+        _("NETWORK"),
+    } {}

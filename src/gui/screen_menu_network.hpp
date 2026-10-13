@@ -4,7 +4,6 @@
 #include <gui/basic_screen_menu.hpp>
 #include <gui/MItem_menus.hpp>
 #include <gui/MItem_network.hpp>
-#include <lang/i18n.h>
 #include <option/buddy_enable_connect.h>
 #include <option/has_esp.h>
 #include <printers.h>
@@ -28,7 +27,5 @@ using ScreenMenuNetworkBase = BasicScreenMenu<
 
 class ScreenMenuNetwork final : public ScreenMenuNetworkBase {
 public:
-    constexpr static const char *label = N_("NETWORK");
-
     ScreenMenuNetwork();
 };
