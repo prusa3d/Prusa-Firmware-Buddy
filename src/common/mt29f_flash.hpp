@@ -24,6 +24,9 @@ public:
     static constexpr uint32_t blocks_per_die = 2048;
     static constexpr uint32_t num_dies = 2;
     static constexpr uint32_t block_size = page_size * pages_per_block; // 256KB
+    /// Minimum number of valid blocks specified by the datasheet (any more
+    /// means a faulty chip).
+    static constexpr uint32_t max_bad_blocks = num_dies * blocks_per_die - 4016;
 
     static Mt29fFlash &instance();
 

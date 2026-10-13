@@ -187,18 +187,24 @@ void Mt29fFlash::erase_block(uint32_t addr) {
 void Mt29fFlash::chip_erase() {
     // The MT29F ships with factory-marked bad blocks and develops more
     // over its life, so erase failures on individual blocks are expected:
-    // skip them (littlefs maps around bad blocks) and only report
-    // whole-chip failure.
+    // skip them (littlefs relocates data away from them). Any other error
+    // means the chip or bus is failing, abort.
+    current_error = 0; // clear any stale error
     uint32_t failed = 0;
     for (uint8_t die = 0; die < num_dies; die++) {
         for (uint32_t block = 0; block < blocks_per_die; block++) {
             erase_block((die * blocks_per_die + block) * block_size);
-            if (fetch_error()) {
+            if (current_error == flash_err_bad_block) {
+                current_error = 0;
                 failed++;
+            } else if (current_error) {
+                return;
             }
         }
     }
-    if (failed >= num_dies * blocks_per_die) {
+    if (failed > max_bad_blocks) {
+        log_error(MT29F, "Chip erase: %lu bad blocks, only %lu allowed by spec",
+            (unsigned long)failed, (unsigned long)max_bad_blocks);
         set_error(HAL_ERROR);
     } else if (failed > 0) {
         log_warning(MT29F, "Chip erase: skipped %lu bad blocks", (unsigned long)failed);
