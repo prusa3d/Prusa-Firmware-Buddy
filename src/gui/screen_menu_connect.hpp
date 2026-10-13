@@ -1,12 +1,12 @@
-/**
- * @file screen_menu_connect.hpp
- */
-
+/// @file
 #pragma once
 
-#include "screen_menu.hpp"
-#include "WindowMenuItems.hpp"
-#include "MItem_tools.hpp"
+#include <gui/screen_menu.hpp>
+#include <guitypes.hpp>
+#include <i_window_menu_item.hpp>
+#include <lang/i18n.h>
+#include <WindowMenuInfo.hpp>
+#include <WindowMenuItems.hpp>
 
 class MI_CONNECT_ENABLED : public WI_ICON_SWITCH_OFF_ON_t {
     constexpr static const char *label = N_("Enabled");

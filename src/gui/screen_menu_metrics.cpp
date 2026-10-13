@@ -1,16 +1,17 @@
+/// @file
+#include <gui/screen_menu_metrics.hpp>
 
-#include "screen_menu_metrics.hpp"
-
-#include <ScreenHandler.hpp>
-#include <img_resources.hpp>
-#include <i18n.h>
-#include <metric_handlers.h>
+#include <common/metric_handlers.h>
 #include <config_store/store_instance.hpp>
-#include <logging/log_dest_syslog.hpp>
-#include <guiconfig/guiconfig.h>
-#include <numeric_input_config_common.hpp>
 #include <dialog_text_input.hpp>
-#include <screen_menu_metrics_list.hpp>
+#include <gui/img_resources.hpp>
+#include <gui/screen_menu_metrics_list.hpp>
+#include <gui/ScreenHandler.hpp>
+#include <guiconfig/guiconfig.h>
+#include <lang/i18n.h>
+#include <logging/log_dest_syslog.hpp>
+#include <numeric_input_config_common.hpp>
+#include <window_msgbox.hpp>
 
 LOG_COMPONENT_REF(GUI);
 

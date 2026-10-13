@@ -1,15 +1,18 @@
-/**
- * @file screen_prusa_link.hpp
- */
-
+/// @file
 #pragma once
 
-#include "screen_menu.hpp"
-#include "WindowMenuItems.hpp"
 #include <config_store/constants.hpp>
-#include <guiconfig/guiconfig.h>
-#include <MItem_network.hpp>
+#include <gui/MItem_network.hpp>
 #include <gui/qr.hpp>
+#include <gui/screen_menu.hpp>
+#include <guiconfig/guiconfig.h>
+#include <i_window_menu_item.hpp>
+#include <lang/i18n.h>
+#include <screen.hpp>
+#include <window_icon.hpp>
+#include <window_text.hpp>
+#include <WindowMenuInfo.hpp>
+#include <WindowMenuItems.hpp>
 
 // ----------------------------------------------------------------
 // GUI Prusa Link Password regenerate

@@ -1,11 +1,19 @@
-#include "screen_menu_network_status.hpp"
+/// @file
+#include <gui/screen_menu_network_status.hpp>
 
-#include <utils/string_builder.hpp>
-#include <netdev.h>
+#include <array>
+#include <config_store/store_instance.hpp>
+#include <gui/img_resources.hpp>
 #include <lwip/dns.h>
-#include <img_resources.hpp>
-
+#include <lwip/ip4_addr.h>
+#include <netdev.h>
+#include <netif_settings.h>
 #include <option/buddy_enable_connect.h>
+#include <string.h>
+#include <utility>
+#include <utils/enum_array.hpp>
+#include <utils/string_builder.hpp>
+
 #if BUDDY_ENABLE_CONNECT()
     #include <connect/hostname.hpp>
 #endif

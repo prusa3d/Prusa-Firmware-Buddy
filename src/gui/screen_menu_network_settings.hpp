@@ -1,13 +1,13 @@
+/// @file
 #pragma once
 
+#include <gui/MItem_network.hpp>
+#include <gui/screen_menu.hpp>
+#include <guitypes.hpp>
+#include <lang/i18n.h>
 #include <netdev.h>
-
-#include "screen_menu.hpp"
-#include "WindowMenuItems.hpp"
-#include "MItem_tools.hpp"
-#include "MItem_network.hpp"
-
 #include <option/has_esp.h>
+#include <WindowMenuItems.hpp>
 
 // ------------------- ETHERNET -----------------------
 using ScreenMenuEthernetSettings_ = ScreenMenu<EFooter::Off, MI_RETURN, //

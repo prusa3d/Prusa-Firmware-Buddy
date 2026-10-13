@@ -1,10 +1,12 @@
+/// @file
 #pragma once
 
-#include "screen_menu.hpp"
-#include "WindowMenuItems.hpp"
+#include <config_store/constants.hpp>
+#include <gui/MItem_network.hpp>
+#include <gui/screen_menu.hpp>
 #include <guiconfig/guiconfig.h>
-#include <MItem_network.hpp>
 #include <netdev.h>
+#include <WindowMenuItems.hpp>
 
 class MI_METRICS_HOST : public WiInfo<config_store_ns::metrics_host_size> {
 public:

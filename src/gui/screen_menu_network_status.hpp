@@ -1,12 +1,17 @@
+/// @file
 #pragma once
 
-#include <ping_manager.hpp>
-#include <gui/screen_menu.hpp>
+#include <common/ping_manager.hpp>
 #include <gui/MItem_network.hpp>
-
-#include <option/has_esp.h>
-
+#include <gui/screen_menu.hpp>
+#include <guiconfig/guiconfig.h>
+#include <i_window_menu_item.hpp>
+#include <lang/i18n.h>
 #include <option/buddy_enable_connect.h>
+#include <option/has_esp.h>
+#include <WindowMenuInfo.hpp>
+#include <WindowMenuItems.hpp>
+
 #if BUDDY_ENABLE_CONNECT()
     #include <gui/screen_menu_connect.hpp>
 #endif

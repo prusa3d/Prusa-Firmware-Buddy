@@ -1,10 +1,7 @@
-#include "screen_menu_network_settings.hpp"
-#include "wui_api.h"
-#include <raii/auto_restore.hpp>
-#include "ScreenHandler.hpp"
-#include "netdev.h"
-#include <http_lifetime.h>
-#include "marlin_client.hpp"
+/// @file
+#include <gui/screen_menu_network_settings.hpp>
+
+#include <lang/i18n.h>
 
 // ------------------- ETHERNET -----------------------
 ScreenMenuEthernetSettings::ScreenMenuEthernetSettings()

@@ -1,15 +1,17 @@
-/**
- * @file screen_menu_connect.cpp
- */
+/// @file
+#include <gui/screen_menu_connect.hpp>
 
-#include "screen_menu_connect.hpp"
-#include <connect/hostname.hpp>
-#include "dialogs/DialogConnectReg.hpp"
-#include "printers.h"
-#include <window_msgbox.hpp>
-#include <connect/connect.hpp>
-#include <connect/marlin_printer.hpp>
+#include <array>
 #include <config_store/store_instance.hpp>
+#include <connect/connect.hpp>
+#include <connect/hostname.hpp>
+#include <connect/marlin_printer.hpp>
+#include <connect/status.hpp>
+#include <gui/dialogs/DialogConnectReg.hpp>
+#include <string.h>
+#include <utils/enum_array.hpp>
+#include <window_msgbox.hpp>
+#include <window_types.hpp>
 
 using connect_client::ConnectionStatus;
 using connect_client::OnlineError;

@@ -1,16 +1,15 @@
-/**
- * @file screen_menu_network.hpp
- */
-
+/// @file
 #pragma once
 
-#include "screen_menu.hpp"
-#include "WindowMenuItems.hpp"
-#include "MItem_menus.hpp"
-#include "MItem_tools.hpp"
-#include "MItem_network.hpp"
+#include <gui/MItem_menus.hpp>
+#include <gui/MItem_network.hpp>
+#include <gui/screen_menu.hpp>
+#include <guitypes.hpp>
+#include <lang/i18n.h>
 #include <option/buddy_enable_connect.h>
 #include <option/has_esp.h>
+#include <printers.h>
+#include <WindowMenuItems.hpp>
 
 using ScreenMenuNetwork__ = ScreenMenu<EFooter::Off,
     MI_RETURN,
