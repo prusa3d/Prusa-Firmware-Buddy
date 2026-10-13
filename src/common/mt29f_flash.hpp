@@ -8,6 +8,7 @@
 
 #include "flash_storage_error.hpp"
 #include "spi_flash_bus.hpp"
+#include <array>
 #include <cstdint>
 
 namespace buddy::hw {
@@ -38,9 +39,10 @@ public:
 
     void read(uint32_t addr, uint8_t *data, uint32_t len);
     void program(uint32_t addr, const uint8_t *data, uint32_t len);
-    /// Refuses to erase a block carrying the factory bad-block mark and
-    /// reports flash_err_bad_block: the erase would wipe the mark, which
-    /// cannot be restored.
+    /// Refuses to erase a block carrying the bad-block mark and reports
+    /// flash_err_bad_block: the erase would wipe the mark, which cannot
+    /// be restored. Blocks that fail the erase, and blocks remembered from
+    /// an earlier program failure, are marked bad.
     void erase_block(uint32_t addr);
     void chip_erase();
 
@@ -60,6 +62,13 @@ private:
     uint8_t current_die = 0;
     int current_error = 0;
     bool initialized = false;
+
+    /// Blocks that failed to program, to be marked bad on their next erase:
+    /// marking at failure time would destroy page 0 of the block while
+    /// littlefs still reads it to relocate the data. Lossy by design - an
+    /// entry dropped when full or lost on reboot fails again and is re-added.
+    static constexpr uint16_t pending_bad_none = 0xffff;
+    std::array<uint16_t, 8> pending_bad;
 
     struct Address {
         uint8_t die;
@@ -83,4 +92,9 @@ private:
     void read_page(const Address &a, uint8_t *data, uint16_t len);
     void program_page(const Address &a, const uint8_t *data, uint16_t len);
     [[nodiscard]] bool is_marked_bad(const Address &a);
+    void mark_bad(const Address &a);
+    /// Remember a block that failed to program (see pending_bad)
+    void pending_bad_add(const Address &a);
+    /// True if the block awaits its bad-block mark; clears the entry
+    [[nodiscard]] bool pending_bad_take(const Address &a);
 };
