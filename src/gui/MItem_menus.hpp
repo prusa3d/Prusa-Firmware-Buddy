@@ -90,7 +90,7 @@ using MI_MOVE_AXIS
     = MI_SCREEN<N_("Move Axis"), class ScreenMenuMove, &img::move_16x16>;
 
 using MI_METRICS_SETTINGS
-    = MI_SCREEN<N_("Metrics & Log"), class ScreenMenuMetricsSettings>;
+    = MI_SCREEN<N_("Metrics & Log"), class ScreenMenuMetricsSettings, &img::metrics_16x16>;
 
 using MI_ETH_SETTINGS
     = MI_SCREEN<N_("Ethernet"), class ScreenMenuEthernetSettings, &img::lan_16x16>;
@@ -104,7 +104,7 @@ using MI_MESSAGES
     = MI_SCREEN<N_("Message History"), class screen_messages_data_t>;
 
 using MI_PRUSA_CONNECT
-    = MI_SCREEN<N_("Prusa Connect"), class ScreenMenuConnect>;
+    = MI_SCREEN<N_("Prusa Connect"), class ScreenMenuConnect, &img::connect_16x16>;
 
 using MI_PRUSALINK
     = MI_SCREEN<N_("PrusaLink"), class ScreenMenuPrusaLink>;
