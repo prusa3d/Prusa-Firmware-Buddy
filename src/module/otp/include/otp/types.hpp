@@ -18,6 +18,8 @@ struct __attribute__((packed)) MAC_addr {
 /// Format: "xx:xx:xx:xx:xx:xx" (17 characters + null terminator)
 using MAC_str = std::array<char, sizeof(MAC_addr::mac) * 3>;
 
+using MacView = std::span<const uint8_t, sizeof(MAC_addr::mac)>;
+
 using DatamatrixRaw = std::array<uint8_t, 24>;
 using DatamatrixRawView = std::span<const uint8_t, std::tuple_size_v<DatamatrixRaw>>;
 

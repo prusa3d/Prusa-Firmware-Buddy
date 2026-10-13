@@ -626,7 +626,7 @@ public:
         if (netdev_id == NETDEV_ETH_ID) {
             // TODO: Why not to copy address from netif? Maybe because we need
             // it sooner than when it's initialized?
-            memcpy(mac, otp_get_mac_address()->mac, sizeof(otp_get_mac_address()->mac));
+            memcpy(mac, otp_get_mac_address()->data(), sizeof(MAC_addr::mac));
             return true;
         }
 #if HAS_ESP()
@@ -641,7 +641,7 @@ public:
         }
 #endif
         else {
-            memset(mac, 0, sizeof(otp_get_mac_address()->mac));
+            memset(mac, 0, sizeof(MAC_addr::mac));
             return false;
         }
     }
