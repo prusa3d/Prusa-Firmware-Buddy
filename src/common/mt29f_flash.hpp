@@ -6,6 +6,7 @@
 /// via fetch_error().
 #pragma once
 
+#include "flash_storage_error.hpp"
 #include "spi_flash_bus.hpp"
 #include <cstdint>
 
@@ -42,6 +43,8 @@ public:
     [[nodiscard]] uint32_t capacity() const { return erase_block_size() * block_count(); }
 
     void set_error(int error);
+    /// Fetch and clear error of a previous operation; 0 if none.
+    /// Blocks that fail to erase/program report flash_err_bad_block.
     [[nodiscard]] int fetch_error();
 
 private:

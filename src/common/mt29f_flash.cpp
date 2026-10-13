@@ -180,7 +180,7 @@ void Mt29fFlash::erase_block(uint32_t addr) {
     uint8_t status = get_feature(feat_status);
     unlock_bus();
     if (status & status_e_fail) {
-        set_error(HAL_ERROR);
+        set_error(flash_err_bad_block);
     }
 }
 
@@ -369,6 +369,6 @@ void Mt29fFlash::program_page(const Address &a, const uint8_t *data, uint16_t le
     uint8_t status = get_feature(feat_status);
     unlock_bus();
     if (status & status_p_fail) {
-        set_error(HAL_ERROR);
+        set_error(flash_err_bad_block);
     }
 }
