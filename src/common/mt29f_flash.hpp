@@ -38,6 +38,9 @@ public:
 
     void read(uint32_t addr, uint8_t *data, uint32_t len);
     void program(uint32_t addr, const uint8_t *data, uint32_t len);
+    /// Refuses to erase a block carrying the factory bad-block mark and
+    /// reports flash_err_bad_block: the erase would wipe the mark, which
+    /// cannot be restored.
     void erase_block(uint32_t addr);
     void chip_erase();
 
@@ -79,4 +82,5 @@ private:
 
     void read_page(const Address &a, uint8_t *data, uint16_t len);
     void program_page(const Address &a, const uint8_t *data, uint16_t len);
+    [[nodiscard]] bool is_marked_bad(const Address &a);
 };

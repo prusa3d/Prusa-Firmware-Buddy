@@ -161,6 +161,15 @@ void Mt29fFlash::program(uint32_t addr, const uint8_t *data, uint32_t len) {
 void Mt29fFlash::erase_block(uint32_t addr) {
     auto a = decompose(addr);
 
+    if (is_marked_bad(a)) {
+        set_error(flash_err_bad_block);
+        return;
+    }
+    if (current_error) {
+        // Couldn't read the mark, don't risk erasing a marked block
+        return;
+    }
+
     bus.lock();
     select_die(a.die);
     write_enable();
@@ -377,4 +386,37 @@ void Mt29fFlash::program_page(const Address &a, const uint8_t *data, uint16_t le
     if (status & status_p_fail) {
         set_error(flash_err_bad_block);
     }
+}
+
+/// True if the block carries the factory bad-block mark: non-FF first spare
+/// byte (column page_size) of the block's first page. The byte is not
+/// ECC-protected and pages of a bad block may be uncorrectable anyway, so
+/// the ECC status is deliberately ignored.
+bool Mt29fFlash::is_marked_bad(const Address &a) {
+    bus.lock();
+    select_die(a.die);
+    uint8_t cmd_page[4];
+    cmd_page[0] = cmd_page_read;
+    encode_row_address(&cmd_page[1], a.block, 0);
+    bus.select(cs);
+    bus.send(cmd_page, sizeof(cmd_page));
+    bus.deselect(cs);
+    unlock_bus();
+
+    if (!wait_busy()) {
+        return false;
+    }
+
+    bus.lock();
+    uint8_t cmd_cache[4];
+    cmd_cache[0] = cmd_read_from_cache;
+    encode_col_address(&cmd_cache[1], page_size);
+    cmd_cache[3] = 0x00; // dummy byte
+    bus.select(cs);
+    bus.send(cmd_cache, sizeof(cmd_cache));
+    uint8_t marker = bus.receive_byte();
+    bus.deselect(cs);
+    unlock_bus();
+
+    return marker != 0xff;
 }
