@@ -18,7 +18,9 @@ void printerHash(char *str, size_t size) {
     mbedtls_sha256_update_ret(&ctx, otp_get_STM32_UUID()->uuid, sizeof(otp_get_STM32_UUID()->uuid));
 
     /// MAC
-    mbedtls_sha256_update_ret(&ctx, otp_get_mac_address()->data(), sizeof(MAC_addr::mac));
+    if (const auto mac = otp_get_mac_address(); mac.has_value()) {
+        mbedtls_sha256_update_ret(&ctx, mac->data(), mac->size());
+    }
 
     /// SN
     mbedtls_sha256_update_ret(&ctx, reinterpret_cast<const unsigned char *>(serial_nr.begin()), serial_nr_len);
