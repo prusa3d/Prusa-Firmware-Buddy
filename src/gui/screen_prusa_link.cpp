@@ -67,7 +67,7 @@ MI_PL_USER::MI_PL_USER()
 }
 
 MI_PL_QRCODE::MI_PL_QRCODE()
-    : IWindowMenuItem(_(label), nullptr, is_enabled_t::yes, is_hidden_t::dev) {}
+    : IWindowMenuItem(_(label), nullptr, is_enabled_t::yes, is_hidden_t::dev, expands_t::yes) {}
 
 void MI_PL_QRCODE::click(IWindowMenu &) {
     Screens::Access()->Open(ScreenFactory::Screen<ScreenPrusaLinkQRCode>);

@@ -128,7 +128,7 @@ MI_WIFI_SSID::MI_WIFI_SSID()
 // MI_WIFI_SETUP
 // ===================================================
 MI_WIFI_SETUP::MI_WIFI_SETUP()
-    : IWindowMenuItem(_(label)) {
+    : IWindowMenuItem(_(label), nullptr, is_enabled_t::yes, is_hidden_t::no, expands_t::yes) {
     set_enabled(!marlin_client::is_printing());
 }
 

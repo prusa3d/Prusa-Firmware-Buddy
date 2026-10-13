@@ -135,7 +135,7 @@ MI_CONNECT_REGISTER::MI_CONNECT_REGISTER()
         nullptr,
         is_enabled_t::yes,
         is_hidden_t::no,
-        expands_t::no,
+        expands_t::yes,
     } {}
 
 void MI_CONNECT_REGISTER::click([[maybe_unused]] IWindowMenu &window_menu) {
