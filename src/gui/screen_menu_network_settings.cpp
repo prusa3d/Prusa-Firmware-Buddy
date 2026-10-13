@@ -6,14 +6,14 @@
 
 ScreenMenuEthernetSettings::ScreenMenuEthernetSettings()
     : ScreenMenuEthernetSettingsBase {
-        _("ETHERNET SETTINGS"),
+        _("ETHERNET"),
         &img::lan_16x16,
     } {}
 
 #if HAS_ESP()
 ScreenMenuWifiSettings::ScreenMenuWifiSettings()
     : ScreenMenuWifiSettingsBase {
-        _("WI-FI SETTINGS"),
+        _("WI-FI"),
         &img::wifi_16x16,
     } {}
 #endif
