@@ -626,8 +626,12 @@ public:
         if (netdev_id == NETDEV_ETH_ID) {
             // TODO: Why not to copy address from netif? Maybe because we need
             // it sooner than when it's initialized?
-            memcpy(mac, otp_get_mac_address()->data(), sizeof(MAC_addr::mac));
-            return true;
+            return otp_get_mac_address()
+                .transform([mac](const MacView otp_mac) {
+                    memcpy(mac, otp_mac.data(), otp_mac.size());
+                    return true;
+                })
+                .value_or(false);
         }
 #if HAS_ESP()
         else if (state != nullptr && netdev_id == NETDEV_ESP_ID) {
