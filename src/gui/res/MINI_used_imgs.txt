@@ -52,6 +52,7 @@ info_64x64.png
 lan_16x16.png
 language_16x16.png
 language_white_16x16.png
+metrics_16x16.png
 move_16x16.png
 na_color_16x16.png
 nok_color_16x16.png

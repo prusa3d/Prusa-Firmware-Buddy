@@ -81,4 +81,5 @@ void MI_METRICS_LIST::click(IWindowMenu &) {
 ScreenMenuMetricsSettings::ScreenMenuMetricsSettings()
     : ScreenMenuMetricsSettingsBase {
         _("METRICS & LOG"),
+        &img::metrics_16x16,
     } {}

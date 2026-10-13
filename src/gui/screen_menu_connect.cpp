@@ -8,6 +8,7 @@
 #include <connect/marlin_printer.hpp>
 #include <connect/status.hpp>
 #include <gui/dialogs/DialogConnectReg.hpp>
+#include <gui/img_resources.hpp>
 #include <lang/i18n.h>
 #include <string.h>
 #include <utils/enum_array.hpp>
@@ -147,5 +148,6 @@ void MI_CONNECT_REGISTER::click([[maybe_unused]] IWindowMenu &window_menu) {
 ScreenMenuConnect::ScreenMenuConnect()
     : ScreenMenuConnectBase {
         _("PRUSA CONNECT"),
+        &img::connect_16x16,
     } {
 }
