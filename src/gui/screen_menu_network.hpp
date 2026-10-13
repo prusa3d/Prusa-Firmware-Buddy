@@ -1,18 +1,15 @@
 /// @file
 #pragma once
 
+#include <gui/basic_screen_menu.hpp>
 #include <gui/MItem_menus.hpp>
 #include <gui/MItem_network.hpp>
-#include <gui/screen_menu.hpp>
-#include <guitypes.hpp>
 #include <lang/i18n.h>
 #include <option/buddy_enable_connect.h>
 #include <option/has_esp.h>
 #include <printers.h>
-#include <WindowMenuItems.hpp>
 
-using ScreenMenuNetwork__ = ScreenMenu<EFooter::Off,
-    MI_RETURN,
+using ScreenMenuNetworkBase = BasicScreenMenu<
 #if HAS_ESP()
     MI_NET_INTERFACE_t,
 #endif
@@ -29,7 +26,7 @@ using ScreenMenuNetwork__ = ScreenMenu<EFooter::Off,
 #endif
     MI_METRICS_SETTINGS>;
 
-class ScreenMenuNetwork : public ScreenMenuNetwork__ {
+class ScreenMenuNetwork final : public ScreenMenuNetworkBase {
 public:
     constexpr static const char *label = N_("NETWORK");
 

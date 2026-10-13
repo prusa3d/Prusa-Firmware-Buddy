@@ -79,4 +79,6 @@ void MI_METRICS_LIST::click(IWindowMenu &) {
 }
 
 ScreenMenuMetricsSettings::ScreenMenuMetricsSettings()
-    : ScreenMenu(_("METRICS & LOG")) {}
+    : ScreenMenuMetricsSettingsBase {
+        _("METRICS & LOG"),
+    } {}

@@ -1,8 +1,7 @@
 /// @file
 #pragma once
 
-#include <gui/screen_menu.hpp>
-#include <guitypes.hpp>
+#include <gui/basic_screen_menu.hpp>
 #include <i_window_menu_item.hpp>
 #include <lang/i18n.h>
 #include <WindowMenuInfo.hpp>
@@ -67,9 +66,15 @@ protected:
     virtual void click(IWindowMenu &window_menu) override;
 };
 
-using ScreenMenuConnect__ = ScreenMenu<EFooter::Off, MI_RETURN, MI_CONNECT_ENABLED, MI_CONNECT_STATUS, MI_CONNECT_ERROR, MI_CONNECT_HOST, MI_CONNECT_REGISTER, MI_CONNECT_LOAD_SETTINGS>;
+using ScreenMenuConnectBase = BasicScreenMenu<
+    MI_CONNECT_ENABLED,
+    MI_CONNECT_STATUS,
+    MI_CONNECT_ERROR,
+    MI_CONNECT_HOST,
+    MI_CONNECT_REGISTER,
+    MI_CONNECT_LOAD_SETTINGS>;
 
-class ScreenMenuConnect : public ScreenMenuConnect__ {
+class ScreenMenuConnect final : public ScreenMenuConnectBase {
 
 public:
     constexpr static const char *label = "PRUSA CONNECT";

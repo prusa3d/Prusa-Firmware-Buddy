@@ -3,14 +3,12 @@
 
 #include <lang/i18n.h>
 
-// ------------------- ETHERNET -----------------------
 ScreenMenuEthernetSettings::ScreenMenuEthernetSettings()
-    : ScreenMenuEthernetSettings_(_(label)) {
+    : ScreenMenuEthernetSettingsBase(_(label)) {
 }
 
 #if HAS_ESP()
-// ------------------------ WIFI -----------------------------------
 ScreenMenuWifiSettings::ScreenMenuWifiSettings()
-    : ScreenMenuWifiSettings_(_(label)) {
+    : ScreenMenuWifiSettingsBase(_(label)) {
 }
 #endif

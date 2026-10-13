@@ -118,5 +118,5 @@ void MI_CONNECT_REGISTER::click([[maybe_unused]] IWindowMenu &window_menu) {
 }
 
 ScreenMenuConnect::ScreenMenuConnect()
-    : ScreenMenuConnect__(_(label)) {
+    : ScreenMenuConnectBase(_(label)) {
 }

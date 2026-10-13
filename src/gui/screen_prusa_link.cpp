@@ -77,7 +77,9 @@ void MI_PL_QRCODE::click(IWindowMenu &) {
 // ScreenMenuPrusaLink
 // ----------------------------------------------------------------
 ScreenMenuPrusaLink::ScreenMenuPrusaLink()
-    : ScreenMenu(_("PRUSALINK")) {
+    : ScreenMenuPrusaLinkBase {
+        _("PRUSALINK"),
+    } {
     // The user might want to read the password from here, don't time it out on them.
     ClrMenuTimeoutClose();
 }
