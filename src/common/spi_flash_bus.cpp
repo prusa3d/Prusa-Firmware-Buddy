@@ -3,7 +3,9 @@
 #include <cstring>
 #include <buddy/ccm_thread.hpp>
 #include <device/peripherals.hpp>
+#include <hwio_pindef.h>
 #include <logging/log.hpp>
+#include <option/has_internal_storage_flash.h>
 #include "timing_precise.hpp"
 #include "FreeRTOS.h"
 #include "cmsis_os.h"
@@ -168,6 +170,9 @@ void SpiFlashBus::unlock() {
 void SpiFlashBus::reinit_for_crash_dump() {
     scheduler_stopped = true;
     (void)HAL_SPI_Abort(spi_handle);
+#if HAS_INTERNAL_STORAGE_FLASH()
+    deselect(buddy::hw::internal_storage_flash_cs);
+#endif
     current_error = 0;
 }
 
