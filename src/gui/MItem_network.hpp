@@ -31,14 +31,6 @@ private:
     uint32_t value_ = active_id;
 };
 
-/// Wrapper for MI_NET menu items that accept device_id in their constructors
-template <typename Parent, uint32_t device_id>
-class WMI_NET final : public Parent {
-public:
-    WMI_NET()
-        : Parent(device_id) {}
-};
-
 #if HAS_ESP()
 class MI_WIFI_STATUS_t : public WI_INFO_t {
     constexpr static const char *const label = HAS_MINI_DISPLAY() ? N_("Status") : N_("Wi-Fi Status");
@@ -91,7 +83,6 @@ protected:
     void click(IWindowMenu &menu) override;
 };
 
-/// Use WMI_NET as a wrapper to provide the device_id
 class MI_NET_IP : public MenuItemSwitch {
 public:
     MI_NET_IP(NetDeviceID device_id);
@@ -125,7 +116,6 @@ protected:
     ~IMI_IP4_ADDR() = default;
 };
 
-/// Use WMI_NET as a wrapper to provide the device_id
 class MI_IP4_ADDR : public IMI_IP4_ADDR {
     static constexpr const char *const label = GuiDefaults::ScreenWidth > 240 ? N_("IPv4 Address") : "IP";
 
@@ -134,7 +124,6 @@ public:
         : IMI_IP4_ADDR(label, device_id, &lan_t::addr_ip4) {}
 };
 
-/// Use WMI_NET as a wrapper to provide the device_id
 class MI_IP4_NMSK : public IMI_IP4_ADDR {
     static constexpr const char *const label = GuiDefaults::ScreenWidth > 240 ? N_("IPv4 Netmask") : N_("Mask");
 
@@ -143,7 +132,6 @@ public:
         : IMI_IP4_ADDR(label, device_id, &lan_t::msk_ip4) {}
 };
 
-/// Use WMI_NET as a wrapper to provide the device_id
 class MI_IP4_GWAY : public IMI_IP4_ADDR {
     static constexpr const char *const label = GuiDefaults::ScreenWidth > 240 ? N_("IPv4 Gateway") : N_("Gateway");
 
@@ -152,7 +140,6 @@ public:
         : IMI_IP4_ADDR(label, device_id, &lan_t::gw_ip4) {}
 };
 
-/// Use WMI_NET as a wrapper to provide the device_id
 class MI_IP4_DNS1 : public WiInfo<ADDR_LEN> {
     static constexpr const char *const label = HAS_MINI_DISPLAY() ? "DNS" : N_("DNS Server");
 

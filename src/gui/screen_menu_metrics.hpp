@@ -1,6 +1,7 @@
 /// @file
 #pragma once
 
+#include <common/meta_utils.hpp>
 #include <config_store/constants.hpp>
 #include <gui/basic_screen_menu.hpp>
 #include <gui/MItem_network.hpp>
@@ -61,7 +62,7 @@ using ScreenMenuMetricsSettingsBase = BasicScreenMenu<
     MI_METRICS_HOST,
     MI_METRICS_PORT,
     MI_SYSLOG_PORT,
-    WMI_NET<MI_MAC_ADDR, NETDEV_ETH_ID>,
+    WithConstructorArgs<MI_MAC_ADDR, NETDEV_ETH_ID>,
     MI_METRICS_LIST>;
 
 class ScreenMenuMetricsSettings final : public ScreenMenuMetricsSettingsBase {
