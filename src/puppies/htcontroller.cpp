@@ -101,11 +101,23 @@ void HtController::set_heater_pwm_max(uint8_t pwm) {
     set_desired(heater_pwm_max_desired, pwm);
 }
 
-void HtController::set_fan_pwm(size_t fan, std::optional<uint8_t> pwm) {
+void HtController::set_fan_pwm(size_t fan, PWM255OrAuto pwm) {
     if (fan >= fan_pwm_desired.size()) {
         return;
     }
-    set_desired(fan_pwm_desired[fan], pwm.value_or(htcontroller::modbus::fan_pwm_auto));
+    const uint16_t wire = pwm.has_value() ? pwm->value : htcontroller::modbus::fan_pwm_auto;
+    set_desired(fan_pwm_desired[fan], wire);
+}
+
+PWM255OrAuto HtController::fan_pwm(size_t fan) const {
+    if (fan >= fan_pwm_desired.size()) {
+        return pwm_auto;
+    }
+    const uint16_t wire = fan_pwm_desired[fan].load();
+    if (wire == htcontroller::modbus::fan_pwm_auto) {
+        return pwm_auto;
+    }
+    return PWM255(static_cast<PWM255::Value>(wire));
 }
 
 void HtController::set_bed_z_position(float mm) {

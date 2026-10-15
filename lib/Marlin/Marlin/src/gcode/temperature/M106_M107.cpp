@@ -52,6 +52,11 @@
     #include <hw/xl/xl_enclosure.hpp>
 #endif
 
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <feature/chamber/chamber.hpp>
+#endif
+
 #include "../gcode.h"
 #include "../../module/motion.h"
 #include "../../module/temperature.h"
@@ -180,6 +185,12 @@ static void set_fan_speed(uint8_t fan, std::optional<PhysicalToolIndex> tool, ui
         return;
 #endif
 
+#if HAS_HTCONTROLLER()
+    case 9:
+        buddy::chamber().set_heater_fan_pwm(pwm_or_auto);
+        return;
+#endif
+
     default:
         break;
     }
@@ -210,6 +221,7 @@ static void set_fan_speed(uint8_t fan, std::optional<PhysicalToolIndex> tool, ui
  *     - `6` - Dock fan (INDX only)
  *     - `7` - CPU fan (XLS only)
  *     - `8` - Modular Bed cooling fan (XLS only)
+ *     - `9` - Chamber heater fans (XL with the chamber heater)
  * - `R` - Set the fan to automatic control; takes precedence over `S` (fans without automatic control ignore the command)
  * - `T` - Select which tool if the same fan is on multiple tools, active_extruder if not specified
  * - `N` - Ramp function breakpoint PWM for chamber fan regulator (0-255, P3/P4 only). See description below.
@@ -260,6 +272,13 @@ static void set_fan_speed(uint8_t fan, std::optional<PhysicalToolIndex> tool, ui
  * - `S` sets a minimum PWM; filtration and the overheating protection may still run the fan faster
  * - The manual PWM holds until `M106 P3 R` or the end of the print; it only drives the fan while the enclosure is enabled
  * - The enclosure fan doesn't support the T parameter
+ *
+ *#### Chamber heater fans (P9, XL with the chamber heater)
+ * - Both heater fans always run at the same speed
+ * - Automatic control (the default) is done by the heater controller: full speed while the chamber is heating, off otherwise
+ * - `S` sets a manual PWM that replaces the automatic control until `M106 P9 R`, the end of the print or reboot
+ * - `M107 P9` stops the fans (also while heating); use `R` to return to automatic control
+ * - The heater fans don't support the T parameter
  */
 void GcodeSuite::M106() {
     const uint8_t p = parser.byteval('P', 0);
@@ -308,6 +327,7 @@ void GcodeSuite::M106() {
  *     - `6` - Dock fan (INDX only)
  *     - `7` - CPU fan (XLS only); off until `M106 P7 R` reverts to automatic control
  *     - `8` - Modular Bed cooling fan (XLS only); off until `M106 P8 R` reverts to automatic control
+ *     - `9` - Chamber heater fans (XL with the chamber heater); off until `M106 P9 R` reverts to automatic control
  * - `T` - Select which tool if there are multiple fans, one on each tool
  */
 void GcodeSuite::M107() {

@@ -291,7 +291,24 @@ void Chamber::reset() {
     xbuddy_extension().set_fan_target_pwm(XBuddyExtension::Fan::cooling_fan_1, pwm_auto);
     xbuddy_extension().set_fan_target_pwm(XBuddyExtension::Fan::filtration_fan, pwm_auto);
 #endif
+
+#if HAS_HTCONTROLLER()
+    set_heater_fan_pwm(pwm_auto);
+#endif
 }
+
+#if HAS_HTCONTROLLER()
+void Chamber::set_heater_fan_pwm(PWM255OrAuto pwm) {
+    for (size_t i = 0; i < htcontroller::modbus::fan_count; ++i) {
+        puppies::htcontroller.set_fan_pwm(i, pwm);
+    }
+}
+
+PWM255OrAuto Chamber::heater_fan_pwm() const {
+    // Both fans are always set together, the first one represents them
+    return puppies::htcontroller.fan_pwm(0);
+}
+#endif
 
 #if HAS_CHAMBER_VENTS()
 void Chamber::manage_ventilation_state(std::optional<Temperature> fil_target) {

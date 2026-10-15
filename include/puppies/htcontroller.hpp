@@ -9,6 +9,7 @@
 #include <htcontroller/modbus.hpp>
 #include <optional>
 #include <otp/types.hpp>
+#include <pwm_utils.hpp>
 
 namespace buddy::puppies {
 
@@ -47,9 +48,11 @@ public:
     void set_chamber_target_temperature(std::optional<float> celsius);
     /// Upper limit of the heater duty the controller may apply (0-255).
     void set_heater_pwm_max(uint8_t pwm);
-    /// Heater fan PWM (0-255), nullopt (the default) leaves the speed to the controller:
+    /// Heater fan duty. pwm_auto (the default) leaves the speed to the controller:
     /// full speed while heating, off otherwise.
-    void set_fan_pwm(size_t fan, std::optional<uint8_t> pwm);
+    void set_fan_pwm(size_t fan, PWM255OrAuto pwm);
+    /// The duty last set by set_fan_pwm().
+    [[nodiscard]] PWM255OrAuto fan_pwm(size_t fan) const;
     /// Current bed Z position (mm), the controller uses it to estimate the chamber volume to heat.
     void set_bed_z_position(float mm);
     /// Bed target temperature (Celsius), nullopt = off.

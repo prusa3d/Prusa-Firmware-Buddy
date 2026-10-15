@@ -8,6 +8,7 @@
 #include <option/has_htcontroller.h>
 #include <temperature.hpp>
 #include <freertos/mutex.hpp>
+#include <pwm_utils.hpp>
 #include <printers.h>
 #include <utils/compact_optional.hpp>
 
@@ -100,6 +101,14 @@ public: // Temperature control
     /// \returns the target temperature the chamber was actually set to - might differe because of capabilities().max_temp
     /// !!! MARLIN THREAD ONLY - we don't want to change it under g-code and thermal model hands
     std::optional<Temperature> set_target_temperature(std::optional<Temperature> target);
+
+#if HAS_HTCONTROLLER()
+    /// Manual duty of the chamber heater fans (both run together), pwm_auto leaves
+    /// them to the heater controller: full speed while heating, off otherwise.
+    /// A manual duty holds until set back to pwm_auto or reset() at the end of a print.
+    void set_heater_fan_pwm(PWM255OrAuto pwm);
+    [[nodiscard]] PWM255OrAuto heater_fan_pwm() const;
+#endif
 
 #if HAS_CHAMBER_VENTS()
     /// Check the state of chamber grills (vents). Can be open/closed based on chamber target temperature
