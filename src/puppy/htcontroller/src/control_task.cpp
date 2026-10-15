@@ -145,8 +145,9 @@ namespace {
     uint32_t next_temp_log_ms = 0;
 
     // The heater cut-offs of the reference design. Over-temperature, over-current and the hardware latch stay cut
-    // until the board is reset; a missing sensor and a silent master clear by themselves.
+    // until the board is reset; a missing sensor, a silent master and a hot outlet clear by themselves.
     uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
+    bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
     bool was_cut = false;
     bool link_tripped = true; // nothing has commanded anything yet
 
@@ -233,7 +234,8 @@ namespace {
         return control;
     }
 
-    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them holds the heater at 0.
+    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them holds the heater at 0, and so
+    /// does the outlet air hold.
     uint16_t evaluate_cut_offs(uint32_t now_ms) {
         bool sensor_bad = false;
         for (const Thermistor *t : thermistors) {
@@ -242,6 +244,13 @@ namespace {
                 sensor_bad = true;
             } else if (*milli_c >= trip_milli_c) {
                 latch_cut(mb::fault_overtemp, "over-temperature");
+            }
+        }
+        if (const auto outlet_milli_c = therm_heater_outlet.milli_celsius()) {
+            if (*outlet_milli_c >= outlet_hold_milli_c) {
+                outlet_hot = true;
+            } else if (*outlet_milli_c <= outlet_release_milli_c) {
+                outlet_hot = false;
             }
         }
         if (regulator.enabled() && have_command && static_cast<uint32_t>(now_ms - last_command_ms) > command_timeout_ms) {
@@ -257,11 +266,11 @@ namespace {
         const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
-        const bool cut_active = regulator.enabled() && faults != 0;
+        const bool cut_active = regulator.enabled() && (faults != 0 || outlet_hot);
         if (cut_active != was_cut) {
             if (cut_active) {
-                log_warning(HTController, "Heater held at 0: %s%s%s", latched_faults ? "latched " : "", sensor_bad ? "sensor " : "",
-                    link_tripped ? "master silent" : "");
+                log_warning(HTController, "Heater held at 0: %s%s%s%s", latched_faults ? "latched " : "", sensor_bad ? "sensor " : "",
+                    outlet_hot ? "outlet hot " : "", link_tripped ? "master silent" : "");
             } else {
                 log_info(HTController, "Heater released");
             }
@@ -329,7 +338,7 @@ namespace {
 
         const mb::Control control = follow_command(now_ms);
         const uint16_t faults = evaluate_cut_offs(now_ms);
-        const bool cut = faults != 0;
+        const bool cut = faults != 0 || outlet_hot;
 
         // The master's duty cap, a MIN like the limiter, never a bypass
         const uint16_t requested = std::min(regulate(now_ms, cut), pwm_to_permille(control.heater_pwm_max));

@@ -69,8 +69,12 @@ constexpr uint8_t limiter_gain_den = 1;
 constexpr uint8_t limiter_hard_cut_pct = 90;
 constexpr int32_t limiter_load_present_mw = 5000;
 
-// -- Heater cut-offs (the reference's own, kept as tested; error reporting is a separate task) ----------------------
+// -- Heater cut-offs (the reference's, kept as tested, plus the outlet air hold; error reporting is a separate task) --
 constexpr int32_t trip_milli_c = 130'000; // ASSUMED: over-temperature on any of the three sensors
+// DECISION: the heater outlet air limit. The heater is held at 0 from the upper value until the outlet has cooled
+// to the lower one, whatever the regulator asks for; the fans keep their policy meanwhile. A hold, not a latch.
+constexpr int32_t outlet_hold_milli_c = 72'000;
+constexpr int32_t outlet_release_milli_c = 67'000;
 constexpr uint32_t command_timeout_ms = 5000; // dead-man's switch on the master's activity counter, DECISION: keep
 constexpr uint32_t fault_reset_pulse_ms = 2; // ~D_RS_RESET low this long at boot, never at runtime
 constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly after D_ENABLE rises; no heater until then
