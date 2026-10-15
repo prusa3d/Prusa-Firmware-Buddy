@@ -2,6 +2,7 @@
 #pragma once
 
 #include <option/has_chamber_api.h>
+#include <option/has_htcontroller.h>
 #include <option/has_indx.h>
 #include <option/has_toolchanger.h>
 #include <option/xbuddy_extension_variant.h>
@@ -19,6 +20,9 @@
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()
     #include <gui/menu_item/specific/menu_items_xbuddy_extension.hpp>
 #endif
+#if HAS_HTCONTROLLER()
+    #include <gui/menu_item/specific/menu_items_htcontroller.hpp>
+#endif
 
 using MI_TEMPERATURE_AND_FANS_COOLDOWN = WithConstructorArgs<WindowMenuCallbackItem, N_("Cooldown"), nullptr>;
 
@@ -35,6 +39,9 @@ using ScreenMenuTemperatureAndFansBase = ScreenMenu<EFooter::On,
     MI_CHAMBER_TARGET_TEMP,
 #endif
     MI_PRINTFAN,
+#if HAS_HTCONTROLLER()
+    MI_HTCONTROLLER_HEATER_FAN,
+#endif
 #if HAS_INDX()
     MI_DOCKFAN,
 #endif
