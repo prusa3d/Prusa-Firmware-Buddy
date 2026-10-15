@@ -234,8 +234,7 @@ namespace {
         return control;
     }
 
-    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them holds the heater at 0, and so
-    /// does the outlet air hold.
+    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them holds the heater at 0.
     uint16_t evaluate_cut_offs(uint32_t now_ms) {
         bool sensor_bad = false;
         for (const Thermistor *t : thermistors) {
@@ -264,9 +263,9 @@ namespace {
             latch_cut(mb::fault_fw_overcurrent, "over-current");
         }
         const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
-            | (hw_latch_active ? mb::fault_hw_latch_active : 0);
+            | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
-        const bool cut_active = regulator.enabled() && (faults != 0 || outlet_hot);
+        const bool cut_active = regulator.enabled() && faults != 0;
         if (cut_active != was_cut) {
             if (cut_active) {
                 log_warning(HTController, "Heater held at 0: %s%s%s%s", latched_faults ? "latched " : "", sensor_bad ? "sensor " : "",
@@ -338,7 +337,7 @@ namespace {
 
         const mb::Control control = follow_command(now_ms);
         const uint16_t faults = evaluate_cut_offs(now_ms);
-        const bool cut = faults != 0 || outlet_hot;
+        const bool cut = faults != 0;
 
         // The master's duty cap, a MIN like the limiter, never a bypass
         const uint16_t requested = std::min(regulate(now_ms, cut), pwm_to_permille(control.heater_pwm_max));

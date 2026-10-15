@@ -19,13 +19,14 @@ namespace buddy::puppies {
 namespace {
     /// Gates the warning about a failed Status read to the first failure of a run; puppy task only
     bool last_read_ok = true;
+    /// Fault flags of the last good Status read, for the logs of a fault edge; puppy task only
+    uint16_t last_fault_flags = 0;
 
 #if LOG_LOWEST_SEVERITY <= 1
     // Trace of the HT controller exchange, puppy task only
     constexpr uint32_t debug_log_period_ms = 1000;
     uint32_t debug_last_status_log_ms = 0;
     uint32_t debug_last_control_log_ms = 0;
-    uint16_t debug_last_fault_flags = 0;
     htcontroller::modbus::Control debug_last_control {};
 
     /// Fan register in the control trace: the duty, or "auto" for the sentinel that leaves the fan to the controller
@@ -186,22 +187,30 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         node_state.store(regs.node_state);
         status_valid.store(true);
 
+        namespace mb = htcontroller::modbus;
+        const uint16_t f = regs.fault_flags;
+        if ((f ^ last_fault_flags) & mb::fault_outlet_hot) {
+            if (f & mb::fault_outlet_hot) {
+                log_warning(Puppies, "HTC outlet air above limit at %u ddegC", regs.outlet_temp_dc);
+            } else {
+                log_info(Puppies, "HTC outlet air below release at %u ddegC", regs.outlet_temp_dc);
+            }
+        }
 #if LOG_LOWEST_SEVERITY <= 1
         const uint32_t now = ticks_ms();
-        const bool faults_changed = regs.fault_flags != debug_last_fault_flags;
-        debug_last_fault_flags = regs.fault_flags;
+        const bool faults_changed = f != last_fault_flags;
         if (faults_changed || !last_read_ok || now - debug_last_status_log_ms >= debug_log_period_ms) {
             debug_last_status_log_ms = now;
-            namespace mb = htcontroller::modbus;
-            const uint16_t f = regs.fault_flags;
-            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s chamber %u outlet %u ribs %u ddegC, rpm %u/%u, heater pwm %u avg %u permille peak %u mA",
+            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s chamber %u outlet %u ribs %u ddegC, rpm %u/%u, heater pwm %u avg %u permille peak %u mA",
                 regs.node_state, regs.uptime_s, f,
                 (f & mb::fault_overtemp) ? " OVERTEMP" : "", (f & mb::fault_sensor) ? " SENSOR" : "", (f & mb::fault_link) ? " LINK" : "",
                 (f & mb::fault_hw_overcurrent) ? " HW_OC" : "", (f & mb::fault_fw_overcurrent) ? " FW_OC" : "", (f & mb::fault_hw_latch_active) ? " LATCH_NOW" : "",
+                (f & mb::fault_outlet_hot) ? " OUTLET_HOT" : "",
                 regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc,
                 regs.fan_rpm[0], regs.fan_rpm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_peak_current);
         }
 #endif
+        last_fault_flags = f;
         last_read_ok = true;
         break;
     }

@@ -76,5 +76,6 @@ static constexpr uint16_t fault_link = 0x04; ///< no new Control activity for to
 static constexpr uint16_t fault_hw_overcurrent = 0x08; ///< the hardware over-current latch tripped, until reset
 static constexpr uint16_t fault_fw_overcurrent = 0x10; ///< the firmware over-current limit tripped, until reset
 static constexpr uint16_t fault_hw_latch_active = 0x20; ///< the hardware over-current latch is asserted right now
+static constexpr uint16_t fault_outlet_hot = 0x40; ///< the heater outlet air is above its limit (set at the hold, cleared at the release temperature); the heater is held off while set
 
 } // namespace htcontroller::modbus
