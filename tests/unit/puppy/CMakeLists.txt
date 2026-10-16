@@ -1,2 +1,3 @@
 add_subdirectory(dwarf)
+add_subdirectory(htcontroller)
 add_subdirectory(xbuddy_extension)

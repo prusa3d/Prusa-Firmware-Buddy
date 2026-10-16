@@ -1,0 +1,17 @@
+add_executable(piecewise_linear_tests piecewise_linear_tests.cpp)
+
+target_include_directories(
+  piecewise_linear_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                                 ${CMAKE_SOURCE_DIR}/src/module/modbus/htcontroller/include
+  )
+
+add_catch_test(piecewise_linear_tests)
+
+add_executable(chamber_estimate_tests chamber_estimate_tests.cpp)
+
+target_include_directories(
+  chamber_estimate_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                                 ${CMAKE_SOURCE_DIR}/src/module/modbus/htcontroller/include
+  )
+
+add_catch_test(chamber_estimate_tests)
