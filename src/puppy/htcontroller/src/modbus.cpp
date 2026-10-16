@@ -46,6 +46,7 @@ namespace {
             .uptime_s = static_cast<uint16_t>(ticks_ms() / 1000),
             .fault_flags = snapshot.fault_flags,
             .chamber_temp_dc = to_decidegree(snapshot.temps_milli_c[0]),
+            .chamber_temp_corrected_dc = to_decidegree(snapshot.chamber_milli_c),
             .outlet_temp_dc = to_decidegree(snapshot.temps_milli_c[1]),
             .ribs_temp_dc = to_decidegree(snapshot.temps_milli_c[2]),
             .fan_rpm = {}, // no tachometer yet

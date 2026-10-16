@@ -1,9 +1,11 @@
 #pragma once
 
 #include <control/permille.hpp>
+#include <control/piecewise_linear.hpp>
 #include <control/thermistor.hpp>
 #include <htcontroller/modbus.hpp>
 
+#include <array>
 #include <cstdint>
 
 /// Every tunable of the HT controller heating loop, in one place.
@@ -15,6 +17,7 @@
 ///   ASSUMED  - a guess that nothing has contradicted yet
 ///   DECISION - set by the PD-12024 integration, differs from the reference on purpose
 /// Nothing outside this header may carry a number that describes the hardware or the regulation.
+/// Plain constants and constexpr helpers only, no HAL: host unit tests include it.
 namespace htcontroller::config {
 
 // -- Timers --------------------------------------------------------------------------------------------------------
@@ -81,9 +84,10 @@ constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly af
 constexpr uint32_t power_window_ms = 50; // the control window
 
 // -- Chamber regulator ---------------------------------------------------------------------------------------------
-// A proportional band on the CHAMBER thermistor (PA4) with an integral term: full power at or below the setpoint,
-// falling linearly to zero at setpoint + band, the integrator working the band's bias off so the chamber holds at
-// the setpoint. The output is a fraction of the limiter's budget, so the band is linear in watts.
+// A proportional band on the chamber temperature (the CHAMBER thermistor on PA4 plus its share of the bed's rise,
+// see below) with an integral term: full power at or below the setpoint, falling linearly to zero at setpoint +
+// band, the integrator working the band's bias off so the chamber holds at the setpoint. The output is a fraction
+// of the limiter's budget, so the band is linear in watts.
 //
 // DECISION, from the chamber identification on two 18 h prints: a 4 K band (80 W/K) rang with a 10 min period while
 // the bed sat between the sensor and the heater inlet (150 s transport delay, gain margin 1.55) and held 61-62 C.
@@ -96,6 +100,39 @@ constexpr uint32_t reg_period_ms = 5000; // boxcar mean of the 50 ms samples ins
 constexpr uint16_t reg_fan_permille = PERMILLE_MAX; // both fans while regulating, unless xlBuddy says otherwise
 // DECISION: the highest chamber target xlBuddy may ask for.
 constexpr int32_t chamber_target_max_milli_c = 60'000;
+
+// -- Chamber temperature recalculation -----------------------------------------------------------------------------
+// The CHAMBER thermistor sits at the X-carriage level; the bed is always below it and is what the print area feels,
+// so the thermistor reads below the print area by a share of the bed's rise over it, the share depending on the bed
+// Z position. The chamber temperature the regulator holds and xlBuddy reports is
+//     thermistor + chamber_z_gain(bed Z) * clamp(bed - thermistor, 0, chamber_rise_max)
+// with the gain (per-mille) interpolated linearly in this table (Z in mm) and clamped beyond its ends. A bed no
+// warmer than the thermistor adds nothing, so at rest and with the bed off the chamber IS the thermistor. Above
+// chamber_rise_max the correction holds at the value it was measured at instead of extrapolating.
+//
+// Correction in K by Z and rise:   rise  10   20   30   40   50   63+
+//                                  Z 0  1.7  3.4  5.1  6.8  8.6  10.8
+//                                  Z 40 1.1  2.2  3.3  4.4  5.6   7.0
+//                                  Z 360 0.6 1.2  1.9  2.5  3.1   3.9
+//
+// MEASURED on the beta1 printer, 2026-10-12/13: thermistor held at 52 C by this controller, bed at 115 C (a 63 K
+// rise), one sweep of Z from 0 to 360 mm over 24 h, a reference logger at the print area. The offsets measured
+// there (10.8 K at Z 0 to 3.9 K at Z 360) reproduce the logger within +-0.75 K (1st/99th percentile of a 5-sample
+// moving average), +-1.2 K sample by sample; the gains are those offsets divided by the 63 K rise. One bed
+// temperature only, so the linear scaling with the rise below it is ASSUMED.
+// Not monotonic: the sweep measured a dip around Z 110.
+constexpr auto chamber_z_gain_knots = std::to_array<Knot>({
+    { 0, 171 },
+    { 8, 171 },
+    { 40, 111 },
+    { 110, 83 },
+    { 205, 98 },
+    { 245, 73 },
+    { 360, 62 },
+});
+static_assert(knots_sorted(chamber_z_gain_knots) && chamber_z_gain_knots.front().x == 0);
+// DECISION: the rise the gains were measured at; a larger rise gets the same correction
+constexpr int32_t chamber_rise_max_milli_k = 63'000;
 
 // -- Thermistors ---------------------------------------------------------------------------------------------------
 // 100 k NTC to ground, pull-up to 3V3, read at the divider node. The pull-up differs per channel on purpose: 4k7 on

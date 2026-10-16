@@ -13,14 +13,17 @@
 
 #include <algorithm>
 #include <cinttypes>
+#include <control/chamber_estimate.hpp>
 #include <control/current_sensor.hpp>
 #include <control/heater_limiter.hpp>
+#include <control/piecewise_linear.hpp>
 #include <control/regulator.hpp>
 #include <control/thermistor.hpp>
 #include <device/peripherals.hpp>
 #include <htcontroller/modbus.hpp>
 #include <iterator>
 #include <logging/log.hpp>
+#include <optional>
 #include <puppy_shared/watchdog.hpp>
 
 LOG_COMPONENT_REF(HTController);
@@ -135,9 +138,15 @@ namespace {
         .period_ms = reg_period_ms,
         .ti_ms = reg_ti_ms,
     };
-    constinit Regulator regulator(therm_chamber, regulator_config); // holds the CHAMBER air; outlet and ribs are cut-offs only
+    constinit Regulator regulator(regulator_config); // holds the chamber air; outlet and ribs are cut-offs only
 
     // -- Loop state ------------------------------------------------------------------------------------------------
+    // The chamber temperature: the CHAMBER thermistor plus a share of the bed's rise over it, the share set by the
+    // bed Z position; both come from the master's last command. Without a bed reading the chamber is the thermistor.
+    int32_t chamber_gain_permille = piecewise_linear(chamber_z_gain_knots, 0);
+    std::optional<int32_t> bed_milli_c;
+    int32_t chamber_offset_milli_c = 0;
+    int32_t chamber_milli_c = 0;
     uint16_t prev_target_ddeg = 0;
     uint16_t prev_activity = 0;
     bool have_command = false;
@@ -189,13 +198,14 @@ namespace {
 
     void log_temperatures() {
         // A sensor at a rail prints as 0; the cut-off reports it
-        log_info(HTController, "CHAMBER %" PRId32 " OUTLET %" PRId32 " RIBS %" PRId32 " mC, duty %u, heater %" PRId32 " mA",
-            therm_chamber.milli_celsius().value_or(0), therm_heater_outlet.milli_celsius().value_or(0), therm_heater_ribs.milli_celsius().value_or(0),
-            static_cast<unsigned>(heater.get_duty()), current.heater_ma());
+        log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC, duty %u, heater %" PRId32 " mA",
+            chamber_milli_c, therm_chamber.milli_celsius().value_or(0), chamber_offset_milli_c, bed_milli_c.value_or(-1), chamber_gain_permille,
+            therm_heater_outlet.milli_celsius().value_or(0), therm_heater_ribs.milli_celsius().value_or(0), static_cast<unsigned>(heater.get_duty()), current.heater_ma());
     }
 
     /// Takes over the master's last command: starts and stops the regulator on the chamber target, moves its
-    /// setpoint and drives the fans. Before the first command it returns an all-zero Control: nothing heats.
+    /// setpoint, drives the fans and keeps the bed Z and temperature for the chamber temperature. Before the first
+    /// command it returns an all-zero Control: nothing heats.
     mb::Control follow_command(uint32_t now_ms) {
         const auto command = modbus_task::last_control();
         mb::Control control {};
@@ -207,6 +217,11 @@ namespace {
                 last_command_ms = now_ms;
                 link_tripped = false;
             }
+        }
+        chamber_gain_permille = piecewise_linear(chamber_z_gain_knots, control.bed_z_position);
+        bed_milli_c.reset();
+        if (command.has_value() && control.bed_temp != mb::temperature_invalid) {
+            bed_milli_c = static_cast<int32_t>(control.bed_temp) * milli_c_per_decidegree;
         }
         const uint16_t target_ddeg = control.chamber_target_temp;
         const bool heating = target_ddeg != 0;
@@ -315,6 +330,7 @@ namespace {
         for (size_t i = 0; i < thermistors.size(); ++i) {
             snapshot.temps_milli_c[i] = thermistors[i]->milli_celsius();
         }
+        snapshot.chamber_milli_c = snapshot.temps_milli_c[0] ? std::optional(chamber_milli_c) : std::nullopt;
         snapshot.applied_permille = applied;
         snapshot.duty_sum_permille += applied;
         snapshot.duty_windows++;
@@ -331,7 +347,17 @@ namespace {
         for (Thermistor *t : thermistors) {
             t->update();
         }
-        regulator.sample();
+        // The gain and the bed are from the previous window's command: 50 ms behind, which changes nothing measurable
+        const auto thermistor_milli_c = therm_chamber.milli_celsius();
+        chamber_offset_milli_c = 0;
+        chamber_milli_c = 0;
+        if (thermistor_milli_c) {
+            if (bed_milli_c) {
+                chamber_offset_milli_c = chamber_correction_milli_c(chamber_gain_permille, *bed_milli_c, *thermistor_milli_c, chamber_rise_max_milli_k);
+            }
+            chamber_milli_c = *thermistor_milli_c + chamber_offset_milli_c;
+            regulator.sample(chamber_milli_c);
+        }
         current.update(duty_ran);
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 

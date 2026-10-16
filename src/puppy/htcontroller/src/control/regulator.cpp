@@ -27,12 +27,6 @@ void Regulator::set_setpoint_milli_c(int32_t milli_c) {
     setpoint_milli_c_ = std::min(milli_c, config_.setpoint_max_milli_c);
 }
 
-void Regulator::sample() {
-    if (const auto milli_c = sensor_->milli_celsius()) {
-        sample(*milli_c);
-    }
-}
-
 void Regulator::sample(int32_t milli_c) {
     if (!enabled_) {
         return;

@@ -1,12 +1,10 @@
 #pragma once
 
-#include "thermistor.hpp"
-
 #include <cstdint>
 
-/// Fixed-setpoint chamber regulator on one thermistor: a proportional band with an optional integral term. Full
-/// power at or below the setpoint, falling linearly to zero at setpoint + band; with an integral the band's bias is
-/// worked off so the chamber holds AT the setpoint instead of 1-3 K inside the band.
+/// Fixed-setpoint chamber regulator on the chamber temperature it is fed: a proportional band with an optional
+/// integral term. Full power at or below the setpoint, falling linearly to zero at setpoint + band; with an integral
+/// the band's bias is worked off so the chamber holds AT the setpoint instead of 1-3 K inside the band.
 ///
 /// Samples arrive every control window (50 ms) and are averaged over one regulation period (5 s); the output is solved
 /// once per period on that mean. It is a FRACTION of full power, in per-mille: the controller multiplies it by the
@@ -44,9 +42,8 @@ public:
     static constexpr int32_t integral_min = -full_power_ppm;
     static constexpr int32_t integral_max = 0;
 
-    constexpr Regulator(const Thermistor &sensor, const Config &config)
-        : sensor_(&sensor)
-        , config_(config)
+    constexpr explicit Regulator(const Config &config)
+        : config_(config)
         , setpoint_milli_c_(config.setpoint_milli_c)
         , band_milli_k_(config.band_milli_k) {}
 
@@ -64,9 +61,8 @@ public:
     void set_setpoint_milli_c(int32_t milli_c);
     void set_band_milli_k(uint32_t milli_k) { band_milli_k_ = milli_k; }
 
-    /// Once per control window. Reads the sensor; a sensor without a temperature is skipped, not counted.
-    void sample();
-    /// The same with the reading supplied, for driving the regulator without a sensor.
+    /// Once per control window, with the chamber temperature. A window whose thermistor has no reading is
+    /// skipped by not calling this, so it is not counted.
     void sample(int32_t milli_c);
 
     /// Once per control window. Returns true when a period closed and output() holds a new value.
@@ -84,7 +80,6 @@ public:
     void reset_integral() { integral_ppm_ = 0; }
 
 private:
-    const Thermistor *sensor_;
     Config config_;
     int32_t setpoint_milli_c_;
     uint32_t band_milli_k_;

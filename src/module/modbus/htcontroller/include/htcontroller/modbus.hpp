@@ -33,13 +33,15 @@ static constexpr uint16_t fan_pwm_auto = 0xFFFF;
 static constexpr uint16_t chamber_target_temp_max = 600;
 
 /// MODBUS register file for reporting current status of the HT controller to xlBuddy.
+/// xlBuddy reports chamber_temp_corrected_dc as the chamber temperature; chamber_temp_dc is the bare sensor.
 struct Status {
     static constexpr uint16_t address = 0x8000;
 
     uint16_t node_state; ///< see node_state_* constants
     uint16_t uptime_s; ///< seconds since the application started, wraps
     uint16_t fault_flags; ///< bitfield of fault flags, 0 when healthy
-    uint16_t chamber_temp_dc; ///< chamber air temperature (decidegree Celsius, temperature_invalid when unavailable)
+    uint16_t chamber_temp_dc; ///< chamber thermistor reading, uncorrected (decidegree Celsius, temperature_invalid when unavailable)
+    uint16_t chamber_temp_corrected_dc; ///< chamber air temperature at the print area: chamber_temp plus a share, set by the bed Z position, of the bed's rise over it; the value the controller regulates (decidegree Celsius, temperature_invalid when unavailable)
     uint16_t outlet_temp_dc; ///< heater outlet air temperature (decidegree Celsius, temperature_invalid when unavailable)
     uint16_t ribs_temp_dc; ///< heater ribs temperature (decidegree Celsius, temperature_invalid when unavailable)
     std::array<uint16_t, fan_count> fan_rpm; ///< heater fan speed (RPM)
@@ -56,8 +58,9 @@ struct Control {
     uint16_t chamber_target_temp; ///< chamber target temperature (decidegree Celsius), 0 = heating off, at most chamber_target_temp_max
     uint16_t heater_pwm_max; ///< upper limit of the heater duty the controller may apply (0-255)
     std::array<uint16_t, fan_count> fan_pwm; ///< heater fan PWM (0-255), or fan_pwm_auto to let the controller decide
-    uint16_t bed_z_position; ///< current bed Z position (mm)
+    uint16_t bed_z_position; ///< current bed Z position (mm); with bed_temp it corrects the chamber thermistor
     uint16_t bed_target_temp; ///< bed target temperature (decidegree Celsius), 0 = off
+    uint16_t bed_temp; ///< measured bed temperature (decidegree Celsius, temperature_invalid when unavailable)
 
     /// A value that changes with every write, so the controller can tell that
     /// xlBuddy is alive. A value that stops changing means the master is dead
