@@ -85,6 +85,7 @@ std::optional<HtController::Status> HtController::get_status() const {
     }
     Status result {
         .chamber_temp = from_decidegree(chamber_temp_dc.load()),
+        .chamber_temp_corrected = from_decidegree(chamber_temp_corrected_dc.load()),
         .outlet_temp = from_decidegree(outlet_temp_dc.load()),
         .ribs_temp = from_decidegree(ribs_temp_dc.load()),
         .fan_rpm = {},
@@ -191,6 +192,7 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
     case CommunicationStatus::OK: {
         const StatusRegs &regs = status.value;
         chamber_temp_dc.store(regs.chamber_temp_dc);
+        chamber_temp_corrected_dc.store(regs.chamber_temp_corrected_dc);
         outlet_temp_dc.store(regs.outlet_temp_dc);
         ribs_temp_dc.store(regs.ribs_temp_dc);
         for (size_t i = 0; i < fan_rpm.size(); ++i) {
@@ -217,12 +219,12 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         const bool faults_changed = f != last_fault_flags;
         if (faults_changed || !last_read_ok || now - debug_last_status_log_ms >= debug_log_period_ms) {
             debug_last_status_log_ms = now;
-            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s chamber %u outlet %u ribs %u ddegC, rpm %u/%u, heater pwm %u avg %u permille peak %u mA",
+            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC, rpm %u/%u, heater pwm %u avg %u permille peak %u mA",
                 regs.node_state, regs.uptime_s, f,
                 (f & mb::fault_overtemp) ? " OVERTEMP" : "", (f & mb::fault_sensor) ? " SENSOR" : "", (f & mb::fault_link) ? " LINK" : "",
                 (f & mb::fault_hw_overcurrent) ? " HW_OC" : "", (f & mb::fault_fw_overcurrent) ? " FW_OC" : "", (f & mb::fault_hw_latch_active) ? " LATCH_NOW" : "",
                 (f & mb::fault_outlet_hot) ? " OUTLET_HOT" : "",
-                regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc,
+                regs.chamber_temp_corrected_dc, regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc,
                 regs.fan_rpm[0], regs.fan_rpm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_peak_current);
         }
 #endif

@@ -110,7 +110,8 @@ void Chamber::step_htcontroller_nolock() {
     htcontroller_last_step_ms_ = now;
 
     const auto status = puppies::htcontroller.get_status();
-    thermistor_temperature_ = status.has_value() ? status->chamber_temp : std::nullopt;
+    // The controller adds a share of the bed's rise to its thermistor and regulates that value
+    thermistor_temperature_ = status.has_value() ? status->chamber_temp_corrected : std::nullopt;
 
     // Low targets are reached by the enclosure fan; the overheating protection holds the heater off
     const auto mode = XlChamberCooling::mode(target_temperature_);
@@ -136,6 +137,8 @@ void Chamber::step_htcontroller_nolock() {
     METRIC_DEF(metric_htc_fans, "htc_fans", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
     metric_record_custom(&metric_htc_fans, " rpm0=%ui,rpm1=%ui",
         static_cast<unsigned>(status->fan_rpm[0]), static_cast<unsigned>(status->fan_rpm[1]));
+    METRIC_DEF(metric_htc_chamber_raw, "htc_chamber_raw", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
+    metric_record_float(&metric_htc_chamber_raw, status->chamber_temp.value_or(NAN));
     METRIC_DEF(metric_htc_outlet, "htc_outlet_temp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
     metric_record_float(&metric_htc_outlet, status->outlet_temp.value_or(NAN));
     METRIC_DEF(metric_htc_ribs, "htc_ribs_temp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);

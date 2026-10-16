@@ -69,6 +69,15 @@ float ht_temperature(std::optional<float> buddy::puppies::HtController::Status::
 }
 } // namespace
 
+MI_INFO_HT_CHAMBER_THERMISTOR::MI_INFO_HT_CHAMBER_THERMISTOR()
+    : MenuItemAutoUpdatingLabel {
+        _("Chamber Thermistor"),
+        standard_print_format::temp_c,
+        [](auto) { return ht_temperature(&buddy::puppies::HtController::Status::chamber_temp); },
+    } {
+    set_is_hidden(!buddy::puppies::htcontroller.is_enabled());
+}
+
 MI_INFO_HT_OUTLET_TEMPERATURE::MI_INFO_HT_OUTLET_TEMPERATURE()
     : MenuItemAutoUpdatingLabel {
         _("Heater Outlet Temp."),

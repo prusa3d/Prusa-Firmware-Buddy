@@ -26,7 +26,8 @@ class HtController final {
 public:
     /// Last status the controller sent, converted to application units.
     struct Status {
-        std::optional<float> chamber_temp; ///< chamber air temperature (Celsius)
+        std::optional<float> chamber_temp; ///< chamber thermistor reading, uncorrected (Celsius)
+        std::optional<float> chamber_temp_corrected; ///< chamber air temperature at the print area: the thermistor plus a share, set by the bed Z position, of the bed's rise over it (Celsius); what the controller regulates
         std::optional<float> outlet_temp; ///< heater outlet air temperature (Celsius)
         std::optional<float> ribs_temp; ///< heater ribs temperature (Celsius)
         std::array<uint16_t, htcontroller::modbus::fan_count> fan_rpm; ///< heater fan speed (RPM)
@@ -99,6 +100,7 @@ private:
     /// True only after all status fields below are published, false after a failed read.
     std::atomic<bool> status_valid { false };
     std::atomic<uint16_t> chamber_temp_dc { htcontroller::modbus::temperature_invalid };
+    std::atomic<uint16_t> chamber_temp_corrected_dc { htcontroller::modbus::temperature_invalid };
     std::atomic<uint16_t> outlet_temp_dc { htcontroller::modbus::temperature_invalid };
     std::atomic<uint16_t> ribs_temp_dc { htcontroller::modbus::temperature_invalid };
     std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_rpm {};

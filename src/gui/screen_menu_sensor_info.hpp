@@ -81,6 +81,11 @@ public:
 
 #if HAS_HTCONTROLLER()
 
+class MI_INFO_HT_CHAMBER_THERMISTOR : public MenuItemAutoUpdatingLabel<float> {
+public:
+    MI_INFO_HT_CHAMBER_THERMISTOR();
+};
+
 class MI_INFO_HT_OUTLET_TEMPERATURE : public MenuItemAutoUpdatingLabel<float> {
 public:
     MI_INFO_HT_OUTLET_TEMPERATURE();
@@ -112,6 +117,7 @@ using ScreenMenuSensorInfo_ = BasicScreenMenu<
     MI_CHAMBER_TEMP,
     #endif
     #if HAS_HTCONTROLLER()
+    MI_INFO_HT_CHAMBER_THERMISTOR,
     MI_INFO_HT_OUTLET_TEMPERATURE,
     MI_INFO_HT_RIBS_TEMPERATURE,
     #endif
