@@ -21,4 +21,5 @@ target_include_directories(
                                     ${CMAKE_SOURCE_DIR}/src/puppy/anfc ${CMAKE_CURRENT_BINARY_DIR}
   )
 target_link_libraries(openprinttag_reader_tests SG14 openprinttag openprinttag_fields buddy_utils)
-add_catch_test(openprinttag_reader_tests)
+# Fail instead of hanging on an infinite loop
+add_catch_test(openprinttag_reader_tests PROPERTIES TIMEOUT 60)
