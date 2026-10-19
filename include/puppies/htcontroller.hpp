@@ -53,10 +53,12 @@ public:
     void set_fan_pwm(size_t fan, PWM255OrAuto pwm);
     /// The duty last set by set_fan_pwm().
     [[nodiscard]] PWM255OrAuto fan_pwm(size_t fan) const;
-    /// Current bed Z position (mm), the controller uses it to estimate the chamber volume to heat.
+    /// Current bed Z position (mm); with the bed temperature it corrects the controller's chamber thermistor.
     void set_bed_z_position(float mm);
     /// Bed target temperature (Celsius), nullopt = off.
     void set_bed_target_temperature(std::optional<float> celsius);
+    /// Measured bed temperature (Celsius), nullopt = no reading; the controller corrects its chamber thermistor by it.
+    void set_bed_temperature(std::optional<float> celsius);
 
     void set_otp(const OTP_v5 &);
     [[nodiscard]] OTP_v5 get_otp() const;
@@ -114,6 +116,7 @@ private:
     static_assert(htcontroller::modbus::fan_count == 2, "fan_pwm_desired initializer lists one fan_pwm_auto per fan");
     std::atomic<uint16_t> bed_z_position_mm { 0 };
     std::atomic<uint16_t> bed_target_temp_dc { 0 };
+    std::atomic<uint16_t> bed_temp_dc { htcontroller::modbus::temperature_invalid };
     /// Something changed since the last successful write (or a write failed)
     std::atomic<bool> control_dirty { true };
 

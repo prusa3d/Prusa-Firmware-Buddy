@@ -119,6 +119,7 @@ void Chamber::step_htcontroller_nolock() {
     puppies::htcontroller.set_heater_pwm_max(htcontroller_heater_pwm_max);
     puppies::htcontroller.set_chamber_target_temperature(heater_target);
     puppies::htcontroller.set_bed_target_temperature(static_cast<float>(thermalManager.degTargetBed()));
+    puppies::htcontroller.set_bed_temperature(thermalManager.degBed());
     puppies::htcontroller.set_bed_z_position(current_position.z);
 
     METRIC_DEF(metric_htc_target, "htc_ttemp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);

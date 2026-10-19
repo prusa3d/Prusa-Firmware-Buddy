@@ -47,13 +47,25 @@ namespace {
 
     constexpr uint8_t unit = std::to_underlying(modbus::ServerAddress::htcontroller);
 
-    /// Celsius -> decidegree register value; nullopt (or anything below zero) -> 0 = off.
+    /// Celsius -> decidegree register value, rounded and clamped to the register's valid range.
+    uint16_t round_to_decidegree(float celsius) {
+        return static_cast<uint16_t>(std::clamp(std::lround(celsius * 10.0f), 0L, static_cast<long>(htcontroller::modbus::temperature_invalid - 1)));
+    }
+
+    /// Celsius -> decidegree register value for a setting; nullopt, NaN or anything below zero -> 0 = off.
     uint16_t to_decidegree(std::optional<float> celsius) {
         if (!celsius.has_value() || std::isnan(*celsius) || *celsius <= 0.0f) {
-            // In to_decidegree is used to convert value in control direction, where 0 = off.
             return 0;
         }
-        return static_cast<uint16_t>(std::clamp(std::lround(*celsius * 10.0f), 0L, static_cast<long>(htcontroller::modbus::temperature_invalid - 1)));
+        return round_to_decidegree(*celsius);
+    }
+
+    /// Celsius -> decidegree register value for a measurement; nullopt or NaN -> temperature_invalid.
+    uint16_t to_decidegree_or_invalid(std::optional<float> celsius) {
+        if (!celsius.has_value() || std::isnan(*celsius)) {
+            return htcontroller::modbus::temperature_invalid;
+        }
+        return round_to_decidegree(*celsius);
     }
 
     /// Decidegree -> Celsius register; 0xFFFF = invalid, otherwise divide by 10.0f.
@@ -128,6 +140,10 @@ void HtController::set_bed_z_position(float mm) {
 
 void HtController::set_bed_target_temperature(std::optional<float> celsius) {
     set_desired(bed_target_temp_dc, to_decidegree(celsius));
+}
+
+void HtController::set_bed_temperature(std::optional<float> celsius) {
+    set_desired(bed_temp_dc, to_decidegree_or_invalid(celsius));
 }
 
 void HtController::set_otp(const OTP_v5 &v) {
@@ -246,6 +262,7 @@ CommunicationStatus HtController::write_control(PuppyModbus &bus) {
     }
     block.value.bed_z_position = bed_z_position_mm.load();
     block.value.bed_target_temp = bed_target_temp_dc.load();
+    block.value.bed_temp = bed_temp_dc.load();
     block.value.activity = ++control_activity;
     block.dirty = true;
 
@@ -258,8 +275,8 @@ CommunicationStatus HtController::write_control(PuppyModbus &bus) {
     if (changed || result != CommunicationStatus::OK || now - debug_last_control_log_ms >= debug_log_period_ms) {
         debug_last_control_log_ms = now;
         debug_last_control = c;
-        log_debug(Puppies, "HTC control: target %u ddegC pwm_max %u fans %s/%s bed %u ddegC z %u mm activity %u -> %s",
-            c.chamber_target_temp, c.heater_pwm_max, FanPwmText(c.fan_pwm[0]).c_str(), FanPwmText(c.fan_pwm[1]).c_str(), c.bed_target_temp, c.bed_z_position, c.activity,
+        log_debug(Puppies, "HTC control: target %u ddegC pwm_max %u fans %s/%s bed %u (target %u) ddegC z %u mm activity %u -> %s",
+            c.chamber_target_temp, c.heater_pwm_max, FanPwmText(c.fan_pwm[0]).c_str(), FanPwmText(c.fan_pwm[1]).c_str(), c.bed_temp, c.bed_target_temp, c.bed_z_position, c.activity,
             result == CommunicationStatus::OK ? "ok" : "FAILED");
     }
 #endif
