@@ -1143,12 +1143,8 @@ static constexpr float EXTRUDER_SERVICE_MOVE_E_FACTOR = static_cast<float>(CALIB
     #define XYZ_NOZZLE_PARK_POINT \
         {X_NOZZLE_PARK_POINT, Y_NOZZLE_PARK_POINT, Z_NOZZLE_PARK_POINT}
 
-#if HAS_INDX()
-    #define XYZ_WASTEBIN_POINT \
-        {X_WASTEBIN_POINT, Y_WASTEBIN_POINT, Z_NOZZLE_PARK_POINT}
-
-    #define XYZ_NOZZLE_PARK_POINT_ON_PRINT_END XYZ_WASTEBIN_POINT
-#else
+// INDX: see ParkPosition::print_end, the position is not a compile-time constant
+#if !HAS_INDX()
     #define XYZ_NOZZLE_PARK_POINT_ON_PRINT_END { \
         .x = X_NOZZLE_PARK_POINT, \
         .y = Y_MAX_POS - 10.0f, \

@@ -736,7 +736,10 @@ static void process_request_flags();
 static void retract();
 static void lift_head();
 static void retract_and_lift();
-static void park_head(bool is_pause);
+/// Parks the head off the print.
+/// @param temporary the head still has work to do (pause; on INDX also the final nozzle cleaning and
+///        docking), so on iX and INDX it goes to the park position instead of print_end
+static void park_head(bool temporary);
 
 static void settings_load();
 
@@ -1102,6 +1105,12 @@ static bool pre_finalize_print([[maybe_unused]] bool finished) {
 
 #if HAS_CHAMBER_VENTS()
     buddy::chamber().close_vents_after_print();
+#endif
+
+#if HAS_INDX()
+    // Docking (also the one after the vent lever sequence) leaves the head in front of the docks,
+    // where it blocks the Connect camera's view of the print
+    park_head(false);
 #endif
 
     disable_e_steppers();
@@ -2804,7 +2813,8 @@ static void _server_print_loop(void) {
                 // On INDX, home precisely so that finalize_print's tool_change(NoTool) docking can skip its own homing.
                 GcodeSuite::G28_no_parser(true, true, false, { .z_raise = 0, .can_calibrate = false, .precise = HAS_INDX() });
 #endif
-                park_head(false);
+                // On INDX the nozzle cleaning and docking still follow, the final park is in pre_finalize_print()
+                park_head(HAS_INDX());
             }
         }
 
@@ -2864,7 +2874,8 @@ static void _server_print_loop(void) {
 #ifdef PARK_HEAD_ON_PRINT_FINISH
             if (!server.print_is_serial) {
                 retract_and_lift();
-                park_head(false);
+                // On INDX the nozzle cleaning and docking still follow, the final park is in pre_finalize_print()
+                park_head(HAS_INDX());
             }
 #endif // PARK_HEAD_ON_PRINT_FINISH
         }
@@ -3402,7 +3413,7 @@ static void retract_and_lift() {
     lift_head();
 }
 
-static void park_head([[maybe_unused]] bool is_pause) {
+static void park_head([[maybe_unused]] bool temporary) {
     if (!all_axes_homed()) {
         return;
     }
@@ -3417,8 +3428,8 @@ static void park_head([[maybe_unused]] bool is_pause) {
     }
 #endif
 
-#if PRINTER_IS_PRUSA_iX()
-    if (is_pause) {
+#if PRINTER_IS_PRUSA_iX() || HAS_INDX()
+    if (temporary) {
         mapi::park(mapi::get_parking_position(mapi::ParkPosition::park).without_z_move());
     } else
 #endif

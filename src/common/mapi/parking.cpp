@@ -119,25 +119,20 @@ ParkingPosition get_parking_position(ParkPosition position, [[maybe_unused]] std
         return base_pos;
 #endif
     }
-    case ParkPosition::print_end: {
-        static constexpr xyz_pos_t print_end_point { { XYZ_NOZZLE_PARK_POINT_ON_PRINT_END } };
-        static constexpr ParkingPosition base_pos { print_end_point.x, print_end_point.y, print_end_point.z };
-#if HAS_INDX()
-        // The print end park position is over the wastebin, which needs the calibrated nozzle cleaner offsets applied
-        static_assert(is_in_wastebin_area(print_end_point.x, print_end_point.y));
-        return apply_nozzle_cleaner_offset(base_pos);
-#else
-        return base_pos;
-#endif
-    }
-
+    case ParkPosition::print_end:
 #if HAS_WASTEBIN_FILL_TRACKING()
     case ParkPosition::empty_wastebin:
-        // Park at the INDX home corner (X to the min endstop, Y all the way back), clear of the
-        // cleaner which sits at high X, with the bed lowered for hand access (or 20 above tall
-        // prints) to empty the cleaner.
-        return ParkingPosition { 0.0f, static_cast<float>(Y_MAX_POS), ParkingPosition::AtLeast { .above_print = 20, .absolute = Z_HAND_ACCESS_POS } };
 #endif
+    {
+#if HAS_INDX()
+        // The home corner (X to the min endstop, Y all the way back): out of the camera view and clear of the
+        // cleaner at high X so the bin can be pulled out, with the bed lowered for hand access (or 20 above tall prints)
+        return ParkingPosition { 0.0f, static_cast<float>(Y_MAX_POS), ParkingPosition::AtLeast { .above_print = 20, .absolute = Z_HAND_ACCESS_POS } };
+#else
+        static constexpr xyz_pos_t print_end_point { { XYZ_NOZZLE_PARK_POINT_ON_PRINT_END } };
+        return ParkingPosition { print_end_point.x, print_end_point.y, print_end_point.z };
+#endif
+    }
 
 #if HAS_NOZZLE_CLEANER() || HAS_NOZZLE_CLEANER_LITE()
     case ParkPosition::nozzle_cleaner_approach:
