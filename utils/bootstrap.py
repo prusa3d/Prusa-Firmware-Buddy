@@ -111,12 +111,12 @@ dependencies = {
         'url': 'https://prusa-buddy-firmware-dependencies.s3.eu-central-1.amazonaws.com/bootloader-ix-2.6.0-36BB9EB6-4DE5-4007-B635-EDD577CBB3BA.zip',
     },
     'firmware-coreonel_ac_controller': {
-        'version': '0.0.8',
-        'url': 'https://prusa-buddy-firmware-dependencies.s3.eu-central-1.amazonaws.com/firmware-coreonel_ac_controller-0.0.8-ECD94653-E201-4B7C-A9D4-1439BF25D7E5.zip',
+        'version': '0.0.9',
+        'url': 'https://prusa-buddy-firmware-dependencies.s3.eu-central-1.amazonaws.com/firmware-coreonel_ac_controller-0.0.9-3806BB76-94BA-4ADE-8528-F946BAA11ED4.zip',
     },
     'firmware-coreonel_indx_ac_controller': {
-        'version': '0.0.8',
-        'url': 'https://prusa-buddy-firmware-dependencies.s3.eu-central-1.amazonaws.com/firmware-coreonel_ac_controller-0.0.8-ECD94653-E201-4B7C-A9D4-1439BF25D7E5.zip',
+        'version': '0.0.9',
+        'url': 'https://prusa-buddy-firmware-dependencies.s3.eu-central-1.amazonaws.com/firmware-coreonel_ac_controller-0.0.9-3806BB76-94BA-4ADE-8528-F946BAA11ED4.zip',
     },
     'firmware-mmu': {
         'version': '3.0.4',
