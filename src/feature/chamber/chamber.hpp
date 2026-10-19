@@ -108,6 +108,11 @@ public: // Temperature control
     /// A manual duty holds until set back to pwm_auto or reset() at the end of a print.
     void set_heater_fan_pwm(PWM255OrAuto pwm);
     [[nodiscard]] PWM255OrAuto heater_fan_pwm() const;
+
+    /// Whether the heated chamber needs every bedlet heated to the bed target.
+    /// True while the chamber heater has a target; the bed joins it with the Heat Entire Bed setting.
+    /// A bedlet left stable on a gradient target below the warm air reads as a temperature peak on the modular bed.
+    [[nodiscard]] bool requests_entire_bed_heating() const;
 #endif
 
 #if HAS_CHAMBER_VENTS()
@@ -134,6 +139,10 @@ private:
 
     std::optional<Temperature> thermistor_temperature_;
     std::optional<Temperature> target_temperature_;
+
+#if HAS_HTCONTROLLER()
+    bool heat_whole_bed_ = false;
+#endif
 
 #if HAS_CHAMBER_VENTS()
     /// Nullopt = unknown state

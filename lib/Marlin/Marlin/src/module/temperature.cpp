@@ -78,6 +78,7 @@
 #include <feature/print_status_message/print_status_message_guard.hpp>
 #include <i18n.h>
 #include <option/has_chamber_api.h>
+#include <option/has_htcontroller.h>
 #if HAS_CHAMBER_API()
 #include "feature/chamber/chamber.hpp"
 #endif
@@ -649,7 +650,11 @@ void Temperature::updateTemperaturesFromRawValues() {
   #if HAS_HEATED_BED
     #if HAS_MODULAR_BED()
       updateModularBedTemperature();
-      setHeatAllBedlets(config_store().heat_entire_bed.get());
+      setHeatAllBedlets(config_store().heat_entire_bed.get()
+      #if HAS_HTCONTROLLER()
+        || buddy::chamber().requests_entire_bed_heating()
+      #endif
+      );
     #elif HAS_AC_CONTROLLER()
       translate_ac_controller_faults();
       temp_bed.celsius = buddy::puppies::ac_controller.get_bed_temp().value_or(0);

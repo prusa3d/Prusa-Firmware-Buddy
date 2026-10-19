@@ -123,6 +123,8 @@ void Chamber::step_htcontroller_nolock() {
     puppies::htcontroller.set_bed_temperature(thermalManager.degBed());
     puppies::htcontroller.set_bed_z_position(current_position.z);
 
+    heat_whole_bed_ = heater_target.has_value();
+
     METRIC_DEF(metric_htc_target, "htc_ttemp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
     metric_record_float(&metric_htc_target, heater_target.value_or(NAN));
 
@@ -306,6 +308,11 @@ void Chamber::set_heater_fan_pwm(PWM255OrAuto pwm) {
     for (size_t i = 0; i < htcontroller::modbus::fan_count; ++i) {
         puppies::htcontroller.set_fan_pwm(i, pwm);
     }
+}
+
+bool Chamber::requests_entire_bed_heating() const {
+    std::lock_guard _lg(mutex_);
+    return heat_whole_bed_;
 }
 
 PWM255OrAuto Chamber::heater_fan_pwm() const {
