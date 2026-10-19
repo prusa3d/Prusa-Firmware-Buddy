@@ -444,6 +444,9 @@ bool Mt29fFlash::is_marked_bad(const Address &a) {
 /// ignored (the caller has already set flash_err_bad_block, which error
 /// stickiness keeps as the reported error).
 void Mt29fFlash::mark_bad(const Address &a) {
+    log_warning(MT29F, "Marking block %lu bad",
+        (unsigned long)(a.die * blocks_per_die + a.block));
+
     bus.lock();
     select_die(a.die);
     write_enable();

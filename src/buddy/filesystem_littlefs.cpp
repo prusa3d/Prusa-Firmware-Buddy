@@ -4,6 +4,7 @@
 
 #include <logging/log.hpp>
 #include <buddy/filename_defs.hpp>
+#include <common/flash_storage_error.hpp>
 #include <common/w25x.hpp>
 #if HAS_INTERNAL_STORAGE_FLASH()
     #include <common/mt29f_flash.hpp>
@@ -166,7 +167,11 @@ void InternalStorageTester::test_block(uint32_t block) {
 
     nand.erase_block(base);
     if (int err = nand.fetch_error()) {
-        log_error(FileSystem, "Block %lu erase failed: %d", static_cast<unsigned long>(block), err);
+        if (err == flash_err_bad_block) {
+            log_warning(FileSystem, "Block %lu: bad block", static_cast<unsigned long>(block));
+        } else {
+            log_error(FileSystem, "Block %lu erase failed: %d", static_cast<unsigned long>(block), err);
+        }
         bad++;
         return;
     }
@@ -178,8 +183,13 @@ void InternalStorageTester::test_block(uint32_t block) {
         }
         nand.program(addr, wbuf.get(), page_sz);
         if (int err = nand.fetch_error()) {
-            log_error(FileSystem, "Block %lu page %lu program failed: %d",
-                static_cast<unsigned long>(block), static_cast<unsigned long>(p), err);
+            if (err == flash_err_bad_block) {
+                log_warning(FileSystem, "Block %lu page %lu: program failed, bad block",
+                    static_cast<unsigned long>(block), static_cast<unsigned long>(p));
+            } else {
+                log_error(FileSystem, "Block %lu page %lu program failed: %d",
+                    static_cast<unsigned long>(block), static_cast<unsigned long>(p), err);
+            }
             bad++;
             return;
         }
