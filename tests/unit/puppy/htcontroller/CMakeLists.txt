@@ -15,3 +15,12 @@ target_include_directories(
   )
 
 add_catch_test(chamber_estimate_tests)
+
+add_executable(
+  regulator_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/regulator.cpp
+                  regulator_tests.cpp
+  )
+
+target_include_directories(regulator_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src)
+
+add_catch_test(regulator_tests)

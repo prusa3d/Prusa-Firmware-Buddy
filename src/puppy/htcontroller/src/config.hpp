@@ -101,6 +101,26 @@ constexpr uint16_t reg_fan_permille = PERMILLE_MAX; // both fans while regulatin
 // DECISION: the highest chamber target xlBuddy may ask for.
 constexpr int32_t chamber_target_max_milli_c = 60'000;
 
+// -- Outlet air limiter --------------------------------------------------------------------------------------------
+// A second regulator of the same kind on the outlet air, and the heater runs at the smaller of the two outputs. The
+// integral works the band's bias off so the outlet settles AT the setpoint instead of climbing through the band;
+// the hold above remains the backstop for an overshoot, where the proportional part alone still gives most of the
+// power. The larger of the two tracks the smaller one, so the limiter takes over the moment the outlet passes its
+// setpoint whatever the chamber asks for.
+//
+// DECISION, from the beta1 logs of 2026-10-19/21: at a 60 C chamber the full budget drives the outlet past 70 C,
+// so a bare hold cycled the heater off and on every ~3.5 min and the chamber sat 1 K under the setpoint on the
+// average. MEASURED: a 6 K band (53 W/K) rang with a 55 s period and grew, so that is the ultimate gain and period;
+// the band and Ti follow Tyreus-Luyben from there (a third of the ultimate gain, Ti twice the period) for a gain
+// margin near 3. The setpoint sits 3 K under the hold: near the end of a tall print the bed is next to the heater
+// intake and the intake air alone brings the outlet into the mid sixties, so a 66 C setpoint left a quarter of the
+// budget and the chamber 3 K short, while the heater ran an hour at 71.5 C without harm. A hold leaves the limiter
+// preloaded to zero power, so the heater comes back at a fraction of the budget and climbs over Ti, not at once.
+constexpr int32_t outlet_setpoint_milli_c = 69'000;
+constexpr uint32_t outlet_band_milli_k = 12'000;
+constexpr uint32_t outlet_ti_ms = 120'000;
+static_assert(outlet_hold_milli_c > outlet_setpoint_milli_c);
+
 // -- Chamber temperature recalculation -----------------------------------------------------------------------------
 // The CHAMBER thermistor sits at the X-carriage level; the bed is always below it and is what the print area feels,
 // so the thermistor reads below the print area by a share of the bed's rise over it, the share depending on the bed

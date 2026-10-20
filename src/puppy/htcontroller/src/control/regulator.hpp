@@ -23,6 +23,13 @@
 /// positive bias away, never add power above the band, so warm-up and the zero-power ceiling are unchanged. Reset on
 /// start, stop and while a cut-off holds the heater.
 ///
+/// Two of these can share the heater as a selector pair: each regulates its own temperature and the heater runs at
+/// the SMALLER output. The one not selected must not integrate against power that is not being delivered: it TRACKS
+/// instead, its integral set so that its output equals the power the other one delivers. Each then takes over the
+/// moment its own temperature passes its setpoint, from the operating power rather than from full power some kelvin
+/// later -- and neither can drift: a limiter that merely held or forgot its bias while unselected would let its
+/// temperature ride up through the band at any demand below full power.
+///
 /// What it does NOT stop is heat already delivered: the heater feeds the lower space and the chamber sensor sees it
 /// later, so with a long enough lag the chamber still runs past the top of the band after the heater is off.
 ///
@@ -78,6 +85,13 @@ public:
     /// that is not running would be windup by another name.
     [[nodiscard]] int32_t integral_ppm() const { return integral_ppm_; }
     void reset_integral() { integral_ppm_ = 0; }
+    /// Preloads the integrator to integral_min. The output is then zero until the temperature has dropped below the
+    /// setpoint and only then climbs over Ti: a restart from nothing.
+    void preload_integral_min() { integral_ppm_ = integral_min; }
+    /// Sets the integrator so that output() equals the given value, within the integrator's range: the anti-windup
+    /// of a regulator whose output is not the one the heater runs at. Call after update() on a tick; does nothing
+    /// without a valid average or in the pure proportional band.
+    void track(uint16_t output);
 
 private:
     Config config_;
@@ -92,4 +106,5 @@ private:
     bool avg_valid_ { false };
     uint16_t output_ { 0 };
     int32_t integral_ppm_ { 0 };
+    int64_t p_ppm_ { 0 }; // the proportional term of the last tick, unclamped
 };

@@ -138,7 +138,19 @@ namespace {
         .period_ms = reg_period_ms,
         .ti_ms = reg_ti_ms,
     };
-    constinit Regulator regulator(regulator_config); // holds the chamber air; outlet and ribs are cut-offs only
+    constinit Regulator regulator(regulator_config); // holds the chamber air
+
+    // Caps the chamber regulator by the outlet air: the heater runs at the smaller of the two outputs
+    constexpr Regulator::Config outlet_limiter_config {
+        .setpoint_milli_c = outlet_setpoint_milli_c,
+        .setpoint_max_milli_c = outlet_setpoint_milli_c,
+        .band_milli_k = outlet_band_milli_k,
+        .period_ms = reg_period_ms,
+        .ti_ms = outlet_ti_ms,
+    };
+    constinit Regulator outlet_limiter(outlet_limiter_config);
+    // Tracking pairs the two outputs of one tick, so both must tick together
+    static_assert(outlet_limiter_config.period_ms == regulator_config.period_ms);
 
     // -- Loop state ------------------------------------------------------------------------------------------------
     // The chamber temperature: the CHAMBER thermistor plus a share of the bed's rise over it, the share set by the
@@ -234,11 +246,13 @@ namespace {
 
         if (started) {
             regulator.start(now_ms);
+            outlet_limiter.start(now_ms);
             heater.set_enable(true);
             log_info(HTController, "Regulator start: target %u ddegC", static_cast<unsigned>(target_ddeg));
         }
         if (stopped) {
             regulator.stop();
+            outlet_limiter.stop();
             heater.set_duty(0); // off is the exception: never defer de-energising to the next window
             // The rail stays enabled: a stop only zeroes the duty, the fans keep their supply
             log_info(HTController, "Regulator stop");
@@ -296,7 +310,8 @@ namespace {
         return faults;
     }
 
-    /// Runs the regulator and turns its output into a heater duty; 0 while it is stopped or a cut-off holds the heater.
+    /// Runs the chamber regulator and the outlet limiter and turns the smaller output into a heater duty; 0 while
+    /// the regulator is stopped or a cut-off holds the heater.
     uint16_t regulate(uint32_t now_ms, bool cut) {
         if (!regulator.enabled()) {
             return 0;
@@ -304,12 +319,39 @@ namespace {
         if (cut) {
             // A heater that is held off must not be integrated against. Deliberately also on the self-clearing
             // cuts: a short master silence costs the integrated bias. Freeze it instead if that proves too slow.
+            // The outlet hold goes further: the limiter comes back preloaded to zero power, so the heater
+            // returns over Ti rather than at once.
             regulator.reset_integral();
+            if (outlet_hot) {
+                outlet_limiter.preload_integral_min();
+            } else {
+                outlet_limiter.reset_integral();
+            }
         }
-        if (regulator.update(now_ms)) {
+        // Both tick together, and whichever is not the smaller one then tracks the other, so that each takes
+        // over at its own setpoint from the operating power rather than from full power some kelvin later.
+        const bool ticked = regulator.update(now_ms);
+        outlet_limiter.update(now_ms);
+        // Full power is the neutral element of the min: a period without a valid outlet reading only happens with
+        // the outlet thermistor faulty, and the sensor cut already holds the heater off then.
+        const uint16_t outlet_ceiling = outlet_limiter.average_valid() ? outlet_limiter.output() : PERMILLE_MAX;
+        if (ticked) {
+            // Only the strictly larger output tracks. On a tie neither limits the other, and both are commonly
+            // saturated at full power during warm-up, where tracking would wind the chamber integral down to its
+            // minimum. A cut has just set both integrals and nothing runs the heater, so there is nothing to track.
+            if (!cut) {
+                if (outlet_ceiling < regulator.output()) {
+                    regulator.track(outlet_ceiling);
+                } else if (regulator.output() < outlet_ceiling) {
+                    outlet_limiter.track(regulator.output());
+                }
+            }
             if (regulator.average_valid()) {
-                log_info(HTController, "Regulator tick: avg %" PRId32 " mC, power %u, integral %" PRId32 " ppm, limit %u, heater %" PRId32 " mA",
-                    regulator.average_milli_c(), static_cast<unsigned>(regulator.output()), regulator.integral_ppm(),
+                // Two lines: the log formats into 128 characters
+                log_info(HTController, "Regulator tick: avg %" PRId32 " mC, power %u, integral %" PRId32 " ppm",
+                    regulator.average_milli_c(), static_cast<unsigned>(regulator.output()), regulator.integral_ppm());
+                log_info(HTController, "Outlet tick: avg %" PRId32 " mC, ceiling %u, integral %" PRId32 " ppm, limit %u, heater %" PRId32 " mA",
+                    outlet_limiter.average_valid() ? outlet_limiter.average_milli_c() : -1, static_cast<unsigned>(outlet_ceiling), outlet_limiter.integral_ppm(),
                     static_cast<unsigned>(limiter.limit()), current.heater_ma());
             } else {
                 log_warning(HTController, "Regulator tick: no valid chamber sample this period, output 0");
@@ -320,7 +362,8 @@ namespace {
         }
         // The output is a fraction of full power and the ceiling is the duty that delivers full power,
         // re-solved every window as the element's resistance moves -- so the duty is re-derived every window too.
-        const uint16_t requested = static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * regulator.output()) / PERMILLE_MAX);
+        const uint16_t output = std::min(regulator.output(), outlet_ceiling);
+        const uint16_t requested = static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * output) / PERMILLE_MAX);
         if (requested > 0) {
             heater.set_enable(true);
         }
@@ -360,6 +403,9 @@ namespace {
             }
             chamber_milli_c = *thermistor_milli_c + chamber_offset_milli_c;
             regulator.sample(chamber_milli_c);
+        }
+        if (const auto outlet_milli_c = therm_heater_outlet.milli_celsius()) {
+            outlet_limiter.sample(*outlet_milli_c);
         }
         current.update(duty_ran);
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);

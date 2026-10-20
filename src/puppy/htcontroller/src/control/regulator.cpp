@@ -3,6 +3,13 @@
 
 #include <algorithm>
 
+namespace {
+/// ppm of full power to the output's per-mille, clamped to [0, PERMILLE_MAX].
+constexpr uint16_t to_output(int64_t ppm) {
+    return static_cast<uint16_t>(std::clamp<int64_t>(ppm * PERMILLE_MAX / Regulator::full_power_ppm, 0, PERMILLE_MAX));
+}
+} // namespace
+
 void Regulator::start(uint32_t now_ms) {
     sum_milli_c_ = 0;
     count_ = 0;
@@ -35,6 +42,15 @@ void Regulator::sample(int32_t milli_c) {
     ++count_;
 }
 
+void Regulator::track(uint16_t output) {
+    if (!avg_valid_ || config_.ti_ms == 0 || band_milli_k_ == 0) {
+        return;
+    }
+    const int64_t integral = static_cast<int64_t>(output) * full_power_ppm / PERMILLE_MAX - p_ppm_;
+    integral_ppm_ = static_cast<int32_t>(std::clamp<int64_t>(integral, integral_min, integral_max));
+    output_ = to_output(p_ppm_ + integral_ppm_);
+}
+
 bool Regulator::update(uint32_t now_ms) {
     if (!enabled_ || static_cast<int32_t>(now_ms - next_ms_) < 0) {
         return false;
@@ -64,8 +80,8 @@ bool Regulator::update(uint32_t now_ms) {
     }
 
     // PI. The band's proportional term, unclamped and in ppm: full power at the setpoint.
-    const int64_t p_ppm = below_top * full_power_ppm / band;
-    const int64_t demand_ppm = p_ppm + integral_ppm_;
+    p_ppm_ = below_top * full_power_ppm / band;
+    const int64_t demand_ppm = p_ppm_ + integral_ppm_;
     if (demand_ppm > 0 && demand_ppm < full_power_ppm) {
         // Not saturated: integrate Kp * e * T / Ti, with e = setpoint - avg = below_top - band.
         const int64_t e_mk = below_top - band;
@@ -74,7 +90,6 @@ bool Regulator::update(uint32_t now_ms) {
                 / (band * static_cast<int64_t>(config_.ti_ms));
         integral_ppm_ = static_cast<int32_t>(std::clamp<int64_t>(integral, integral_min, integral_max));
     }
-    const int64_t out_ppm = p_ppm + integral_ppm_;
-    output_ = static_cast<uint16_t>(std::clamp<int64_t>(out_ppm * PERMILLE_MAX / full_power_ppm, 0, PERMILLE_MAX));
+    output_ = to_output(p_ppm_ + integral_ppm_);
     return true;
 }
