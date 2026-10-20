@@ -60,13 +60,19 @@ public:
     MI_OTP_XL_CAN();
 };
 
+class MI_OTP_HTCONTROLLER final : public WindowMenuInfoOtp {
+public:
+    MI_OTP_HTCONTROLLER();
+};
+
 using ScreenMenuBoardInfo__ = BasicScreenMenu<
     MI_OTP_MOTHERBOARD,
     MI_OTP_LOVEBOARD,
     MI_OTP_XLCD,
     MI_OTP_XBUDDY_EXTENSION,
     MI_OTP_INDX_HEAD,
-    MI_OTP_XL_CAN>;
+    MI_OTP_XL_CAN,
+    MI_OTP_HTCONTROLLER>;
 
 class ScreenMenuBoardInfo final : public ScreenMenuBoardInfo__ {
 public:

@@ -5,6 +5,7 @@
 #include <common/otp.hpp>
 #include <device/board.h>
 #include <gui/img_resources.hpp>
+#include <option/has_htcontroller.h>
 #include <option/has_indx_head.h>
 #include <option/has_love_board.h>
 #include <option/has_xbuddy_extension.h>
@@ -22,6 +23,10 @@
 
 #if HAS_XL_CAN()
     #include <puppies/xl_can.hpp>
+#endif
+
+#if HAS_HTCONTROLLER()
+    #include <puppies/htcontroller.hpp>
 #endif
 
 WindowMenuInfoOtpBase::WindowMenuInfoOtpBase(const OTP_v2 &otp) {
@@ -120,6 +125,18 @@ MI_OTP_XL_CAN::MI_OTP_XL_CAN()
 {
 #if HAS_XL_CAN()
     set_is_hidden(!buddy::puppies::xl_can.is_enabled());
+#endif
+}
+
+MI_OTP_HTCONTROLLER::MI_OTP_HTCONTROLLER()
+    : WindowMenuInfoOtp {
+#if HAS_HTCONTROLLER()
+    "HT controller", buddy::puppies::htcontroller.get_otp()
+#endif
+}
+{
+#if HAS_HTCONTROLLER()
+    set_is_hidden(!buddy::puppies::htcontroller.is_enabled());
 #endif
 }
 
