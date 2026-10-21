@@ -130,6 +130,7 @@ bool MI_ActionSelect::on_item_selected(const OnItemSelectedArgs &args) {
         }
 
         menu.set_configuration(new_config);
+        item_picked_ = true;
 
         // Just let current_item to be updated by the parent, will be picked up by the owning menu
         return true;
@@ -197,17 +198,21 @@ void MenuMultiFilamentChange::windowEvent(window_t *sender, GUI_event_t event, v
             set_all_to_picker_pending_ = false;
 
             // Blocks until the user picks an item or cancels the dialog
-            container.Item<WithConstructorArgs<MI_ActionSelect, MI_ActionSelect::SetAllToMode {}>>().Click(*this);
+            auto &set_all_to = container.Item<WithConstructorArgs<MI_ActionSelect, MI_ActionSelect::SetAllToMode {}>>();
+            set_all_to.Click(*this);
 
-            const auto config = configuration();
-            if (std::ranges::all_of(config.items, [](const ConfigItem &item) { return item.action == Action::keep; })) {
-                // Cancelled or "Don't change" picked - nothing to apply, return to the parent menu
+            if (!set_all_to.take_item_picked()) {
+                // Cancelled - return to the parent menu
                 Screens::Access()->close_screen();
                 return;
             }
 
-            // Focus apply-changes so that the selection can be confirmed right away
-            move_focus_to_index(container.GetVisibleIndex(container.Item<MI_ApplyChanges>()));
+            // Focus apply-changes so that the selection can be confirmed right away.
+            // "Don't change" leaves nothing to apply, the user picks individual tools next.
+            const auto config = configuration();
+            if (std::ranges::any_of(config.items, [](const ConfigItem &item) { return item.action != Action::keep; })) {
+                move_focus_to_index(container.GetVisibleIndex(container.Item<MI_ApplyChanges>()));
+            }
         }
         break;
     }
