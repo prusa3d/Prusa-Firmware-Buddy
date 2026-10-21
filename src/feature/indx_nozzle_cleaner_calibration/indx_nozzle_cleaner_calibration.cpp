@@ -50,6 +50,9 @@ namespace indx_nozzle_cleaner_calibration {
 /// Hotend is considered cool enough to touch below this temperature [°C]
 static constexpr int16_t cooldown_safe_temperature_c = 50;
 
+/// Nozzle diameter the calibration is meant for [mm]; tools configured with any other are refused
+static constexpr float required_nozzle_diameter_mm = 0.4f;
+
 /// Max tolerance (+/-) in both axes
 static constexpr float offset_tolerance_mm = 3.0f;
 
@@ -92,6 +95,25 @@ static xy_float_t current_nozzle_offset() {
     offset = hotend_currently_applied_offset.xy();
 #endif
     return offset;
+}
+
+static bool has_required_nozzle(PhysicalToolIndex tool) {
+    return std::abs(config_store().get_nozzle_diameter(tool) - required_nozzle_diameter_mm) < 0.001f;
+}
+
+/// Tool to calibrate with: the picked tool when it has the required nozzle diameter configured (it is already
+/// on the head, so an uncalibrated dock does not matter), else the first enabled tool that has; nullopt when none.
+static std::optional<PhysicalToolIndex> select_calibration_tool() {
+    const auto picked = PhysicalToolIndex::currently_selected_opt();
+    if (picked.has_value() && has_required_nozzle(*picked)) {
+        return picked;
+    }
+    for (const auto tool : PhysicalToolIndex::all().skip_all_disabled()) {
+        if (has_required_nozzle(tool)) {
+            return tool;
+        }
+    }
+    return std::nullopt;
 }
 
 /// Busy-wait while keeping the machine idle (needed so the loadcell keeps sampling before taring).
@@ -218,13 +240,23 @@ private:
             return Result::aborted;
         }
 
+        const auto tool = select_calibration_tool();
+        if (!tool.has_value()) {
+            fsm_change(PhaseNozzleCleanerCalibration::wrong_nozzle_diameter);
+            wait_for_response(PhaseNozzleCleanerCalibration::wrong_nozzle_diameter); // Abort is the only response
+            return Result::aborted;
+        }
+
         const mapi::CalibrationPreamble preamble {
             .moving_away_position = { .z = mapi::ParkingPosition::AtLeast { .absolute = Z_HAND_ACCESS_POS } },
-            .tool_policy = mapi::CalibrationPreamble::ToolPolicy::ensure_picked,
+            .tool_policy = mapi::CalibrationPreamble::PickTool { .tool = *tool },
             .on_step = [&](mapi::CalibrationPreamble::Step step) {
                 switch (step) {
                 case mapi::CalibrationPreamble::Step::moving_away:
                     fsm_change(PhaseNozzleCleanerCalibration::moving_away);
+                    break;
+                case mapi::CalibrationPreamble::Step::parking_tool:
+                    fsm_change(PhaseNozzleCleanerCalibration::parking_tool);
                     break;
                 case mapi::CalibrationPreamble::Step::picking_tool:
                     fsm_change(PhaseNozzleCleanerCalibration::picking_tool);
@@ -232,8 +264,6 @@ private:
                 case mapi::CalibrationPreamble::Step::homing:
                     fsm_change(PhaseNozzleCleanerCalibration::homing);
                     break;
-                case mapi::CalibrationPreamble::Step::parking_tool:
-                    bsod_unreachable();
                 }
             },
         };

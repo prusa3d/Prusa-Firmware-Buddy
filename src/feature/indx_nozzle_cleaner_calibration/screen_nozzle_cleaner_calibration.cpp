@@ -21,8 +21,10 @@
 namespace {
 
 constexpr auto txt_title_intro = N_("Nozzle Cleaner Calibration");
-constexpr auto txt_intro = N_("The printer will guide you through calibrating the nozzle cleaner. You will need to adjust the height screw.");
+constexpr auto txt_intro = N_("The printer will guide you through calibrating the nozzle cleaner. It must be done with a 0.4 mm nozzle. You will need to adjust the height screw.");
+constexpr auto txt_wrong_nozzle_diameter = N_("The calibration requires a 0.4 mm nozzle, but no tool has one set.");
 constexpr auto txt_wait_for_nozzle_cooldown = N_("Wait!\n\nThe nozzle is still cooling down.");
+constexpr auto txt_parking_tool = N_("Parking tool");
 constexpr auto txt_picking_tool = N_("Picking up tool");
 constexpr auto txt_homing = N_("Homing XY axes");
 constexpr auto txt_moving_away = N_("Lowering bed for clearance");
@@ -115,7 +117,9 @@ constexpr FooterLine::IdArray cooldown_footer_items = { footer::Item::nozzle };
 
 using Frames = FrameDefinitionList<ScreenNozzleCleanerCalibration::FrameStorage,
     FrameDefinition<PhaseNozzleCleanerCalibration::intro, FramePrompt, PhaseNozzleCleanerCalibration::intro, txt_title_intro, txt_intro>,
+    FrameDefinition<PhaseNozzleCleanerCalibration::wrong_nozzle_diameter, FrameTextPrompt, PhaseNozzleCleanerCalibration::wrong_nozzle_diameter, txt_wrong_nozzle_diameter>,
     FrameDefinition<PhaseNozzleCleanerCalibration::wait_for_nozzle_cooldown, WithFooter<FrameWaitTemp, cooldown_footer_items>, PhaseNozzleCleanerCalibration::wait_for_nozzle_cooldown, txt_wait_for_nozzle_cooldown>,
+    FrameDefinition<PhaseNozzleCleanerCalibration::parking_tool, FrameWait, txt_parking_tool>,
     FrameDefinition<PhaseNozzleCleanerCalibration::picking_tool, FrameWait, txt_picking_tool>,
     FrameDefinition<PhaseNozzleCleanerCalibration::homing, FrameWait, txt_homing>,
     FrameDefinition<PhaseNozzleCleanerCalibration::moving_away, FrameWait, txt_moving_away>,
