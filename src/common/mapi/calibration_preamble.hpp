@@ -3,6 +3,8 @@
 #include <inplace_function.hpp>
 #include <mapi/parking.hpp>
 
+#include <variant>
+
 #include <option/has_toolchanger.h>
 
 namespace mapi {
@@ -13,8 +15,8 @@ struct CalibrationPreamble {
         moving_away, ///< lowering the bed for clearance
         homing, ///< homing XY
 #if HAS_TOOLCHANGER()
-        picking_tool, ///< picking a tool (ensure_picked policy only, fired only when no tool is currently picked)
-        parking_tool, ///< parking the picked tool (ensure_parked policy only, fired only when a tool is currently picked)
+        picking_tool, ///< picking a tool (ensure_picked when no tool is picked, PickTool when a different one is)
+        parking_tool, ///< parking the picked tool (ensure_parked; PickTool when a different one is picked)
 #endif
     };
 
@@ -28,7 +30,14 @@ struct CalibrationPreamble {
         ensure_picked, ///< pick any tool when none is picked
         ensure_parked, ///< park the picked tool (e.g. dock calibration works with an empty head); a tool with an uncalibrated dock parks to the default dock position
     };
-    ToolPolicy tool_policy;
+
+    /// Pick the tool, swapping out the picked one when it is different.
+    /// The tool must be enabled (its dock calibrated), picking a disabled one is a fatal error.
+    struct PickTool {
+        PhysicalToolIndex tool;
+    };
+
+    std::variant<ToolPolicy, PickTool> tool_policy;
 #endif
 
     const stdext::inplace_function<void(Step)> on_step;

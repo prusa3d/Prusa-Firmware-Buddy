@@ -35,62 +35,91 @@ bool CalibrationPreamble::run() const {
 #if HAS_TOOLCHANGER()
     const auto current_tool = PhysicalToolIndex::currently_selected_opt();
 
-    switch (tool_policy) {
+    // Parks the picked tool; the callers home XY precisely first
+    const auto park_current_tool = [&]() -> bool {
+        on_step(Step::parking_tool);
+        if (current_tool->is_enabled()) {
+            // The bed is already lowered: skip the Z lift and don't return Z anywhere
+            return prusa_toolchanger.tool_change(NoTool {}, tool_return_t::no_return, {}, tool_change_lift_t::no_lift, false);
+        }
+    #if HAS_INDX()
+        // Dock not calibrated yet: park to the default dock position,
+        // with a bump check first to make sure the dock is empty
+        return prusa_toolchanger.manual_tool_park(*current_tool);
+    #elif PRINTER_IS_PRUSA_XL()
+        // Shouldn't be possible
+        bsod_unreachable();
+    #else
+        #error
+    #endif
+    };
 
-    case ToolPolicy::keep_as_is:
-        break;
-
-    case ToolPolicy::ensure_picked: {
-        if (current_tool.has_value()) {
+    // Picks the tool, swapping out the picked one when it is different
+    const auto pick_tool = [&](PhysicalToolIndex tool) -> bool {
+        if (current_tool == tool) {
             // Already picked
-            break;
+            return true;
         }
 
         if (!ensure_xy_homed(AxisHomeLevel::full)) {
+            return false;
+        }
+
+        // Not left to tool_change: it cannot park a tool with an uncalibrated dock, and this reports the parking step
+        if (current_tool.has_value() && !park_current_tool()) {
             return false;
         }
 
         on_step(Step::picking_tool);
         // The bed is already lowered: skip the Z lift and don't return Z anywhere
-        if (!prusa_toolchanger.pick_any_tool(tool_return_t::no_return, {}, tool_change_lift_t::no_lift, false)) {
+        return prusa_toolchanger.tool_change(tool, tool_return_t::no_return, {}, tool_change_lift_t::no_lift, false);
+    };
+
+    if (const auto *pick = std::get_if<PickTool>(&tool_policy)) {
+        if (!pick_tool(pick->tool)) {
             return false;
         }
-        break;
-    }
 
-    case ToolPolicy::ensure_parked: {
-        if (!current_tool.has_value()) {
-            // Already parked
+    } else {
+        switch (std::get<ToolPolicy>(tool_policy)) {
+
+        case ToolPolicy::keep_as_is:
+            break;
+
+        case ToolPolicy::ensure_picked: {
+            if (current_tool.has_value()) {
+                // Already picked
+                break;
+            }
+
+            if (!ensure_xy_homed(AxisHomeLevel::full)) {
+                return false;
+            }
+
+            on_step(Step::picking_tool);
+            // The bed is already lowered: skip the Z lift and don't return Z anywhere
+            if (!prusa_toolchanger.pick_any_tool(tool_return_t::no_return, {}, tool_change_lift_t::no_lift, false)) {
+                return false;
+            }
             break;
         }
 
-        if (!ensure_xy_homed(AxisHomeLevel::full)) {
-            return false;
-        }
+        case ToolPolicy::ensure_parked: {
+            if (!current_tool.has_value()) {
+                // Already parked
+                break;
+            }
 
-        on_step(Step::parking_tool);
-        if (current_tool->is_enabled()) {
-            // The bed is already lowered: skip the Z lift and don't return Z anywhere
-            if (!prusa_toolchanger.tool_change(NoTool {}, tool_return_t::no_return, {}, tool_change_lift_t::no_lift, false)) {
+            if (!ensure_xy_homed(AxisHomeLevel::full)) {
                 return false;
             }
 
-        } else {
-    #if HAS_INDX()
-            // Dock not calibrated yet: park to the default dock position,
-            // with a bump check first to make sure the dock is empty
-            if (!prusa_toolchanger.manual_tool_park(*current_tool)) {
+            if (!park_current_tool()) {
                 return false;
             }
-    #elif PRINTER_IS_PRUSA_XL()
-            // Shouldn't be possible
-            bsod_unreachable();
-    #else
-        #error
-    #endif
+            break;
         }
-        break;
-    }
+        }
     }
 #endif
 
