@@ -9,7 +9,13 @@
 #include <device/peripherals.hpp>
 
 #include <config_store/store_instance.hpp>
+#include <guiconfig/guiconfig.h>
 #include <option/has_light_dimming.h>
+
+#if HAS_ILI9488_DISPLAY()
+    #include "hw_configuration.hpp"
+    #include "ili9488.hpp"
+#endif
 
 #if HAS_LIGHT_DIMMING()
     #include <feature/light_dimming/light_dimmer.hpp>
@@ -217,8 +223,21 @@ void LEDManager::enter_power_panic() {
 }
 
 void LEDManager::set_lcd_brightness(uint8_t brightness) {
+    const uint8_t pwm = (std::min<uint8_t>(brightness, 100) * 255) / 100;
+
+#if HAS_ILI9488_DISPLAY()
+    // Newer displays dim the backlight in the display controller, the LED stays at full there
+    if (buddy::hw::Configuration::Instance().has_display_backlight_control()) {
+        if (pwm != ili9488_brightness_get()) {
+            ili9488_brightness_set(pwm);
+        }
+        get_status_leds().set(ColorRGBW(0, 255, 0).data, 3);
+        return;
+    }
+#endif
+
     // LCD backlight is connected to the green channel of the fourth LED (index 3) on the status strip
-    get_status_leds().set(ColorRGBW(0, (std::min<uint8_t>(brightness, 100) * 255) / 100, 0).data, 3);
+    get_status_leds().set(ColorRGBW(0, pwm, 0).data, 3);
 }
 
 } // namespace leds
