@@ -39,6 +39,6 @@ if(HAS_CHAMBER_API)
   target_sources(firmware PRIVATE footer_item_chamber_temp.cpp)
 endif()
 
-if(HAS_WASTEBIN_FILL_TRACKING)
+if(HAS_WASTEBIN_COUNTER)
   target_sources(firmware PRIVATE footer_item_wastebin.cpp)
 endif()

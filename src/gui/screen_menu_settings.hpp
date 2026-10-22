@@ -12,7 +12,7 @@
 #include <option/xbuddy_extension_variant.h>
 #include <option/has_indx.h>
 #include <option/has_lights_menu.h>
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 #include <option/development_items.h>
 
 #if HAS_MMU2()
@@ -70,7 +70,7 @@ using ScreenMenuSettingsBase = BasicScreenMenu<
     MI_STEALTH_MODE,
     MI_FAN_CHECK,
     MI_GCODE_VERIFY,
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
     MI_WASTEBIN,
 #endif
 #if HAS_CHAMBER_FILTRATION_API()

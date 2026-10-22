@@ -14,7 +14,7 @@
 #include <option/has_mmu2.h>
 #include <option/has_e2ee_support.h>
 #include <option/has_internal_storage_flash.h>
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_lights_menu.h>
 #include <img_resources.hpp>
 #include <ScreenFactory.hpp>
@@ -127,7 +127,7 @@ using MI_HARDWARE
 using MI_HELP_FW_UPDATE
     = MI_SCREEN<N_("Firmware Update"), class ScreenHelpFWUpdate, &img::question_16x16>;
 
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
 using MI_WASTEBIN
     = MI_SCREEN<N_("Nozzle Cleaner"), class ScreenMenuWastebin>;
 #endif

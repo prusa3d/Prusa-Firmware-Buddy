@@ -131,6 +131,7 @@ usb_error_48x48.png
 user_filament_16x16.png
 warning_16x16.png
 warning_48x48.png
+wastebin_16x16.png
 wizard_16x16.png
 x_axis_16x16.png
 y_axis_16x16.png

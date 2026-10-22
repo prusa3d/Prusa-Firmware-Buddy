@@ -25,6 +25,7 @@
 #include <option/has_toolchanger.h>
 #include <option/has_indx.h>
 #include <option/has_tool_mapping.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_wastebin_fill_tracking.h>
 #include <option/has_extruder_fsensor.h>
 #include <meta_utils.hpp>
@@ -141,6 +142,27 @@ class MI_NOZZLE_CLEANER_FILL : public MenuItemAutoUpdatingLabel<uint32_t> {
 
 public:
     MI_NOZZLE_CLEANER_FILL();
+};
+
+#elif HAS_WASTEBIN_COUNTER()
+/// Wastebin submenu: read-only number of purges into the wastebin since the counter was reset.
+class MI_NOZZLE_CLEANER_PURGES : public MenuItemAutoUpdatingLabel<uint32_t> {
+    static constexpr const char *const label = N_("Purges");
+
+public:
+    MI_NOZZLE_CLEANER_PURGES();
+};
+
+/// Wastebin submenu: reset the purge counter once the wastebin was emptied (M1986 R).
+class MI_NOZZLE_CLEANER_RESET_PURGES : public IWindowMenuItem {
+    static constexpr const char *const label = N_("Reset Purge Counter");
+
+public:
+    MI_NOZZLE_CLEANER_RESET_PURGES();
+
+protected:
+    virtual void click(IWindowMenu &window_menu) override;
+    virtual void Loop() override;
 };
 
 #endif

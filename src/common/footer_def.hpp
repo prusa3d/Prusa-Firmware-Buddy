@@ -16,7 +16,7 @@
 #include <option/has_sheet_profiles.h>
 #include <option/has_chamber_api.h>
 #include <option/has_indx.h>
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_per_tool_temperatures.h>
 #include <option/has_toolchanger.h>
 #include "i18n.h"
@@ -141,7 +141,7 @@ inline constexpr std::array item_list {
         Item::print_fan,
         Item::heatbreak_fan,
 
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
         Item::wastebin_pellets,
 #endif
 

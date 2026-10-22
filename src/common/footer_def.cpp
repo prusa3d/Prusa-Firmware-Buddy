@@ -2,7 +2,7 @@
 
 #include <option/has_chamber_api.h>
 #include <option/has_mmu2.h>
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 
 #include <utils/enum_array.hpp>
 
@@ -64,7 +64,7 @@ const char *footer::to_string(Item item) {
 #endif
         },
         { Item::wastebin_pellets,
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
             N_("Nozzle Cleaner")
 #else
             nullptr

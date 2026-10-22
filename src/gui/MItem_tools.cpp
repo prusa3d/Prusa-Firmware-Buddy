@@ -39,12 +39,16 @@
 #include <option/has_side_leds.h>
 #include <option/has_coldpull.h>
 #include <option/has_auto_retract.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_wastebin_fill_tracking.h>
 #include <gcode/inject_queue_actions.hpp>
 #if HAS_WASTEBIN_FILL_TRACKING()
     #include <feature/wastebin_watcher/wastebin_watcher.hpp>
+#elif HAS_WASTEBIN_COUNTER()
+    #include <odometer.hpp>
 #endif
 #include <raii/auto_restore.hpp>
+#include <cinttypes>
 #include <time.h>
 #include <footer_items_heaters.hpp>
 #include <footer_line.hpp>
@@ -281,6 +285,23 @@ MI_NOZZLE_CLEANER_FILL::MI_NOZZLE_CLEANER_FILL()
                 static_cast<unsigned>(WastebinWatcher::instance().capacity()));
         },
         [](auto) { return WastebinWatcher::instance().fill_level(); }) {}
+
+#elif HAS_WASTEBIN_COUNTER()
+MI_NOZZLE_CLEANER_PURGES::MI_NOZZLE_CLEANER_PURGES()
+    : MenuItemAutoUpdatingLabel(_(label), "%" PRIu32, [](auto) { return Odometer_s::instance().get_wastebin_droppings(); }) {}
+
+MI_NOZZLE_CLEANER_RESET_PURGES::MI_NOZZLE_CLEANER_RESET_PURGES()
+    : IWindowMenuItem(_(label), nullptr, is_enabled_t::yes, is_hidden_t::no) {}
+
+void MI_NOZZLE_CLEANER_RESET_PURGES::click(IWindowMenu & /*window_menu*/) {
+    if (MsgBoxQuestion(_("Reset the purge counter? Do this after emptying the nozzle cleaner."), Responses_YesNo) == Response::Yes) {
+        marlin_client::inject(GCodeLiteral("M1986 R"));
+    }
+}
+
+void MI_NOZZLE_CLEANER_RESET_PURGES::Loop() {
+    loop_gcode_inject_menu_item(*this, { .update_enabled = true, .update_icon = true });
+}
 
 #endif
 

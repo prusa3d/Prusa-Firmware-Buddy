@@ -18,11 +18,11 @@
 #include <option/filament_sensor.h>
 #include <option/has_sheet_profiles.h>
 #include <option/has_chamber_api.h>
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_indx.h>
 #include <meta_utils.hpp>
 
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
     #include "footer_item_wastebin.hpp"
 #endif
 
@@ -91,7 +91,7 @@ using FooterItemMappings = TypeList< //
 #if HAS_CHAMBER_API()
     FooterItemMappingRec<FooterItemChamberTemperature, Item::chamber_temp>,
 #endif
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
     FooterItemMappingRec<FooterItemWastebin, Item::wastebin_pellets>,
 #endif
 #if HAS_INDX()
