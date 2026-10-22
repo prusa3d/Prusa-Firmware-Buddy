@@ -161,13 +161,30 @@ OTP_v5 HtController::get_otp() const {
 
 // --- Puppy task ---
 
+void HtController::mark_lost() {
+    presence.store(Presence::lost);
+    status_valid.store(false);
+}
+
 CommunicationStatus HtController::ping(PuppyModbus &bus) {
     Lock lock(mutex);
     return refresh_input(bus, 0);
 }
 
 CommunicationStatus HtController::initial_scan(PuppyModbus &bus) {
-    const auto result = ping(bus);
+    return scan(bus, PuppyModbus::default_retries);
+}
+
+CommunicationStatus HtController::retry_scan(PuppyModbus &bus) {
+    return scan(bus, 0);
+}
+
+CommunicationStatus HtController::scan(PuppyModbus &bus, size_t retries) {
+    CommunicationStatus result;
+    {
+        Lock lock(mutex);
+        result = refresh_input(bus, 0, retries);
+    }
     // The controller may have just (re)started with default values, push ours
     // in the first refresh cycle regardless of what we think it has.
     control_dirty.store(true);
@@ -187,9 +204,9 @@ CommunicationStatus HtController::refresh_status(PuppyModbus &bus) {
     return refresh_input(bus, status_max_age_ms);
 }
 
-CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_age) {
+CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_age, size_t retries) {
     // Caller holds `mutex`
-    const auto result = bus.read(unit, status, max_age);
+    const auto result = bus.read(unit, status, max_age, nullptr, retries);
     switch (result) {
     case CommunicationStatus::OK: {
         const StatusRegs &regs = status.value;

@@ -171,6 +171,20 @@ constexpr bool is_dynamicly_addressable(PuppyType puppy) {
     std::unreachable();
 }
 
+/// An optional dock may be empty or its puppy may fall silent at any time
+/// without stopping the printer, so it is never part of the minimal puppy
+/// configuration a bootstrap demands.
+constexpr bool is_optional(Dock dock) {
+    switch (dock) {
+#if HAS_HTCONTROLLER()
+    case Dock::HTCONTROLLER:
+        return true;
+#endif
+    default:
+        return false;
+    }
+}
+
 #if HAS_DWARF()
 static auto DWARFS = DOCKS | std::views::filter([](const auto dock) { return to_puppy_type(dock) == DWARF; });
 

@@ -149,12 +149,15 @@ public:
 
     PuppyModbus();
 
+    /// Repeats of a failed request
+    static constexpr size_t default_retries = 3;
+
     /**
      * Synchronize input register with device
      */
     template <uint16_t ADDRESS, typename DATA_T>
-    CommunicationStatus read(uint8_t unit, ModbusInputRegisterBlock<ADDRESS, DATA_T> &value, uint32_t max_age_ms = 0, RequestTiming *const timing = nullptr) {
-        return read_input(unit, value.registers, std::size(value.registers), ADDRESS, timing, value.last_read_timestamp_ms, max_age_ms);
+    CommunicationStatus read(uint8_t unit, ModbusInputRegisterBlock<ADDRESS, DATA_T> &value, uint32_t max_age_ms = 0, RequestTiming *const timing = nullptr, size_t retries = default_retries) {
+        return read_input(unit, value.registers, std::size(value.registers), ADDRESS, timing, value.last_read_timestamp_ms, max_age_ms, retries);
     }
 
     /**
@@ -221,7 +224,7 @@ private:
     ModbusExceptionCode last_exception_code = MODBUS_EXCEP_NONE;
     std::array<uint8_t, MODBUS_RECEIVE_BUFFER_SIZE> response_buffer;
 
-    [[nodiscard]] CommunicationStatus make_request(RequestTiming *const timing, size_t retries = 3);
+    [[nodiscard]] CommunicationStatus make_request(RequestTiming *const timing, size_t retries = default_retries);
 
     enum class SingleRequestResult {
         ok = 0,
@@ -238,7 +241,7 @@ private:
         uint8_t function,
         ModbusExceptionCode code);
     ModbusError data_callback(const ModbusDataCallbackArgs *args);
-    CommunicationStatus read_input(uint8_t unit, uint16_t *data, uint16_t count, uint16_t address, RequestTiming *const timing, uint32_t &timestamp_ms, uint32_t max_age_ms);
+    CommunicationStatus read_input(uint8_t unit, uint16_t *data, uint16_t count, uint16_t address, RequestTiming *const timing, uint32_t &timestamp_ms, uint32_t max_age_ms, size_t retries);
 
 public:
     CommunicationStatus read_holding(uint8_t unit, uint16_t *data, uint16_t count, uint16_t address, uint32_t &timestamp_ms, uint32_t max_age_ms);

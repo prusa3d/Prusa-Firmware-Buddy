@@ -2,6 +2,7 @@
 #include "client_fsm_types.hpp"
 #include <option/has_crash_detection.h>
 #include <option/has_dwarf.h>
+#include <option/has_htcontroller.h>
 #include <option/has_power_panic.h>
 #include <option/has_print_sheet_detection.h>
 #include <option/has_serial_print.h>
@@ -841,6 +842,11 @@ ErrCode warning_type_to_error_code(WarningType wtype) {
 
     case WarningType::ManualPrinterTypeXLSMismatch:
         return ErrCode::ERR_MECHANICAL_MANUAL_PRINTER_TYPE_XLS_MISMATCH;
+#endif
+
+#if HAS_HTCONTROLLER()
+    case WarningType::HtControllerNotResponding:
+        return ErrCode::ERR_SYSTEM_HTCONTROLLER_NOT_RESPONDING;
 #endif
 
 #if HAS_INDX()

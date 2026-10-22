@@ -36,7 +36,7 @@ CommunicationStatus PuppyModbus::write_holding(uint8_t unit, const uint16_t *dat
 
 uint16_t returnedQuery[3] = { 0, 0, 0 };
 
-CommunicationStatus PuppyModbus::read_input(uint8_t unit, uint16_t *data, uint16_t count, uint16_t address, RequestTiming *const timing, uint32_t &timestamp_ms, uint32_t max_age_ms) {
+CommunicationStatus PuppyModbus::read_input(uint8_t unit, uint16_t *data, uint16_t count, uint16_t address, RequestTiming *const timing, uint32_t &timestamp_ms, uint32_t max_age_ms, size_t retries) {
     switch (address) {
     case xbuddy_extension::mmu_bridge::commandInProgressRegisterAddress:
         data[0] = returnedQuery[0];

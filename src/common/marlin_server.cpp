@@ -112,6 +112,10 @@
 #include <option/has_dwarf.h>
 #include <option/has_remote_bed.h>
 #include <option/has_xl_can.h>
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <puppies/htcontroller.hpp>
+#endif
 #include <option/has_modular_bed.h>
 #include <option/has_loadcell.h>
 #include <option/has_nfc.h>
@@ -320,6 +324,9 @@ namespace {
         bool was_print_time_saved = false;
 #if HAS_MMU2()
         bool mmu_maintenance_checked = false;
+#endif
+#if HAS_HTCONTROLLER()
+        buddy::puppies::HtController::Presence htcontroller_presence = buddy::puppies::HtController::Presence::absent;
 #endif
     };
 
@@ -998,6 +1005,26 @@ static void cycle() {
     #endif
 
     xl_enclosure.loop(remote_bed::get_mcu_temperature(), dwarf_temp, nozzle_temp);
+#endif
+
+#if HAS_HTCONTROLLER()
+    {
+        // The puppy task cannot raise warnings itself, so the server watches the controller presence
+        using Presence = buddy::puppies::HtController::Presence;
+        const Presence presence = buddy::puppies::htcontroller.get_presence();
+        if (presence != server.htcontroller_presence) {
+            server.htcontroller_presence = presence;
+            switch (presence) {
+            case Presence::absent:
+            case Presence::running:
+                clear_warning(WarningType::HtControllerNotResponding);
+                break;
+            case Presence::lost:
+                set_warning(WarningType::HtControllerNotResponding);
+                break;
+            }
+        }
+    }
 #endif
 
 #if HAS_XL_CAN() && HAS_REMOTE_BED()

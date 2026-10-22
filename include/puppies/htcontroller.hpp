@@ -16,7 +16,9 @@ namespace buddy::puppies {
 /// Master-side driver for the XL chamber heater controller puppy.
 ///
 /// The controller sits in the sixth dwarf dock and is optional: is_enabled()
-/// reflects whether the puppy bootstrap discovered one.
+/// reflects whether the puppy bootstrap discovered one and it still answers.
+/// A controller that stops answering does not stop the printer; the puppy
+/// task keeps retrying it and enables it again once it answers.
 ///
 /// The controller runs the heating loop itself. xlBuddy sends it the targets and
 /// limits (Control register file) and reads back the measurements (Status register
@@ -67,16 +69,32 @@ public:
     void set_otp(const OTP_v5 &);
     [[nodiscard]] OTP_v5 get_otp() const;
 
-    [[nodiscard]] bool is_enabled() const { return enabled.load(); }
-    void set_enabled(bool e) { enabled.store(e); }
+    /// Presence of the controller on the bus, as seen by the puppy task
+    enum class Presence : uint8_t {
+        absent, ///< not discovered by the puppy bootstrap
+        running, ///< answering
+        lost, ///< discovered, then stopped answering; the puppy task keeps retrying it
+    };
+
+    [[nodiscard]] Presence get_presence() const { return presence.load(); }
+    /// True while the controller answers; the chamber backend, the GUI and the enclosure fan curve follow this
+    [[nodiscard]] bool is_enabled() const { return get_presence() == Presence::running; }
+    /// Found by the puppy bootstrap or answering again after a retry
+    void mark_running() { presence.store(Presence::running); }
 
     // These are called from the puppy task.
+
+    /// The controller stopped answering: drop the last status, keep retrying it
+    void mark_lost();
 
     /// Read the status block to verify the controller answers at its Modbus address.
     CommunicationStatus ping(PuppyModbus &);
 
     /// Initial post-bootstrap scan: ping() and schedule a write of the current control values.
     CommunicationStatus initial_scan(PuppyModbus &);
+
+    /// initial_scan() of a lost controller with a single request, so a silent one holds the bus for one timeout only
+    CommunicationStatus retry_scan(PuppyModbus &);
 
     /// Periodic refresh from the puppy task, at most one Modbus access per call.
     CommunicationStatus refresh(PuppyModbus &);
@@ -92,7 +110,7 @@ private:
 
     /// Serializes the puppy task's Modbus operations (ping/initial_scan vs refresh).
     mutable freertos::Mutex mutex;
-    std::atomic<bool> enabled { false };
+    std::atomic<Presence> presence { Presence::absent };
     OTP_v5 otp = {};
 
     // --- Read-side state, published by refresh_input(), read lock-free by getters ---
@@ -128,13 +146,15 @@ private:
 
     static_assert(std::atomic<bool>::is_always_lock_free);
     static_assert(std::atomic<uint16_t>::is_always_lock_free);
+    static_assert(std::atomic<Presence>::is_always_lock_free);
 
     // Puppy task only
     uint16_t control_activity = 0;
     uint32_t control_last_write_ms = 0;
     RefreshCycle<HtController> refresh_cycle;
 
-    CommunicationStatus refresh_input(PuppyModbus &, uint32_t max_age);
+    CommunicationStatus scan(PuppyModbus &, size_t retries);
+    CommunicationStatus refresh_input(PuppyModbus &, uint32_t max_age, size_t retries = PuppyModbus::default_retries);
 
     // Refresh cycle steps, caller holds `mutex`
     CommunicationStatus refresh_status(PuppyModbus &);
