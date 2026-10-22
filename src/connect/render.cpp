@@ -32,6 +32,7 @@
 #include <marlin_server_shared.h>
 #include <mbedtls/base64.h>
 
+#include <option/has_ht_hotend.h>
 #include <option/has_mmu2.h>
 #include <option/has_filament_tracker.h>
 #include <bsod/bsod.h>
@@ -457,6 +458,10 @@ namespace {
                                         JSON_FIELD_FFIXED("nozzle_diameter", iter_physical_tool_info().nozzle_diameter, 2) JSON_COMMA;
                                         JSON_FIELD_BOOL("nozzle_hardened", iter_physical_tool_info().hardened) JSON_COMMA;
                                         JSON_FIELD_BOOL("nozzle_high_flow", iter_physical_tool_info().high_flow);
+#if HAS_HT_HOTEND()
+                                        JSON_COMMA;
+                                        JSON_FIELD_BOOL("nozzle_high_temp", iter_physical_tool_info().high_temp);
+#endif
                                     JSON_OBJ_END;
 #if HAS_MMU2()
                                     JSON_COMMA;

@@ -31,6 +31,7 @@
 #include <bsod/bsod.h>
 #include <client_response.hpp>
 #include <option/has_esp.h>
+#include <option/has_ht_hotend.h>
 #include <common/aggregate_arity.hpp>
 #include <random/random.h>
 
@@ -292,6 +293,10 @@ namespace {
             physical_tool.nozzle_diameter = config_store().get_nozzle_diameter(pt);
             physical_tool.hardened = config_store().get_nozzle_is_hardened(pt);
             physical_tool.high_flow = config_store().get_nozzle_is_high_flow(pt.to_raw());
+#if HAS_HT_HOTEND()
+            static_assert(PhysicalToolIndex::count == 1, "HT hotend is a single-tool printer feature");
+            physical_tool.high_temp = (config_store().hotend_type.get(pt.to_raw()) == HotendType::high_temp);
+#endif
         }
 
         for (VirtualToolIndex vt : VirtualToolIndex::all().skip_all_disabled()) {

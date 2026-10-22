@@ -2,6 +2,7 @@
 
 #include <common/aggregate_arity.hpp>
 #include <crc32.h>
+#include <option/has_ht_hotend.h>
 #include <option/has_mmu2.h>
 #include <option/has_filament_tracker.h>
 
@@ -45,7 +46,7 @@ namespace connect_client {
 
 // The fingerprints pick the members one by one - a new member needs a decision there
 static_assert(aggregate_arity<ToConnectToolArgs>() == HAS_MMU2());
-static_assert(aggregate_arity<Printer::PhysicalToolInfo>() == 7 + 3 * PRINTER_IS_PRUSA_iX());
+static_assert(aggregate_arity<Printer::PhysicalToolInfo>() == 7 + HAS_HT_HOTEND() + 3 * PRINTER_IS_PRUSA_iX());
 static_assert(aggregate_arity<Printer::VirtualToolInfo>() == 2 * HAS_FILAMENT_TRACKER() + 3 * HAS_ANFC());
 
 // A new filament parameter needs a decision whether INFO reports it
@@ -231,6 +232,9 @@ uint32_t Printer::info_fingerprint() const {
                 .add(physical_tool.nozzle_diameter)
                 .add(physical_tool.hardened)
                 .add(physical_tool.high_flow);
+#if HAS_HT_HOTEND()
+            crc.add(physical_tool.high_temp);
+#endif
         }
     }
 

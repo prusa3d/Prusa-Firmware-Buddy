@@ -1,6 +1,7 @@
 #pragma once
 
 #include "printers.h"
+#include <option/has_ht_hotend.h>
 
 #include <otp.hpp>
 #include <common/shared_buffer.hpp>
@@ -71,6 +72,10 @@ public:
 
         bool high_flow : 1 = false;
         bool hardened : 1 = false;
+#if HAS_HT_HOTEND()
+        /// Detected at boot; read-only, Connect can't change it
+        bool high_temp : 1 = false;
+#endif
     };
 
     struct VirtualToolInfo {

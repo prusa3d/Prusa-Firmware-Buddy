@@ -64,6 +64,13 @@ const string info_head_feeder = ",\"feeder\":null";
 const string info_head_feeder = "";
 #endif
 
+// The key is reported only where an HT hotend can exist
+#if HAS_HT_HOTEND()
+const string info_head_ht = ",\"nozzle_high_temp\":false";
+#else
+const string info_head_ht = "";
+#endif
+
 Printer::Params params_printing() {
     static SharedBuffer buffer;
     static optional<BorrowPaths> paths(*buffer.borrow());
@@ -407,7 +414,7 @@ TEST_CASE("connect::Render", "[connect]") {
                         "\"features\":{"
                             "\"nozzle_diameter\":0.40,"
                             "\"nozzle_hardened\":false,"
-                            "\"nozzle_high_flow\":false"
+                            "\"nozzle_high_flow\":false" + info_head_ht +
                         "}" + info_head_feeder + ","
                         "\"material_package_instance\":null"
                     "}" + other_heads() +
@@ -421,6 +428,49 @@ TEST_CASE("connect::Render", "[connect]") {
         "}";
         // clang-format on
     }
+
+#if HAS_HT_HOTEND()
+    SECTION("Event - info - HT hotend") {
+        action = Event {
+            EventType::Info,
+            11,
+        };
+        params.emplace(params_idle());
+        params->physical_tools[PhysicalToolIndex::from_raw(0)].high_temp = true;
+
+        // clang-format off
+        expected = "{"
+            "\"data\":{"
+                "\"firmware\":\"TST-1234\","
+                "\"printer_type\":\"2.3.0\","
+                "\"sn\":\"FAKE-1234\","
+                "\"appendix\":false,"
+                "\"fingerprint\":\"DEADBEEF\","
+                "\"transfer_paused\":true,"
+                "\"storages\":[],"
+                "\"network_info\":{\"hostname\":\"\"},"
+                "\"tools\":{"
+                    "\"0\":{"
+                        "\"type\":\"FFF_PRINT_HEAD\","
+                        "\"features\":{"
+                            "\"nozzle_diameter\":0.40,"
+                            "\"nozzle_hardened\":false,"
+                            "\"nozzle_high_flow\":false,"
+                            "\"nozzle_high_temp\":true"
+                        "}" + info_head_feeder + ","
+                        "\"material_package_instance\":null"
+                    "}" + other_heads() +
+                "},"
+                "\"addon_power\":false,"
+                "\"tool_count\":" + tool_count +
+            "},"
+            "\"state\":\"IDLE\","
+            "\"command_id\":11,"
+            "\"event\":\"INFO\""
+        "}";
+        // clang-format on
+    }
+#endif
 
     SECTION("Event - info - disabled head") {
         action = Event {
@@ -487,7 +537,7 @@ TEST_CASE("connect::Render", "[connect]") {
                         "\"features\":{"
                             "\"nozzle_diameter\":0.40,"
                             "\"nozzle_hardened\":false,"
-                            "\"nozzle_high_flow\":false"
+                            "\"nozzle_high_flow\":false" + info_head_ht +
                         "}" + info_head_feeder + ","
                         "\"material_package_instance\":{"
                             "\"class\":\"FFF\","
@@ -550,7 +600,7 @@ TEST_CASE("connect::Render", "[connect]") {
                         "\"features\":{"
                             "\"nozzle_diameter\":0.40,"
                             "\"nozzle_hardened\":false,"
-                            "\"nozzle_high_flow\":false"
+                            "\"nozzle_high_flow\":false" + info_head_ht +
                         "}" + info_head_feeder + ","
                         "\"material_package_instance\":{"
                             "\"class\":\"FFF\","
@@ -693,7 +743,7 @@ TEST_CASE("connect::Render", "[connect]") {
                 "\"tools\":{"
                     "\"0\":{"
                         "\"type\":\"FFF_PRINT_HEAD\","
-                        "\"features\":{\"nozzle_diameter\":0.40,\"nozzle_hardened\":false,\"nozzle_high_flow\":false},"
+                        "\"features\":{\"nozzle_diameter\":0.40,\"nozzle_hardened\":false,\"nozzle_high_flow\":false" + info_head_ht + "},"
                         "\"feeder\":{\"type\":\"MMU\",\"model\":\"MMU3\",\"base_model\":\"MMU3\",\"slot_count\":5}"
                     "},"
                     "\"0.0\":{\"type\":\"FFF_FEEDER_SLOT\",\"material_package_instance\":null},"

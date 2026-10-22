@@ -4,6 +4,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <option/has_ht_hotend.h>
+
 using std::nullopt;
 using namespace connect_client;
 
@@ -78,3 +80,17 @@ TEST_CASE("connect::INFO fingerprint covers the reported material", "[connect]")
         REQUIRE(printer.info_fingerprint() == disabled);
     }
 }
+
+#if HAS_HT_HOTEND()
+TEST_CASE("connect::INFO fingerprint covers the HT hotend", "[connect]") {
+    auto params = params_idle();
+    MockPrinter printer(params);
+    const uint32_t standard_info = printer.info_fingerprint();
+    const uint32_t standard_telemetry = params.telemetry_fingerprint(true);
+
+    params.physical_tools[PhysicalToolIndex::from_raw(0)].high_temp = true;
+    REQUIRE(printer.info_fingerprint() != standard_info);
+    // A configuration flag, not telemetry
+    REQUIRE(params.telemetry_fingerprint(true) == standard_telemetry);
+}
+#endif
