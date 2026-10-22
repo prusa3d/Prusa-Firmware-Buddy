@@ -48,7 +48,7 @@ constexpr static uint8_t TRIBIT_COLMOD = 0x61; // interface pixel format (6-6-6,
 static ili9488_config_t ili9488_config = {
     .flg = ILI9488_FLG_DMA, // flags (DMA, MISO)
     .gamma = 0, // gamma curve
-    .brightness = 0, // brightness
+    .brightness = 0xFF, // brightness
     .is_inverted = 0, // inverted
     .control = 0, // default control reg value
 };
@@ -479,7 +479,7 @@ void ili9488_init(void) {
         ili9488_cmd(CMD_CABCCTRL2, &pwm_inverted, sizeof(pwm_inverted));
     }
 
-    ili9488_brightness_set(0xFF); // set backlight to maximum
+    ili9488_brightness_set(ili9488_config.brightness); // keep the backlight over a reinit
 
     do_complete_lcd_reinit = false;
 }
