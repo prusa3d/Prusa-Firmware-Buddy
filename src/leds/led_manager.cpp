@@ -9,6 +9,11 @@
 #include <device/peripherals.hpp>
 
 #include <config_store/store_instance.hpp>
+#include <option/has_light_dimming.h>
+
+#if HAS_LIGHT_DIMMING()
+    #include <feature/light_dimming/light_dimmer.hpp>
+#endif
 
 #if HAS_SIDE_LEDS()
     #include "leds/side_strip_handler.hpp"
@@ -101,6 +106,10 @@ void LEDManager::update() {
     if (power_panic) {
         return;
     }
+
+#if HAS_LIGHT_DIMMING()
+    buddy::LightDimmer::instance().update();
+#endif
 
     auto &status_leds_handler = leds::StatusLedsHandler::instance();
     status_leds_handler.update();

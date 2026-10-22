@@ -4,6 +4,7 @@
 #include <puppies/INDX.hpp>
 #include <leds/status_leds_handler.hpp>
 #include <leds/side_strip_handler.hpp>
+#include <feature/light_dimming/light_dimmer.hpp>
 #include <indx_head/leds.hpp>
 #include <config_store/store_instance.hpp>
 #include <utils/color.hpp>
@@ -70,7 +71,7 @@ namespace {
 
         // Follow the chamber light: share its two brightness levels and dim on the same inactivity.
         auto &chamber = leds::SideStripHandler::instance();
-        const uint8_t brightness = chamber.is_dimmed() && !is_alert(animation)
+        const uint8_t brightness = buddy::LightDimmer::instance().is_dimmed() && !is_alert(animation)
             ? chamber.get_dimmed_brightness()
             : chamber.get_max_brightness();
 

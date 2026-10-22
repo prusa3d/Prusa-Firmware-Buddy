@@ -1,7 +1,8 @@
 #include "leds/side_strip_handler.hpp"
-#include <feature/activity_tracker/activity_tracker.hpp>
+#include <feature/light_dimming/light_dimmer.hpp>
 #include <led_animation_controller/simple_transition_controller.hpp>
-#include "marlin_server.hpp"
+#include <config_store/store_instance.hpp>
+#include <timing.h>
 
 namespace leds {
 
@@ -35,8 +36,7 @@ void SideStripHandler::update() {
         change_state(SideStripState::custom_color);
     } else {
         custom_color.reset();
-        const bool dont_dim = dimming_enabled == DimmingEnabled::never || (dimming_enabled == DimmingEnabled::not_printing && marlin_server::is_printing());
-        change_state(dont_dim || !buddy::ActivityTracker::instance().is_idle() ? SideStripState::active : SideStripState::dimmed);
+        change_state(buddy::LightDimmer::instance().is_dimmed() ? SideStripState::dimmed : SideStripState::active);
     }
 
     controller.update();
@@ -46,7 +46,6 @@ void SideStripHandler::load_config() {
     std::lock_guard lock(mutex);
     dimmed_brightness = config_store().side_leds_dimmed_brightness.get();
     max_brightness = config_store().side_leds_max_brightness.get();
-    dimming_enabled = config_store().side_leds_dimming_enabled.get();
     // Set state to off to force a change of state that will transition to the new brightness
     state = SideStripState::off;
 }
@@ -85,25 +84,9 @@ void SideStripHandler::set_dimmed_brightness(uint8_t value) {
     state = SideStripState::off;
 }
 
-DimmingEnabled SideStripHandler::get_dimming_enabled() const {
-    std::lock_guard lock(mutex);
-    return dimming_enabled;
-}
-
-void SideStripHandler::set_dimming_enabled(DimmingEnabled value) {
-    config_store().side_leds_dimming_enabled.set(value);
-    std::lock_guard lock(mutex);
-    dimming_enabled = value;
-}
-
 leds::ColorRGBW SideStripHandler::color() const {
     std::lock_guard lock(mutex);
     return controller_instance().color();
-}
-
-bool SideStripHandler::is_dimmed() const {
-    std::lock_guard lock(mutex);
-    return state == SideStripState::dimmed;
 }
 
 void SideStripHandler::change_state(SideStripState state) {

@@ -2,7 +2,6 @@
 
 #include <utils/led_color.hpp>
 #include "printers.h"
-#include "dimming_enabled.hpp"
 
 #include <freertos/mutex.hpp>
 #include <optional>
@@ -55,14 +54,7 @@ public:
     uint8_t get_dimmed_brightness() const;
     void set_dimmed_brightness(uint8_t value);
 
-    DimmingEnabled get_dimming_enabled() const;
-    void set_dimming_enabled(DimmingEnabled value);
-
     leds::ColorRGBW color() const;
-
-    /// True while the strip is dimmed down due to inactivity.
-    /// Honours the dimming mode (Never/Always/On Idle), the inactivity timer and the printing state.
-    bool is_dimmed() const;
 
 private:
     void change_state(SideStripState state);
@@ -79,7 +71,6 @@ private:
     mutable freertos::Mutex mutex;
 
     // Values are initialized from config store by load_config() in constructor
-    DimmingEnabled dimming_enabled;
     uint8_t max_brightness;
     uint8_t dimmed_brightness;
 

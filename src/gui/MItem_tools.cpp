@@ -75,6 +75,10 @@
     #include <leds/status_leds_handler.hpp>
 #endif
 
+#if HAS_LIGHT_DIMMING()
+    #include <feature/light_dimming/light_dimmer.hpp>
+#endif
+
 #if HAS_SIDE_LEDS()
     #include <leds/side_strip_handler.hpp>
 #endif
@@ -910,24 +914,24 @@ void MI_SIDE_LEDS_DIMMED_BRIGTHNESS::OnClick() {
 }
 
 void MI_SIDE_LEDS_DIMMED_BRIGTHNESS::Loop() {
-    set_enabled(leds::SideStripHandler::instance().get_dimming_enabled() != leds::DimmingEnabled::never);
+    set_enabled(buddy::LightDimmer::instance().get_mode() != buddy::DimmingMode::never);
 }
 #endif
 
 #if HAS_SIDE_LEDS()
 /**********************************************************************************************/
 // MI_SIDE_LEDS_DIMMING_ENABLE
-static constexpr EnumArray<leds::DimmingEnabled, const char *, leds::DimmingEnabled::_cnt> dimming_enabled_values {
-    { leds::DimmingEnabled::never, N_("Never") },
-    { leds::DimmingEnabled::always, N_("Always") },
-    { leds::DimmingEnabled::not_printing, N_("On Idle") },
+static constexpr EnumArray<buddy::DimmingMode, const char *, buddy::DimmingMode::_cnt> dimming_mode_values {
+    { buddy::DimmingMode::never, N_("Never") },
+    { buddy::DimmingMode::always, N_("Always") },
+    { buddy::DimmingMode::not_printing, N_("On Idle") },
 };
 
 MI_SIDE_LEDS_DIMMING_ENABLE::MI_SIDE_LEDS_DIMMING_ENABLE()
-    : MenuItemSwitch(_(label), dimming_enabled_values, std::to_underlying(leds::SideStripHandler::instance().get_dimming_enabled())) {
+    : MenuItemSwitch(_(label), dimming_mode_values, std::to_underlying(buddy::LightDimmer::instance().get_mode())) {
 }
 void MI_SIDE_LEDS_DIMMING_ENABLE::OnChange([[maybe_unused]] size_t old_index) {
-    leds::SideStripHandler::instance().set_dimming_enabled(static_cast<leds::DimmingEnabled>(current_item()));
+    buddy::LightDimmer::instance().set_mode(static_cast<buddy::DimmingMode>(current_item()));
 }
 #endif
 

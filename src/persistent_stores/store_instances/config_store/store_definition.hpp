@@ -45,6 +45,7 @@
 #include <option/has_emergency_stop.h>
 #include <option/has_expansion_joints_gen_2.h>
 #include <option/has_side_leds.h>
+#include <option/has_light_dimming.h>
 #include <option/xl_enclosure_support.h>
 #include <option/has_cpu_fan.h>
 #include <option/has_xl_can.h>
@@ -112,8 +113,8 @@
     #include <e2ee/identity_check_levels.hpp>
 #endif
 
-#if HAS_SIDE_LEDS()
-    #include "leds/dimming_enabled.hpp"
+#if HAS_LIGHT_DIMMING()
+    #include <feature/light_dimming/dimming_mode.hpp>
 #endif
 
 #include <option/has_side_fsensor_remap.h>
@@ -627,8 +628,11 @@ struct CurrentStore
     /// 0-255; 0 = disabled.
     StoreItem<uint8_t, 255, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs PWM")> side_leds_max_brightness;
     StoreItem<uint8_t, PWM255::from_percent(40).value, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs dimmed PWM")> side_leds_dimmed_brightness;
-    /// Whether the side leds should dim down a bit when user is not interacting with the printer or stay on full power the whole time
-    StoreItem<leds::DimmingEnabled, leds::DimmingEnabled::not_printing, ItemFlag::user_interface, journal::hash("Enable Side LEDs dimming")> side_leds_dimming_enabled;
+#endif
+
+#if HAS_LIGHT_DIMMING()
+    /// Whether the lights dim down a bit when the user is not interacting with the printer or stay on full power the whole time
+    StoreItem<buddy::DimmingMode, buddy::DimmingMode::not_printing, ItemFlag::user_interface, journal::hash("Enable Side LEDs dimming")> lights_dimming_mode;
 #endif
 
     StoreItem<bool, true, ItemFlag::user_interface, journal::hash("Enable Serial Printing Screen")> serial_print_screen_enabled;
@@ -1146,7 +1150,7 @@ struct DeprecatedStore
 #endif
 
 #if HAS_SIDE_LEDS()
-    StoreItem<leds::DimmingEnabled, leds::DimmingEnabled::not_printing, journal::hash("Side LEDs dimming with camera")> side_leds_dimming_enabled_with_camera;
+    StoreItem<buddy::DimmingMode, buddy::DimmingMode::not_printing, journal::hash("Side LEDs dimming with camera")> side_leds_dimming_enabled_with_camera;
     #if HAS_XBUDDY_EXTENSION()
     StoreItem<uint8_t, 255, journal::hash("Chamber LEDs PWM with Camera")> side_leds_max_brightness_with_camera;
     #endif

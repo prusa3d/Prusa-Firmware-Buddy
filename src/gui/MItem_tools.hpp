@@ -19,6 +19,7 @@
 #include <option/has_leds.h>
 #include <option/has_power_panic.h>
 #include <option/has_side_leds.h>
+#include <option/has_light_dimming.h>
 #include <option/buddy_enable_connect.h>
 #include <option/has_auto_retract.h>
 #include <option/has_toolchanger.h>
