@@ -274,7 +274,13 @@ void LEDManager::update_lcd_brightness() {
     set_lcd_backlight_pwm(lcd_backlight_pwm(brightness));
 }
 
+bool LEDManager::is_lcd_off() const {
+    return is_lcd_off_;
+}
+
 void LEDManager::set_lcd_backlight_pwm(uint8_t pwm) {
+    is_lcd_off_ = pwm == 0;
+
 #if HAS_ILI9488_DISPLAY()
     // Newer displays dim the backlight in the display controller, the LED stays at full there
     if (buddy::hw::Configuration::Instance().has_display_backlight_control()) {

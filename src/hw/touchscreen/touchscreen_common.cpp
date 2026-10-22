@@ -3,6 +3,7 @@
 #include <logging/log.hpp>
 #include <bsod/bsod.h>
 #include <feature/activity_tracker/activity_tracker.hpp>
+#include <leds/led_manager.hpp>
 
 LOG_COMPONENT_DEF(Touch, logging::Severity::info);
 
@@ -40,9 +41,15 @@ TouchscreenEvent Touchscreen_Base::get_event() {
         return TouchscreenEvent();
     }
 
-    buddy::ActivityTracker::instance().activity_ping();
-
     is_last_event_consumed_ = true;
+
+    // A touch on a dark display only wakes it up, the user could not see what they were touching
+    const bool display_was_off = leds::LEDManager::instance().is_lcd_off();
+    buddy::ActivityTracker::instance().activity_ping();
+    if (display_was_off) {
+        return TouchscreenEvent();
+    }
+
     return last_event_;
 }
 

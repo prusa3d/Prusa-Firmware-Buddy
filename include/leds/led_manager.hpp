@@ -32,6 +32,9 @@ public:
     uint8_t get_lcd_brightness() const;
     void set_lcd_brightness(uint8_t value);
 
+    /// True while the display backlight is off
+    bool is_lcd_off() const;
+
 #if HAS_LIGHT_DIMMING()
     /// Whether the display dims down together with the lights
     bool get_lcd_dimming_enabled() const;
@@ -51,6 +54,8 @@ private:
 
     // Cached from the config store, whose getter takes a mutex
     std::atomic<uint8_t> lcd_brightness_ = 100;
+
+    std::atomic<bool> is_lcd_off_ = false;
 #if HAS_LIGHT_DIMMING()
     std::atomic<bool> lcd_dimming_enabled_ = false;
 #endif
