@@ -68,6 +68,7 @@
 #include <option/has_anfc.h>
 #include <option/has_gantry_squareness_check.h>
 #include <option/has_indx.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_wastebin_fill_tracking.h>
 #include <option/has_side_fsensor.h>
 #include <option/has_side_fsensor_invertible.h>
@@ -695,10 +696,13 @@ struct CurrentStore
     // A "leaky bucket" for MMU failures.
     StoreItem<uint16_t, 0, ItemFlag::stats, journal::hash("MMU fail bucket")> mmu_fail_bucket;
 
+#if HAS_WASTEBIN_COUNTER()
+    /// Number of droppings in the wastebin since it was last emptied (see Odometer_s).
+    /// Printer state, not a stat: it resets on user input (emptying).
+    /// Note: hash is kept for backwards compatibility
+    StoreItem<uint32_t, 0, ItemFlag::printer_state, journal::hash("Nozzle cleaner pellets")> wastebin_droppings;
+#endif
 #if HAS_WASTEBIN_FILL_TRACKING()
-    /// Number of pellets ejected into the INDX nozzle-cleaner wastebin since it was last emptied.
-    /// Printer state, not a stat: it resets on user input (emptying) and drives the overfill checks.
-    StoreItem<uint32_t, 0, ItemFlag::printer_state, journal::hash("Nozzle cleaner pellets")> nozzle_cleaner_pellets;
     /// Whether reaching the wastebin capacity mid-print auto-pauses the print (true) or just warns (false).
     StoreItem<bool, true, ItemFlag::features, journal::hash("Nozzle cleaner autopause on full")> nozzle_cleaner_autopause_on_full;
     /// Installed nozzle-cleaner type: false = standard capacity, true = extended (high-capacity).

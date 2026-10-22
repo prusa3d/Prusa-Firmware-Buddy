@@ -2,7 +2,7 @@
 
 #include <cmath>
 #include "odometer.hpp"
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 #include "cmath_ext.h"
 #include <config_store/store_instance.hpp>
 #include <bsod/bsod.h>
@@ -35,8 +35,8 @@ bool Odometer_s::changed() {
         return true;
     }
 
-#if HAS_WASTEBIN_FILL_TRACKING()
-    if (nozzle_cleaner_pellets != 0) {
+#if HAS_WASTEBIN_COUNTER()
+    if (wastebin_droppings != 0) {
         return true;
     }
 #endif
@@ -71,9 +71,9 @@ void Odometer_s::force_to_eeprom() {
     store.mmu_changes.set(get_mmu_changes());
     mmu_changes = 0;
 
-#if HAS_WASTEBIN_FILL_TRACKING()
-    store.nozzle_cleaner_pellets.set(get_nozzle_cleaner_pellets());
-    nozzle_cleaner_pellets = 0;
+#if HAS_WASTEBIN_COUNTER()
+    store.wastebin_droppings.set(get_wastebin_droppings());
+    wastebin_droppings = 0;
 #endif
 }
 
@@ -134,19 +134,19 @@ uint32_t Odometer_s::get_mmu_changes() {
     return config_store().mmu_changes.get() + mmu_changes;
 }
 
-#if HAS_WASTEBIN_FILL_TRACKING()
-void Odometer_s::add_nozzle_cleaner_pellet() {
-    nozzle_cleaner_pellets++;
+#if HAS_WASTEBIN_COUNTER()
+void Odometer_s::add_wastebin_dropping() {
+    wastebin_droppings++;
 }
 
-uint32_t Odometer_s::get_nozzle_cleaner_pellets() {
-    return config_store().nozzle_cleaner_pellets.get() + nozzle_cleaner_pellets;
+uint32_t Odometer_s::get_wastebin_droppings() {
+    return config_store().wastebin_droppings.get() + wastebin_droppings;
 }
 
-void Odometer_s::reset_nozzle_cleaner_pellets() {
-    // get_nozzle_cleaner_pellets() returns persisted + RAM accumulator, so zero both.
-    nozzle_cleaner_pellets = 0;
-    config_store().nozzle_cleaner_pellets.set(0);
+void Odometer_s::reset_wastebin_droppings() {
+    // get_wastebin_droppings() returns persisted + RAM accumulator, so zero both.
+    wastebin_droppings = 0;
+    config_store().wastebin_droppings.set(0);
 }
 #endif
 

@@ -26,8 +26,8 @@ WastebinWatcher &WastebinWatcher::instance() {
 }
 
 void WastebinWatcher::account_ejected_pellet() {
-    const uint32_t before = Odometer_s::instance().get_nozzle_cleaner_pellets();
-    Odometer_s::instance().add_nozzle_cleaner_pellet();
+    const uint32_t before = Odometer_s::instance().get_wastebin_droppings();
+    Odometer_s::instance().add_wastebin_dropping();
     ++pellets_this_print_;
 
     // React once, the moment the count crosses capacity during a print (unless monitoring was
@@ -138,7 +138,7 @@ bool WastebinWatcher::print_will_overfill() const {
     if (!total.has_value()) {
         return false;
     }
-    return Odometer_s::instance().get_nozzle_cleaner_pellets() + *total > capacity();
+    return Odometer_s::instance().get_wastebin_droppings() + *total > capacity();
 }
 
 void WastebinWatcher::reset_print_progress() {
@@ -150,7 +150,7 @@ void WastebinWatcher::set_ignored_for_print(bool ignored) {
 }
 
 void WastebinWatcher::mark_emptied() {
-    Odometer_s::instance().reset_nozzle_cleaner_pellets();
+    Odometer_s::instance().reset_wastebin_droppings();
 }
 
 uint32_t WastebinWatcher::capacity() const {
@@ -160,7 +160,7 @@ uint32_t WastebinWatcher::capacity() const {
 }
 
 uint32_t WastebinWatcher::fill_level() const {
-    return Odometer_s::instance().get_nozzle_cleaner_pellets();
+    return Odometer_s::instance().get_wastebin_droppings();
 }
 
 std::optional<uint32_t> WastebinWatcher::expected_remaining_pellets() const {

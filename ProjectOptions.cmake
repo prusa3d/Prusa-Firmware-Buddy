@@ -778,6 +778,11 @@ set_feature_for_printers_master_board(
   "COREONEL_INDX"
   )
 set_feature_for_printers(HAS_WASTEBIN "iX" "COREONE_INDX" "COREONEL_INDX")
+# Persistent count of what was deposited into the wastebin since it was last emptied
+set_feature_for_printers(HAS_WASTEBIN_COUNTER "iX" "COREONE_INDX" "COREONEL_INDX")
+if(HAS_WASTEBIN_COUNTER AND NOT HAS_WASTEBIN)
+  message(FATAL_ERROR "HAS_WASTEBIN_COUNTER requires HAS_WASTEBIN")
+endif()
 set_feature_for_printers_master_board(HAS_PRINT_FAN_TYPE "XL")
 # CPU cooling fan on the XLBuddy sandwich board. Compiled in for all XL-family builds; actually
 # started at runtime only on the XLS variant.
@@ -859,9 +864,9 @@ set_feature_for_printers(HAS_INDX "COREONE_INDX" "COREONEL_INDX")
 set_feature_for_printers(HAS_INDX_HEAD "COREONE_INDX" "COREONEL_INDX")
 set_feature_for_printers(HAS_MOTOR_CURRENT_PROFILES "COREONE_INDX" "COREONEL_INDX")
 
-# Wastebin fill-tracking (persistent pellet counter + pre-print / mid-print overfill warnings). Only
-# INDX printers that actually have a wastebin (CoreOne / CoreOneL INDX).
-if(HAS_WASTEBIN AND HAS_INDX)
+# Wastebin fill-tracking on top of the wastebin counter (capacity, pre-print / mid-print overfill
+# warnings, emptying procedure). INDX only.
+if(HAS_WASTEBIN_COUNTER AND HAS_INDX)
   define_boolean_option(HAS_WASTEBIN_FILL_TRACKING yes)
 else()
   define_boolean_option(HAS_WASTEBIN_FILL_TRACKING no)
