@@ -6,6 +6,10 @@
 #include <ac_controller/types.hpp>
 #include <option/has_tool_crash_recovery.h>
 #include <bsod/bsod.h>
+#include <feature/light_dimming/light_dimmer.hpp>
+#include <leds/side_strip_handler.hpp>
+
+#include <cmath>
 
 namespace leds {
 
@@ -82,17 +86,28 @@ static ac_controller::AnimationType marlin_to_anim_state() {
     return ac_controller::AnimationType::OFF;
 }
 
+/// Follow the chamber light brightness and dim together with the other lights.
+/// @return 0 = off, 1 = full
+static float brightness() {
+    const float max_brightness = SideStripHandler::instance().get_max_brightness() / 255.f;
+    const auto &dimmer = buddy::LightDimmer::instance();
+    const float dimmed_brightness = dimmer.get_dimmed_brightness() / 255.f;
+    return std::lerp(max_brightness, dimmed_brightness, dimmer.dim_factor(buddy::DimDuringAlerts::no));
+}
+
 void AcControllerLedsHandler::update(ColorRGBW &color, uint8_t progress_percent) {
     switch (marlin_to_anim_state()) {
     case ac_controller::AnimationType::OFF:
         buddy::puppies::ac_controller.turn_off_bed_leds();
         break;
     case ac_controller::AnimationType::STATIC_COLOR:
-        buddy::puppies::ac_controller.set_rgbw_led(color);
+        buddy::puppies::ac_controller.set_rgbw_led(color.fade(brightness()));
         break;
-    case ac_controller::AnimationType::PROGRESS_PERCENT:
-        buddy::puppies::ac_controller.set_progress_percent(progress_percent, progress_color, progress_background);
+    case ac_controller::AnimationType::PROGRESS_PERCENT: {
+        const float progress_brightness = brightness();
+        buddy::puppies::ac_controller.set_progress_percent(progress_percent, progress_color.fade(progress_brightness), progress_background.fade(progress_brightness));
         break;
+    }
     }
 }
 
