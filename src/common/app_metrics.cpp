@@ -52,6 +52,11 @@
     #include <Marlin/src/module/prusa/toolchanger.h>
 #endif
 
+#include <option/has_xl_can.h>
+#if HAS_XL_CAN()
+    #include <puppies/xl_can.hpp>
+#endif // HAS_XL_CAN()
+
 using namespace buddy::metrics;
 
 LOG_COMPONENT_REF(Metrics);
@@ -222,6 +227,13 @@ void RecordMarlinVariables() {
     {
         METRIC_DEF(heatbreak_fan_speed, "fan_hbr_speed", METRIC_VALUE_INTEGER, 502, METRIC_DISABLED);
         metric_record_integer(&heatbreak_fan_speed, static_cast<int>(sensor_data().heatbreak_fan_pwm.load()));
+    }
+#endif
+
+#if HAS_XL_CAN()
+    if (buddy::puppies::xl_can.is_enabled()) {
+        METRIC_DEF(bed_fan_speed, "fan_bed_speed", METRIC_VALUE_INTEGER, 502, METRIC_DISABLED);
+        metric_record_integer(&bed_fan_speed, static_cast<int>(buddy::puppies::xl_can.get_fan_pwm()));
     }
 #endif
 
