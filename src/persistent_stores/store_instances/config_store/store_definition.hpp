@@ -46,6 +46,7 @@
 #include <option/has_expansion_joints_gen_2.h>
 #include <option/has_side_leds.h>
 #include <option/has_light_dimming.h>
+#include <option/has_leds.h>
 #include <option/xl_enclosure_support.h>
 #include <option/has_cpu_fan.h>
 #include <option/has_xl_can.h>
@@ -627,6 +628,11 @@ struct CurrentStore
 #if HAS_SIDE_LEDS()
     /// 0-255; 0 = disabled.
     StoreItem<uint8_t, 255, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs PWM")> side_leds_max_brightness;
+#endif
+
+#if HAS_LEDS()
+    /// Brightness of the display backlight as the eye sees it, in percent
+    StoreItem<uint8_t, 100, ItemFlag::user_interface, journal::hash("LCD Brightness")> lcd_brightness;
 #endif
 
 #if HAS_LIGHT_DIMMING()

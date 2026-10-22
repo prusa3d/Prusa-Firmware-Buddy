@@ -508,6 +508,14 @@ public:
 };
 
 #if HAS_LEDS()
+class MI_LCD_BRIGHTNESS : public WiSpin {
+    static constexpr const char *const label = N_("Display Brightness");
+
+public:
+    MI_LCD_BRIGHTNESS();
+    virtual void OnClick() override;
+};
+
 class MI_LEDS_ENABLE : public WI_ICON_SWITCH_OFF_ON_t {
     static constexpr const char *const label = N_("RGB Status Bar");
 

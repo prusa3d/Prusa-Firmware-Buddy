@@ -12,6 +12,9 @@
 #include <guiconfig/guiconfig.h>
 #include <option/has_light_dimming.h>
 
+#include <algorithm>
+#include <cmath>
+
 #if HAS_ILI9488_DISPLAY()
     #include "hw_configuration.hpp"
     #include "ili9488.hpp"
@@ -93,9 +96,11 @@ LEDManager &LEDManager::instance() {
 }
 
 void LEDManager::init() {
+    lcd_brightness_ = config_store().lcd_brightness.get();
+
     // update the LEDs in init to turn them off (in case they were set to a color before a reset)
-    // except the LCD backlight, set that to 100% brightness
-    set_lcd_brightness(100);
+    // except the LCD backlight
+    update_lcd_brightness();
     get_status_leds().update();
 #if HAS_SIDE_LED_DRIVER()
     get_side_leds().update();
@@ -126,6 +131,8 @@ void LEDManager::update() {
     for (uint8_t i = 0; i < data.size(); ++i) {
         status_leds.set(data[i].data, i);
     }
+
+    update_lcd_brightness();
 
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()
     // Bed LEDs copy LCD status bar strip
@@ -222,9 +229,27 @@ void LEDManager::enter_power_panic() {
     osThreadResume(displayTaskHandle);
 }
 
-void LEDManager::set_lcd_brightness(uint8_t brightness) {
-    const uint8_t pwm = (std::min<uint8_t>(brightness, 100) * 255) / 100;
+uint8_t LEDManager::get_lcd_brightness() const {
+    return lcd_brightness_;
+}
 
+void LEDManager::set_lcd_brightness(uint8_t value) {
+    config_store().lcd_brightness.set(value);
+    lcd_brightness_ = value;
+}
+
+/// The eye sees roughly the square root of the backlight power, so the PWM has to fall
+/// much faster than the brightness at the dark end of the range.
+/// @param brightness perceived brightness, 0 = off, 1 = full
+static uint8_t lcd_backlight_pwm(float brightness) {
+    return static_cast<uint8_t>(std::lround(255.f * brightness * brightness));
+}
+
+void LEDManager::update_lcd_brightness() {
+    set_lcd_backlight_pwm(lcd_backlight_pwm(std::min<uint8_t>(lcd_brightness_, 100) / 100.f));
+}
+
+void LEDManager::set_lcd_backlight_pwm(uint8_t pwm) {
 #if HAS_ILI9488_DISPLAY()
     // Newer displays dim the backlight in the display controller, the LED stays at full there
     if (buddy::hw::Configuration::Instance().has_display_backlight_control()) {

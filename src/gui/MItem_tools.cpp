@@ -72,6 +72,7 @@
 #endif
 
 #if HAS_LEDS()
+    #include <leds/led_manager.hpp>
     #include <leds/status_leds_handler.hpp>
 #endif
 
@@ -869,6 +870,24 @@ void MI_LOAD_SETTINGS::click(IWindowMenu & /*window_menu*/) {
 }
 
 #if HAS_LEDS()
+/**********************************************************************************************/
+// MI_LCD_BRIGHTNESS
+
+// Keep the display readable, so that it can be turned back up
+static constexpr NumericInputConfig lcd_brightness_config {
+    .min_value = 10,
+    .max_value = 100,
+    .unit = Unit::percent,
+};
+
+MI_LCD_BRIGHTNESS::MI_LCD_BRIGHTNESS()
+    : WiSpin(leds::LEDManager::instance().get_lcd_brightness(), lcd_brightness_config, _(label)) {
+}
+
+void MI_LCD_BRIGHTNESS::OnClick() {
+    leds::LEDManager::instance().set_lcd_brightness(static_cast<uint8_t>(value()));
+}
+
 /**********************************************************************************************/
 // MI_LEDS_ENABLE
 MI_LEDS_ENABLE::MI_LEDS_ENABLE()
