@@ -61,9 +61,11 @@ static_assert(HAS_PAUSE());
 #include <mapi/cold_extrude.hpp>
 #include <mapi/feedrates/standard_feedrates.hpp>
 #include <feature/gcode_exception/gcode_exception.hpp>
+#include <odometer.hpp>
 
 #include <option/has_human_interactions.h>
 #include <option/has_wastebin.h>
+#include <option/has_wastebin_counter.h>
 #include <option/has_side_fsensor.h>
 
 #include <option/has_toolchanger.h>
@@ -890,6 +892,10 @@ bool Pause::nozzle_cleaner_purge_sequence() {
             }
             return false; // This exits the loop and method and does not change the state so the whole loop will begin again
         };
+
+    #if HAS_WASTEBIN_COUNTER() && !HAS_INDX() // INDX counts only the ejected pellets (G12)
+        Odometer_s::instance().add_wastebin_dropping();
+    #endif
 
     #if HAS_INDX() // INDX_TODO: clean up this :)
         break; // On INDX we do the purge in the gcode of the loader, so we only want to loop on the cleaner execution, but not do multiple purges
