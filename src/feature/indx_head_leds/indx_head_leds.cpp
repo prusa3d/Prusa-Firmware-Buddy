@@ -69,11 +69,11 @@ namespace {
 
         const auto animation = leds::StatusLedsHandler::instance().current_animation();
 
-        // Follow the chamber light: share its two brightness levels and dim on the same inactivity.
-        auto &chamber = leds::SideStripHandler::instance();
-        const uint8_t brightness = buddy::LightDimmer::instance().is_dimmed() && !is_alert(animation)
-            ? chamber.get_dimmed_brightness()
-            : chamber.get_max_brightness();
+        // Follow the chamber light brightness and dim together with the other lights.
+        auto &dimmer = buddy::LightDimmer::instance();
+        const uint8_t brightness = dimmer.is_dimmed() && !is_alert(animation)
+            ? dimmer.get_dimmed_brightness()
+            : leds::SideStripHandler::instance().get_max_brightness();
 
         return { animation, brightness };
     }

@@ -627,12 +627,13 @@ struct CurrentStore
 #if HAS_SIDE_LEDS()
     /// 0-255; 0 = disabled.
     StoreItem<uint8_t, 255, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs PWM")> side_leds_max_brightness;
-    StoreItem<uint8_t, PWM255::from_percent(40).value, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs dimmed PWM")> side_leds_dimmed_brightness;
 #endif
 
 #if HAS_LIGHT_DIMMING()
     /// Whether the lights dim down a bit when the user is not interacting with the printer or stay on full power the whole time
     StoreItem<buddy::DimmingMode, buddy::DimmingMode::not_printing, ItemFlag::user_interface, journal::hash("Enable Side LEDs dimming")> lights_dimming_mode;
+    /// Brightness of the lights while dimmed, 0-255; 0 = off
+    StoreItem<uint8_t, PWM255::from_percent(40).value, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs dimmed PWM")> lights_dimmed_brightness;
 #endif
 
     StoreItem<bool, true, ItemFlag::user_interface, journal::hash("Enable Serial Printing Screen")> serial_print_screen_enabled;

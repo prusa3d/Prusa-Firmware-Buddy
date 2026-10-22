@@ -32,7 +32,8 @@ LightDimmer &LightDimmer::instance() {
 }
 
 LightDimmer::LightDimmer()
-    : mode_(config_store().lights_dimming_mode.get()) {
+    : mode_(config_store().lights_dimming_mode.get())
+    , dimmed_brightness_(config_store().lights_dimmed_brightness.get()) {
 }
 
 DimmingMode LightDimmer::get_mode() const {
@@ -42,6 +43,15 @@ DimmingMode LightDimmer::get_mode() const {
 void LightDimmer::set_mode(DimmingMode value) {
     config_store().lights_dimming_mode.set(value);
     mode_ = value;
+}
+
+uint8_t LightDimmer::get_dimmed_brightness() const {
+    return dimmed_brightness_;
+}
+
+void LightDimmer::set_dimmed_brightness(uint8_t value) {
+    config_store().lights_dimmed_brightness.set(value);
+    dimmed_brightness_ = value;
 }
 
 void LightDimmer::update() {

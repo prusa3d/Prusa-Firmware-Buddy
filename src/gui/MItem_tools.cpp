@@ -904,13 +904,13 @@ void MI_SIDE_LEDS_MAX_BRIGTHNESS::OnClick() {
 
 MI_SIDE_LEDS_DIMMED_BRIGTHNESS::MI_SIDE_LEDS_DIMMED_BRIGTHNESS()
     : WiSpin(
-        static_cast<float>(leds::SideStripHandler::instance().get_dimmed_brightness()) * 100 / 255,
+        static_cast<float>(buddy::LightDimmer::instance().get_dimmed_brightness()) * 100 / 255,
         numeric_input_config::percent_with_off,
         _(label)) {
 }
 
 void MI_SIDE_LEDS_DIMMED_BRIGTHNESS::OnClick() {
-    leds::SideStripHandler::instance().set_dimmed_brightness(static_cast<uint8_t>(value()) * 255 / 100);
+    buddy::LightDimmer::instance().set_dimmed_brightness(static_cast<uint8_t>(value()) * 255 / 100);
 }
 
 void MI_SIDE_LEDS_DIMMED_BRIGTHNESS::Loop() {

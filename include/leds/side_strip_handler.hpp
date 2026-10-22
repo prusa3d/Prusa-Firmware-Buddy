@@ -10,7 +10,6 @@
 namespace leds {
 
 enum class SideStripState {
-    off,
     dimmed,
     active,
     custom_color,
@@ -49,15 +48,11 @@ public:
     /// 0 = disable side leds completely (even RGB status blinking), 255 = full
     uint8_t get_max_brightness() const;
     void set_max_brightness(uint8_t value);
-    /// Set brightness of the side leds while the leds are dimmed down.
-    // /// 0 = disable dimmed side leds, 255 = full brightness
-    uint8_t get_dimmed_brightness() const;
-    void set_dimmed_brightness(uint8_t value);
 
     leds::ColorRGBW color() const;
 
 private:
-    void change_state(SideStripState state);
+    void apply_state(SideStripState state);
 
     ColorRGBW get_color_for_state(SideStripState state);
 
@@ -72,9 +67,7 @@ private:
 
     // Values are initialized from config store by load_config() in constructor
     uint8_t max_brightness;
-    uint8_t dimmed_brightness;
 
-    SideStripState state = SideStripState::off;
     std::optional<CustomColorState> custom_color;
 };
 

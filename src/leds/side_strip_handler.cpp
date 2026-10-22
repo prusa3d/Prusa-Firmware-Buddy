@@ -23,8 +23,6 @@ SideStripHandler::SideStripHandler() {
 void SideStripHandler::set_custom_color(ColorRGBW color, uint32_t duration_ms, uint32_t transition_ms) {
     std::lock_guard lock(mutex);
     custom_color.emplace(color, ticks_ms(), duration_ms, transition_ms);
-    // Set state temporarily to off to force a change in case the state is already custom_color
-    state = SideStripState::off;
 }
 
 void SideStripHandler::update() {
@@ -33,10 +31,10 @@ void SideStripHandler::update() {
 
     auto &controller = controller_instance();
     if (custom_color && time_ms - custom_color->start_ms < custom_color->duration_ms) {
-        change_state(SideStripState::custom_color);
+        apply_state(SideStripState::custom_color);
     } else {
         custom_color.reset();
-        change_state(buddy::LightDimmer::instance().is_dimmed() ? SideStripState::dimmed : SideStripState::active);
+        apply_state(buddy::LightDimmer::instance().is_dimmed() ? SideStripState::dimmed : SideStripState::active);
     }
 
     controller.update();
@@ -44,10 +42,7 @@ void SideStripHandler::update() {
 
 void SideStripHandler::load_config() {
     std::lock_guard lock(mutex);
-    dimmed_brightness = config_store().side_leds_dimmed_brightness.get();
     max_brightness = config_store().side_leds_max_brightness.get();
-    // Set state to off to force a change of state that will transition to the new brightness
-    state = SideStripState::off;
 }
 
 uint8_t SideStripHandler::get_max_brightness() const {
@@ -58,30 +53,7 @@ uint8_t SideStripHandler::get_max_brightness() const {
 void SideStripHandler::set_max_brightness(uint8_t value) {
     config_store().side_leds_max_brightness.set(value);
     std::lock_guard lock(mutex);
-    if (max_brightness == value) {
-        return;
-    }
-
     max_brightness = value;
-    // Set state to off to force a change of state that will transition to the new brightness
-    state = SideStripState::off;
-}
-
-uint8_t SideStripHandler::get_dimmed_brightness() const {
-    std::lock_guard lock(mutex);
-    return dimmed_brightness;
-}
-
-void SideStripHandler::set_dimmed_brightness(uint8_t value) {
-    config_store().side_leds_dimmed_brightness.set(value);
-    std::lock_guard lock(mutex);
-    if (dimmed_brightness == value) {
-        return;
-    }
-
-    dimmed_brightness = value;
-    // Set state to off to force a change of state that will transition to the new brightness
-    state = SideStripState::off;
 }
 
 leds::ColorRGBW SideStripHandler::color() const {
@@ -89,30 +61,25 @@ leds::ColorRGBW SideStripHandler::color() const {
     return controller_instance().color();
 }
 
-void SideStripHandler::change_state(SideStripState state) {
-    if (this->state != state) {
-        this->state = state;
-
-        uint32_t duration;
-        if (state == SideStripState::dimmed) {
-            duration = 5000;
-        } else if (state == SideStripState::custom_color) {
-            duration = custom_color->transition_ms;
-        } else {
-            duration = 500;
-        }
-        controller_instance().set(get_color_for_state(state), duration);
+void SideStripHandler::apply_state(SideStripState state) {
+    uint32_t duration;
+    if (state == SideStripState::dimmed) {
+        duration = 5000;
+    } else if (state == SideStripState::custom_color) {
+        duration = custom_color->transition_ms;
+    } else {
+        duration = 500;
     }
+    // The controller ignores a target it already has, so brightness changes need no tracking here
+    controller_instance().set(get_color_for_state(state), duration);
 }
 
 ColorRGBW SideStripHandler::get_color_for_state(SideStripState state) {
     constexpr auto base_color = has_white_led() ? ColorRGBW(0, 0, 0, 255) : ColorRGBW(255, 255, 255);
 
     switch (state) {
-    case SideStripState::off:
-        return ColorRGBW();
     case SideStripState::dimmed:
-        return base_color.clamp(dimmed_brightness);
+        return base_color.clamp(buddy::LightDimmer::instance().get_dimmed_brightness());
     case SideStripState::active:
         return base_color.clamp(max_brightness);
     case SideStripState::custom_color:
