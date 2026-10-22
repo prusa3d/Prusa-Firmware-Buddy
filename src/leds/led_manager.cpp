@@ -97,6 +97,9 @@ LEDManager &LEDManager::instance() {
 
 void LEDManager::init() {
     lcd_brightness_ = config_store().lcd_brightness.get();
+#if HAS_LIGHT_DIMMING()
+    lcd_dimming_enabled_ = config_store().lcd_dimming_enabled.get();
+#endif
 
     // update the LEDs in init to turn them off (in case they were set to a color before a reset)
     // except the LCD backlight
@@ -245,8 +248,30 @@ static uint8_t lcd_backlight_pwm(float brightness) {
     return static_cast<uint8_t>(std::lround(255.f * brightness * brightness));
 }
 
+#if HAS_LIGHT_DIMMING()
+bool LEDManager::get_lcd_dimming_enabled() const {
+    return lcd_dimming_enabled_;
+}
+
+void LEDManager::set_lcd_dimming_enabled(bool value) {
+    config_store().lcd_dimming_enabled.set(value);
+    lcd_dimming_enabled_ = value;
+}
+#endif
+
 void LEDManager::update_lcd_brightness() {
-    set_lcd_backlight_pwm(lcd_backlight_pwm(std::min<uint8_t>(lcd_brightness_, 100) / 100.f));
+    float brightness = std::min<uint8_t>(lcd_brightness_, 100) / 100.f;
+
+#if HAS_LIGHT_DIMMING()
+    if (lcd_dimming_enabled_) {
+        auto &dimmer = buddy::LightDimmer::instance();
+        const float dimmed_brightness = std::min(dimmer.get_dimmed_brightness() / 255.f, brightness);
+        // Fade in perceived brightness, so the steps look even
+        brightness = std::lerp(brightness, dimmed_brightness, dimmer.dim_factor(buddy::DimDuringAlerts::no));
+    }
+#endif
+
+    set_lcd_backlight_pwm(lcd_backlight_pwm(brightness));
 }
 
 void LEDManager::set_lcd_backlight_pwm(uint8_t pwm) {

@@ -25,6 +25,9 @@ using ScreenMenuLightsBase = BasicScreenMenu<
 #if HAS_LEDS()
     MI_LCD_BRIGHTNESS,
 #endif
+#if HAS_LIGHT_DIMMING()
+    MI_LCD_DIMMING_ENABLE,
+#endif
     MI_ALWAYS_HIDDEN>;
 
 class ScreenMenuLights final : public ScreenMenuLightsBase {

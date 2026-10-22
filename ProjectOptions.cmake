@@ -716,7 +716,16 @@ set_feature_for_printers(
   "COREONEL_INDX"
   )
 # Lights dim down when nobody interacts with the printer
-set_feature_for_printers(HAS_LIGHT_DIMMING "XL" "COREONE" "COREONE_INDX" "COREONEL" "COREONEL_INDX")
+set_feature_for_printers(
+  HAS_LIGHT_DIMMING
+  "MK4"
+  "MK3.5"
+  "XL"
+  "COREONE"
+  "COREONE_INDX"
+  "COREONEL"
+  "COREONEL_INDX"
+  )
 # disable serial printing for MINI to save flash
 set_feature_for_printers(
   HAS_SERIAL_PRINT

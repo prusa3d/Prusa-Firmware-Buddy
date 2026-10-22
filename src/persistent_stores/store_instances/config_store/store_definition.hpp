@@ -640,6 +640,8 @@ struct CurrentStore
     StoreItem<buddy::DimmingMode, buddy::DimmingMode::not_printing, ItemFlag::user_interface, journal::hash("Enable Side LEDs dimming")> lights_dimming_mode;
     /// Brightness of the lights while dimmed, 0-255; 0 = off
     StoreItem<uint8_t, PWM255::from_percent(40).value, ItemFlag::user_interface, journal::hash("XBuddy Extension Chamber LEDs dimmed PWM")> lights_dimmed_brightness;
+    /// Whether the display dims down together with the lights
+    StoreItem<bool, true, ItemFlag::user_interface, journal::hash("LCD Dimming Enabled")> lcd_dimming_enabled;
 #endif
 
     StoreItem<bool, true, ItemFlag::user_interface, journal::hash("Enable Serial Printing Screen")> serial_print_screen_enabled;

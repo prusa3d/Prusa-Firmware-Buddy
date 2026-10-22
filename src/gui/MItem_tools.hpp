@@ -558,6 +558,15 @@ public:
     virtual void OnClick() override;
     virtual void Loop() override;
 };
+
+class MI_LCD_DIMMING_ENABLE : public WI_ICON_SWITCH_OFF_ON_t {
+    static constexpr const char *const label = N_("Display Dimming");
+
+public:
+    MI_LCD_DIMMING_ENABLE();
+    virtual void OnChange(size_t old_index) override;
+    virtual void Loop() override;
+};
 #endif
 
 #if HAS_TOOLCHANGER()
