@@ -83,7 +83,8 @@ constexpr int32_t outlet_release_milli_c = 67'000;
 // DECISION: when the regulator stops, each fan keeps the duty it ran at until BOTH the ribs and the outlet air read
 // below this; the airflow that was cooling the ribs must not vanish while they are hot. A fan that was not running
 // stays off, it took nothing away. The outlet sensor reads the chamber air, so after a hot print this holds until
-// the air at the heater has cooled. An invalid reading holds nothing (a missing sensor is a separate safety task).
+// the air at the heater has cooled. An invalid reading does not hold the fans. A missing sensor holds the heater
+// off instead.
 constexpr int32_t fan_afterrun_release_milli_c = 50'000;
 constexpr uint32_t command_timeout_ms = 5000; // dead-man's switch on the master's activity counter, DECISION: keep
 constexpr uint32_t fault_reset_pulse_ms = 2; // ~D_RS_RESET low this long at boot, never at runtime
@@ -155,7 +156,10 @@ constexpr int32_t chamber_rise_max_milli_k = 63'000;
 
 // -- Thermistors ---------------------------------------------------------------------------------------------------
 // 100 k NTC to ground, pull-up to 3V3, read at the divider node. The pull-up differs per channel on purpose: 4k7 on
-// the element ribs peaks the divider's sensitivity at ~103 C, 33k 0.1 % on the two air channels at ~49 C.
+// the channel laid out for the element ribs peaks the divider's sensitivity at ~103 C, 33k 0.1 % on the two air
+// channels at ~49 C.
+// The two heater sensors are identical parts on swappable connectors. The control loop takes their roles from
+// the order of the readings, not from the channel. The pull-up only sets the resolution.
 constexpr float ntc_r25_ohm = 100000.0f; // MEASURED
 constexpr float ntc_beta_k = 4390.0f; // ASSUMED: room temperature lands right, beta sets the slope
 constexpr float ntc_pullup_heater_ribs_ohm = 4700.0f; // PA5, netlist A_NTC_HEATER
@@ -170,6 +174,12 @@ constexpr NtcConfig ntc_chamber { ntc_r25_ohm, ntc_beta_k, ntc_pullup_chamber_oh
 constexpr uint16_t adc_full_scale = 4095;
 constexpr uint16_t ntc_open_raw = 4060; // at or above: node at 3V3, sensor open
 constexpr uint16_t ntc_short_raw = 20; // at or below: node at ground, sensor shorted
+
+// DECISION: a swap of the heater connectors does not affect the regulation. This latch only reports it.
+// The outlet channel above the ribs channel by the margin, for this long while heating, means a swap.
+// The margin is under the ~2.4 K lead of the ribs at a 60 C chamber (MEASURED on beta1).
+constexpr int32_t heater_pair_swap_margin_milli_k = 2000;
+constexpr uint32_t heater_pair_swap_hold_ms = 60'000;
 
 // -- Modbus scaling ------------------------------------------------------------------------------------------------
 constexpr uint16_t modbus_pwm_max = 255; // Control::heater_pwm_max, Control::fan_pwm, Status::heater_pwm

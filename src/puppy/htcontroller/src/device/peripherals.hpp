@@ -15,7 +15,8 @@
 #define RS485_DE_Pin       GPIO_PIN_12
 
 // Netlist labels; what the sensors measure once mounted: A_NTC_AMBIENT = chamber air (the regulated one),
-// A_NTC_CHAMBER = air leaving the heater, A_NTC_HEATER = the element ribs.
+// A_NTC_CHAMBER = air leaving the heater, A_NTC_HEATER = the element ribs. The last two share one connector type
+// and are easy to swap, so the control loop tells them apart by their readings, not by the channel.
 #define A_NTC_AMBIENT_GPIO_Port GPIOA
 #define A_NTC_AMBIENT_Pin       GPIO_PIN_4
 #define A_NTC_AMBIENT_ADC       ADC_CHANNEL_4

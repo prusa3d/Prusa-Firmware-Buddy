@@ -93,10 +93,31 @@ namespace {
     constexpr NtcConfig ntc_chamber { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_chamber_ohm };
 
     constinit Thermistor therm_chamber("CHAMBER", adc.channel_raw_ptr(slot_chamber), ntc_chamber);
-    constinit Thermistor therm_heater_outlet("HEATER_OUTLET", adc.channel_raw_ptr(slot_heater_outlet), ntc_heater_outlet);
-    constinit Thermistor therm_heater_ribs("HEATER_RIBS", adc.channel_raw_ptr(slot_heater_ribs), ntc_heater_ribs);
+    // The two heater channels, named by the layout. The readings decide which sensor sits on each, see heater_pair().
+    constinit Thermistor therm_outlet_channel("OUTLET_CH", adc.channel_raw_ptr(slot_heater_outlet), ntc_heater_outlet);
+    constinit Thermistor therm_ribs_channel("RIBS_CH", adc.channel_raw_ptr(slot_heater_ribs), ntc_heater_ribs);
     // Same order as Snapshot::temps_milli_c
-    constinit const std::array<Thermistor *, Snapshot::temperature_count> thermistors { &therm_chamber, &therm_heater_outlet, &therm_heater_ribs };
+    constinit const std::array<Thermistor *, Snapshot::temperature_count> thermistors { &therm_chamber, &therm_outlet_channel, &therm_ribs_channel };
+
+    struct HeaterPair {
+        std::optional<int32_t> outlet; ///< the air leaving the heater: the lower reading
+        std::optional<int32_t> ribs; ///< the element ribs: the higher reading
+    };
+
+    /// The heater sensors ordered by reading: the ribs heat the outlet air, so they never read lower. With one sensor
+    /// missing, the other takes both roles. The heater is off then, so the pair only serves the report and the fan
+    /// afterrun.
+    HeaterPair heater_pair() {
+        const auto a = therm_outlet_channel.milli_celsius();
+        const auto b = therm_ribs_channel.milli_celsius();
+        if (!a) {
+            return { b, b };
+        }
+        if (!b) {
+            return { a, a };
+        }
+        return *a <= *b ? HeaterPair { a, b } : HeaterPair { b, a };
+    }
 
     constexpr ShuntConfig shunt_config { .uv_per_a = shunt_uv_per_a, .rail_mv = rail_mv };
     constinit CurrentSensor current(adc.channel_raw_ptr(slot_current), adc.channel_min_ptr(slot_current),
@@ -170,7 +191,11 @@ namespace {
     // The heater cut-offs of the reference design. Over-temperature, over-current and the hardware latch stay cut
     // until the board is reset; a missing sensor, a silent master and a hot outlet clear by themselves.
     uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
+    HeaterPair heater_temps {}; ///< this window's heater readings, by role
     bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
+    bool sensors_swapped = false; ///< the heater sensors sit on each other's connector, latched for reporting
+    bool swap_seen = false;
+    uint32_t swap_seen_ms = 0;
     std::array<uint16_t, mb::fan_count> afterrun_permille {}; ///< the duty each fan keeps after a stop, 0 = no afterrun
     bool was_cut = false;
     bool link_tripped = true; // nothing has commanded anything yet
@@ -205,6 +230,27 @@ namespace {
         latched_faults |= fault;
     }
 
+    /// Latches the swap report when the outlet channel reads clearly above the ribs channel while heating. Report only.
+    void detect_swapped_connectors(uint32_t now_ms) {
+        if (sensors_swapped) {
+            return;
+        }
+        const auto outlet_channel = therm_outlet_channel.milli_celsius();
+        const auto ribs_channel = therm_ribs_channel.milli_celsius();
+        const bool contradicts = regulator.enabled() && outlet_channel && ribs_channel
+            && *outlet_channel - *ribs_channel > heater_pair_swap_margin_milli_k;
+        if (!contradicts) {
+            swap_seen = false;
+        } else if (!swap_seen) {
+            swap_seen = true;
+            swap_seen_ms = now_ms;
+        } else if (static_cast<uint32_t>(now_ms - swap_seen_ms) >= heater_pair_swap_hold_ms) {
+            sensors_swapped = true;
+            log_warning(HTController, "Heater sensors swapped: outlet channel %" PRId32 " ribs channel %" PRId32 " mC",
+                *outlet_channel, *ribs_channel);
+        }
+    }
+
     bool afterrun_active() {
         return std::any_of(afterrun_permille.begin(), afterrun_permille.end(), [](uint16_t duty) { return duty != 0; });
     }
@@ -215,14 +261,13 @@ namespace {
         if (!afterrun_active()) {
             return;
         }
-        for (const Thermistor *t : { &therm_heater_ribs, &therm_heater_outlet }) {
-            const auto milli_c = t->milli_celsius();
+        for (const auto &milli_c : { heater_temps.ribs, heater_temps.outlet }) {
             if (milli_c && *milli_c >= fan_afterrun_release_milli_c) {
                 return;
             }
         }
         afterrun_permille = {};
-        log_info(HTController, "Fans released: ribs %" PRId32 " outlet %" PRId32 " mC", therm_heater_ribs.milli_celsius().value_or(0), therm_heater_outlet.milli_celsius().value_or(0));
+        log_info(HTController, "Fans released: ribs %" PRId32 " outlet %" PRId32 " mC", heater_temps.ribs.value_or(0), heater_temps.outlet.value_or(0));
     }
 
     void log_temperatures() {
@@ -230,7 +275,7 @@ namespace {
         // Two lines: the log formats into 128 characters
         log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC",
             chamber_milli_c, therm_chamber.milli_celsius().value_or(0), chamber_offset_milli_c, bed_milli_c.value_or(-1), chamber_gain_permille,
-            therm_heater_outlet.milli_celsius().value_or(0), therm_heater_ribs.milli_celsius().value_or(0));
+            heater_temps.outlet.value_or(0), heater_temps.ribs.value_or(0));
         log_info(HTController, "HEATER duty %u, %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32,
             static_cast<unsigned>(heater.get_duty()), current.heater_ma(), adc.vdda_mv(), adc.dma_restarts());
     }
@@ -289,7 +334,15 @@ namespace {
         return control;
     }
 
-    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them holds the heater at 0.
+    /// The mb::fault_* bits that are only reported and never hold the heater.
+    constexpr uint16_t report_only_faults = mb::fault_sensors_swapped;
+
+    [[nodiscard]] constexpr bool holds_heater(uint16_t faults) {
+        return (faults & ~report_only_faults) != 0;
+    }
+
+    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them but report_only_faults holds
+    /// the heater at 0.
     uint16_t evaluate_cut_offs(uint32_t now_ms) {
         bool sensor_bad = false;
         for (const Thermistor *t : thermistors) {
@@ -300,13 +353,14 @@ namespace {
                 latch_cut(mb::fault_overtemp, "over-temperature");
             }
         }
-        if (const auto outlet_milli_c = therm_heater_outlet.milli_celsius()) {
+        if (const auto outlet_milli_c = heater_temps.outlet) {
             if (*outlet_milli_c >= outlet_hold_milli_c) {
                 outlet_hot = true;
             } else if (*outlet_milli_c <= outlet_release_milli_c) {
                 outlet_hot = false;
             }
         }
+        detect_swapped_connectors(now_ms);
         if (regulator.enabled() && have_command && static_cast<uint32_t>(now_ms - last_command_ms) > command_timeout_ms) {
             link_tripped = true;
         }
@@ -318,9 +372,10 @@ namespace {
             latch_cut(mb::fault_fw_overcurrent, "over-current");
         }
         const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
-            | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0);
+            | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
+            | (sensors_swapped ? mb::fault_sensors_swapped : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
-        const bool cut_active = regulator.enabled() && faults != 0;
+        const bool cut_active = regulator.enabled() && holds_heater(faults);
         if (cut_active != was_cut) {
             if (cut_active) {
                 log_warning(HTController, "Heater held at 0: %s%s%s%s", latched_faults ? "latched " : "", sensor_bad ? "sensor " : "",
@@ -396,9 +451,7 @@ namespace {
     /// Hands what this window measured and applied to the Modbus task.
     void publish(uint16_t applied, uint16_t faults) {
         taskENTER_CRITICAL();
-        for (size_t i = 0; i < thermistors.size(); ++i) {
-            snapshot.temps_milli_c[i] = thermistors[i]->milli_celsius();
-        }
+        snapshot.temps_milli_c = { therm_chamber.milli_celsius(), heater_temps.outlet, heater_temps.ribs };
         snapshot.chamber_milli_c = snapshot.temps_milli_c[0] ? std::optional(chamber_milli_c) : std::nullopt;
         snapshot.applied_permille = applied;
         for (size_t i = 0; i < fans.size(); ++i) {
@@ -424,6 +477,7 @@ namespace {
         for (Thermistor *t : thermistors) {
             t->update();
         }
+        heater_temps = heater_pair();
         // The gain and the bed are from the previous window's command: 50 ms behind, which changes nothing measurable
         const auto thermistor_milli_c = therm_chamber.milli_celsius();
         chamber_offset_milli_c = 0;
@@ -435,15 +489,15 @@ namespace {
             chamber_milli_c = *thermistor_milli_c + chamber_offset_milli_c;
             regulator.sample(chamber_milli_c);
         }
-        if (const auto outlet_milli_c = therm_heater_outlet.milli_celsius()) {
-            outlet_limiter.sample(*outlet_milli_c);
+        if (heater_temps.outlet) {
+            outlet_limiter.sample(*heater_temps.outlet);
         }
         current.update(duty_ran);
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 
         const mb::Control control = follow_command(now_ms);
         const uint16_t faults = evaluate_cut_offs(now_ms);
-        const bool cut = faults != 0;
+        const bool cut = holds_heater(faults);
 
         // The master's duty cap, a MIN like the limiter, never a bypass
         const uint16_t requested = std::min(regulate(now_ms, cut), pwm_to_permille(control.heater_pwm_max));

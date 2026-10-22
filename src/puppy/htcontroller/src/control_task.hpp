@@ -16,7 +16,8 @@ namespace htcontroller::control_task {
 struct Snapshot {
     static constexpr size_t temperature_count = 3;
 
-    /// the thermistors as read: chamber, heater outlet air, heater ribs; nullopt without a valid reading
+    /// chamber as read, then the heater outlet air (lower reading) and ribs (higher reading). nullopt without a valid
+    /// reading.
     std::array<std::optional<int32_t>, temperature_count> temps_milli_c;
     /// chamber temperature the regulator holds: the chamber thermistor plus its share of the bed's rise over it;
     /// nullopt while the chamber thermistor has no reading

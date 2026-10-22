@@ -44,8 +44,8 @@ struct Status {
     uint16_t fault_flags; ///< bitfield of fault flags, 0 when healthy
     uint16_t chamber_temp_dc; ///< chamber thermistor reading, uncorrected (decidegree Celsius, temperature_invalid when unavailable)
     uint16_t chamber_temp_corrected_dc; ///< chamber air temperature at the print area: chamber_temp plus a share, set by the bed Z position, of the bed's rise over it; the value the controller regulates (decidegree Celsius, temperature_invalid when unavailable)
-    uint16_t outlet_temp_dc; ///< heater outlet air temperature (decidegree Celsius, temperature_invalid when unavailable)
-    uint16_t ribs_temp_dc; ///< heater ribs temperature (decidegree Celsius, temperature_invalid when unavailable)
+    uint16_t outlet_temp_dc; ///< heater outlet air temperature, the lower of the two heater sensors (decidegree Celsius, temperature_invalid when unavailable)
+    uint16_t ribs_temp_dc; ///< heater ribs temperature, the higher of the two heater sensors (decidegree Celsius, temperature_invalid when unavailable)
     std::array<uint16_t, fan_count> fan_rpm; ///< heater fan speed (RPM)
     std::array<uint16_t, fan_count> fan_pwm; ///< heater fan duty actually applied (0-255)
     uint16_t heater_pwm; ///< heater duty actually applied (0-255)
@@ -75,7 +75,7 @@ struct Control {
 static constexpr uint16_t node_state_initializing = 0;
 static constexpr uint16_t node_state_operational = 1;
 
-// Bits of Status::fault_flags. Any of them holds the heater off; the fans keep their policy.
+// Bits of Status::fault_flags. Each holds the heater off unless noted; the fans keep their policy.
 static constexpr uint16_t fault_overtemp = 0x01; ///< a sensor reached the trip temperature, until reset
 static constexpr uint16_t fault_sensor = 0x02; ///< a sensor is open or shorted, clears by itself
 static constexpr uint16_t fault_link = 0x04; ///< no new Control activity for too long, clears by itself
@@ -83,5 +83,6 @@ static constexpr uint16_t fault_hw_overcurrent = 0x08; ///< the hardware over-cu
 static constexpr uint16_t fault_fw_overcurrent = 0x10; ///< the firmware over-current limit tripped, until reset
 static constexpr uint16_t fault_hw_latch_active = 0x20; ///< the hardware over-current latch is asserted right now
 static constexpr uint16_t fault_outlet_hot = 0x40; ///< the heater outlet air is above its limit (set at the hold, cleared at the release temperature); the heater is held off while set
+static constexpr uint16_t fault_sensors_swapped = 0x80; ///< outlet and ribs sensors swapped, until reset. Report only: the controller orders them by reading.
 
 } // namespace htcontroller::modbus
