@@ -11,10 +11,7 @@
 #include <puppies/cyphal_node_table_host.hpp>
 #include <xbuddy_extension/shared_enums.hpp>
 
-#include <option/has_side_leds.h>
-#if HAS_SIDE_LEDS()
-    #include <leds/side_strip_handler.hpp>
-#endif
+#include <feature/activity_tracker/activity_tracker.hpp>
 
 namespace buddy::openprinttag {
 
@@ -59,10 +56,8 @@ void gui_loop_opt() {
                 Screens::Access()->Open(ScreenFactory::ScreenWithArg<ScreenOPTDetected, ToolTag>(*ephemeral_tag));
             }
 
-#if HAS_SIDE_LEDS()
             // Consider this an activity
-            leds::SideStripHandler::instance().activity_ping();
-#endif
+            buddy::ActivityTracker::instance().activity_ping();
         }
 
         if (!assigned_tag_present && prev_assigned_tag_present) {

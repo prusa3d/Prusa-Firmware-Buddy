@@ -14,11 +14,6 @@
     #include "leds/side_strip_handler.hpp"
 #endif
 
-#include <option/has_door_sensor.h>
-#if HAS_DOOR_SENSOR()
-    #include <buddy/door_sensor.hpp>
-#endif
-
 #include <option/has_xbuddy_extension.h>
 #if HAS_XBUDDY_EXTENSION()
     #include <feature/xbuddy_extension/xbuddy_extension.hpp>
@@ -139,12 +134,6 @@ void LEDManager::update() {
 
 #if HAS_SIDE_LEDS()
     auto &side_strip_handler = SideStripHandler::instance();
-    #if HAS_DOOR_SENSOR()
-    if (buddy::door_sensor().state() == buddy::DoorSensor::State::door_open) {
-        side_strip_handler.activity_ping();
-    }
-    #endif
-
     side_strip_handler.update();
 
     #if HAS_SIDE_LED_DRIVER()

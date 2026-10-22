@@ -1,4 +1,5 @@
 #include "leds/side_strip_handler.hpp"
+#include <feature/activity_tracker/activity_tracker.hpp>
 #include <led_animation_controller/simple_transition_controller.hpp>
 #include "marlin_server.hpp"
 
@@ -18,11 +19,6 @@ SideStripHandler::SideStripHandler() {
     load_config();
 }
 
-void SideStripHandler::activity_ping() {
-    std::lock_guard lock(mutex);
-    active_timestamp_ms = ticks_ms();
-}
-
 void SideStripHandler::set_custom_color(ColorRGBW color, uint32_t duration_ms, uint32_t transition_ms) {
     std::lock_guard lock(mutex);
     custom_color.emplace(color, ticks_ms(), duration_ms, transition_ms);
@@ -40,13 +36,7 @@ void SideStripHandler::update() {
     } else {
         custom_color.reset();
         const bool dont_dim = dimming_enabled == DimmingEnabled::never || (dimming_enabled == DimmingEnabled::not_printing && marlin_server::is_printing());
-        if (dont_dim || (active_timestamp_ms != 0 && time_ms - active_timestamp_ms < active_timeout_ms)) {
-            change_state(SideStripState::active);
-        } else {
-            // Clear to prevent overflow bugs
-            active_timestamp_ms = 0;
-            change_state(SideStripState::dimmed);
-        }
+        change_state(dont_dim || !buddy::ActivityTracker::instance().is_idle() ? SideStripState::active : SideStripState::dimmed);
     }
 
     controller.update();

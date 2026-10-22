@@ -1,12 +1,8 @@
 #include "touchscreen_common.hpp"
 #include "touchscreen.hpp"
-#include <option/has_side_leds.h>
 #include <logging/log.hpp>
 #include <bsod/bsod.h>
-
-#if HAS_SIDE_LEDS()
-    #include <leds/side_strip_handler.hpp>
-#endif
+#include <feature/activity_tracker/activity_tracker.hpp>
 
 LOG_COMPONENT_DEF(Touch, logging::Severity::info);
 
@@ -44,11 +40,7 @@ TouchscreenEvent Touchscreen_Base::get_event() {
         return TouchscreenEvent();
     }
 
-#if HAS_SIDE_LEDS()
-    // We cannot put this into recognize_gesture or such,
-    // because those are in the timer interrupt and ActivityPing uses mutex.
-    leds::SideStripHandler::instance().activity_ping();
-#endif
+    buddy::ActivityTracker::instance().activity_ping();
 
     is_last_event_consumed_ = true;
     return last_event_;

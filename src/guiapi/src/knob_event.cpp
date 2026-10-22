@@ -6,12 +6,8 @@
 #include "marlin_client.hpp" // marlin_client::notify_server_about_encoder_move
 #include "ScreenHandler.hpp" // GetCapturedWindow
 #include "sound.hpp"
-#include <option/has_side_leds.h>
 #include <gui/event/knob_event.hpp>
-
-#if HAS_SIDE_LEDS()
-    #include <leds/side_strip_handler.hpp>
-#endif
+#include <feature/activity_tracker/activity_tracker.hpp>
 
 using namespace gui::knob;
 
@@ -75,9 +71,7 @@ bool gui::knob::EventEncoder(int diff) {
 
     window_t *capture_ptr = Screens::Access()->Get()->GetCapturedWindow();
 
-#if HAS_SIDE_LEDS()
-    leds::SideStripHandler::instance().activity_ping();
-#endif
+    buddy::ActivityTracker::instance().activity_ping();
 
     if (!capture_ptr) {
         return false;
@@ -103,9 +97,7 @@ bool gui::knob::EventClick(BtnState_t state) {
     static bool dont_click_on_next_release = false;
     window_t *capture_ptr = Screens::Access()->Get()->GetCapturedWindow();
 
-#if HAS_SIDE_LEDS()
-    leds::SideStripHandler::instance().activity_ping();
-#endif
+    buddy::ActivityTracker::instance().activity_ping();
 
     switch (state) {
     case BtnState_t::Pressed:

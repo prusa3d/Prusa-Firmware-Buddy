@@ -39,6 +39,7 @@
 #include <option/has_side_leds.h>
 #include <bsod/bsod.h>
 #if HAS_SIDE_LEDS() || defined(UNITTESTS)
+    #include <feature/activity_tracker/activity_tracker.hpp>
     #include <leds/side_strip_handler.hpp>
 #endif
 
@@ -1053,7 +1054,7 @@ void Planner::command(const Command &command, const SetValue &params) {
 #if HAS_SIDE_LEDS() || defined(UNITTESTS)
     case connect_client::PropertyName::ChamberLedIntensity:
         leds::SideStripHandler::instance().set_max_brightness(static_cast<uint8_t>(get<int8_t>(params.value)) * 255 / 100);
-        leds::SideStripHandler::instance().activity_ping();
+        buddy::ActivityTracker::instance().activity_ping();
         break;
 #endif
     }

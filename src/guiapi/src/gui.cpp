@@ -9,6 +9,7 @@
 #include "Jogwheel.hpp"
 #include "ScreenShot.hpp"
 #include "gui_media_events.hpp"
+#include <feature/activity_tracker/activity_tracker.hpp>
 #include "gui_invalidate.hpp"
 #include "knob_event.hpp"
 #include "marlin_client.hpp"
@@ -30,6 +31,11 @@
 #include <option/has_touch.h>
 #if HAS_TOUCH()
     #include <hw/touchscreen/touchscreen.hpp>
+#endif
+
+#include <option/has_door_sensor.h>
+#if HAS_DOOR_SENSOR()
+    #include <buddy/door_sensor.hpp>
 #endif
 
 #include <config_store/store_instance.hpp>
@@ -194,6 +200,13 @@ void gui_loop(void) {
     ++guiloop_nesting;
     lcd::communication_check();
     gui_handle_jogwheel();
+
+#if HAS_DOOR_SENSOR()
+    // An open door means someone is at the printer
+    if (buddy::door_sensor().state() == buddy::DoorSensor::State::door_open) {
+        buddy::ActivityTracker::instance().activity_ping();
+    }
+#endif
 
 #if HAS_LEDS()
     leds::LEDManager::instance().update();

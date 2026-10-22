@@ -20,10 +20,7 @@
 #include <wdt.hpp>
 #include <feature/factory_reset/factory_reset.hpp>
 
-#include <option/has_side_leds.h>
-#if HAS_SIDE_LEDS()
-    #include <leds/side_strip_handler.hpp>
-#endif
+#include <feature/activity_tracker/activity_tracker.hpp>
 
 #include <option/has_leds.h>
 #if HAS_LEDS()
@@ -245,9 +242,7 @@ void gui_run(void) {
 
     sound::play(SoundType::start);
 
-#if HAS_SIDE_LEDS()
-    leds::SideStripHandler::instance().activity_ping();
-#endif
+    buddy::ActivityTracker::instance().activity_ping();
 
     TaskDeps::provide(TaskDeps::Dependency::gui_ready);
 

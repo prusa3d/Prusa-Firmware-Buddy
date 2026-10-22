@@ -40,8 +40,6 @@ public:
 
     SideStripHandler();
 
-    void activity_ping();
-
     void set_custom_color(ColorRGBW color, uint32_t duration_ms, uint32_t transition_ms);
 
     void update();
@@ -67,8 +65,6 @@ public:
     bool is_dimmed() const;
 
 private:
-    static constexpr uint32_t active_timeout_ms = 120 * 1000;
-
     void change_state(SideStripState state);
 
     ColorRGBW get_color_for_state(SideStripState state);
@@ -88,7 +84,6 @@ private:
     uint8_t dimmed_brightness;
 
     SideStripState state = SideStripState::off;
-    uint32_t active_timestamp_ms = 0; // Timestamp of the last activity for idle dimming
     std::optional<CustomColorState> custom_color;
 };
 
