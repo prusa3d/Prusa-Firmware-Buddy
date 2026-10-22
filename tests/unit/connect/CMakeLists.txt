@@ -126,7 +126,9 @@ add_library(
   ${CMAKE_SOURCE_DIR}/lib/Middlewares/Third_Party/LwIP/src/netif/ethernet.c
   ${CMAKE_SOURCE_DIR}/src/feature/cork/tracker.cpp
   )
-target_include_directories(connect_tests_base PRIVATE . config/none ${CONNECT_TESTS_INCLUDE_DIRS})
+# Ahead of the directory-level global stubs, so the failing stubs cover their options too
+target_include_directories(connect_tests_base BEFORE PRIVATE config/none)
+target_include_directories(connect_tests_base PRIVATE . ${CONNECT_TESTS_INCLUDE_DIRS})
 target_link_libraries(
   connect_tests_base
   PUBLIC mbedTLS
@@ -163,7 +165,9 @@ function(add_connect_tests target config)
     printer.cpp
     ${CMAKE_SOURCE_DIR}/tests/unit/common/printer_state_mock.cpp
     )
-  target_include_directories(${target} PRIVATE . config/${config} ${CONNECT_TESTS_INCLUDE_DIRS})
+  # Ahead of the directory-level global stubs, so a configuration can override an option they define
+  target_include_directories(${target} BEFORE PRIVATE config/${config})
+  target_include_directories(${target} PRIVATE . ${CONNECT_TESTS_INCLUDE_DIRS})
   target_link_libraries(${target} connect_tests_base)
   add_dependencies(${target} generate-httpc-automata-tests-connect)
   # The variants share test names, the prefix tells them apart

@@ -3,6 +3,7 @@
 
 #include "mock_printer.h"
 
+#include <option/has_ht_hotend.h>
 #include <option/has_mmu2.h>
 #include <option/has_spool_join.h>
 #include <option/has_tool_mapping.h>
