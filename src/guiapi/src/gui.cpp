@@ -221,6 +221,7 @@ void gui_loop(void) {
         switch (media_state) {
         case MediaState_t::inserted:
         case MediaState_t::removed:
+            buddy::ActivityTracker::instance().activity_ping();
             Screens::Access()->ScreenEvent(nullptr, GUI_event_t::MEDIA, (void *)int(media_state));
             break;
         default:
