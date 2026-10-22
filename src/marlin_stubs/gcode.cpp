@@ -23,7 +23,7 @@
 #include <option/has_indx.h>
 #include <option/has_nozzle_cleaner.h>
 #include <option/has_heaters_selftest_gcode.h>
-#include <option/has_wastebin_fill_tracking.h>
+#include <option/has_wastebin_counter.h>
 
 #if HAS_LOADCELL()
     #include "loadcell.hpp"
@@ -351,7 +351,7 @@ bool GcodeSuite::process_parsed_command_custom(bool no_ok) {
             PrusaGcodeSuite::M1985();
             break;
 #endif
-#if HAS_WASTEBIN_FILL_TRACKING()
+#if HAS_WASTEBIN_COUNTER()
         case 1986:
             PrusaGcodeSuite::M1986();
             break;

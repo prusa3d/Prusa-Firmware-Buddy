@@ -113,7 +113,7 @@ if(HAS_GANTRY_SQUARENESS_CHECK)
   target_sources(firmware PRIVATE M1988.cpp)
 endif()
 
-if(HAS_WASTEBIN_FILL_TRACKING)
+if(HAS_WASTEBIN_COUNTER)
   target_sources(firmware PRIVATE M1986.cpp)
 endif()
 
