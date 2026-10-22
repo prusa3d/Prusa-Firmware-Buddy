@@ -34,7 +34,7 @@ void SideStripHandler::update() {
         apply_state(SideStripState::custom_color);
     } else {
         custom_color.reset();
-        apply_state(buddy::LightDimmer::instance().is_dimmed() ? SideStripState::dimmed : SideStripState::active);
+        apply_state(buddy::LightDimmer::instance().is_dimmed(buddy::DimDuringAlerts::yes) ? SideStripState::dimmed : SideStripState::active);
     }
 
     controller.update();

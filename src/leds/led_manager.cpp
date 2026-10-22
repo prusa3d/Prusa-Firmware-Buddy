@@ -107,12 +107,13 @@ void LEDManager::update() {
         return;
     }
 
+    auto &status_leds_handler = leds::StatusLedsHandler::instance();
+    status_leds_handler.update();
+
 #if HAS_LIGHT_DIMMING()
     buddy::LightDimmer::instance().update();
 #endif
 
-    auto &status_leds_handler = leds::StatusLedsHandler::instance();
-    status_leds_handler.update();
     auto data = status_leds_handler.led_data();
 
     auto &status_leds = get_status_leds();

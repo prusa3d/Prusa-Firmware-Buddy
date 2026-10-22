@@ -3,6 +3,7 @@
 
 #include <feature/activity_tracker/activity_tracker.hpp>
 #include <config_store/store_instance.hpp>
+#include <leds/status_leds_handler.hpp>
 #include <marlin_server.hpp>
 
 namespace buddy {
@@ -22,6 +23,12 @@ namespace {
             break;
         }
         return false;
+    }
+
+    constexpr bool is_alert(leds::StateAnimation state) {
+        return state == leds::StateAnimation::Warning
+            || state == leds::StateAnimation::Error
+            || state == leds::StateAnimation::PowerPanic;
     }
 
 } // namespace
@@ -56,10 +63,11 @@ void LightDimmer::set_dimmed_brightness(uint8_t value) {
 
 void LightDimmer::update() {
     is_dimmed_ = mode_allows_dimming(mode_) && ActivityTracker::instance().is_idle();
+    is_alert_ = is_alert(leds::StatusLedsHandler::instance().current_animation());
 }
 
-bool LightDimmer::is_dimmed() const {
-    return is_dimmed_;
+bool LightDimmer::is_dimmed(DimDuringAlerts dim_during_alerts) const {
+    return is_dimmed_ && (dim_during_alerts == DimDuringAlerts::yes || !is_alert_);
 }
 
 } // namespace buddy
