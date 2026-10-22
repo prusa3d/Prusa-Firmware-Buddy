@@ -6,6 +6,7 @@
 #include <utils/uncopyable.hpp>
 
 #include <atomic>
+#include <cstdint>
 
 namespace buddy {
 
@@ -21,6 +22,9 @@ enum class DimDuringAlerts : bool {
 /// Safe to call from any thread.
 class LightDimmer final : public Uncopyable {
 public:
+    static constexpr uint32_t dim_down_ms = 5000; ///< Duration of the transition to dimmed
+    static constexpr uint32_t dim_up_ms = 500; ///< Duration of the transition back to bright
+
     static LightDimmer &instance();
 
     [[nodiscard]] DimmingMode get_mode() const;
@@ -37,6 +41,10 @@ public:
     /// Honours the mode, the activity of the user, the printing state and the alerts.
     [[nodiscard]] bool is_dimmed(DimDuringAlerts dim_during_alerts) const;
 
+    /// How far the light got with dimming down, 0 = bright, 1 = dimmed.
+    /// Follows is_dimmed() over dim_down_ms or dim_up_ms, for lights that do not run their own transitions.
+    float dim_factor(DimDuringAlerts dim_during_alerts) const;
+
 private:
     LightDimmer();
 
@@ -46,6 +54,9 @@ private:
 
     std::atomic<bool> is_dimmed_ = false; ///< Dimmed regardless of alerts
     std::atomic<bool> is_alert_ = false;
+    std::atomic<float> dim_factor_ = 0; ///< Regardless of alerts
+
+    uint32_t last_update_ms_ = 0; ///< Only touched by update()
 };
 
 } // namespace buddy

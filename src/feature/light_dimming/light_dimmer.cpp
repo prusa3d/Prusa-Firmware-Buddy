@@ -5,6 +5,9 @@
 #include <config_store/store_instance.hpp>
 #include <leds/status_leds_handler.hpp>
 #include <marlin_server.hpp>
+#include <timing.h>
+
+#include <algorithm>
 
 namespace buddy {
 
@@ -62,12 +65,22 @@ void LightDimmer::set_dimmed_brightness(uint8_t value) {
 }
 
 void LightDimmer::update() {
-    is_dimmed_ = mode_allows_dimming(mode_) && ActivityTracker::instance().is_idle();
+    const bool dimmed = mode_allows_dimming(mode_) && ActivityTracker::instance().is_idle();
+    is_dimmed_ = dimmed;
     is_alert_ = is_alert(leds::StatusLedsHandler::instance().current_animation());
+
+    const uint32_t now_ms = ticks_ms();
+    const float transition_ms = dimmed ? dim_down_ms : -static_cast<float>(dim_up_ms);
+    dim_factor_ = std::clamp(dim_factor_ + static_cast<float>(now_ms - last_update_ms_) / transition_ms, 0.f, 1.f);
+    last_update_ms_ = now_ms;
 }
 
 bool LightDimmer::is_dimmed(DimDuringAlerts dim_during_alerts) const {
     return is_dimmed_ && (dim_during_alerts == DimDuringAlerts::yes || !is_alert_);
+}
+
+float LightDimmer::dim_factor(DimDuringAlerts dim_during_alerts) const {
+    return dim_during_alerts == DimDuringAlerts::no && is_alert_ ? 0.f : dim_factor_.load();
 }
 
 } // namespace buddy

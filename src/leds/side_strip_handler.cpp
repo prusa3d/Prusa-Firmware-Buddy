@@ -64,11 +64,11 @@ leds::ColorRGBW SideStripHandler::color() const {
 void SideStripHandler::apply_state(SideStripState state) {
     uint32_t duration;
     if (state == SideStripState::dimmed) {
-        duration = 5000;
+        duration = buddy::LightDimmer::dim_down_ms;
     } else if (state == SideStripState::custom_color) {
         duration = custom_color->transition_ms;
     } else {
-        duration = 500;
+        duration = buddy::LightDimmer::dim_up_ms;
     }
     // The controller ignores a target it already has, so brightness changes need no tracking here
     controller_instance().set(get_color_for_state(state), duration);
