@@ -275,9 +275,12 @@ static void set_fan_speed(uint8_t fan, std::optional<PhysicalToolIndex> tool, ui
  *
  *#### Chamber heater fans (P9, XL with the chamber heater)
  * - Both heater fans always run at the same speed
- * - Automatic control (the default) is done by the heater controller: full speed while the chamber is heating, off otherwise
+ * - Automatic control (the default) is done by the heater controller: full speed while the chamber is heating,
+ *   off otherwise
  * - `S` sets a manual PWM that replaces the automatic control until `M106 P9 R`, the end of the print or reboot
- * - `M107 P9` stops the fans (also while heating); use `R` to return to automatic control
+ * - `M107 P9` sets manual PWM 0; use `R` to return to automatic control
+ * - After heating, the heater controller keeps each fan at least at its last speed until the heater has cooled,
+ *   whatever is set
  * - The heater fans don't support the T parameter
  */
 void GcodeSuite::M106() {
@@ -327,7 +330,8 @@ void GcodeSuite::M106() {
  *     - `6` - Dock fan (INDX only)
  *     - `7` - CPU fan (XLS only); off until `M106 P7 R` reverts to automatic control
  *     - `8` - Modular Bed cooling fan (XLS only); off until `M106 P8 R` reverts to automatic control
- *     - `9` - Chamber heater fans (XL with the chamber heater); off until `M106 P9 R` reverts to automatic control
+ *     - `9` - Chamber heater fans (XL with the chamber heater); off until `M106 P9 R` reverts to automatic control,
+ *       except after heating, until the heater has cooled
  * - `T` - Select which tool if there are multiple fans, one on each tool
  */
 void GcodeSuite::M107() {

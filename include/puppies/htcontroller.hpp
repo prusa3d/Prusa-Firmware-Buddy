@@ -50,7 +50,9 @@ public:
     /// Upper limit of the heater duty the controller may apply (0-255).
     void set_heater_pwm_max(uint8_t pwm);
     /// Heater fan duty. pwm_auto (the default) leaves the speed to the controller:
-    /// full speed while heating, off otherwise.
+    /// full speed while heating, off otherwise. After the heating stops the
+    /// controller keeps each fan at least at the duty it ran at until the heater
+    /// has cooled; a lower value applies only then.
     void set_fan_pwm(size_t fan, PWM255OrAuto pwm);
     /// The duty last set by set_fan_pwm().
     [[nodiscard]] PWM255OrAuto fan_pwm(size_t fan) const;

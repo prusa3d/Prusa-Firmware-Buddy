@@ -105,6 +105,8 @@ public: // Temperature control
 #if HAS_HTCONTROLLER()
     /// Manual duty of the chamber heater fans (both run together), pwm_auto leaves
     /// them to the heater controller: full speed while heating, off otherwise.
+    /// After the heating stops the controller keeps the fans at least at the duty they
+    /// ran at until the heater has cooled, whatever is set here.
     /// A manual duty holds until set back to pwm_auto or reset() at the end of a print.
     void set_heater_fan_pwm(PWM255OrAuto pwm);
     [[nodiscard]] PWM255OrAuto heater_fan_pwm() const;

@@ -25,7 +25,9 @@ static constexpr uint16_t temperature_max = temperature_invalid - 1;
 
 /// Control::fan_pwm value handing the fan speed to the controller (full speed while
 /// the chamber is heating, off otherwise). Deliberately not 0, so a zeroed register
-/// file commands the fans off rather than silently giving them up.
+/// file commands the fans off rather than silently giving them up. After the
+/// heating stops each fan keeps at least the duty it ran at until the heater has
+/// cooled.
 static constexpr uint16_t fan_pwm_auto = 0xFFFF;
 
 /// Highest Control::chamber_target_temp the master may ask for (decidegree Celsius,

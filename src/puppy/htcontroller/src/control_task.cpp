@@ -169,6 +169,7 @@ namespace {
     // until the board is reset; a missing sensor, a silent master and a hot outlet clear by themselves.
     uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
     bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
+    std::array<uint16_t, mb::fan_count> afterrun_permille {}; ///< the duty each fan keeps after a stop, 0 = no afterrun
     bool was_cut = false;
     bool link_tripped = true; // nothing has commanded anything yet
 
@@ -189,15 +190,13 @@ namespace {
     }
 
     /// The fan policy from the shared register map: fan_pwm_auto lets us decide (full speed while heating, off
-    /// otherwise), anything else is the master's explicit duty.
+    /// otherwise), anything else is the master's explicit duty. After a stop each fan keeps at least the duty it ran
+    /// at until the heater has cooled, whatever the master asks.
     void apply_fan_policy(const mb::Control &control, bool heating) {
         for (size_t i = 0; i < fans.size(); ++i) {
             const uint16_t wire = control.fan_pwm[i];
-            if (wire != mb::fan_pwm_auto) {
-                set_fan(i, pwm_to_permille(wire));
-            } else {
-                set_fan(i, heating ? reg_fan_permille : 0);
-            }
+            const uint16_t asked = wire != mb::fan_pwm_auto ? pwm_to_permille(wire) : (heating ? reg_fan_permille : 0);
+            set_fan(i, std::max(asked, afterrun_permille[i]));
         }
     }
 
@@ -206,6 +205,26 @@ namespace {
             log_error(HTController, "Heater cut: %s, until reset", reason);
         }
         latched_faults |= fault;
+    }
+
+    bool afterrun_active() {
+        return std::any_of(afterrun_permille.begin(), afterrun_permille.end(), [](uint16_t duty) { return duty != 0; });
+    }
+
+    /// The afterrun ends once every valid reading at the heater is below the release temperature. It never comes
+    /// back by itself: without the heater the ribs cannot rise again.
+    void release_afterrun_when_cooled() {
+        if (!afterrun_active()) {
+            return;
+        }
+        for (const Thermistor *t : { &therm_heater_ribs, &therm_heater_outlet }) {
+            const auto milli_c = t->milli_celsius();
+            if (milli_c && *milli_c >= fan_afterrun_release_milli_c) {
+                return;
+            }
+        }
+        afterrun_permille = {};
+        log_info(HTController, "Fans released: ribs %" PRId32 " outlet %" PRId32 " mC", therm_heater_ribs.milli_celsius().value_or(0), therm_heater_outlet.milli_celsius().value_or(0));
     }
 
     void log_temperatures() {
@@ -248,6 +267,7 @@ namespace {
             regulator.start(now_ms);
             outlet_limiter.start(now_ms);
             heater.set_enable(true);
+            afterrun_permille = {}; // the start policy sets the fans itself
             log_info(HTController, "Regulator start: target %u ddegC", static_cast<unsigned>(target_ddeg));
         }
         if (stopped) {
@@ -255,11 +275,16 @@ namespace {
             outlet_limiter.stop();
             heater.set_duty(0); // off is the exception: never defer de-energising to the next window
             // The rail stays enabled: a stop only zeroes the duty, the fans keep their supply
-            log_info(HTController, "Regulator stop");
+            for (size_t i = 0; i < fans.size(); ++i) {
+                afterrun_permille[i] = fans[i].get_duty();
+            }
+            log_info(HTController, "Regulator stop, fans hold %u/%u permille until the heater cools",
+                static_cast<unsigned>(afterrun_permille[0]), static_cast<unsigned>(afterrun_permille[1]));
         }
         if (heating) {
             regulator.set_setpoint_milli_c(static_cast<int32_t>(target_ddeg) * milli_c_per_decidegree);
         }
+        release_afterrun_when_cooled();
         if (command) {
             apply_fan_policy(control, heating);
         }
