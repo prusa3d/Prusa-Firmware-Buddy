@@ -5,8 +5,10 @@
 #include <control/thermistor.hpp>
 #include <htcontroller/modbus.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <ranges>
 
 /// Every tunable of the HT controller heating loop, in one place.
 ///
@@ -179,6 +181,15 @@ constexpr uint16_t ntc_short_raw = 20; // at or below: node at ground, sensor sh
 
 // -- Modbus scaling ------------------------------------------------------------------------------------------------
 constexpr uint16_t modbus_pwm_max = 255; // Control::heater_pwm_max, Control::fan_pwm, Status::heater_pwm
+/// Modbus PWM to per-mille and back, both rounded to nearest, so a round trip returns the same PWM
+constexpr uint16_t pwm_to_permille(uint16_t pwm) {
+    return static_cast<uint16_t>((std::min(pwm, modbus_pwm_max) * uint32_t { PERMILLE_MAX } + modbus_pwm_max / 2) / modbus_pwm_max);
+}
+constexpr uint16_t permille_to_pwm(uint16_t permille) {
+    return static_cast<uint16_t>((std::min(permille, PERMILLE_MAX) * uint32_t { modbus_pwm_max } + PERMILLE_MAX / 2) / PERMILLE_MAX);
+}
+static_assert(std::ranges::all_of(std::views::iota(uint16_t { 0 }, uint16_t { modbus_pwm_max + 1 }),
+    [](uint16_t pwm) { return permille_to_pwm(pwm_to_permille(pwm)) == pwm; }));
 constexpr int32_t milli_c_per_decidegree = 100;
 
 // -- Watchdog ------------------------------------------------------------------------------------------------------

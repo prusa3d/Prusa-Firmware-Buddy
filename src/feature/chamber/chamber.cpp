@@ -143,8 +143,9 @@ void Chamber::step_htcontroller_nolock() {
         static_cast<unsigned>(status->heater_pwm), static_cast<double>(status->heater_avg_power),
         static_cast<unsigned>(status->fault_flags), static_cast<unsigned>(mode));
     METRIC_DEF(metric_htc_fans, "htc_fans", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
-    metric_record_custom(&metric_htc_fans, " rpm0=%ui,rpm1=%ui",
-        static_cast<unsigned>(status->fan_rpm[0]), static_cast<unsigned>(status->fan_rpm[1]));
+    metric_record_custom(&metric_htc_fans, " rpm0=%ui,rpm1=%ui,pwm0=%ui,pwm1=%ui",
+        static_cast<unsigned>(status->fan_rpm[0]), static_cast<unsigned>(status->fan_rpm[1]),
+        static_cast<unsigned>(status->fan_pwm_applied[0]), static_cast<unsigned>(status->fan_pwm_applied[1]));
     METRIC_DEF(metric_htc_chamber_raw, "htc_chamber_raw", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
     metric_record_float(&metric_htc_chamber_raw, status->chamber_temp.value_or(NAN));
     METRIC_DEF(metric_htc_outlet, "htc_outlet_temp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);

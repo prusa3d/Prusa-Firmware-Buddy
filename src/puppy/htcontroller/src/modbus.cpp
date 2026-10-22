@@ -50,7 +50,8 @@ namespace {
             .outlet_temp_dc = to_decidegree(snapshot.temps_milli_c[1]),
             .ribs_temp_dc = to_decidegree(snapshot.temps_milli_c[2]),
             .fan_rpm = {}, // no tachometer yet
-            .heater_pwm = static_cast<uint16_t>(static_cast<uint32_t>(snapshot.applied_permille) * config::modbus_pwm_max / PERMILLE_MAX),
+            .fan_pwm = { config::permille_to_pwm(snapshot.fan_permille[0]), config::permille_to_pwm(snapshot.fan_permille[1]) },
+            .heater_pwm = config::permille_to_pwm(snapshot.applied_permille),
             // Average duty since the previous read; the read restarts the accumulation
             .heater_avg_power = static_cast<uint16_t>(snapshot.duty_windows ? snapshot.duty_sum_permille / snapshot.duty_windows : 0),
             // Peak since the previous read; the read restarts it

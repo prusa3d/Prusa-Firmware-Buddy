@@ -31,6 +31,7 @@ public:
         std::optional<float> outlet_temp; ///< heater outlet air temperature (Celsius)
         std::optional<float> ribs_temp; ///< heater ribs temperature (Celsius)
         std::array<uint16_t, htcontroller::modbus::fan_count> fan_rpm; ///< heater fan speed (RPM)
+        std::array<uint8_t, htcontroller::modbus::fan_count> fan_pwm_applied; ///< heater fan duty actually applied (0-255)
         uint8_t heater_pwm; ///< heater duty actually applied (0-255)
         float heater_avg_power; ///< average heater power since the previous status read (0-1)
         uint16_t heater_peak_current_ma; ///< highest heater current since the previous status read
@@ -106,6 +107,7 @@ private:
     std::atomic<uint16_t> outlet_temp_dc { htcontroller::modbus::temperature_invalid };
     std::atomic<uint16_t> ribs_temp_dc { htcontroller::modbus::temperature_invalid };
     std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_rpm {};
+    std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_pwm_applied {};
     std::atomic<uint16_t> heater_pwm { 0 };
     std::atomic<uint16_t> heater_avg_power_permille { 0 };
     std::atomic<uint16_t> heater_peak_current_ma { 0 };

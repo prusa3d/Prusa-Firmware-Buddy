@@ -47,6 +47,7 @@ struct Status {
     uint16_t outlet_temp_dc; ///< heater outlet air temperature (decidegree Celsius, temperature_invalid when unavailable)
     uint16_t ribs_temp_dc; ///< heater ribs temperature (decidegree Celsius, temperature_invalid when unavailable)
     std::array<uint16_t, fan_count> fan_rpm; ///< heater fan speed (RPM)
+    std::array<uint16_t, fan_count> fan_pwm; ///< heater fan duty actually applied (0-255)
     uint16_t heater_pwm; ///< heater duty actually applied (0-255)
     uint16_t heater_avg_power; ///< average heater duty since the previous Status read (0-1000, permille of full power)
     uint16_t heater_peak_current; ///< highest heater current since the previous Status read (mA)

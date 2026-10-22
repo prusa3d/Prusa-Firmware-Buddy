@@ -89,6 +89,7 @@ std::optional<HtController::Status> HtController::get_status() const {
         .outlet_temp = from_decidegree(outlet_temp_dc.load()),
         .ribs_temp = from_decidegree(ribs_temp_dc.load()),
         .fan_rpm = {},
+        .fan_pwm_applied = {},
         .heater_pwm = static_cast<uint8_t>(std::min<uint16_t>(heater_pwm.load(), 255)),
         .heater_avg_power = std::min<uint16_t>(heater_avg_power_permille.load(), 1000) / 1000.0f,
         .heater_peak_current_ma = heater_peak_current_ma.load(),
@@ -97,6 +98,7 @@ std::optional<HtController::Status> HtController::get_status() const {
     };
     for (size_t i = 0; i < result.fan_rpm.size(); ++i) {
         result.fan_rpm[i] = fan_rpm[i].load();
+        result.fan_pwm_applied[i] = static_cast<uint8_t>(std::min<uint16_t>(fan_pwm_applied[i].load(), 255));
     }
     return result;
 }
@@ -197,6 +199,7 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         ribs_temp_dc.store(regs.ribs_temp_dc);
         for (size_t i = 0; i < fan_rpm.size(); ++i) {
             fan_rpm[i].store(regs.fan_rpm[i]);
+            fan_pwm_applied[i].store(regs.fan_pwm[i]);
         }
         heater_pwm.store(regs.heater_pwm);
         heater_avg_power_permille.store(regs.heater_avg_power);
@@ -219,13 +222,13 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         const bool faults_changed = f != last_fault_flags;
         if (faults_changed || !last_read_ok || now - debug_last_status_log_ms >= debug_log_period_ms) {
             debug_last_status_log_ms = now;
-            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC, rpm %u/%u, heater pwm %u avg %u permille peak %u mA",
+            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC, fans rpm %u/%u pwm %u/%u, heater pwm %u avg %u permille peak %u mA",
                 regs.node_state, regs.uptime_s, f,
                 (f & mb::fault_overtemp) ? " OVERTEMP" : "", (f & mb::fault_sensor) ? " SENSOR" : "", (f & mb::fault_link) ? " LINK" : "",
                 (f & mb::fault_hw_overcurrent) ? " HW_OC" : "", (f & mb::fault_fw_overcurrent) ? " FW_OC" : "", (f & mb::fault_hw_latch_active) ? " LATCH_NOW" : "",
                 (f & mb::fault_outlet_hot) ? " OUTLET_HOT" : "",
                 regs.chamber_temp_corrected_dc, regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc,
-                regs.fan_rpm[0], regs.fan_rpm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_peak_current);
+                regs.fan_rpm[0], regs.fan_rpm[1], regs.fan_pwm[0], regs.fan_pwm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_peak_current);
         }
 #endif
         last_fault_flags = f;

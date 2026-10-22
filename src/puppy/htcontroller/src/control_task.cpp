@@ -175,10 +175,6 @@ namespace {
 
     Snapshot snapshot {};
 
-    constexpr uint16_t pwm_to_permille(uint16_t pwm) {
-        return static_cast<uint16_t>(std::min(pwm, modbus_pwm_max) * PERMILLE_MAX / modbus_pwm_max);
-    }
-
     void set_fan(size_t i, uint16_t permille) {
         if (fans[i].get_duty() == permille) {
             return;
@@ -403,6 +399,9 @@ namespace {
         }
         snapshot.chamber_milli_c = snapshot.temps_milli_c[0] ? std::optional(chamber_milli_c) : std::nullopt;
         snapshot.applied_permille = applied;
+        for (size_t i = 0; i < fans.size(); ++i) {
+            snapshot.fan_permille[i] = fans[i].get_duty();
+        }
         snapshot.duty_sum_permille += applied;
         snapshot.duty_windows++;
         snapshot.operational = true;
