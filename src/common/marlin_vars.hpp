@@ -354,7 +354,7 @@ public:
     // 2B base types
     MarlinVariable<uint16_t> print_speed; // printing speed factor [%]
     MarlinVariable<uint16_t> job_id; // print job id incremented at every print start(for connect)
-    MarlinVariable<uint16_t> enabled_bedlet_mask; // enabled bedlet mask 1 - enabled, 0 disabled
+    MarlinVariable<uint16_t> heated_bedlet_mask; // bedlets heating to the bed target, 1 - heating, 0 not
     MarlinVariable<uint16_t> extrude_min_temp; // See marlin's cold extrusion temperature set via M302
 #if HAS_MMU2()
     MarlinVariable<uint16_t> mmu2_bowden_length; // MMU's Bowden_Length register, set via M708 [mm]

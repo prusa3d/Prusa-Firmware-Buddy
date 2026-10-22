@@ -3617,7 +3617,7 @@ static void _server_update_vars() {
     marlin_vars().temp_bed = thermalManager.degBed();
     marlin_vars().target_bed = thermalManager.degTargetBed();
 #if HAS_MODULAR_BED()
-    marlin_vars().enabled_bedlet_mask = thermalManager.getEnabledBedletMask();
+    marlin_vars().heated_bedlet_mask = thermalManager.getHeatedBedletMask();
 #endif
 
     marlin_vars().z_offset = probe_offset.z;

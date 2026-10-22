@@ -80,7 +80,7 @@ changed_t FooterItemBed::updateValue() {
     bool is_heating = marlin_vars().target_bed > 0;
 
     // if not heating, act as no heatbedlet is activated
-    uint16_t enabled_bedlet_mask = is_heating ? marlin_vars().enabled_bedlet_mask : 0;
+    uint16_t enabled_bedlet_mask = is_heating ? marlin_vars().heated_bedlet_mask : 0;
     if (enabled_bedlet_mask != last_enabled_bedlet_mask) {
         last_enabled_bedlet_mask = enabled_bedlet_mask;
         ret = changed_t::yes;

@@ -153,10 +153,6 @@ extern "C" bool has_wrong_e() {
     return has_inverted_e() != DEFAULT_INVERT_E0_DIR;
 }
 
-extern "C" bool get_print_area_based_heating_enabled() {
-    return config_store().heat_entire_bed.get() == false;
-}
-
 #else
 // #error dead code found by automatic analyses (see BFW-5461)
 extern "C" bool has_wrong_x() {

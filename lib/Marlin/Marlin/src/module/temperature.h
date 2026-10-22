@@ -69,7 +69,8 @@ struct PIDHeaterInfo : public HeaterInfo {
 // Modular heater
 #if HAS_MODULAR_BED()
 struct ModularBedHeater: public HeaterInfo {
-  uint16_t enabled_mask = 0xffff;
+  uint16_t enabled_mask = 0xffff; // the bedlets under the print area
+  bool heat_all = false; // the bedlets outside the print area heat to the target too
 };
 #endif
 
@@ -325,8 +326,17 @@ class Temperature {
       FORCE_INLINE static bool isCoolingBed()     { return temp_bed.target < temp_bed.celsius; }
 
       #if HAS_MODULAR_BED()
+        /// The bedlets under the print area; the measured bed temperature is their average
         FORCE_INLINE static uint16_t getEnabledBedletMask() {
           return temp_bed.enabled_mask;
+        }
+        /// The bedlets that heat to the bed target: the print area, or all of them while heat_all is set
+        FORCE_INLINE static uint16_t getHeatedBedletMask() {
+          return temp_bed.heat_all ? 0xffff : temp_bed.enabled_mask;
+        }
+        /// The bedlets outside the print area heat to the target too
+        FORCE_INLINE static bool getHeatAllBedlets() {
+          return temp_bed.heat_all;
         }
         FORCE_INLINE static void setEnabledBedletMask(const uint16_t enabled_mask) {
           if (temp_bed.enabled_mask != enabled_mask) {
@@ -338,17 +348,17 @@ class Temperature {
           }
 
           temp_bed.enabled_mask = enabled_mask;
-          for(uint8_t x = 0; x < X_HBL_COUNT; ++x) {
-            for(uint8_t y = 0; y < Y_HBL_COUNT; ++y) {
-              int16_t target_temp = 0;
-              if(temp_bed.enabled_mask & (1 << advanced_modular_bed->idx(x, y))) {
-                target_temp = temp_bed.target;
-              }
-              advanced_modular_bed->set_target(x, y, target_temp);
-            }
-          }
-          advanced_modular_bed->update_bedlet_temps(temp_bed.enabled_mask, temp_bed.target);
+          applyBedletTargets();
           updateModularBedTemperature(); // update current temperature of modular bed - it will be now calculated from different bedlets
+        }
+        /// Heat the bedlets outside the print area too; the enabled mask keeps describing the print area
+        FORCE_INLINE static void setHeatAllBedlets(const bool heat_all) {
+          if (temp_bed.heat_all == heat_all) {
+            return;
+          }
+          init_bed_frame_est_celsius(); // the heat source layout changes, as with a new mask
+          temp_bed.heat_all = heat_all;
+          applyBedletTargets();
         }
         static void updateModularBedTemperature(); // will update temp_bed.celsius based on currently enabled bedlets
 
@@ -446,6 +456,23 @@ public:
   private:
     static void set_current_temp_raw();
     static void updateTemperaturesFromRawValues();
+
+    #if HAS_MODULAR_BED()
+      /// Sends the bed target to the heated bedlets and the gradient to the rest
+      FORCE_INLINE static void applyBedletTargets() {
+        const uint16_t heated_mask = getHeatedBedletMask();
+        for(uint8_t x = 0; x < X_HBL_COUNT; ++x) {
+          for(uint8_t y = 0; y < Y_HBL_COUNT; ++y) {
+            int16_t target_temp = 0;
+            if(heated_mask & (1 << advanced_modular_bed->idx(x, y))) {
+              target_temp = temp_bed.target;
+            }
+            advanced_modular_bed->set_target(x, y, target_temp);
+          }
+        }
+        advanced_modular_bed->update_bedlet_temps(heated_mask, temp_bed.target);
+      }
+    #endif
 
     #if ENABLED(PIDTEMPBED)
       static float get_pid_output_bed();
