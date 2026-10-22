@@ -531,33 +531,24 @@ public:
     MI_SIDE_LEDS_MAX_BRIGTHNESS();
     virtual void OnClick() override;
 };
+#endif
 
-class MI_SIDE_LEDS_DIMMED_BRIGTHNESS : public WiSpin {
-
-    static constexpr const char *const label =
-    #if PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
-        N_("Chamber Lights Dimmed");
-    #else
-        N_("RGB Side Strip Dimmed");
-    #endif
+#if HAS_LIGHT_DIMMING()
+class MI_LIGHTS_DIMMING_MODE : public MenuItemSwitch {
+    static constexpr const char *const label = N_("Lights Dimming");
 
 public:
-    MI_SIDE_LEDS_DIMMED_BRIGTHNESS();
-    virtual void OnClick() override;
-    virtual void Loop() override;
+    MI_LIGHTS_DIMMING_MODE();
+    virtual void OnChange(size_t old_index) override;
 };
 
-class MI_SIDE_LEDS_DIMMING_ENABLE : public MenuItemSwitch {
-    static constexpr const char *const label =
-    #if PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
-        N_("Chamber Dimming");
-    #else
-        N_("RGB Side Strip Dimming");
-    #endif
+class MI_LIGHTS_DIMMED_BRIGHTNESS : public WiSpin {
+    static constexpr const char *const label = N_("Lights Dimmed");
 
 public:
-    MI_SIDE_LEDS_DIMMING_ENABLE();
-    virtual void OnChange(size_t old_index) override;
+    MI_LIGHTS_DIMMED_BRIGHTNESS();
+    virtual void OnClick() override;
+    virtual void Loop() override;
 };
 #endif
 

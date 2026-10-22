@@ -898,39 +898,37 @@ void MI_SIDE_LEDS_MAX_BRIGTHNESS::OnClick() {
 }
 #endif
 
-#if HAS_SIDE_LEDS()
+#if HAS_LIGHT_DIMMING()
 /**********************************************************************************************/
-// MI_SIDE_LEDS_DIMMED_BRIGTHNESS
+// MI_LIGHTS_DIMMED_BRIGHTNESS
 
-MI_SIDE_LEDS_DIMMED_BRIGTHNESS::MI_SIDE_LEDS_DIMMED_BRIGTHNESS()
+MI_LIGHTS_DIMMED_BRIGHTNESS::MI_LIGHTS_DIMMED_BRIGHTNESS()
     : WiSpin(
         static_cast<float>(buddy::LightDimmer::instance().get_dimmed_brightness()) * 100 / 255,
         numeric_input_config::percent_with_off,
         _(label)) {
 }
 
-void MI_SIDE_LEDS_DIMMED_BRIGTHNESS::OnClick() {
+void MI_LIGHTS_DIMMED_BRIGHTNESS::OnClick() {
     buddy::LightDimmer::instance().set_dimmed_brightness(static_cast<uint8_t>(value()) * 255 / 100);
 }
 
-void MI_SIDE_LEDS_DIMMED_BRIGTHNESS::Loop() {
+void MI_LIGHTS_DIMMED_BRIGHTNESS::Loop() {
     set_enabled(buddy::LightDimmer::instance().get_mode() != buddy::DimmingMode::never);
 }
-#endif
 
-#if HAS_SIDE_LEDS()
 /**********************************************************************************************/
-// MI_SIDE_LEDS_DIMMING_ENABLE
+// MI_LIGHTS_DIMMING_MODE
 static constexpr EnumArray<buddy::DimmingMode, const char *, buddy::DimmingMode::_cnt> dimming_mode_values {
     { buddy::DimmingMode::never, N_("Never") },
     { buddy::DimmingMode::always, N_("Always") },
     { buddy::DimmingMode::not_printing, N_("On Idle") },
 };
 
-MI_SIDE_LEDS_DIMMING_ENABLE::MI_SIDE_LEDS_DIMMING_ENABLE()
+MI_LIGHTS_DIMMING_MODE::MI_LIGHTS_DIMMING_MODE()
     : MenuItemSwitch(_(label), dimming_mode_values, std::to_underlying(buddy::LightDimmer::instance().get_mode())) {
 }
-void MI_SIDE_LEDS_DIMMING_ENABLE::OnChange([[maybe_unused]] size_t old_index) {
+void MI_LIGHTS_DIMMING_MODE::OnChange([[maybe_unused]] size_t old_index) {
     buddy::LightDimmer::instance().set_mode(static_cast<buddy::DimmingMode>(current_item()));
 }
 #endif
