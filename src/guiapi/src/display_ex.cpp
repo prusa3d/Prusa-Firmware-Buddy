@@ -207,6 +207,10 @@ GlyphPalette::GlyphPalette(Color clr_bg, Color clr_fg) {
     const size_t levels = native.size() - 1;
     for (size_t i = 0; i < native.size(); i++) {
         native[i] = color_to_native(Color::from_raw(color_alpha(clr_bg.raw, clr_fg.raw, 255 * i / levels)));
+        // Pixel pairs are or-ed into one word, so a colour must not spill past its pixel size
+        if constexpr (BuffNATIVE_PIXEL_SIZE < 4) {
+            native[i] &= (1u << 8 * BuffNATIVE_PIXEL_SIZE) - 1;
+        }
     }
 }
 
