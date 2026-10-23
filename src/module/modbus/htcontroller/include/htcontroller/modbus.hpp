@@ -51,6 +51,7 @@ struct Status {
     uint16_t heater_pwm; ///< heater duty actually applied (0-255)
     uint16_t heater_avg_power; ///< average heater duty since the previous Status read (0-1000, permille of full power)
     uint16_t heater_peak_current; ///< highest heater current since the previous Status read (mA)
+    uint16_t heater_avg_current; ///< average heater current since the previous Status read (mA). On a PTC element the current gives the power, the duty does not.
 };
 
 /// MODBUS register file with the commands from xlBuddy to the HT controller.

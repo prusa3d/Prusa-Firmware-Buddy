@@ -514,6 +514,7 @@ namespace {
         snapshot.operational = true;
         snapshot.fault_flags = faults;
         snapshot.heater_peak_ma = std::max(snapshot.heater_peak_ma, current.heater_max_ma());
+        snapshot.heater_ma_sum += current.heater_ma();
         taskEXIT_CRITICAL();
     }
 
@@ -611,6 +612,7 @@ Snapshot take_snapshot() {
     snapshot.duty_sum_permille = 0;
     snapshot.duty_windows = 0;
     snapshot.heater_peak_ma = 0;
+    snapshot.heater_ma_sum = 0;
     taskEXIT_CRITICAL();
     return copy;
 }

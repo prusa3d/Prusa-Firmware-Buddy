@@ -137,10 +137,13 @@ void Chamber::step_htcontroller_nolock() {
     if (!status.has_value()) {
         return;
     }
-    // Custom metric values are limited to 48 characters, so the status is split into two data points
+    // A custom metric value holds 47 characters, so the status uses three data points
     METRIC_DEF(metric_htc_heater, "htc_heater", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
-    metric_record_custom(&metric_htc_heater, " pwm=%ui,power=%.3f,faults=%ui,mode=%ui",
+    metric_record_custom(&metric_htc_heater, " pwm=%ui,duty=%.3f,ma=%ui,peak=%ui",
         static_cast<unsigned>(status->heater_pwm), static_cast<double>(status->heater_avg_power),
+        static_cast<unsigned>(status->heater_avg_current_ma), static_cast<unsigned>(status->heater_peak_current_ma));
+    METRIC_DEF(metric_htc_state, "htc_state", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
+    metric_record_custom(&metric_htc_state, " faults=%ui,mode=%ui",
         static_cast<unsigned>(status->fault_flags), static_cast<unsigned>(mode));
     METRIC_DEF(metric_htc_fans, "htc_fans", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
     metric_record_custom(&metric_htc_fans, " rpm0=%ui,rpm1=%ui,pwm0=%ui,pwm1=%ui",

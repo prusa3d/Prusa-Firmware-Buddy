@@ -37,6 +37,7 @@ public:
         uint8_t heater_pwm; ///< heater duty actually applied (0-255)
         float heater_avg_power; ///< average heater power since the previous status read (0-1)
         uint16_t heater_peak_current_ma; ///< highest heater current since the previous status read
+        uint16_t heater_avg_current_ma; ///< average heater current since the previous status read. At 24 V it gives the heater power.
         uint16_t fault_flags; ///< htcontroller::modbus::fault_* bits, 0 when healthy
         uint16_t node_state; ///< htcontroller::modbus::node_state_*
     };
@@ -129,6 +130,7 @@ private:
     std::atomic<uint16_t> heater_pwm { 0 };
     std::atomic<uint16_t> heater_avg_power_permille { 0 };
     std::atomic<uint16_t> heater_peak_current_ma { 0 };
+    std::atomic<uint16_t> heater_avg_current_ma { 0 };
     std::atomic<uint16_t> fault_flags { 0 };
     std::atomic<uint16_t> node_state { htcontroller::modbus::node_state_initializing };
 

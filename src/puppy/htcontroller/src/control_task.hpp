@@ -29,9 +29,10 @@ struct Snapshot {
     bool operational; ///< at least one control window has closed
     uint16_t fault_flags; ///< htcontroller::modbus::fault_* bits
     int32_t heater_peak_ma; ///< highest heater current since the last take_snapshot()
+    int64_t heater_ma_sum; ///< sum of the heater current over the windows since the last take_snapshot()
 };
 
-/// Copies the snapshot and restarts the average-duty accumulation.
+/// Copies the snapshot and restarts the accumulations: average duty, average and peak current.
 [[nodiscard]] Snapshot take_snapshot();
 
 } // namespace htcontroller::control_task

@@ -56,6 +56,7 @@ namespace {
             .heater_avg_power = static_cast<uint16_t>(snapshot.duty_windows ? snapshot.duty_sum_permille / snapshot.duty_windows : 0),
             // Peak since the previous read; the read restarts it
             .heater_peak_current = static_cast<uint16_t>(std::clamp<int32_t>(snapshot.heater_peak_ma, 0, UINT16_MAX)),
+            .heater_avg_current = static_cast<uint16_t>(std::clamp<int64_t>(snapshot.duty_windows ? snapshot.heater_ma_sum / snapshot.duty_windows : 0, 0, UINT16_MAX)),
         };
     }
 
