@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <font_data/font_data.hpp>
+#include <glyph_store.hpp>
 #include <guiconfig/guiconfig.h>
 #include <img_resources.hpp>
 #include <bsod.h>
@@ -22,11 +23,7 @@ inline uint16_t color_to_native(Color clr) {
     return color_to_565(clr);
 }
 
-// TDispBuffer configuration
-using BuffDATA_TYPE = uint16_t; // type of buffer internally used in TDispBuffer
-using BuffPTR_TYPE = uint16_t; // type of buffer internally used pointer (does not need to match BuffDATA_TYPE)
-static constexpr size_t BuffNATIVE_PIXEL_SIZE = 2; // bytes per pixel (can be same or smaller than size of BuffDATA_TYPE)
-static constexpr size_t STORE_FN_PIXEL_SIZE = 1; // TODO find out why it is != BuffNATIVE_PIXEL_SIZE
+static constexpr size_t BuffNATIVE_PIXEL_SIZE = 2; // bytes per pixel in the display buffer
 
 static constexpr size_t buffROWS = ST7789V_BUFF_ROWS;
 
@@ -67,11 +64,7 @@ inline uint32_t color_to_native(Color clr) {
     return color_to_666(clr.raw);
 }
 
-// TDispBuffer configuration
-using BuffDATA_TYPE = uint32_t; // type of buffer internally used in TDispBuffer
-using BuffPTR_TYPE = uint8_t; // type of buffer internally used pointer (does not need to match BuffDATA_TYPE)
-static constexpr size_t BuffNATIVE_PIXEL_SIZE = 3; // bytes per pixel (can be same or smaller than size of BuffDATA_TYPE)
-static constexpr size_t STORE_FN_PIXEL_SIZE = 3;
+static constexpr size_t BuffNATIVE_PIXEL_SIZE = 3; // bytes per pixel in the display buffer
 static constexpr size_t buffROWS = ILI9488_BUFF_ROWS;
 
 namespace display {
@@ -113,11 +106,7 @@ inline uint32_t color_to_native(Color clr) {
     return clr.raw;
 }
 
-// TDispBuffer configuration
-using BuffDATA_TYPE = uint32_t; // type of buffer internally used in TDispBuffer
-using BuffPTR_TYPE = uint32_t; // type of buffer internally used pointer (does not need to match BuffDATA_TYPE)
-static constexpr size_t BuffNATIVE_PIXEL_SIZE = 4; // bytes per pixel (can be same or smaller than size of BuffDATA_TYPE)
-static constexpr size_t STORE_FN_PIXEL_SIZE = 1; // TODO find out why it is != BuffNATIVE_PIXEL_SIZE
+static constexpr size_t BuffNATIVE_PIXEL_SIZE = 4; // bytes per pixel in the display buffer
 static constexpr size_t buffROWS = 256; // TODO mock display has this value variable
 
 namespace display {
@@ -176,25 +165,6 @@ static uint32_t color_alpha(const uint32_t clr0, const uint32_t clr1, const uint
     return color_rgb(r, g, b);
 }
 
-// do not use directly, use DispBuffer instead
-template <class DATA_TYPE, class PTR_TYPE, uint32_t NATIVE_PIXEL_SIZE>
-class TDispBuffer {
-    display::BorrowBuffer borrow_buffer;
-
-public:
-    void inline OffsetInsert(uint32_t native_clr, uint32_t offset) {
-        PTR_TYPE *ptr = reinterpret_cast<PTR_TYPE *>(borrow_buffer.buffer) + offset;
-        if constexpr (sizeof(BuffDATA_TYPE) == sizeof(BuffPTR_TYPE)) {
-            *(DATA_TYPE *)ptr = native_clr;
-        } else {
-            for (uint8_t i = 0; i < NATIVE_PIXEL_SIZE; i++) {
-                *(ptr + i) = (PTR_TYPE)(native_clr >> (i * 8));
-            }
-        }
-    }
-};
-using DispBuffer = TDispBuffer<BuffDATA_TYPE, BuffPTR_TYPE, BuffNATIVE_PIXEL_SIZE>;
-
 static inline void store_to_buffer(uint8_t *buffer, Rect16 rect, uint16_t artefact_width, Color color) {
     uint8_t *buff = buffer + (rect.Top() * artefact_width + rect.Left()) * BuffNATIVE_PIXEL_SIZE;
     uint32_t clr = color_to_native(color);
@@ -251,32 +221,10 @@ void draw_char(point_ui16_t pt, unichar c, const font_t *pf, Color clr_bg, Color
 void store_char_in_buffer(uint16_t char_cnt, uint16_t curr_char_idx, unichar c, const font_t *pf, const GlyphPalette &palette) {
     [[maybe_unused]] StoreCharInBufferMeasure measure { pf };
 
-    const uint16_t char_w = pf->w; // char width
-    const uint16_t char_h = pf->h; // char height
-    DispBuffer buff;
-
-    const uint8_t *pch = pf->character_bitmap(c); // font data pointer
-    bool load = true; // load next byte from font data?
-    uint8_t crd = 0; // current byte of font data
-
-    uint32_t buffer_offset = curr_char_idx * char_w * STORE_FN_PIXEL_SIZE;
-    uint32_t buffer_row_increment = (char_cnt - 1) * char_w * STORE_FN_PIXEL_SIZE;
-    for (uint16_t j = 0; j < char_h; j++) {
-        for (uint16_t i = 0; i < char_w; i++) {
-            uint8_t color;
-            if (load) {
-                crd = *pch++;
-                color = crd >> 4;
-            } else {
-                color = crd & 0x0f;
-            }
-            load = !load;
-
-            buff.OffsetInsert(palette.native[color], buffer_offset);
-            buffer_offset += STORE_FN_PIXEL_SIZE;
-        }
-        buffer_offset += buffer_row_increment;
-    }
+    BorrowBuffer buffer;
+    const size_t glyph_row_size = pf->w * BuffNATIVE_PIXEL_SIZE;
+    store_glyph<BuffNATIVE_PIXEL_SIZE>(buffer.buffer + curr_char_idx * glyph_row_size, char_cnt * glyph_row_size,
+        pf->character_bitmap(c), pf->w, pf->h, palette.native);
 }
 
 /// Draws a rectangle boundary of defined color
