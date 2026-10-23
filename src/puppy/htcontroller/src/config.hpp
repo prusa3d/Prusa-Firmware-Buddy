@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <ranges>
 
@@ -137,6 +138,18 @@ constexpr uint32_t stuck_hold_ms = 3000;
 constexpr int32_t no_rise_min_power_mw = 200'000;
 constexpr int32_t no_rise_min_milli_k = 2000;
 constexpr uint32_t no_rise_hold_ms = 120'000;
+
+// -- Fan interlock -------------------------------------------------------------------------------------------------
+// Judged on the MEASURED rpm, not on the duty. Below the self-start duty a fan is not expected to turn.
+// Floor and self-start duty come from the ELDEV-589 bring-up (~3350 rpm at full speed).
+// DECISION: only fan 0, over the element, is monitored, and it gates the heater. Fan 1 is not fitted. A fan fault
+// latches until reset.
+constexpr uint16_t fan_self_start_permille = 100;
+constexpr uint32_t fan_min_rpm = 300;
+constexpr uint32_t fan_spinup_ms = 3000; // ASSUMED: from power and command to a readable speed
+constexpr uint32_t fan_fault_hold_ms = 2000;
+constexpr size_t element_fan = 0;
+static_assert(element_fan < modbus::fan_count);
 
 // -- Chamber regulator ---------------------------------------------------------------------------------------------
 // A proportional band on the chamber temperature (the CHAMBER thermistor on PA4 plus its share of the bed's rise,

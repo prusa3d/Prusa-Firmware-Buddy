@@ -16,6 +16,7 @@
 #include <cinttypes>
 #include <control/chamber_estimate.hpp>
 #include <control/current_sensor.hpp>
+#include <control/fan_monitor.hpp>
 #include <control/heater_limiter.hpp>
 #include <control/heater_monitor.hpp>
 #include <control/piecewise_linear.hpp>
@@ -168,6 +169,14 @@ namespace {
     };
     constinit HeaterMonitor monitor(monitor_config); // the faults the trips cannot see
 
+    constexpr FanMonitor::Config fan_monitor_config {
+        .self_start_permille = fan_self_start_permille,
+        .min_rpm = fan_min_rpm,
+        .spinup_ms = fan_spinup_ms,
+        .hold_ms = fan_fault_hold_ms,
+    };
+    constinit FanMonitor element_fan_monitor(fan_monitor_config);
+
     constexpr Regulator::Config regulator_config {
         .setpoint_milli_c = reg_setpoint_milli_c,
         .setpoint_max_milli_c = chamber_target_max_milli_c,
@@ -203,8 +212,8 @@ namespace {
     uint32_t next_temp_log_ms = 0;
     uint32_t empty_windows = 0;
 
-    // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults.
-    // Clearing by themselves: a missing sensor, a silent master, a hot outlet.
+    // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults and
+    // a fan fault. Clearing by themselves: a missing sensor, a silent master, a hot outlet.
     // A stuck heater also switches the 24 V rail off, fans included.
     uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
     HeaterPair heater_temps {}; ///< this window's heater readings, by role
@@ -419,6 +428,17 @@ namespace {
             log_error(HTController, "Heater cut: no load behind the duty, retry in %" PRIu32 " s", plausibility_retry_ms / 1000);
         }
         retry_faults = retrying;
+        // A rail taken down by the hardware latch or the stuck-heater cut stops the fans on purpose: not a fan fault
+        const bool fans_powered = heater.get_enable() && heater.rail_settled(now_ms) && !hw_latch_active;
+        const bool stalled = element_fan_monitor.update({
+            .now_ms = now_ms,
+            .duty = fans[element_fan].get_duty(),
+            .rpm = fans[element_fan].rpm(),
+            .powered = fans_powered,
+        });
+        if (stalled) {
+            latch_cut(mb::fault_fan, "element fan not turning");
+        }
         const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
             | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults;

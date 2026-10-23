@@ -88,5 +88,6 @@ static constexpr uint16_t fault_sensors_swapped = 0x80; ///< outlet and ribs sen
 static constexpr uint16_t fault_no_load = 0x100; ///< the duty ran and no current flowed; clears by itself for a retry
 static constexpr uint16_t fault_heater_stuck = 0x200; ///< current flowed at duty 0, until reset. The 24 V rail is off, fans included.
 static constexpr uint16_t fault_no_rise = 0x400; ///< the heater was powered and its sensors did not read above the chamber air, until reset
+static constexpr uint16_t fault_fan = 0x800; ///< the fan over the element (fan 0) was commanded and did not turn, until reset
 
 } // namespace htcontroller::modbus

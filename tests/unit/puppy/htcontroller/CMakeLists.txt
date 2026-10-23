@@ -45,3 +45,15 @@ add_executable(
 target_include_directories(tachometer_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src)
 
 add_catch_test(tachometer_tests)
+
+add_executable(
+  fan_monitor_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/fan_monitor.cpp
+                    fan_monitor_tests.cpp
+  )
+
+target_include_directories(
+  fan_monitor_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                            ${CMAKE_SOURCE_DIR}/src/module/utils/buddy_utils
+  )
+
+add_catch_test(fan_monitor_tests)
