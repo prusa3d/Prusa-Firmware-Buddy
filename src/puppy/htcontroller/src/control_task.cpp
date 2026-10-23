@@ -17,6 +17,7 @@
 #include <control/chamber_estimate.hpp>
 #include <control/current_sensor.hpp>
 #include <control/heater_limiter.hpp>
+#include <control/heater_monitor.hpp>
 #include <control/piecewise_linear.hpp>
 #include <control/regulator.hpp>
 #include <control/thermistor.hpp>
@@ -153,6 +154,19 @@ namespace {
     };
     constinit HeaterLimiter limiter(limiter_config);
 
+    constexpr HeaterMonitor::Config monitor_config {
+        .no_load_min_duty_permille = no_load_min_duty_permille,
+        .load_present_mw = limiter_load_present_mw,
+        .no_load_hold_ms = no_load_hold_ms,
+        .stuck_rail_ma = stuck_rail_ma,
+        .stuck_hold_ms = stuck_hold_ms,
+        .no_rise_min_power_mw = no_rise_min_power_mw,
+        .no_rise_min_milli_k = no_rise_min_milli_k,
+        .no_rise_hold_ms = no_rise_hold_ms,
+        .retry_ms = plausibility_retry_ms,
+    };
+    constinit HeaterMonitor monitor(monitor_config); // the faults the trips cannot see
+
     constexpr Regulator::Config regulator_config {
         .setpoint_milli_c = reg_setpoint_milli_c,
         .setpoint_max_milli_c = chamber_target_max_milli_c,
@@ -188,26 +202,35 @@ namespace {
     uint32_t next_temp_log_ms = 0;
     uint32_t empty_windows = 0;
 
-    // The heater cut-offs of the reference design. Over-temperature, over-current and the hardware latch stay cut
-    // until the board is reset; a missing sensor, a silent master and a hot outlet clear by themselves.
+    // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults.
+    // Clearing by themselves: a missing sensor, a silent master, a hot outlet.
+    // A stuck heater also switches the 24 V rail off, fans included.
     uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
     HeaterPair heater_temps {}; ///< this window's heater readings, by role
     bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
     bool sensors_swapped = false; ///< the heater sensors sit on each other's connector, latched for reporting
     bool swap_seen = false;
     uint32_t swap_seen_ms = 0;
+    uint16_t retry_faults = 0; ///< the self-clearing heater plausibility faults, see plausibility_retry_ms
     std::array<uint16_t, mb::fan_count> afterrun_permille {}; ///< the duty each fan keeps after a stop, 0 = no afterrun
     bool was_cut = false;
     bool link_tripped = true; // nothing has commanded anything yet
 
     Snapshot snapshot {};
 
+    /// The only way up for the rail: refused while a stuck heater holds it off
+    void enable_rail() {
+        if (!(latched_faults & mb::fault_heater_stuck)) {
+            heater.set_enable(true);
+        }
+    }
+
     void set_fan(size_t i, uint16_t permille) {
         if (fans[i].get_duty() == permille) {
             return;
         }
         if (permille > 0) {
-            heater.set_enable(true); // the rail must be up before any fan can turn
+            enable_rail(); // the rail must be up before any fan can turn
         }
         fans[i].set_duty(permille);
     }
@@ -230,14 +253,15 @@ namespace {
         latched_faults |= fault;
     }
 
-    /// Latches the swap report when the outlet channel reads clearly above the ribs channel while heating. Report only.
-    void detect_swapped_connectors(uint32_t now_ms) {
+    /// Latches the swap report when the outlet channel reads clearly above the ribs channel while the heater draws
+    /// power. Report only.
+    void detect_swapped_connectors(uint32_t now_ms, int32_t power_mw) {
         if (sensors_swapped) {
             return;
         }
         const auto outlet_channel = therm_outlet_channel.milli_celsius();
         const auto ribs_channel = therm_ribs_channel.milli_celsius();
-        const bool contradicts = regulator.enabled() && outlet_channel && ribs_channel
+        const bool contradicts = power_mw >= heater_pair_swap_min_power_mw && outlet_channel && ribs_channel
             && *outlet_channel - *ribs_channel > heater_pair_swap_margin_milli_k;
         if (!contradicts) {
             swap_seen = false;
@@ -276,8 +300,8 @@ namespace {
         log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC",
             chamber_milli_c, therm_chamber.milli_celsius().value_or(0), chamber_offset_milli_c, bed_milli_c.value_or(-1), chamber_gain_permille,
             heater_temps.outlet.value_or(0), heater_temps.ribs.value_or(0));
-        log_info(HTController, "HEATER duty %u, %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32,
-            static_cast<unsigned>(heater.get_duty()), current.heater_ma(), adc.vdda_mv(), adc.dma_restarts());
+        log_info(HTController, "HEATER duty %u, %" PRId32 " rail %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32,
+            static_cast<unsigned>(heater.get_duty()), current.heater_ma(), current.rail_ma(), adc.vdda_mv(), adc.dma_restarts());
     }
 
     /// Takes over the master's last command: starts and stops the regulator on the chamber target, moves its
@@ -309,7 +333,7 @@ namespace {
         if (started) {
             regulator.start(now_ms);
             outlet_limiter.start(now_ms);
-            heater.set_enable(true);
+            enable_rail();
             afterrun_permille = {}; // the start policy sets the fans itself
             log_info(HTController, "Regulator start: target %u ddegC", static_cast<unsigned>(target_ddeg));
         }
@@ -343,7 +367,7 @@ namespace {
 
     /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them but report_only_faults holds
     /// the heater at 0.
-    uint16_t evaluate_cut_offs(uint32_t now_ms) {
+    uint16_t evaluate_cut_offs(uint32_t now_ms, uint16_t duty_ran, int32_t power_mw) {
         bool sensor_bad = false;
         for (const Thermistor *t : thermistors) {
             const auto milli_c = t->milli_celsius();
@@ -360,7 +384,7 @@ namespace {
                 outlet_hot = false;
             }
         }
-        detect_swapped_connectors(now_ms);
+        detect_swapped_connectors(now_ms, power_mw);
         if (regulator.enabled() && have_command && static_cast<uint32_t>(now_ms - last_command_ms) > command_timeout_ms) {
             link_tripped = true;
         }
@@ -371,15 +395,41 @@ namespace {
         if (regulator.enabled() && current.is_zeroed() && current.heater_max_ma() > fw_trip_ma) {
             latch_cut(mb::fault_fw_overcurrent, "over-current");
         }
+        const auto chamber_thermistor_milli_c = therm_chamber.milli_celsius();
+        const HeaterMonitor::Faults monitored = monitor.update({
+            .now_ms = now_ms,
+            .duty_ran = duty_ran,
+            .power_mw = power_mw,
+            .rail_ma = current.rail_ma(),
+            .have_measurement = current.is_zeroed(),
+            .rail_enabled = heater.get_enable(),
+            .hw_latch_active = hw_latch_active,
+            .ribs_valid = heater_temps.ribs.has_value(),
+            .ribs_milli_c = heater_temps.ribs.value_or(0),
+            .chamber_valid = chamber_thermistor_milli_c.has_value(),
+            .chamber_milli_c = chamber_thermistor_milli_c.value_or(0),
+        });
+        if (monitored.heater_stuck) {
+            heater.set_enable(false); // the PWM is already 0, the rail is the only switch left; the fans stop too
+            latch_cut(mb::fault_heater_stuck, "current at zero duty, rail switched off");
+        }
+        if (monitored.no_rise) {
+            latch_cut(mb::fault_no_rise, "heater sensors do not rise over the chamber");
+        }
+        const uint16_t retrying = monitored.no_load ? mb::fault_no_load : 0;
+        if (retrying & ~retry_faults) {
+            log_error(HTController, "Heater cut: no load behind the duty, retry in %" PRIu32 " s", plausibility_retry_ms / 1000);
+        }
+        retry_faults = retrying;
         const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
-            | (sensors_swapped ? mb::fault_sensors_swapped : 0);
+            | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults;
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
         const bool cut_active = regulator.enabled() && holds_heater(faults);
         if (cut_active != was_cut) {
             if (cut_active) {
-                log_warning(HTController, "Heater held at 0: %s%s%s%s", latched_faults ? "latched " : "", sensor_bad ? "sensor " : "",
-                    outlet_hot ? "outlet hot " : "", link_tripped ? "master silent" : "");
+                log_warning(HTController, "Heater held at 0: %s%s%s%s%s", latched_faults ? "latched " : "", retry_faults ? "retry " : "",
+                    sensor_bad ? "sensor " : "", outlet_hot ? "outlet hot " : "", link_tripped ? "master silent" : "");
             } else {
                 log_info(HTController, "Heater released");
             }
@@ -443,7 +493,7 @@ namespace {
         const uint16_t output = std::min(regulator.output(), outlet_ceiling);
         const uint16_t requested = static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * output) / PERMILLE_MAX);
         if (requested > 0) {
-            heater.set_enable(true);
+            enable_rail();
         }
         return requested;
     }
@@ -454,8 +504,10 @@ namespace {
         snapshot.temps_milli_c = { therm_chamber.milli_celsius(), heater_temps.outlet, heater_temps.ribs };
         snapshot.chamber_milli_c = snapshot.temps_milli_c[0] ? std::optional(chamber_milli_c) : std::nullopt;
         snapshot.applied_permille = applied;
+        // A fan on a rail that is down does not turn, whatever its duty
+        const bool rail_up = heater.get_enable() && !heater.hardware_fault();
         for (size_t i = 0; i < fans.size(); ++i) {
-            snapshot.fan_permille[i] = fans[i].get_duty();
+            snapshot.fan_permille[i] = rail_up ? fans[i].get_duty() : 0;
         }
         snapshot.duty_sum_permille += applied;
         snapshot.duty_windows++;
@@ -496,7 +548,7 @@ namespace {
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 
         const mb::Control control = follow_command(now_ms);
-        const uint16_t faults = evaluate_cut_offs(now_ms);
+        const uint16_t faults = evaluate_cut_offs(now_ms, duty_ran, power_mw);
         const bool cut = holds_heater(faults);
 
         // The master's duty cap, a MIN like the limiter, never a bypass

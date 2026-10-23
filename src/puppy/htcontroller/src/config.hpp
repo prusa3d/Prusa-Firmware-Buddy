@@ -94,6 +94,37 @@ constexpr uint32_t power_window_ms = 50; // the control window
 // or its DMA has stopped and every reading is frozen: the board resets, which takes the heater off.
 constexpr uint32_t adc_stall_windows = 3;
 
+// -- Heater plausibility -------------------------------------------------------------------------------------------
+// Faults the trips above cannot see. Each must hold for its time. A stuck heater and no rise then latch. No load
+// guards a service condition, not a hazard: an element that draws nothing cannot overheat. It holds the heater off
+// for the retry time and then lets it try again.
+//
+// DECISION: the retry time. Long enough for a thermal cutout to close again; a fault that stays costs one hold
+// time of heater duty per retry.
+constexpr uint32_t plausibility_retry_ms = 30'000;
+//
+// DECISION: the no-load check needs at least this duty. The fan baseline is frozen while the heater runs, so a
+// fan change can leave up to 1 A unsubtracted. At 250 permille the element gives >= 29 W (ASSUMED 5 ohm), well
+// above that error and limiter_load_present_mw. At a cold start the fans run 5 s at duty 0 first.
+constexpr uint16_t no_load_min_duty_permille = 250;
+constexpr uint32_t no_load_hold_ms = 2000;
+// DECISION: rail current at duty 0 that only a stuck heater can draw. ASSUMED: fans < 1 A each together with
+// their start-up current, element >= 13 A. The hold is longer than the fan start (about 1 s) and the bank charge.
+// DECISION: the latch switches the rail off, fans included, against the fan afterrun. The heater and the fans share
+// the rail, and its enable is the only switch left. An element powered without control is the greater danger;
+// without the rail it cools without airflow, as after a power loss.
+constexpr int32_t stuck_rail_ma = 3000;
+constexpr uint32_t stuck_hold_ms = 3000;
+// DECISION: judged only at this measured power, ribs sensor against the chamber thermistor. It reads the higher
+// heater sensor, so it fires only with both out of the hot air: the outlet hold and the trip cannot see the element
+// then, so it latches.
+// MEASURED on beta1: the ribs read ~18 K over the chamber while heating, at least 5.6 K per 100 W.
+// ASSUMED 4.7 K per 100 W gives ~9 K at 200 W. With the heater off and a hot bed the ribs read up to 2.6 K
+// below the chamber, so 2 K after 2 min leaves a 2x margin. A window under the power restarts the hold.
+constexpr int32_t no_rise_min_power_mw = 200'000;
+constexpr int32_t no_rise_min_milli_k = 2000;
+constexpr uint32_t no_rise_hold_ms = 120'000;
+
 // -- Chamber regulator ---------------------------------------------------------------------------------------------
 // A proportional band on the chamber temperature (the CHAMBER thermistor on PA4 plus its share of the bed's rise,
 // see below) with an integral term: full power at or below the setpoint, falling linearly to zero at setpoint +
@@ -176,9 +207,11 @@ constexpr uint16_t ntc_open_raw = 4060; // at or above: node at 3V3, sensor open
 constexpr uint16_t ntc_short_raw = 20; // at or below: node at ground, sensor shorted
 
 // DECISION: a swap of the heater connectors does not affect the regulation. This latch only reports it.
-// The outlet channel above the ribs channel by the margin, for this long while heating, means a swap.
-// The margin is under the ~2.4 K lead of the ribs at a 60 C chamber (MEASURED on beta1).
+// The outlet channel above the ribs channel by the margin, for this long at this power, means a swap.
+// The margin is under the ~2.4 K lead of the ribs at a 60 C chamber (MEASURED on beta1). Judged only at the
+// no-rise power: with the heater off and the fans in afterrun, the readings can cross.
 constexpr int32_t heater_pair_swap_margin_milli_k = 2000;
+constexpr int32_t heater_pair_swap_min_power_mw = no_rise_min_power_mw;
 constexpr uint32_t heater_pair_swap_hold_ms = 60'000;
 
 // -- Modbus scaling ------------------------------------------------------------------------------------------------

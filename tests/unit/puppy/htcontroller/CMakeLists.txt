@@ -24,3 +24,14 @@ add_executable(
 target_include_directories(regulator_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src)
 
 add_catch_test(regulator_tests)
+
+add_executable(
+  heater_monitor_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/heater_monitor.cpp
+                       heater_monitor_tests.cpp
+  )
+
+target_include_directories(
+  heater_monitor_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+  )
+
+add_catch_test(heater_monitor_tests)

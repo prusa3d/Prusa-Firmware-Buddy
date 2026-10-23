@@ -84,5 +84,8 @@ static constexpr uint16_t fault_fw_overcurrent = 0x10; ///< the firmware over-cu
 static constexpr uint16_t fault_hw_latch_active = 0x20; ///< the hardware over-current latch is asserted right now
 static constexpr uint16_t fault_outlet_hot = 0x40; ///< the heater outlet air is above its limit (set at the hold, cleared at the release temperature); the heater is held off while set
 static constexpr uint16_t fault_sensors_swapped = 0x80; ///< outlet and ribs sensors swapped, until reset. Report only: the controller orders them by reading.
+static constexpr uint16_t fault_no_load = 0x100; ///< the duty ran and no current flowed; clears by itself for a retry
+static constexpr uint16_t fault_heater_stuck = 0x200; ///< current flowed at duty 0, until reset. The 24 V rail is off, fans included.
+static constexpr uint16_t fault_no_rise = 0x400; ///< the heater was powered and its sensors did not read above the chamber air, until reset
 
 } // namespace htcontroller::modbus
