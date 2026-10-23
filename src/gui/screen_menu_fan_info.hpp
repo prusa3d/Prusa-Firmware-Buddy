@@ -5,6 +5,7 @@
 #include <MItem_tools.hpp>
 #include <option/has_bed_fan.h>
 #include <option/has_cpu_fan.h>
+#include <option/has_htcontroller.h>
 #include <option/has_psu_fan.h>
 #include <option/has_xl_can.h>
 #include <option/xbuddy_extension_variant.h>
@@ -63,6 +64,14 @@ public:
 };
 #endif
 
+#if HAS_HTCONTROLLER()
+/// The chamber heater's fan over the element, read from the HT controller
+class MI_INFO_HT_HEATER_FAN : public WI_FAN_LABEL_t {
+public:
+    MI_INFO_HT_HEATER_FAN();
+};
+#endif
+
 using ScreenMenuFanInfo_ = BasicScreenMenu<
     MI_INFO_PRINT_FAN,
     MI_INFO_HBR_FAN,
@@ -83,6 +92,9 @@ using ScreenMenuFanInfo_ = BasicScreenMenu<
 #endif
 #if HAS_XL_CAN()
     MI_INFO_BED_MCU_FAN,
+#endif
+#if HAS_HTCONTROLLER()
+    MI_INFO_HT_HEATER_FAN,
 #endif
     MI_ALWAYS_HIDDEN>;
 

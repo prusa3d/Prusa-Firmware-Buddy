@@ -9,6 +9,10 @@
 #if HAS_XL_CAN()
     #include <puppies/xl_can.hpp>
 #endif
+#if HAS_HTCONTROLLER()
+    #include <puppies/htcontroller.hpp>
+    #include <optional>
+#endif
 
 MI_INFO_PRINT_FAN::MI_INFO_PRINT_FAN()
     : WI_FAN_LABEL_t(_("Print Fan"),
@@ -94,6 +98,26 @@ MI_INFO_BED_MCU_FAN::MI_INFO_BED_MCU_FAN()
     if (PrinterModelInfo::current().model != PrinterModel::xls) {
         set_is_hidden();
     }
+}
+#endif
+
+#if HAS_HTCONTROLLER()
+MI_INFO_HT_HEATER_FAN::MI_INFO_HT_HEATER_FAN()
+    // translation: menu item showing info about the chamber heater fan
+    : WI_FAN_LABEL_t(_("Heater Fan"),
+        [](auto) {
+            const auto status = buddy::puppies::htcontroller.get_status();
+            if (!status) {
+                return FanPWMAndRPM {};
+            }
+            return FanPWMAndRPM {
+                .pwm = status->fan_pwm_applied[0],
+                .rpm = status->fan_rpm[0],
+            };
+        } //
+    ) {
+    // A lost controller keeps its line, like an unplugged fan
+    set_is_hidden(buddy::puppies::htcontroller.get_presence() == buddy::puppies::HtController::Presence::absent);
 }
 #endif
 
