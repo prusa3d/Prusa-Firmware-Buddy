@@ -86,6 +86,9 @@ inline constexpr uint8_t ADC_BATCH_SIZE = 34; // please do not change this value
 #define TEMPERATURE_PEAK_THRESHOLD_DEGREES 5
 #define TEMPERATURE_PEAK_THRESHOLD_SECONDS 60
 #define TEMPERATURE_PEAK_AMBIENT_DEGREES   50
+// The heater outlet air keeps the nearest heatbedlets above the chamber air, and a heatbedlet cannot cool below it.
+// DECISION: 10 K, not measured. The current check and TEMPERATURE_MAX catch a heater stuck on.
+#define TEMPERATURE_PEAK_CHAMBER_MARGIN_DEGREES 10
 
 #define TEMPERATURE_PREHEAT_CHECK_MIN_DEGREES_WITHOUT_FAN 0.5 // 0.5 degree increase per minute
 #define TEMPERATURE_PREHEAT_CHECK_MIN_DEGREES_WITH_FAN    -20 // With fan, we allow temperature to decrease

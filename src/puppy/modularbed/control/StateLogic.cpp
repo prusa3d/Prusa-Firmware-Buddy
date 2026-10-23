@@ -335,8 +335,11 @@ void CheckTemperaturePeak(uint32_t heatbedletIndex) {
     HeatbedletInfo *pHBInfo = HeatbedletInfo::Get(heatbedletIndex);
 
     if (pHBInfo->m_State == HeatbedletState::Stable) {
+        // A heatbedlet cannot be regulated below the air around it. Above the target is a fault only when it is also
+        // above the air. The current checks catch a heater stuck on.
+        const float reference = std::max(pHBInfo->m_TargetTemperature, HeatbedletInfo::m_ChamberTemperature + TEMPERATURE_PEAK_CHAMBER_MARGIN_DEGREES);
         if ((pHBInfo->m_MeasuredTemperature > TEMPERATURE_PEAK_AMBIENT_DEGREES)
-            && (pHBInfo->m_MeasuredTemperature > (pHBInfo->m_TargetTemperature + TEMPERATURE_PEAK_THRESHOLD_DEGREES))) {
+            && (pHBInfo->m_MeasuredTemperature > (reference + TEMPERATURE_PEAK_THRESHOLD_DEGREES))) {
             if (pHBInfo->m_TemperaturePeak_Detected == false) {
                 pHBInfo->m_TemperaturePeak_Detected = true;
                 pHBInfo->m_TemperaturePeak_StartTime = osKernelSysTick();
