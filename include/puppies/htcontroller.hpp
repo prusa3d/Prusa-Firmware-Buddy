@@ -47,6 +47,17 @@ public:
     /// nullopt until the first successful status read, and again after one fails.
     /// The fields are read one by one, so a snapshot may mix two consecutive status reads.
     [[nodiscard]] std::optional<Status> get_status() const;
+    /// htcontroller::modbus::fault_* bits of the last status read, 0 when healthy.
+    /// A lost controller keeps its last bits.
+    [[nodiscard]] uint16_t fault_flags() const { return faults.load(); }
+    enum class HeaterFault : uint8_t {
+        none,
+        retrying, ///< a fault holds the heater for a while, then the controller retries it
+        latched, ///< a fault holds the heater until the controller is reset
+    };
+    /// The heater fault class of the last status read, the worse one if both are set. A lost controller keeps its
+    /// last state. The faults that clear by themselves are in fault_flags() only.
+    [[nodiscard]] HeaterFault heater_fault() const;
 
     /// Chamber target temperature (Celsius), nullopt = heating off. Clamped to the
     /// controller's maximum (htcontroller::modbus::chamber_target_temp_max).
@@ -131,7 +142,7 @@ private:
     std::atomic<uint16_t> heater_avg_power_permille { 0 };
     std::atomic<uint16_t> heater_peak_current_ma { 0 };
     std::atomic<uint16_t> heater_avg_current_ma { 0 };
-    std::atomic<uint16_t> fault_flags { 0 };
+    std::atomic<uint16_t> faults { 0 };
     std::atomic<uint16_t> node_state { htcontroller::modbus::node_state_initializing };
 
     // --- Desired write-side state, set lock-free by setters, written by write_control() ---

@@ -847,6 +847,10 @@ ErrCode warning_type_to_error_code(WarningType wtype) {
 #if HAS_HTCONTROLLER()
     case WarningType::HtControllerNotResponding:
         return ErrCode::ERR_SYSTEM_HTCONTROLLER_NOT_RESPONDING;
+    case WarningType::HtControllerHeaterFault:
+        return ErrCode::CONNECT_HTCONTROLLER_HEATER_FAULT;
+    case WarningType::HtControllerSensorFault:
+        return ErrCode::CONNECT_HTCONTROLLER_SENSOR_FAULT;
 #endif
 
 #if HAS_INDX()

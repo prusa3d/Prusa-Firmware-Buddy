@@ -90,4 +90,29 @@ static constexpr uint16_t fault_heater_stuck = 0x200; ///< current flowed at dut
 static constexpr uint16_t fault_no_rise = 0x400; ///< the heater was powered and its sensors did not read above the chamber air, until reset
 static constexpr uint16_t fault_fan = 0x800; ///< the fan over the element (fan 0) was commanded and did not turn, until reset
 
+/// Every bit above. A new bit goes here and into exactly one of the classes below.
+static constexpr uint16_t fault_all_mask = fault_overtemp | fault_sensor | fault_link | fault_hw_overcurrent
+    | fault_fw_overcurrent | fault_hw_latch_active | fault_outlet_hot | fault_sensors_swapped | fault_no_load
+    | fault_heater_stuck | fault_no_rise | fault_fan;
+
+/// The bits that hold the heater off until the controller is reset
+static constexpr uint16_t fault_latched_mask = fault_overtemp | fault_hw_overcurrent | fault_fw_overcurrent
+    | fault_heater_stuck | fault_no_rise | fault_fan;
+
+/// The bits that hold the heater off for a while, then the controller retries, for ever
+static constexpr uint16_t fault_retry_mask = fault_no_load;
+
+/// The bits that hold the heater off while their cause lasts, and clear by themselves
+static constexpr uint16_t fault_held_mask = fault_sensor | fault_link;
+
+/// The bits that only inform. The outlet hold is part of the regulation, the hardware latch has its latched bit.
+static constexpr uint16_t fault_info_mask = fault_hw_latch_active | fault_outlet_hot | fault_sensors_swapped;
+
+static_assert((fault_latched_mask & fault_retry_mask) == 0 && (fault_latched_mask & fault_held_mask) == 0
+        && (fault_latched_mask & fault_info_mask) == 0 && (fault_retry_mask & fault_held_mask) == 0
+        && (fault_retry_mask & fault_info_mask) == 0 && (fault_held_mask & fault_info_mask) == 0,
+    "each fault bit is in one class only");
+static_assert((fault_latched_mask | fault_retry_mask | fault_held_mask | fault_info_mask) == fault_all_mask,
+    "each fault bit is in a class");
+
 } // namespace htcontroller::modbus

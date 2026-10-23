@@ -94,7 +94,7 @@ std::optional<HtController::Status> HtController::get_status() const {
         .heater_avg_power = std::min<uint16_t>(heater_avg_power_permille.load(), 1000) / 1000.0f,
         .heater_peak_current_ma = heater_peak_current_ma.load(),
         .heater_avg_current_ma = heater_avg_current_ma.load(),
-        .fault_flags = fault_flags.load(),
+        .fault_flags = faults.load(),
         .node_state = node_state.load(),
     };
     for (size_t i = 0; i < result.fan_rpm.size(); ++i) {
@@ -108,6 +108,17 @@ void HtController::set_desired(std::atomic<uint16_t> &target, uint16_t value) {
     if (target.exchange(value) != value) {
         control_dirty.store(true);
     }
+}
+
+HtController::HeaterFault HtController::heater_fault() const {
+    const uint16_t f = faults.load();
+    if (f & htcontroller::modbus::fault_latched_mask) {
+        return HeaterFault::latched;
+    }
+    if (f & htcontroller::modbus::fault_retry_mask) {
+        return HeaterFault::retrying;
+    }
+    return HeaterFault::none;
 }
 
 void HtController::set_chamber_target_temperature(std::optional<float> celsius) {
@@ -223,7 +234,7 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         heater_avg_power_permille.store(regs.heater_avg_power);
         heater_peak_current_ma.store(regs.heater_peak_current);
         heater_avg_current_ma.store(regs.heater_avg_current);
-        fault_flags.store(regs.fault_flags);
+        faults.store(regs.fault_flags);
         node_state.store(regs.node_state);
         status_valid.store(true);
 

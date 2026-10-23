@@ -154,6 +154,11 @@ enum class WarningType : uint32_t {
 #if HAS_HTCONTROLLER()
     /// The chamber heater controller stopped answering on the puppy bus; the print continues without chamber heating.
     HtControllerNotResponding,
+    /// The chamber heater controller cut the heater (over-temperature, over-current, no heating, fan). A latched cut
+    /// holds until reset. A retry cut holds until the chamber target changes. The print continues.
+    HtControllerHeaterFault,
+    /// A chamber heater thermistor reads open or shorted. The heater is held off while it lasts.
+    HtControllerSensorFault,
 #endif
 #if HAS_INDX()
     /// Autoload stopped because the tool could not be picked or the old tool could not be parked

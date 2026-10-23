@@ -327,6 +327,9 @@ namespace {
 #endif
 #if HAS_HTCONTROLLER()
         buddy::puppies::HtController::Presence htcontroller_presence = buddy::puppies::HtController::Presence::absent;
+        uint16_t htcontroller_faults = 0;
+        bool htcontroller_heater_fault = false;
+        bool htcontroller_sensor_fault = false;
 #endif
     };
 
@@ -1024,6 +1027,24 @@ static void cycle() {
                 break;
             }
         }
+
+        // The controller's faults, on their edges. A lost controller keeps its last state and changes nothing.
+        const auto watch = [](bool now, bool &was, WarningType warning) {
+            if (now && !was) {
+                set_warning(warning);
+            } else if (!now && was) {
+                clear_warning(warning);
+            }
+            was = now;
+        };
+        const uint16_t faults = buddy::puppies::htcontroller.fault_flags();
+        if (faults != server.htcontroller_faults) {
+            log_warning(MarlinServer, "HT controller faults 0x%04x -> 0x%04x", server.htcontroller_faults, faults);
+            server.htcontroller_faults = faults;
+        }
+        watch(buddy::puppies::htcontroller.heater_fault() == buddy::puppies::HtController::HeaterFault::latched, server.htcontroller_heater_fault,
+            WarningType::HtControllerHeaterFault);
+        watch((faults & htcontroller::modbus::fault_sensor) != 0, server.htcontroller_sensor_fault, WarningType::HtControllerSensorFault);
     }
 #endif
 
