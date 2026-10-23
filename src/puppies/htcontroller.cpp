@@ -242,12 +242,12 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         if (faults_changed || !last_read_ok || now - debug_last_status_log_ms >= debug_log_period_ms) {
             debug_last_status_log_ms = now;
             // Two lines: one would exceed the log message length and lose the heater fields
-            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC",
+            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC",
                 regs.node_state, regs.uptime_s, f,
                 (f & mb::fault_overtemp) ? " OVERTEMP" : "", (f & mb::fault_sensor) ? " SENSOR" : "", (f & mb::fault_link) ? " LINK" : "",
                 (f & mb::fault_hw_overcurrent) ? " HW_OC" : "", (f & mb::fault_fw_overcurrent) ? " FW_OC" : "", (f & mb::fault_hw_latch_active) ? " LATCH_NOW" : "",
                 (f & mb::fault_outlet_hot) ? " OUTLET_HOT" : "", (f & mb::fault_sensors_swapped) ? " SWAPPED" : "",
-                (f & mb::fault_no_load) ? " NO_LOAD" : "", (f & mb::fault_heater_stuck) ? " STUCK" : "", (f & mb::fault_no_rise) ? " NO_RISE" : "",
+                (f & mb::fault_no_load) ? " NO_LOAD" : "", (f & mb::fault_heater_stuck) ? " STUCK" : "", (f & mb::fault_no_rise) ? " NO_RISE" : "", (f & mb::fault_fan) ? " FAN" : "",
                 regs.chamber_temp_corrected_dc, regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc);
             log_debug(Puppies, "HTC outputs: fans rpm %u/%u pwm %u/%u, heater pwm %u avg %u permille, current avg %u peak %u mA",
                 regs.fan_rpm[0], regs.fan_rpm[1], regs.fan_pwm[0], regs.fan_pwm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_avg_current, regs.heater_peak_current);
