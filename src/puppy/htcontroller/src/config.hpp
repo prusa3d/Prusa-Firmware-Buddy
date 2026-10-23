@@ -33,6 +33,19 @@ constexpr uint32_t heater_pwm_arr = 3199;
 constexpr uint32_t fan_pwm_psc = 0;
 constexpr uint32_t fan_pwm_arr = 2559;
 
+// Fan tachometers: TIM15 input capture at 125 kHz (64 MHz / 512), 8 us resolution.
+// One counter wrap (524 ms) is longer than tach_stale_ms, so the 16-bit difference cannot alias.
+// Input filter fDTS/4, N = 8: ASSUMED, the value the xBuddy extension uses (false edges on long wires).
+// Holdoff 300 us: MEASURED on the ELDEV-589 board. A longer holdoff swallows the real edges after a glitch.
+constexpr uint32_t tach_psc = 511;
+constexpr uint32_t tach_tick_hz = 125'000;
+static_assert(64'000'000 / (tach_psc + 1) == tach_tick_hz);
+constexpr uint32_t tach_filter = 0b0111;
+constexpr uint32_t tach_pulses_per_rev = 2; // DECISION: usual for a 4-wire fan. ~3350 rpm at full speed MEASURED.
+constexpr uint32_t tach_holdoff_us = 300;
+constexpr uint32_t tach_stale_ms = 500; // no accepted edge for this long == stopped
+static_assert(tach_stale_ms * tach_tick_hz / 1000 <= 65535, "an interval up to the staleness time must fit in one counter wrap");
+
 // ADC trigger on TIM6. 20 kHz / 4330.76 Hz = 4.618, so successive scans land 0.618 of a PWM period apart (the golden
 // ratio), spreading the samples over the whole period. Do NOT round to a divisor of 20 kHz.
 constexpr uint32_t adc_trig_psc = 0;

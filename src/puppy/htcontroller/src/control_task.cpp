@@ -137,9 +137,9 @@ namespace {
     // TIM_OCPOLARITY_LOW: the drive stage inverts, so this is what makes a commanded per-mille the fan's real duty.
     std::array<hal::Fan, mb::fan_count> fans { {
         hal::Fan(hal::PwmOutput(&hal::peripherals::htim3, TIM_CHANNEL_1, FAN_HEATER_0_PWM_GPIO_Port, FAN_HEATER_0_PWM_Pin, GPIO_AF1_TIM3, TIM_OCPOLARITY_LOW),
-            hal::GPIOPin(FAN_HEATER_0_ENABLE_GPIO_Port, FAN_HEATER_0_ENABLE_Pin, hal::GPIOPin::Active::high)),
+            hal::GPIOPin(FAN_HEATER_0_ENABLE_GPIO_Port, FAN_HEATER_0_ENABLE_Pin, hal::GPIOPin::Active::high), hal::fan::tachometer(0)),
         hal::Fan(hal::PwmOutput(&hal::peripherals::htim3, TIM_CHANNEL_2, FAN_HEATER_1_PWM_GPIO_Port, FAN_HEATER_1_PWM_Pin, GPIO_AF1_TIM3, TIM_OCPOLARITY_LOW),
-            hal::GPIOPin(FAN_HEATER_1_ENABLE_GPIO_Port, FAN_HEATER_1_ENABLE_Pin, hal::GPIOPin::Active::high)),
+            hal::GPIOPin(FAN_HEATER_1_ENABLE_GPIO_Port, FAN_HEATER_1_ENABLE_Pin, hal::GPIOPin::Active::high), hal::fan::tachometer(1)),
     } };
 
     // -- Regulation ------------------------------------------------------------------------------------------------
@@ -292,12 +292,14 @@ namespace {
 
     void log_temperatures() {
         // A sensor at a rail prints as 0; the cut-off reports it
-        // Two lines: the log formats into 128 characters
+        // Several lines: the log formats into 128 characters
         log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC",
             chamber_milli_c, therm_chamber.milli_celsius().value_or(0), chamber_offset_milli_c, bed_milli_c.value_or(-1), chamber_gain_permille,
             heater_temps.outlet.value_or(0), heater_temps.ribs.value_or(0));
         log_info(HTController, "HEATER duty %u, %" PRId32 " rail %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32,
             static_cast<unsigned>(heater.get_duty()), current.heater_ma(), current.rail_ma(), adc.vdda_mv(), adc.dma_restarts());
+        log_info(HTController, "FANS %" PRIu32 "/%" PRIu32 " rpm (%" PRIu32 "/%" PRIu32 " rejects)",
+            fans[0].rpm(), fans[1].rpm(), fans[0].tachometer().rejects(), fans[1].tachometer().rejects());
     }
 
     /// Takes over the master's last command: starts and stops the regulator on the chamber target, moves its
@@ -504,6 +506,7 @@ namespace {
         const bool rail_up = heater.get_enable() && !heater.hardware_fault();
         for (size_t i = 0; i < fans.size(); ++i) {
             snapshot.fan_permille[i] = rail_up ? fans[i].get_duty() : 0;
+            snapshot.fan_rpm[i] = static_cast<uint16_t>(std::min<uint32_t>(fans[i].rpm(), UINT16_MAX));
         }
         snapshot.duty_sum_permille += applied;
         snapshot.duty_windows++;
@@ -525,6 +528,9 @@ namespace {
         }
         for (Thermistor *t : thermistors) {
             t->update();
+        }
+        for (hal::Fan &fan : fans) {
+            fan.loop(now_ms);
         }
         heater_temps = heater_pair();
         // The gain and the bed are from the previous window's command: 50 ms behind, which changes nothing measurable
@@ -579,6 +585,7 @@ namespace {
         for (hal::Fan &fan : fans) {
             fan.setup();
         }
+        hal::fan::init_tachometer();
         adc.setup();
     }
 

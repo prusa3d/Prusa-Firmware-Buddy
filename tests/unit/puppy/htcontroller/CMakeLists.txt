@@ -36,3 +36,12 @@ target_include_directories(
   )
 
 add_catch_test(heater_monitor_tests)
+
+add_executable(
+  tachometer_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/tachometer.cpp
+                   tachometer_tests.cpp
+  )
+
+target_include_directories(tachometer_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src)
+
+add_catch_test(tachometer_tests)

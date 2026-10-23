@@ -49,7 +49,7 @@ namespace {
             .chamber_temp_corrected_dc = to_decidegree(snapshot.chamber_milli_c),
             .outlet_temp_dc = to_decidegree(snapshot.temps_milli_c[1]),
             .ribs_temp_dc = to_decidegree(snapshot.temps_milli_c[2]),
-            .fan_rpm = {}, // no tachometer yet
+            .fan_rpm = snapshot.fan_rpm,
             .fan_pwm = { config::permille_to_pwm(snapshot.fan_permille[0]), config::permille_to_pwm(snapshot.fan_permille[1]) },
             .heater_pwm = config::permille_to_pwm(snapshot.applied_permille),
             // Average duty since the previous read; the read restarts the accumulation

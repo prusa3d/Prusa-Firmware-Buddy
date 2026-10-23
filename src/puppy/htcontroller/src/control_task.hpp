@@ -24,6 +24,7 @@ struct Snapshot {
     std::optional<int32_t> chamber_milli_c;
     uint16_t applied_permille; ///< heater duty actually driven
     std::array<uint16_t, modbus::fan_count> fan_permille; ///< fan duties actually driven
+    std::array<uint16_t, modbus::fan_count> fan_rpm; ///< fan speeds measured
     uint32_t duty_sum_permille; ///< sum of the applied duty over the windows since the last take_snapshot()
     uint32_t duty_windows; ///< number of those windows
     bool operational; ///< at least one control window has closed
