@@ -6,6 +6,7 @@
 #include <marlin_server.hpp>
 #include <marlin_server_shared.h>
 #include <option/has_chamber_vents.h>
+#include <option/has_puppy_modularbed.h>
 #include <option/has_xbuddy_extension.h>
 #include <feature/safety_timer/safety_timer.hpp>
 #include "chamber_enums.hpp"
@@ -28,6 +29,10 @@
     #include <module/motion.h>
     #include <module/temperature.h>
     #include <puppies/htcontroller.hpp>
+#endif
+
+#if HAS_PUPPY_MODULARBED()
+    #include <puppies/modular_bed.hpp>
 #endif
 
 #if PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
@@ -98,6 +103,11 @@ void Chamber::step() {
         thermistor_temperature_ = xbuddy_extension().chamber_temperature();
 #endif
     }
+
+#if HAS_PUPPY_MODULARBED()
+    // The bed regulators and checks relate to the chamber air, whichever backend reads it
+    puppies::modular_bed.set_chamber_temperature(thermistor_temperature_);
+#endif
 
     METRIC_DEF(metric_chamber_temp, "chamber_temp", METRIC_VALUE_FLOAT, 1000, METRIC_ENABLED);
     if (thermistor_temperature_.has_value()) {

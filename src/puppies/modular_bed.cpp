@@ -11,6 +11,8 @@
 #include "printers.h"
 #include <utility_extensions.hpp>
 #include <i18n.h>
+#include <algorithm>
+#include <cmath>
 #include <limits>
 #include <numeric>
 #include <stddef.h>
@@ -35,7 +37,10 @@ METRIC_DEF(metric_bedlet_currents, "bedlet_curr", METRIC_VALUE_CUSTOM, 0, METRIC
 METRIC_DEF(metric_mcu_temperature, "bed_mcu_temp", METRIC_VALUE_FLOAT, 0, METRIC_DISABLED);
 
 ModularBed::ModularBed(uint8_t modbus_address)
-    : unit(modbus_address) {}
+    : chamber_temperature_desired(static_cast<uint16_t>(DEFAULT_CHAMBER_TEMP * MODBUS_TEMPERATURE_REGISTERS_SCALE))
+    , unit(modbus_address) {
+    chamber_temperature.value = chamber_temperature_desired.load();
+}
 
 CommunicationStatus ModularBed::ping(PuppyModbus &bus) {
     Lock guard(mutex);
@@ -70,6 +75,7 @@ CommunicationStatus ModularBed::initial_scan(PuppyModbus &bus) {
 
     // Reset dirty flag / schedule rewrite for important registers
     print_fan_active.dirty = true;
+    chamber_temperature.dirty = true;
     bedlet_target_temp_dirty = true;
 
     return status;
@@ -86,6 +92,7 @@ CommunicationStatus ModularBed::refresh(PuppyModbus &bus) {
         &ModularBed::write_test_heating,
         &ModularBed::write_print_fan_active,
         &ModularBed::write_enable_bedlet_connected_check,
+        &ModularBed::write_chamber_temperature,
         &ModularBed::read_general_status,
         &ModularBed::read_general_ready,
         &ModularBed::read_currents,
@@ -119,6 +126,15 @@ CommunicationStatus ModularBed::write_print_fan_active(PuppyModbus &bus) {
 
 CommunicationStatus ModularBed::write_enable_bedlet_connected_check(PuppyModbus &bus) {
     return bus.write(unit, enable_bedlet_connected_check);
+}
+
+CommunicationStatus ModularBed::write_chamber_temperature(PuppyModbus &bus) {
+    const uint16_t value = chamber_temperature_desired.load();
+    if (chamber_temperature.value != value) {
+        chamber_temperature.value = value;
+        chamber_temperature.dirty = true;
+    }
+    return bus.write(unit, chamber_temperature);
 }
 
 CommunicationStatus ModularBed::read_general_status(PuppyModbus &bus) {
@@ -332,6 +348,13 @@ void ModularBed::set_print_fan_active(bool value) {
     Lock guard(mutex);
     print_fan_active.dirty = true;
     print_fan_active.value = value;
+}
+
+void ModularBed::set_chamber_temperature(std::optional<float> celsius) {
+    if (!celsius.has_value()) {
+        return; // the air stays warm when the reading is lost, so the puppy keeps the last value
+    }
+    chamber_temperature_desired.store(static_cast<uint16_t>(std::lround(std::max(*celsius, 0.0f) * MODBUS_TEMPERATURE_REGISTERS_SCALE)));
 }
 
 void ModularBed::set_enable_bedlet_connected_check(bool enable) {
