@@ -50,7 +50,7 @@ size_ui16_t calculate_text_size(const string_view_utf8 &str, const Font font, is
     return size_ui16_t(layout.get_width_in_chars() * pf->w, layout.get_height_in_chars() * pf->h);
 }
 
-void render_line(StringReaderUtf8 &reader, uint8_t chars_to_print, Rect16 rc, const font_t *pf, Color clr_bg, Color clr_fg) {
+void render_line(StringReaderUtf8 &reader, uint8_t chars_to_print, Rect16 rc, const font_t *pf, const display::GlyphPalette &palette) {
     const uint16_t buff_char_capacity = display::buffer_pixel_size() / (pf->w * pf->h);
     debug_assert(buff_char_capacity > 0 && "Buffer needs to take at least one character");
     point_ui16_t pt = point_ui16(rc.Left(), rc.Top());
@@ -65,7 +65,7 @@ void render_line(StringReaderUtf8 &reader, uint8_t chars_to_print, Rect16 rc, co
             if (c == '\n' || c == '\0') {
                 bsod("Bad RectTextLayout");
             }
-            display::store_char_in_buffer(char_cnt, j, c, pf, clr_bg, clr_fg);
+            display::store_char_in_buffer(char_cnt, j, c, pf, palette);
         }
         // Drawing from the buffer
         chars_left -= char_cnt;
@@ -99,6 +99,7 @@ void render_text_align(Rect16 rc, StringReaderUtf8 &reader, const Font f, Color 
     Rect16 rc_txt = Rect16(0, 0, layout.get_width_in_chars() * font->w, layout.get_height_in_chars() * font->h);
     rc_txt.Align(rc_pad, flags.align);
     rc_pad = rc_txt.Intersection(rc_pad); ///  set padding rect to new value, crop the rectangle if the text is too long
+    const display::GlyphPalette palette(clr_bg, clr_fg);
 
     for (size_t i = 0; i < layout.get_height_in_chars(); ++i) {
         Rect16 rect_to_align(rc_pad.Left(), rc_pad.Top() + i * font->h, rc_pad.Width(), font->h);
@@ -117,7 +118,7 @@ void render_text_align(Rect16 rc, StringReaderUtf8 &reader, const Font f, Color 
             display::fill_rect(behind, clr_bg);
         }
 
-        render_line(reader, line_char_cnt, line_rect, font, clr_bg, clr_fg);
+        render_line(reader, line_char_cnt, line_rect, font, palette);
 
         // skip character, that splits the lines (usually '\n' || ' ')
         if (layout.get_skip_char_on_line(i)) {

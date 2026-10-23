@@ -23,7 +23,6 @@ inline uint16_t color_to_native(Color clr) {
 }
 
 // TDispBuffer configuration
-static constexpr size_t FontMaxBitLen = 4; // used in mask and buffer size
 using BuffDATA_TYPE = uint16_t; // type of buffer internally used in TDispBuffer
 using BuffPTR_TYPE = uint16_t; // type of buffer internally used pointer (does not need to match BuffDATA_TYPE)
 static constexpr size_t BuffNATIVE_PIXEL_SIZE = 2; // bytes per pixel (can be same or smaller than size of BuffDATA_TYPE)
@@ -69,7 +68,6 @@ inline uint32_t color_to_native(Color clr) {
 }
 
 // TDispBuffer configuration
-static constexpr size_t FontMaxBitLen = 4; // used in mask and buffer size
 using BuffDATA_TYPE = uint32_t; // type of buffer internally used in TDispBuffer
 using BuffPTR_TYPE = uint8_t; // type of buffer internally used pointer (does not need to match BuffDATA_TYPE)
 static constexpr size_t BuffNATIVE_PIXEL_SIZE = 3; // bytes per pixel (can be same or smaller than size of BuffDATA_TYPE)
@@ -116,7 +114,6 @@ inline uint32_t color_to_native(Color clr) {
 }
 
 // TDispBuffer configuration
-static constexpr size_t FontMaxBitLen = 8; // used in mask and buffer size
 using BuffDATA_TYPE = uint32_t; // type of buffer internally used in TDispBuffer
 using BuffPTR_TYPE = uint32_t; // type of buffer internally used pointer (does not need to match BuffDATA_TYPE)
 static constexpr size_t BuffNATIVE_PIXEL_SIZE = 4; // bytes per pixel (can be same or smaller than size of BuffDATA_TYPE)
@@ -160,8 +157,6 @@ static inline void fill_rect_colorFormatNative(uint16_t rect_x, uint16_t rect_y,
 /*****************************************************************************/
 #endif
 
-static constexpr size_t BuffAlphaLen = (1 << FontMaxBitLen); // size of buffer for alpha channel 4bit font need 2^4 == 16 etc
-
 static uint32_t color_rgb(const uint8_t r, const uint8_t g, const uint8_t b) {
     // saved in bgr format, because ARM is little endian and when it is saved to memory it will be in rgb order
     return r | ((uint32_t)g << 8) | ((uint32_t)b << 16);
@@ -182,43 +177,23 @@ static uint32_t color_alpha(const uint32_t clr0, const uint32_t clr1, const uint
 }
 
 // do not use directly, use DispBuffer instead
-template <size_t LEN, class DATA_TYPE, class PTR_TYPE, uint32_t NATIVE_PIXEL_SIZE>
+template <class DATA_TYPE, class PTR_TYPE, uint32_t NATIVE_PIXEL_SIZE>
 class TDispBuffer {
     display::BorrowBuffer borrow_buffer;
-    PTR_TYPE *p;
-    DATA_TYPE clr_native[LEN];
-    const Color clr_bg;
-    const Color clr_fg;
 
 public:
-    // pms (pixel mask) == number of combinations of font bits
-    TDispBuffer(uint8_t pms, Color clr_bg, Color clr_fg)
-        : p(reinterpret_cast<PTR_TYPE *>(borrow_buffer.buffer))
-        , clr_bg(clr_bg)
-        , clr_fg(clr_fg) {
-        for (size_t i = 0; i < std::min(LEN, size_t(pms + 1)); i++) {
-            clr_native[i] = color_to_native(Color::from_raw(color_alpha(clr_bg.raw, clr_fg.raw, 255 * i / pms)));
-        }
-    }
-
-    void inline Insert(size_t pos) {
-        *(DATA_TYPE *)p = clr_native[pos];
-        p += NATIVE_PIXEL_SIZE / sizeof(BuffPTR_TYPE);
-    }
-
-    void inline OffsetInsert(size_t clr_pos, uint32_t offset) {
+    void inline OffsetInsert(uint32_t native_clr, uint32_t offset) {
         PTR_TYPE *ptr = reinterpret_cast<PTR_TYPE *>(borrow_buffer.buffer) + offset;
         if constexpr (sizeof(BuffDATA_TYPE) == sizeof(BuffPTR_TYPE)) {
-            *(DATA_TYPE *)ptr = clr_native[clr_pos];
+            *(DATA_TYPE *)ptr = native_clr;
         } else {
             for (uint8_t i = 0; i < NATIVE_PIXEL_SIZE; i++) {
-                *(ptr + i) = (PTR_TYPE)(clr_native[clr_pos] >> (i * 8));
+                *(ptr + i) = (PTR_TYPE)(native_clr >> (i * 8));
             }
         }
     }
-    void inline Draw(point_ui16_t pt, uint16_t w, uint16_t h) { display::draw_from_buffer(pt, w, h); }
 };
-using DispBuffer = TDispBuffer<BuffAlphaLen, BuffDATA_TYPE, BuffPTR_TYPE, BuffNATIVE_PIXEL_SIZE>;
+using DispBuffer = TDispBuffer<BuffDATA_TYPE, BuffPTR_TYPE, BuffNATIVE_PIXEL_SIZE>;
 
 static inline void store_to_buffer(uint8_t *buffer, Rect16 rect, uint16_t artefact_width, Color color) {
     uint8_t *buff = buffer + (rect.Top() * artefact_width + rect.Left()) * BuffNATIVE_PIXEL_SIZE;
@@ -258,23 +233,27 @@ struct StoreCharInBufferMeasure {
 
 namespace display {
 
+GlyphPalette::GlyphPalette(Color clr_bg, Color clr_fg) {
+    const size_t levels = native.size() - 1;
+    for (size_t i = 0; i < native.size(); i++) {
+        native[i] = color_to_native(Color::from_raw(color_alpha(clr_bg.raw, clr_fg.raw, 255 * i / levels)));
+    }
+}
+
 /// Draws a single character according to selected font
 /// \param clr_bg background color
 /// \param clr_fg font/foreground color
-/// If font is not available for the character, solid rectangle will be drawn in background color
 void draw_char(point_ui16_t pt, unichar c, const font_t *pf, Color clr_bg, Color clr_fg) {
-    store_char_in_buffer(1, 0, c, pf, clr_bg, clr_fg);
+    store_char_in_buffer(1, 0, c, pf, GlyphPalette(clr_bg, clr_fg));
     draw_from_buffer(pt, pf->w, pf->h);
 }
 
-void store_char_in_buffer(uint16_t char_cnt, uint16_t curr_char_idx, unichar c, const font_t *pf, Color clr_bg, Color clr_fg) {
+void store_char_in_buffer(uint16_t char_cnt, uint16_t curr_char_idx, unichar c, const font_t *pf, const GlyphPalette &palette) {
     [[maybe_unused]] StoreCharInBufferMeasure measure { pf };
 
     const uint16_t char_w = pf->w; // char width
     const uint16_t char_h = pf->h; // char height
-    const uint8_t pms = 15; // pixel mask, cannot be bigger than array to store alpha channel combinations
-
-    DispBuffer buff(pms, clr_bg, clr_fg);
+    DispBuffer buff;
 
     const uint8_t *pch = pf->character_bitmap(c); // font data pointer
     bool load = true; // load next byte from font data?
@@ -293,7 +272,7 @@ void store_char_in_buffer(uint16_t char_cnt, uint16_t curr_char_idx, unichar c, 
             }
             load = !load;
 
-            buff.OffsetInsert(color, buffer_offset);
+            buff.OffsetInsert(palette.native[color], buffer_offset);
             buffer_offset += STORE_FN_PIXEL_SIZE;
         }
         buffer_offset += buffer_row_increment;

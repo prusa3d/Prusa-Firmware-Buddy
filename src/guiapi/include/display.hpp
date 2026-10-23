@@ -1,6 +1,7 @@
 #pragma once
 
 #include <utils/abstract_byte_reader.hpp>
+#include <array>
 #include <inttypes.h>
 #include "guitypes.hpp"
 #include "Rect16.h"
@@ -44,8 +45,18 @@ struct BorrowBuffer {
     operator uint8_t *() { return buffer; }
 };
 
+/// Native colours of the 16 coverage levels of a glyph pixel, from background to foreground.
+///
+/// Blending is costly, so build one per run of text in the same colours rather than one per
+/// glyph.
+struct GlyphPalette {
+    GlyphPalette(Color clr_bg, Color clr_fg);
+
+    std::array<uint32_t, 16> native;
+};
+
 uint32_t buffer_pixel_size();
-void store_char_in_buffer(uint16_t char_cnt, uint16_t curr_char_idx, unichar c, const font_t *pf, Color clr_bg, Color clr_fg);
+void store_char_in_buffer(uint16_t char_cnt, uint16_t curr_char_idx, unichar c, const font_t *pf, const GlyphPalette &palette);
 void draw_from_buffer(point_ui16_t pt, uint16_t w, uint16_t h);
 
 } // namespace display
