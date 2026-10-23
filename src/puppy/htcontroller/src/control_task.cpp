@@ -27,6 +27,7 @@
 #include <logging/log.hpp>
 #include <optional>
 #include <puppy_shared/watchdog.hpp>
+#include <utils/timing/latching_debouncer.hpp>
 
 LOG_COMPONENT_REF(HTController);
 
@@ -209,8 +210,7 @@ namespace {
     HeaterPair heater_temps {}; ///< this window's heater readings, by role
     bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
     bool sensors_swapped = false; ///< the heater sensors sit on each other's connector, latched for reporting
-    bool swap_seen = false;
-    uint32_t swap_seen_ms = 0;
+    utils::LatchingDebouncer swap_hold;
     uint16_t retry_faults = 0; ///< the self-clearing heater plausibility faults, see plausibility_retry_ms
     std::array<uint16_t, mb::fan_count> afterrun_permille {}; ///< the duty each fan keeps after a stop, 0 = no afterrun
     bool was_cut = false;
@@ -263,12 +263,8 @@ namespace {
         const auto ribs_channel = therm_ribs_channel.milli_celsius();
         const bool contradicts = power_mw >= heater_pair_swap_min_power_mw && outlet_channel && ribs_channel
             && *outlet_channel - *ribs_channel > heater_pair_swap_margin_milli_k;
-        if (!contradicts) {
-            swap_seen = false;
-        } else if (!swap_seen) {
-            swap_seen = true;
-            swap_seen_ms = now_ms;
-        } else if (static_cast<uint32_t>(now_ms - swap_seen_ms) >= heater_pair_swap_hold_ms) {
+        swap_hold.update(contradicts, now_ms, heater_pair_swap_hold_ms);
+        if (swap_hold.is_triggered()) {
             sensors_swapped = true;
             log_warning(HTController, "Heater sensors swapped: outlet channel %" PRId32 " ribs channel %" PRId32 " mC",
                 *outlet_channel, *ribs_channel);

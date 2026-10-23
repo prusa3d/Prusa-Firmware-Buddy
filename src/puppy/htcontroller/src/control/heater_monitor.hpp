@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utils/timing/latching_debouncer.hpp>
+
 #include <cstdint>
 
 /// Checks that the heater follows the duty: current flows while the duty runs, none flows at duty 0, and the
@@ -47,16 +49,6 @@ public:
     [[nodiscard]] Faults update(const Input &in);
 
 private:
-    // True once the condition has held for hold_ms; any update without the condition starts over.
-    class HoldTimer {
-    public:
-        bool update(bool condition, uint32_t now_ms, uint32_t hold_ms);
-
-    private:
-        bool seen_ { false };
-        uint32_t seen_ms_ { 0 };
-    };
-
     /// True from a detection until retry_ms after the last one. The held heater cannot be judged, so the detection
     /// stops and the heater gets another try.
     class RetryHold final {
@@ -77,8 +69,8 @@ private:
     };
 
     const Config &config_;
-    HoldTimer no_load_;
-    HoldTimer stuck_;
-    HoldTimer no_rise_;
+    utils::LatchingDebouncer no_load_;
+    utils::LatchingDebouncer stuck_;
+    utils::LatchingDebouncer no_rise_;
     RetryHold no_load_retry_;
 };

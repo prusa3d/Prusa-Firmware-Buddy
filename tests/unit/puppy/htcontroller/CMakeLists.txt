@@ -32,6 +32,7 @@ add_executable(
 
 target_include_directories(
   heater_monitor_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                               ${CMAKE_SOURCE_DIR}/src/module/utils/buddy_utils
   )
 
 add_catch_test(heater_monitor_tests)
