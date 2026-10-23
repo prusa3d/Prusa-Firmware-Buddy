@@ -9,9 +9,11 @@
 #include "window_text.hpp"
 #include "knob_event.hpp"
 #include <memory>
+#include "display.hpp"
 #include "display_helper.h"
 #include <font_data/font_data.hpp>
 #include <str_utils.hpp>
+#include <raii/auto_restore.hpp>
 
 // The font data is opaque, so the tests do not link the font library and lay a font out
 // themselves instead: two characters, ' ' first and '!' second.
@@ -57,6 +59,15 @@ uint8_t font_2dot_data[] = {
 const font_data::FontData font_2dot_font_data { font_2dot_data };
 font_t font_2dot = { 2, 2, &font_2dot_font_data };
 
+// 3x3 px font, '!' has coverage 0..8 in pixel order. The odd width makes every other row
+// start on the low nibble of a byte shared with the previous row.
+uint8_t font_ramp_data[] = {
+    0x00, 0x00, 0x00, 0x00, 0x00, // ' '
+    0x01, 0x23, 0x45, 0x67, 0x80, // '!'
+};
+const font_data::FontData font_ramp_font_data { font_ramp_data };
+font_t font_ramp = { 3, 3, &font_ramp_font_data };
+
 // to be binded - static for easier debug
 static TMockDisplay<240, 320, 16> MockDispBasic;
 static TMockDisplay<5, 5, 256> MockDisp5x5;
@@ -73,10 +84,10 @@ point_ui16_t icon_meas(const uint8_t *pi) {
     return wh;
 }
 
-static bool g_use_font_2x2 = false;
+static const font_t *g_font = &font_dot;
 
 const font_t *resource_font(Font) {
-    return g_use_font_2x2 ? &font_2dot : &font_dot;
+    return g_font;
 }
 
 static Rect16 DispRect() { return Rect16(0, 0, MockDisplay::Cols(), MockDisplay::Rows()); }
@@ -266,7 +277,7 @@ TEST_CASE("Window layout tests", "[window]") {
     }
 
     SECTION("Multiline Text: font 2x2") {
-        g_use_font_2x2 = true;
+        g_font = &font_2dot;
         MockDisplay::Bind(MockDisp8x8);
         MockDisplay::Instance().clear(COLOR_RED); // all display must be rewritten, no red pixel can remain
         TestRectColor(DispRect(), COLOR_RED);
@@ -284,7 +295,7 @@ TEST_CASE("Window layout tests", "[window]") {
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 } } };
         TestPixelMask(mask, GuiDefaults::ColorBack, GuiDefaults::ColorText);
-        g_use_font_2x2 = false;
+        g_font = &font_dot;
 
         /* MockDisplay::Instance().clear(COLOR_RED); // all display must be rewritten, no red pixel can remain
         txt.SetAlignment(Align_t::Center());
@@ -298,6 +309,23 @@ TEST_CASE("Window layout tests", "[window]") {
         txt.Draw();
         mask = { { { 0, 0, 0, 0, 0 }, { 0, 1, 1, 1, 0 }, { 0, 1, 0, 1, 0 }, { 1, 0, 0, 0, 1 }, { 0, 0, 0, 0, 0 } } };
         TestPixelMask(mask, GuiDefaults::ColorBack, GuiDefaults::ColorText);*/
+    }
+}
+
+TEST_CASE("Glyph coverage levels", "[window]") {
+    MockDisplay::Bind(MockDisp8x4);
+    MockDisplay::Instance().clear(COLOR_RED);
+    AutoRestore<const font_t *> font_guard(g_font, &font_ramp);
+
+    display::draw_text(Rect16(0, 0, 6, 3), string_view_utf8::MakeCPUFLASH("!!"), Font::normal, COLOR_BLACK, COLOR_WHITE);
+
+    // Black to white in 16 steps is 0x11 per step in every channel
+    for (uint16_t y = 0; y < 3; ++y) {
+        for (uint16_t x = 0; x < 6; ++x) {
+            const uint32_t coverage = y * 3 + x % 3;
+            CAPTURE(x, y);
+            REQUIRE(MockDisplay::Instance().GetpixelNativeColor(x, y) == coverage * 0x111111);
+        }
     }
 }
 
