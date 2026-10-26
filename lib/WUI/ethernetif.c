@@ -56,6 +56,27 @@ METRIC_DEF(metric_eth_in, "eth_in", METRIC_VALUE_CUSTOM, 1000, METRIC_ENABLED);
 /* Global Ethernet handle */
 ETH_HandleTypeDef heth;
 
+// Serializes MDIO transactions between ethernetif_link(), called from any
+// thread without the tcpip core lock, and the core-locked PHY accesses.
+// Never held across the autoneg wait.
+static osStaticMutexDef_t phy_mutex_cb;
+osMutexStaticDef(phy_mutex, &phy_mutex_cb);
+static osMutexId phy_mutex_id;
+
+static uint32_t phy_read(uint16_t reg) {
+    uint32_t value = 0;
+    osMutexWait(phy_mutex_id, osWaitForever);
+    HAL_ETH_ReadPHYRegister(&heth, reg, &value);
+    osMutexRelease(phy_mutex_id);
+    return value;
+}
+
+static void phy_write(uint16_t reg, uint32_t value) {
+    osMutexWait(phy_mutex_id, osWaitForever);
+    HAL_ETH_WritePHYRegister(&heth, reg, value);
+    osMutexRelease(phy_mutex_id);
+}
+
 void HAL_ETH_MspInit(ETH_HandleTypeDef *ethHandle) {
     GPIO_InitTypeDef GPIO_InitStruct;
     if (ethHandle->Instance == ETH) {
@@ -139,9 +160,7 @@ void HAL_ETH_RxCpltCallback(ETH_HandleTypeDef *heth) {
 }
 
 uint32_t ethernetif_link(const void *arg) {
-    uint32_t phyreg = 0U;
-
-    HAL_ETH_ReadPHYRegister(&heth, PHY_BSR, &phyreg);
+    uint32_t phyreg = phy_read(PHY_BSR);
     return (phyreg & PHY_LINKED_STATUS) == PHY_LINKED_STATUS ? 1 : 0;
 }
 
@@ -210,14 +229,14 @@ static void low_level_init(struct netif *netif) {
     HAL_ETH_Start(&heth);
 
     /* Read Register Configuration */
-    HAL_ETH_ReadPHYRegister(&heth, PHY_ISFR, &regvalue);
+    regvalue = phy_read(PHY_ISFR);
     regvalue |= (PHY_ISFR_INT4);
 
     /* Enable Interrupt on change of link status */
-    HAL_ETH_WritePHYRegister(&heth, PHY_ISFR, regvalue);
+    phy_write(PHY_ISFR, regvalue);
 
     /* Read Register Configuration */
-    HAL_ETH_ReadPHYRegister(&heth, PHY_ISFR, &regvalue);
+    regvalue = phy_read(PHY_ISFR);
 
 #endif /* LWIP_ARP || LWIP_ETHERNET */
 }
@@ -444,6 +463,8 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
 err_t ethernetif_init(struct netif *netif) {
     LWIP_ASSERT("netif != NULL", (netif != NULL));
 
+    phy_mutex_id = osMutexCreate(osMutex(phy_mutex));
+
 #if LWIP_NETIF_HOSTNAME
     /* Initialize interface hostname */
     netif->hostname = "";
@@ -516,14 +537,14 @@ void ethernetif_update_config(struct netif *netif) {
         /* Restart the auto-negotiation */
         if (heth.Init.AutoNegotiation != ETH_AUTONEGOTIATION_DISABLE) {
             /* Enable Auto-Negotiation */
-            HAL_ETH_WritePHYRegister(&heth, PHY_BCR, PHY_AUTONEGOTIATION);
+            phy_write(PHY_BCR, PHY_AUTONEGOTIATION);
 
             /* Get tick */
             tickstart = HAL_GetTick();
 
             /* Wait until the auto-negotiation will be completed */
             do {
-                HAL_ETH_ReadPHYRegister(&heth, PHY_BSR, &regvalue);
+                regvalue = phy_read(PHY_BSR);
 
                 /* Check for the Timeout ( 1s ) */
                 if ((HAL_GetTick() - tickstart) > 1000) {
@@ -533,7 +554,7 @@ void ethernetif_update_config(struct netif *netif) {
             } while (((regvalue & PHY_AUTONEGO_COMPLETE) != PHY_AUTONEGO_COMPLETE));
 
             /* Read the result of the auto-negotiation */
-            HAL_ETH_ReadPHYRegister(&heth, PHY_SR, &regvalue);
+            regvalue = phy_read(PHY_SR);
 
             /* Configure the MAC with the Duplex Mode fixed by the auto-negotiation process */
             if ((regvalue & PHY_DUPLEX_STATUS) != (uint32_t)RESET) {
@@ -559,7 +580,7 @@ void ethernetif_update_config(struct netif *netif) {
             assert_param(IS_ETH_DUPLEX_MODE(heth.Init.DuplexMode));
 
             /* Set MAC Speed and Duplex Mode to PHY */
-            HAL_ETH_WritePHYRegister(&heth, PHY_BCR, ((uint16_t)(heth.Init.DuplexMode >> 3) | (uint16_t)(heth.Init.Speed >> 1)));
+            phy_write(PHY_BCR, (uint16_t)(heth.Init.DuplexMode >> 3) | (uint16_t)(heth.Init.Speed >> 1));
         }
 
         /* ETHERNET MAC Re-Configuration */
