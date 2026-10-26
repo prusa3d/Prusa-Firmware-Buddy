@@ -1,5 +1,6 @@
 #include "puppies/PuppyBootstrap.hpp"
 #include "puppies/BootloaderProtocol.hpp"
+#include <puppies/PuppyBus.hpp>
 #include <bsod.h>
 #include <sys/stat.h>
 #include <logging/log.hpp>
@@ -705,6 +706,68 @@ bool PuppyBootstrap::fingerprint_match(const fingerprint_t &fingerprint, Dock do
 void PuppyBootstrap::start_fingerprint_computation(BootloaderProtocol::Address address, uint32_t salt) {
     flasher.set_address(address);
     flasher.compute_fingerprint(salt);
+}
+
+// Each step takes the bus lock: these run from the puppy loop next to the Modbus traffic of other tasks.
+PuppyBootstrap::DiscoverResult PuppyBootstrap::probe_bootloader(Dock dock) {
+    auto lock = PuppyBus::LockGuard();
+    return discover_once(to_puppy_type(dock), get_boot_address_for_dock(dock));
+}
+
+std::optional<uint32_t> PuppyBootstrap::start_fingerprint(Dock dock) {
+    const uint32_t salt = rand_u();
+    auto lock = PuppyBus::LockGuard();
+    flasher.set_address(get_boot_address_for_dock(dock));
+    if (flasher.compute_fingerprint(salt) != BootloaderProtocol::COMMAND_OK) {
+        return std::nullopt;
+    }
+    return salt;
+}
+
+PuppyBootstrap::AppStart PuppyBootstrap::start_app_if_intact(Dock dock, uint32_t salt) {
+#if PUPPY_FLASH_FW()
+    // Computed per attempt, before the bus lock, because it needs no bus. It costs one SHA over the firmware file.
+    fingerprint_t expected {};
+    {
+        unique_file_ptr fw_file = get_firmware(to_puppy_type(dock));
+        if (!fw_file) {
+            return AppStart::no_firmware_file;
+        }
+        // A read failure is not worth a bsod mid-print over an optional puppy
+        if (!buddy::compute_file_digest(fileno(fw_file.get()), salt, Digest { reinterpret_cast<std::byte *>(expected.data()), expected.size() })) {
+            return AppStart::no_firmware_file;
+        }
+    }
+#endif
+    auto lock = PuppyBus::LockGuard();
+    flasher.set_address(get_boot_address_for_dock(dock));
+    fingerprint_t fingerprint {};
+    switch (flasher.get_fingerprint(fingerprint)) {
+    case BootloaderProtocol::COMMAND_OK:
+        break;
+    case BootloaderProtocol::COMMAND_FAILED:
+        return AppStart::no_fingerprint;
+    default:
+        return AppStart::no_answer;
+    }
+#if PUPPY_FLASH_FW()
+    if (fingerprint != expected) {
+        return AppStart::fingerprint_mismatch;
+    }
+#endif
+    switch (flasher.run_app(salt, fingerprint)) {
+    case BootloaderProtocol::COMMAND_OK:
+        return AppStart::started;
+    case BootloaderProtocol::WRITE_ERROR:
+    case BootloaderProtocol::NO_RESPONSE:
+    case BootloaderProtocol::INCOMPLETE_RESPONSE:
+    case BootloaderProtocol::BAD_RESPONSE:
+    case BootloaderProtocol::READ_DATA_ERROR:
+    case BootloaderProtocol::INVALID_CRC:
+        return AppStart::no_answer;
+    default:
+        return AppStart::refused;
+    }
 }
 
 #if HAS_PUPPY_MODULARBED()

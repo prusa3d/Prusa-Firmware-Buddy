@@ -142,7 +142,7 @@ public:
 
     /**
      * @brief Share modbus buffer to other protocol on the same line.
-     * Must be exclusive with ModBus.
+     * Must be exclusive with ModBus: use it only under PuppyBus::LockGuard, as every Modbus request does.
      * @return buffer to be shared with other protocol
      */
     static std::array<uint8_t, MODBUS_RECEIVE_BUFFER_SIZE> &share_buffer();

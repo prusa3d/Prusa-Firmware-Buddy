@@ -7,6 +7,8 @@
 #include <common/utils/algorithm_extensions.hpp>
 #include <option/has_indx_head.h>
 #include <bit>
+#include <cstdint>
+#include <optional>
 
 namespace buddy::puppies {
 
@@ -84,6 +86,50 @@ public:
 
     [[nodiscard]] static bool any_dock_supports_crash_dump();
 
+    /// Outcome of probing one address for the expected puppy bootloader.
+    /// contested - puppy answered but not the expected puppy, re run assign + reset and retry
+    /// silent - the address is not answering at all and retrying is pointless.
+    /// found - the expected puppy bootloader answered
+    enum class DiscoverResult : uint8_t {
+        found,
+        silent,
+        contested,
+    };
+
+    // Single-dock application start, for an optional puppy that reset itself into its bootloader while the printer
+    // runs. Nothing is reset and nothing is flashed. The bootloader answers at the dock's fixed boot address, and the
+    // other puppies ignore those frames. Each step holds the bus lock for a few short requests at most, or for one
+    // 10 ms response timeout when the puppy is silent. The puppy task runs the steps between its Modbus cycles.
+    // The caller keeps the salt between the steps.
+
+    /// Looks for the dock's bootloader at its boot address: up to three requests (protocol version, hardware info,
+    /// OTP). A bootloader with an incompatible protocol or an old version ends in fatal_error(), as in the full
+    /// bootstrap.
+    [[nodiscard]] DiscoverResult probe_bootloader(Dock dock);
+
+    /// Asks the bootloader to compute the application fingerprint with a fresh salt. One request, the answer is not
+    /// read. The puppy is silent for about 600 ms while computing, so call start_app_if_intact() after that.
+    /// Returns the salt for start_app_if_intact(). Nullopt when the request could not be written to the bus.
+    [[nodiscard]] std::optional<uint32_t> start_fingerprint(Dock dock);
+
+    enum class AppStart : uint8_t {
+        started,
+        no_answer, ///< no usable answer to a request: silent (still computing, or gone), or a damaged frame
+        no_fingerprint, ///< the bootloader holds no fingerprint: it reset after start_fingerprint()
+        no_firmware_file, ///< PUPPY_FLASH_FW: the firmware file could not be opened or read, nothing to compare with
+        fingerprint_mismatch, ///< the application differs from the firmware file. Left for the next full bootstrap.
+        /// The bootloader did not accept the salt and fingerprint. It leaves its command loop anyway and starts
+        /// the application only if the unsalted fingerprint of the application's own descriptor matches.
+        /// Otherwise it stays silent until its next reset.
+        refused,
+    };
+
+    /// Reads the fingerprint back and starts the application with it: two requests. With PUPPY_FLASH_FW the
+    /// fingerprint must equal the one of the firmware file, computed here with the salt that start_fingerprint()
+    /// returned (about 100 ms of CPU, before the bus lock is taken). A mismatch is reported and not flashed. Only the
+    /// full bootstrap flashes.
+    [[nodiscard]] AppStart start_app_if_intact(Dock dock, uint32_t salt);
+
 #if HAS_PUPPY_MODULARBED()
     /// Result of check_mb_reset_controllable().
     enum class MbResetCheck {
@@ -141,16 +187,6 @@ private:
     BootloaderProtocol flasher;
     void reset_all_puppies();
     void reset_puppies_range(DockIterator begin, DockIterator end);
-
-    /// Outcome of probing one address for the expected puppy bootloader.
-    /// contested - puppy answered but not the expected puppy, re run assign + reset and retry
-    /// silent - the address is not answering at all and retrying is pointless.
-    /// found - the expected puppy bootloader answered
-    enum class DiscoverResult : uint8_t {
-        found,
-        silent,
-        contested,
-    };
 
     /**
      * @brief Test if puppy bootloader is there and check some info.
