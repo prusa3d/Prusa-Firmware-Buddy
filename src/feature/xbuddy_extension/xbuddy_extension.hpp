@@ -3,6 +3,7 @@
 #include <option/xbuddy_extension_variant.h>
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()
     #include <feature/chamber/fan_cooling.hpp>
+    #include <feature/chamber/overheating_alarm.hpp>
 #endif
 
 #include <optional>
@@ -172,6 +173,7 @@ private:
     std::optional<uint16_t> strobe_freq_ = std::nullopt;
 
     FanCooling chamber_cooling;
+    ChamberOverheatingAlarm chamber_alarm_;
 
     FanPWMOrAuto cooling_fans_target_pwm_ = pwm_auto;
     FanPWMOrAuto filtration_fan_target_pwm_ = pwm_auto;
@@ -189,8 +191,6 @@ private:
     EnumArray<Fan, utils::LatchingDebouncer, xbuddy_extension::fan_count> fan_failure_latch = {};
 
     bool can_auto_cool_ = false;
-    bool overheating_warning_shown = false;
-    bool critical_warning_shown = false;
 
 #elif XBUDDY_EXTENSION_VARIANT_IS_iX()
     uint32_t hbr_fan_start_timestamp;

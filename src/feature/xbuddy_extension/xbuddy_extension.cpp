@@ -156,24 +156,7 @@ void XBuddyExtension::step() {
         set_fan_pwm(Fan::cooling_fan_2, cooling_fans_actual_pwm_);
         set_fan_pwm(Fan::filtration_fan, filtration_fan_actual_pwm_);
 
-        if (chamber_cooling.get_critical_temp_flag()) {
-            // executed from task marlin_server, marlin_server must be called directly
-            if (!critical_warning_shown || marlin_server::is_printing()) {
-                marlin_server::print_abort();
-                thermalManager.disable_all_heaters();
-                marlin_server::set_warning(WarningType::ChamberCriticalTemperature);
-                critical_warning_shown = true;
-            }
-        } else if (chamber_cooling.get_overheating_temp_flag()) {
-            // executed from task marlin_server, marlin_server must be called directly
-            if (!marlin_server::is_warning_active(WarningType::ChamberOverheatingTemperature) && !overheating_warning_shown) {
-                marlin_server::set_warning(WarningType::ChamberOverheatingTemperature);
-                overheating_warning_shown = true;
-            }
-        } else {
-            overheating_warning_shown = false;
-            critical_warning_shown = false;
-        }
+        chamber_alarm_.step(chamber_cooling.get_overheating_temp_flag(), chamber_cooling.get_critical_temp_flag());
 
     } // else -> comm not working, we'll set it next time (instead of setting
       // them to wrong value, keep them at what they are now).
