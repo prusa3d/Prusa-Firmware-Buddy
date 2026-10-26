@@ -110,7 +110,8 @@ public: // Temperature control
     [[nodiscard]] PWM255OrAuto heater_fan_pwm() const;
 
     /// Whether the heated chamber needs every bedlet heated to the bed target.
-    /// True while the chamber heater has a target; the bed joins it with the Heat Entire Bed setting.
+    /// True while the chamber heater has a target, and after a lost HT controller until the printer is idle;
+    /// the bed joins it with the Heat Entire Bed setting.
     /// A bedlet left stable on a gradient target below the warm air reads as a temperature peak on the modular bed.
     [[nodiscard]] bool requests_entire_bed_heating() const;
 #endif

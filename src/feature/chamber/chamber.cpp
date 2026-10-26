@@ -84,6 +84,12 @@ void Chamber::step() {
     } else
 #endif
     {
+#if HAS_HTCONTROLLER()
+        // A lost controller keeps the whole-bed mode for the rest of the print; released once the printer is idle
+        if (!marlin_server::is_printing()) {
+            heat_whole_bed_ = false;
+        }
+#endif
 #if XL_ENCLOSURE_SUPPORT()
         thermistor_temperature_ = xl_enclosure.get_enclosure_temperature();
 
