@@ -122,11 +122,18 @@ namespace {
 #endif
 
 #if HAS_HTCONTROLLER()
+static_assert(HAS_PUPPY_BOOTSTRAP(), "A lost HT controller is restarted through its bootloader");
+
 namespace {
-    /// Keeps the optional HT controller alive from the loop. Refreshes it while it answers, and scans for a lost one
-    /// every few seconds. It never leaves the loop and never resets anything.
+    /// Keeps the optional HT controller alive from the loop. Refreshes it while it answers, and brings a lost one
+    /// back every few seconds, first through its application, then through its bootloader. It never leaves the loop
+    /// and never resets anything. The printer's own recovery (loop exit, full bootstrap) handles the required puppies
+    /// and bootstraps the controller with them.
     class HtControllerKeeper final {
     public:
+        explicit HtControllerKeeper(PuppyBootstrap &bootstrap)
+            : bootstrap(bootstrap) {}
+
         /// One loop cycle. True when the refresh of a running controller succeeded.
         [[nodiscard]] bool step(PuppyModbus &bus, uint32_t now_ms) {
             if (htcontroller.is_enabled()) {
@@ -136,26 +143,97 @@ namespace {
                     log_error(Puppies, "htcontroller.refresh() ERROR, continuing without it");
                     htcontroller.mark_lost();
                     last_retry_ms = now_ms;
+                    stage = Stage::application;
                 }
                 return status == CommunicationStatus::OK;
             }
             if (htcontroller.get_presence() != HtController::Presence::lost || ticks_diff(now_ms, last_retry_ms) < retry_period_ms) {
                 return false;
             }
-            // A failed scan holds the bus for a request timeout, so retry sparsely
+            // A request to a silent puppy holds the bus for a timeout: one stage per retry, and the retries sparse
             last_retry_ms = now_ms;
-            auto err_supressor = PuppyModbus::ErrorLogSupressor();
-            if (htcontroller.retry_scan(bus) == CommunicationStatus::OK) {
-                log_info(Puppies, "htcontroller answering again");
-                htcontroller.mark_running();
-            }
+            retry(bus);
             return false;
         }
 
     private:
         static constexpr int32_t retry_period_ms = 3000;
 
+        enum class Stage : uint8_t {
+            application, ///< the application may still run: scan it at its Modbus address
+            bootloader_probe, ///< silent application: look for the bootloader at the boot address
+            bootloader_fingerprint, ///< the bootloader is computing the fingerprint. Read it and start the application.
+        };
+
+        void retry(PuppyModbus &bus) {
+            switch (stage) {
+
+            case Stage::application: {
+                auto err_supressor = PuppyModbus::ErrorLogSupressor();
+                if (htcontroller.retry_scan(bus) == CommunicationStatus::OK) {
+                    log_info(Puppies, "htcontroller answering again");
+                    htcontroller.mark_running();
+                    return;
+                }
+                log_debug(Puppies, "htcontroller application silent%s", bootloader_probing ? ", probing its bootloader next" : "");
+                stage = bootloader_probing ? Stage::bootloader_probe : Stage::application;
+                return;
+            }
+
+            case Stage::bootloader_probe:
+                switch (bootstrap.probe_bootloader(Dock::HTCONTROLLER)) {
+                case PuppyBootstrap::DiscoverResult::found:
+                    if (const auto salt = bootstrap.start_fingerprint(Dock::HTCONTROLLER)) {
+                        fingerprint_salt = *salt;
+                        log_info(Puppies, "htcontroller sits in its bootloader, checking its firmware");
+                        stage = Stage::bootloader_fingerprint;
+                        return;
+                    }
+                    log_warning(Puppies, "htcontroller bootloader found, fingerprint request not sent");
+                    break;
+                case PuppyBootstrap::DiscoverResult::silent:
+                    log_debug(Puppies, "htcontroller bootloader silent too");
+                    break;
+                case PuppyBootstrap::DiscoverResult::contested:
+                    log_warning(Puppies, "htcontroller boot address answered, but not by its bootloader");
+                    break;
+                }
+                stage = Stage::application;
+                return;
+
+            case Stage::bootloader_fingerprint:
+                switch (bootstrap.start_app_if_intact(Dock::HTCONTROLLER, fingerprint_salt)) {
+                case PuppyBootstrap::AppStart::started:
+                    log_info(Puppies, "htcontroller restarted from its bootloader");
+                    break;
+                case PuppyBootstrap::AppStart::fingerprint_mismatch:
+                    log_error(Puppies, "htcontroller firmware differs from the stored one, left for the next bootstrap");
+                    bootloader_probing = false;
+                    break;
+                case PuppyBootstrap::AppStart::no_firmware_file:
+                    log_error(Puppies, "htcontroller firmware file missing, left for the next bootstrap");
+                    bootloader_probing = false;
+                    break;
+                case PuppyBootstrap::AppStart::no_fingerprint:
+                    log_warning(Puppies, "htcontroller bootloader reset again, no fingerprint to check");
+                    break;
+                case PuppyBootstrap::AppStart::no_answer:
+                    log_warning(Puppies, "htcontroller bootloader stopped answering");
+                    break;
+                case PuppyBootstrap::AppStart::refused:
+                    log_warning(Puppies, "htcontroller bootloader refused the fingerprint, starts the application only if intact");
+                    break;
+                }
+                stage = Stage::application;
+                return;
+            }
+        }
+
+        PuppyBootstrap &bootstrap;
+        Stage stage = Stage::application;
+        uint32_t fingerprint_salt = 0; ///< from the request that entered Stage::bootloader_fingerprint
         uint32_t last_retry_ms = ticks_ms();
+        bool bootloader_probing = true; ///< off after a fingerprint mismatch or a missing file, until the next full bootstrap
     };
 } // namespace
 #endif
@@ -283,12 +361,17 @@ static void verify_puppies_running(PuppyModbus &bus) {
 }
 #endif
 
-static void puppy_task_loop(PuppyModbus &bus) {
+static void puppy_task_loop(PuppyModbus &bus
+#if HAS_HTCONTROLLER()
+    ,
+    PuppyBootstrap &bootstrap
+#endif
+) {
 #if HAS_TOOLCHANGER() && HAS_DWARF()
     size_t slow_stage = 0; ///< Switch slow action
 #endif
 #if HAS_HTCONTROLLER()
-    HtControllerKeeper htcontroller_keeper; // fresh after every bootstrap
+    HtControllerKeeper htcontroller_keeper(bootstrap); // fresh after every bootstrap
 #endif
 
     // periodically update puppies until there is a failure
@@ -842,7 +925,12 @@ void run() {
 #endif
 
             // now run puppy main loop
-            puppy_task_loop(bus);
+            puppy_task_loop(bus
+#if HAS_HTCONTROLLER()
+                ,
+                puppy_bootstrap
+#endif
+            );
         } while (false);
 
         if (stop_request) {
