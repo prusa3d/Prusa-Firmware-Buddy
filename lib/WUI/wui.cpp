@@ -219,8 +219,9 @@ private:
     }
     void status_callback(netif &iface) {
         if (&iface == &ifaces[NETDEV_ETH_ID].dev) {
-            unique_lock lock(mutex);
-            // Or, shall we say copy info out?
+            // No state lock: this may block on the autoneg wait, and the GUI takes
+            // the state lock on every redraw. The PHY has its own mutex and the
+            // netif is guarded by the tcpip core lock.
             ethernetif_update_config(&iface);
         }
 #if HAS_ESP()
