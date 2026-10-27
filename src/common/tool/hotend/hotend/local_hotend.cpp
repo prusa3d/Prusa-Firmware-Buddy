@@ -97,9 +97,8 @@ void LocalHotend::manage() {
 
         const bool is_current_tool = stdext::holds_value(PhysicalToolIndex::currently_selected(), tool_);
 
-        // Note: This seems like a BS. manage_heater is called in idle(), not in the timer ISR
-        // We should instead be using actual measured intervals between manage() calls
-        // Or just remove this completely, as it doesn't seem to be working and noone noticed
+        // manage_heater() runs once per temperature reading (it waits for temp_meas_ready), so the E delta
+        // between two manage() calls spans one sample period. A late call makes it span more and overstates the flow.
         constexpr float sample_frequency = TEMP_TIMER_FREQUENCY / MIN_ADC_ISR_LOOPS / OVERSAMPLENR;
         constexpr float distance_to_volume = std::numbers::pi_v<float> * std::pow(DEFAULT_NOMINAL_FILAMENT_DIA / 2, 2.f);
         constexpr float distance_to_volume_per_second = distance_to_volume * sample_frequency;
