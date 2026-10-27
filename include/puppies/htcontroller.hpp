@@ -117,7 +117,8 @@ private:
 
     /// Status is only informative for now, no need to poll it hard
     static constexpr uint32_t status_max_age_ms = 250;
-    /// The Control file is rewritten at least this often so the controller sees a changing activity
+    /// The Control file is rewritten at least this often so the controller sees a changing activity. It also
+    /// paces the retries of a write the controller rejected.
     static constexpr uint32_t control_heartbeat_ms = 250;
 
     /// Serializes the puppy task's Modbus operations (ping/initial_scan vs refresh).
@@ -163,7 +164,16 @@ private:
 
     // Puppy task only
     uint16_t control_activity = 0;
+    /// When the controller last answered a Control write, accepted or rejected
     uint32_t control_last_write_ms = 0;
+    /// The controller rejected the last Control write. Logged once per episode.
+    bool control_rejected = false;
+    /// fault_link is hidden from a (re)scan until the status read after an accepted Control write. A controller
+    /// whose dead-man cut during an outage reports the cut until our writes reach it again, and XX539 already told
+    /// the user about the outage.
+    bool link_hidden = false;
+    /// A Control write was accepted while fault_link is hidden: the next status read is the last one hidden
+    bool link_write_accepted = false;
     RefreshCycle<HtController> refresh_cycle;
 
     CommunicationStatus scan(PuppyModbus &, size_t retries);

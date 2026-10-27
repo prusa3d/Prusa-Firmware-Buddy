@@ -207,6 +207,16 @@ public:
     /// Last request end timestamp
     uint32_t last_request_end_ns;
 
+    /// The exception the puppy answered to the last request, MODBUS_EXCEP_NONE
+    /// when it answered the data or did not answer at all.
+    [[nodiscard]] ModbusExceptionCode last_exception() const { return last_exception_code; }
+
+    /// True when the puppy answered the last request with an exception that says
+    /// it received the request and refused it (illegal function, address or
+    /// value): the puppy is alive. A timeout or a broken frame says nothing about
+    /// whether the puppy is there at all.
+    [[nodiscard]] bool last_request_rejected() const;
+
     class ErrorLogSupressor {
     public:
         [[nodiscard]] ErrorLogSupressor();

@@ -104,6 +104,8 @@ std::optional<HtController::Status> HtController::get_status() const {
     return result;
 }
 
+// Every setter clamps its Control field to the register's range. The controller rejects a Control write with any
+// value out of range and stores nothing, and its dead-man then stops the heater.
 void HtController::set_desired(std::atomic<uint16_t> &target, uint16_t value) {
     if (target.exchange(value) != value) {
         control_dirty.store(true);
@@ -195,6 +197,8 @@ CommunicationStatus HtController::scan(PuppyModbus &bus, size_t retries) {
     CommunicationStatus result;
     {
         Lock lock(mutex);
+        link_hidden = true;
+        link_write_accepted = false;
         result = refresh_input(bus, 0, retries);
     }
     // The controller may have just (re)started with default values, push ours
@@ -234,7 +238,12 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         heater_avg_power_permille.store(regs.heater_avg_power);
         heater_peak_current_ma.store(regs.heater_peak_current);
         heater_avg_current_ma.store(regs.heater_avg_current);
-        faults.store(regs.fault_flags);
+        uint16_t flags = regs.fault_flags;
+        if (link_hidden) {
+            flags &= ~htcontroller::modbus::fault_link;
+            link_hidden = !link_write_accepted;
+        }
+        faults.store(flags);
         node_state.store(regs.node_state);
         status_valid.store(true);
 
@@ -305,23 +314,44 @@ CommunicationStatus HtController::write_control(PuppyModbus &bus) {
     block.value.activity = ++control_activity;
     block.dirty = true;
 
+    // The first rejected write logs on both sides, the retries of the same values stay quiet
+    std::optional<PuppyModbus::ErrorLogSupressor> quiet;
+    if (control_rejected) {
+        quiet.emplace();
+    }
     const auto result = bus.write(unit, block);
+    quiet.reset();
+    const bool rejected = result == CommunicationStatus::ERROR && bus.last_request_rejected();
 
 #if LOG_LOWEST_SEVERITY <= 1
     const ControlRegs &c = block.value;
     const bool changed = c.chamber_target_temp != debug_last_control.chamber_target_temp || c.heater_pwm_max != debug_last_control.heater_pwm_max
         || c.fan_pwm != debug_last_control.fan_pwm || c.bed_target_temp != debug_last_control.bed_target_temp;
-    if (changed || result != CommunicationStatus::OK || now - debug_last_control_log_ms >= debug_log_period_ms) {
+    if (changed || (result != CommunicationStatus::OK && !control_rejected) || now - debug_last_control_log_ms >= debug_log_period_ms) {
         debug_last_control_log_ms = now;
         debug_last_control = c;
         log_debug(Puppies, "HTC control: target %u ddegC pwm_max %u fans %s/%s bed %u (target %u) ddegC z %u mm activity %u -> %s",
             c.chamber_target_temp, c.heater_pwm_max, FanPwmText(c.fan_pwm[0]).c_str(), FanPwmText(c.fan_pwm[1]).c_str(), c.bed_temp, c.bed_target_temp, c.bed_z_position, c.activity,
-            result == CommunicationStatus::OK ? "ok" : "FAILED");
+            result == CommunicationStatus::OK ? "ok" : (rejected ? "REJECTED" : "FAILED"));
     }
 #endif
 
+    if (rejected) {
+        // The controller answers, it refuses the values: a bug on this side, not a lost controller. The
+        // controller stores nothing, so its dead-man cuts the heater and reports fault_link until a write
+        // gets through. The heartbeat keeps offering the values, a setter change sends them at once.
+        if (!control_rejected) {
+            log_error(Puppies, "HTC Control rejected by the controller (Modbus exception %u): a value out of range or a register map mismatch", static_cast<unsigned>(bus.last_exception()));
+        }
+        control_rejected = true;
+        control_last_write_ms = now;
+        return CommunicationStatus::OK;
+    }
+    control_rejected = false;
+
     if (result == CommunicationStatus::OK) {
         control_last_write_ms = now;
+        link_write_accepted = link_hidden;
     } else {
         // Try again next cycle, even if only the heartbeat was due
         control_dirty.store(true);

@@ -116,6 +116,11 @@ ModbusError PuppyModbus::static_exception_callback(const ModbusMaster *master, u
     return MODBUS_ERROR_OTHER;
 }
 
+bool PuppyModbus::last_request_rejected() const {
+    return last_exception_code == MODBUS_EXCEP_ILLEGAL_FUNCTION || last_exception_code == MODBUS_EXCEP_ILLEGAL_ADDRESS
+        || last_exception_code == MODBUS_EXCEP_ILLEGAL_VALUE;
+}
+
 PuppyModbus::SingleRequestResult PuppyModbus::make_single_request(RequestTiming *const timing) {
     // Clear possible garbage pending in input buffer, cleanup possible errors
     PuppyBus::Flush();
