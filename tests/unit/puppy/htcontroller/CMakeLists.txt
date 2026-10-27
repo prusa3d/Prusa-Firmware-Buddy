@@ -69,3 +69,14 @@ target_include_directories(
   )
 
 add_catch_test(reference_monitor_tests)
+
+add_executable(
+  sensor_report_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/sensor_report.cpp
+                      sensor_report_tests.cpp
+  )
+
+target_include_directories(
+  sensor_report_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+  )
+
+add_catch_test(sensor_report_tests)

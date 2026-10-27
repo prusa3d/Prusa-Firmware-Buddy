@@ -106,6 +106,12 @@ static_assert(trip_milli_c - (outlet_hold_milli_c + ribs_over_outlet_max_milli_k
 // the air at the heater has cooled. An invalid reading does not hold the fans. A missing sensor holds the heater
 // off instead.
 constexpr int32_t fan_afterrun_release_milli_c = 50'000;
+// DECISION: an open or shorted thermistor cuts the heater at the window that reads it. The master is told only once
+// the fault has lasted the raise time, and then for at least the hold time after the last bad window. The master's
+// warning follows the bit's edges, so a connector that drops out every few seconds shows the dialog once per
+// episode. A single drop-out shorter than the raise time is not reported. The cut is logged either way.
+constexpr uint32_t sensor_report_raise_ms = 2000;
+constexpr uint32_t sensor_report_hold_ms = 30'000;
 constexpr uint32_t command_timeout_ms = 5000; // dead-man's switch on the master's activity counter, DECISION: keep
 constexpr uint32_t fault_reset_pulse_ms = 2; // ~D_RS_RESET low this long at boot, never at runtime
 constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly after D_ENABLE rises; no heater until then

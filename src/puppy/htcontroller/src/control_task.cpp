@@ -22,6 +22,7 @@
 #include <control/piecewise_linear.hpp>
 #include <control/reference_monitor.hpp>
 #include <control/regulator.hpp>
+#include <control/sensor_report.hpp>
 #include <control/thermistor.hpp>
 #include <device/peripherals.hpp>
 #include <htcontroller/modbus.hpp>
@@ -184,6 +185,11 @@ namespace {
         .restart_hold_ms = adc_restart_hold_ms,
     };
     constinit ReferenceMonitor reference_monitor(reference_config); // whether the ADC can be trusted at all
+    constexpr SensorReport::Config sensor_report_config {
+        .raise_ms = sensor_report_raise_ms,
+        .hold_ms = sensor_report_hold_ms,
+    };
+    constinit SensorReport sensor_report(sensor_report_config); // what the master is told about bad thermistors
 
     constexpr Regulator::Config regulator_config {
         .setpoint_milli_c = reg_setpoint_milli_c,
@@ -373,16 +379,14 @@ namespace {
         return control;
     }
 
-    /// The mb::fault_* bits that are only reported and never hold the heater.
-    constexpr uint16_t report_only_faults = mb::fault_sensors_swapped;
+    /// What the cut-offs decided in a window.
+    struct CutOffs {
+        uint16_t faults; ///< the mb::fault_* bits reported to the master
+        bool cut; ///< the heater is held at 0
+    };
 
-    [[nodiscard]] constexpr bool holds_heater(uint16_t faults) {
-        return (faults & ~report_only_faults) != 0;
-    }
-
-    /// Latches and logs the heater cut-offs. Returns the mb::fault_* bits; any of them but report_only_faults holds
-    /// the heater at 0.
-    uint16_t evaluate_cut_offs(uint32_t now_ms, uint16_t duty_ran, int32_t power_mw) {
+    /// Latches and logs the heater cut-offs.
+    CutOffs evaluate_cut_offs(uint32_t now_ms, uint16_t duty_ran, int32_t power_mw) {
         bool sensor_bad = false;
         for (const Thermistor *t : thermistors) {
             const auto milli_c = t->milli_celsius();
@@ -453,14 +457,17 @@ namespace {
             .vdda_mv = adc.vdda_mv(),
             .scan_restarts = adc.dma_restarts(),
         });
+        // The cut follows a bad sensor at once. The master hears of it only once it has lasted.
+        const bool sensor_reported = sensor_report.update(sensor_bad, now_ms);
+        const bool cut = latched_faults || retry_faults || sensor_bad || outlet_hot || link_tripped || reference_bad;
         // Before the first command the heater is held, but no link was lost. Reporting it would show a lost link at
         // every start.
         const bool link_lost = link_tripped && have_command;
-        const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_lost ? mb::fault_link : 0)
+        const uint16_t faults = latched_faults | (sensor_reported ? mb::fault_sensor : 0) | (link_lost ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
             | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults | (reference_bad ? mb::fault_reference : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
-        const bool cut_active = regulator.enabled() && holds_heater(faults);
+        const bool cut_active = regulator.enabled() && cut;
         if (cut_active != was_cut) {
             if (cut_active) {
                 log_warning(HTController, "Heater held at 0: %s%s%s%s%s%s", latched_faults ? "latched " : "", retry_faults ? "retry " : "",
@@ -470,7 +477,7 @@ namespace {
             }
             was_cut = cut_active;
         }
-        return faults;
+        return { .faults = faults, .cut = cut };
     }
 
     /// Runs the chamber regulator and the outlet limiter and turns the smaller output into a heater duty; 0 while
@@ -588,8 +595,7 @@ namespace {
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 
         const mb::Control control = follow_command(now_ms);
-        const uint16_t faults = evaluate_cut_offs(now_ms, duty_ran, power_mw);
-        const bool cut = holds_heater(faults);
+        const auto [faults, cut] = evaluate_cut_offs(now_ms, duty_ran, power_mw);
 
         // The master's duty cap, a MIN like the limiter, never a bypass
         const uint16_t requested = std::min(regulate(now_ms, cut), pwm_to_permille(control.heater_pwm_max));
