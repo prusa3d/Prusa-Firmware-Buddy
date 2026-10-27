@@ -27,6 +27,13 @@ ScreenMenuTune::ScreenMenuTune()
     #endif
     }
 #endif
+
+#if EXTRUDERS > 1
+    // Per-tool flow factors make sense only when there is more than one tool to choose from
+    if (VirtualToolIndex::single_enabled_tool().has_value()) {
+        Item<MI_FLOW_FACTORS>().hide();
+    }
+#endif
 }
 
 void ScreenMenuTune::windowEvent(window_t *sender, GUI_event_t event, void *param) {

@@ -7,7 +7,6 @@
 #include "MItem_hardware.hpp"
 #include "MItem_print.hpp"
 #include "MItem_tools.hpp"
-#include <gui/menu_item/menu_item_virtual_submenu.hpp>
 #include <gui/menu_item/menu_item_extensions/with_icon.hpp>
 #include "MItem_crash.hpp"
 #include "MItem_menus.hpp"
@@ -71,7 +70,7 @@ using ScreenMenuTune__ = ScreenMenu<EFooter::On, MI_RETURN,
 #endif
     MI_FLOW_FACTOR,
 #if EXTRUDERS > 1
-    MenuItemVirtualSubmenu<N_("Flow Factors"), MI_FLOW_FACTOR, VirtualToolIndex::count, VirtualToolIndex::from_raw>,
+    MI_FLOW_FACTORS,
 #endif
 #if HAS_FILAMENT_SENSORS_MENU()
     MI_FILAMENT_SENSORS,

@@ -6,6 +6,7 @@
 #include <guiconfig/guiconfig.h>
 #include <option/has_indx.h>
 #include <WindowItemFormatableLabel.hpp>
+#include <gui/menu_item/menu_item_virtual_submenu.hpp>
 
 /// Nozzle target temperature (adjustable spin)
 class MI_NOZZLE_TARGET_TEMP : private NumericInputConfigHolder, public WiSpin {
@@ -114,3 +115,5 @@ private:
 
     StringViewUtf8Parameters<4> label_params_;
 };
+
+using MI_FLOW_FACTORS = MenuItemVirtualSubmenu<N_("Flow Factors"), MI_FLOW_FACTOR, VirtualToolIndex::count, VirtualToolIndex::from_raw>;
