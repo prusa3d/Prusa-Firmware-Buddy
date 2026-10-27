@@ -62,6 +62,14 @@ constexpr uint32_t vrefint_cal_mv = 3000;
 // reads 0.87 % low, so 200000 x 13.82/13.94. The shunt carries the heater AND both fans.
 constexpr uint32_t shunt_uv_per_a = 198278;
 constexpr uint32_t rail_mv = 24000; // ASSUMED: no rail voltage sense anywhere on this board
+// DECISION: the heater current is the rail current minus a baseline captured while the heater is off: the fans' draw
+// at that time. A fan duty change while the heater runs (an explicit fan command from the master) makes the baseline
+// wrong by up to the fans' draw. A baseline too high lets the limiter deliver more than the budget. So every fan duty
+// change drops the baseline, and a new one is captured after this many windows at duty 0. While heating, the heater
+// pauses for them. At duty 0 the wait costs nothing. The pause is not a cut: the regulators keep their integrals.
+// DECISION: the fan spin-up time (fan_spinup_ms, 3 s). A fan draws more while it accelerates, and a baseline taken
+// then is too high, the unsafe direction. The spin-up time leaves a margin over the draw step itself.
+constexpr uint16_t current_rezero_settle_windows = 60;
 
 // Firmware over-current trip, below the 15.17 A hardware latch (R13 = 8k2 || 4k7, the rework fitted on every board)
 // so firmware reacts first. 9 % above a 320 W run (13.33 A) and below the sense chain's 16.6 A clip. DECISION: the
@@ -129,9 +137,8 @@ constexpr uint32_t adc_stall_windows = 3;
 // time of heater duty per retry.
 constexpr uint32_t plausibility_retry_ms = 30'000;
 //
-// DECISION: the no-load check needs at least this duty. The fan baseline is frozen while the heater runs, so a
-// fan change can leave up to 1 A unsubtracted. At 250 permille the element gives >= 29 W (ASSUMED 5 ohm), well
-// above that error and limiter_load_present_mw. At a cold start the fans run 5 s at duty 0 first.
+// DECISION: the no-load check needs at least this duty. At 250 permille the element gives >= 29 W (ASSUMED 5 ohm),
+// well above the baseline's error and limiter_load_present_mw. At a cold start the fans run 5 s at duty 0 first.
 constexpr uint16_t no_load_min_duty_permille = 250;
 constexpr uint32_t no_load_hold_ms = 2000;
 // DECISION: rail current at duty 0 that only a stuck heater can draw. ASSUMED: fans < 1 A each together with
@@ -159,6 +166,7 @@ constexpr uint32_t no_rise_hold_ms = 120'000;
 constexpr uint16_t fan_self_start_permille = 100;
 constexpr uint32_t fan_min_rpm = 300;
 constexpr uint32_t fan_spinup_ms = 3000; // ASSUMED: from power and command to a readable speed
+static_assert(current_rezero_settle_windows * power_window_ms == fan_spinup_ms, "the baseline settles for the fan spin-up");
 constexpr uint32_t fan_fault_hold_ms = 2000;
 constexpr size_t element_fan = 0;
 static_assert(element_fan < modbus::fan_count);

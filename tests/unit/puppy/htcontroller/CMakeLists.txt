@@ -80,3 +80,15 @@ target_include_directories(
   )
 
 add_catch_test(sensor_report_tests)
+
+add_executable(
+  current_sensor_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/current_sensor.cpp
+                       current_sensor_tests.cpp
+  )
+
+target_include_directories(
+  current_sensor_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                               ${CMAKE_SOURCE_DIR}/src/module/modbus/htcontroller/include
+  )
+
+add_catch_test(current_sensor_tests)

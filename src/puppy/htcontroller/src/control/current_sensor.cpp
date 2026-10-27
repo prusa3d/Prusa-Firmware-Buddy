@@ -19,7 +19,10 @@ void CurrentSensor::update(uint16_t duty_permille) {
     const uint32_t uv = raw_to_uv(raw_);
 
     // Track the baseline while the heater is off, freeze it while it runs.
-    if (duty_permille == 0) {
+    if (settle_windows_ > 0) {
+        --settle_windows_;
+    }
+    if (duty_permille == 0 && settle_windows_ == 0) {
         if (!zeroed_) {
             zero_uv_ = uv;
             zeroed_ = true;
@@ -36,4 +39,9 @@ void CurrentSensor::update(uint16_t duty_permille) {
     heater_ma_ = uv_to_ma(static_cast<int64_t>(uv) - zero_uv_);
     min_ma_ = uv_to_ma(static_cast<int64_t>(raw_to_uv(*min_source_)) - zero_uv_);
     max_ma_ = uv_to_ma(static_cast<int64_t>(raw_to_uv(*max_source_)) - zero_uv_);
+}
+
+void CurrentSensor::fans_changed() {
+    zeroed_ = false;
+    settle_windows_ = config_.rezero_settle_windows;
 }

@@ -124,7 +124,7 @@ namespace {
         return *a <= *b ? HeaterPair { a, b } : HeaterPair { b, a };
     }
 
-    constexpr ShuntConfig shunt_config { .uv_per_a = shunt_uv_per_a, .rail_mv = rail_mv };
+    constexpr ShuntConfig shunt_config { .uv_per_a = shunt_uv_per_a, .rail_mv = rail_mv, .rezero_settle_windows = current_rezero_settle_windows };
     constinit CurrentSensor current(adc.channel_raw_ptr(slot_current), adc.channel_min_ptr(slot_current),
         adc.channel_max_ptr(slot_current), adc.vdda_mv_ptr(), shunt_config);
 
@@ -256,6 +256,13 @@ namespace {
             enable_rail(); // the rail must be up before any fan can turn
         }
         fans[i].set_duty(permille);
+        // The baseline holds the fans' old draw: pause the heater and capture a new one. A change during the pause
+        // restarts the settle.
+        if (heater.get_duty() > 0 && current.is_zeroed()) {
+            log_info(HTController, "Fan %u changed to %u permille while heating: heater paused %u windows to re-zero the current baseline",
+                static_cast<unsigned>(i), static_cast<unsigned>(permille), static_cast<unsigned>(current_rezero_settle_windows));
+        }
+        current.fans_changed();
     }
 
     /// The fan policy from the shared register map: fan_pwm_auto lets us decide (full speed while heating, off
@@ -602,10 +609,11 @@ namespace {
 
         limiter.update(requested, duty_ran, power_mw, current.is_zeroed(), cut);
 
-        // The limiter applies last and as a MIN: it can never raise duty above what was asked for. And nothing loads
-        // the rail until the capacitor bank behind the enable has charged.
+        // The limiter applies last and as a MIN: it can never raise duty above what was asked for. Nothing loads the
+        // rail until the capacitor bank behind the enable has charged, or while there is no current baseline. The
+        // limiter has already seen the request, so it holds its ceiling through the pause instead of re-arming.
         uint16_t applied = std::min(requested, limiter.limit());
-        if (!heater.rail_settled(now_ms)) {
+        if (!heater.rail_settled(now_ms) || !current.is_zeroed()) {
             applied = 0;
         }
         heater.set_duty(applied);

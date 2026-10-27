@@ -5,6 +5,7 @@
 struct ShuntConfig {
     uint32_t uv_per_a; // shunt resistance x amplifier gain
     uint32_t rail_mv; // assumed; this board has no rail voltage sense
+    uint16_t rezero_settle_windows; // after fans_changed(), this many windows pass before a baseline is captured again
 };
 
 /// Shunt + high-side sense amplifier + unity buffer -> one ADC channel.
@@ -17,6 +18,12 @@ struct ShuntConfig {
 /// The baseline is whatever flows at zero heater duty, so it cancels the fans only when they already run as they
 /// will while heating. The control loop has to bring the fans to their heating speed and give the baseline a few
 /// windows to settle before the first non-zero heater duty.
+///
+/// The baseline is the fans' draw at the duty they had when the heater last sat at 0. A fan duty change while the
+/// heater runs makes it wrong by up to the fans' whole draw, in either direction. The caller reports the change with
+/// fans_changed(). The baseline then counts as missing: is_zeroed() is false, the limiter holds its ceiling and the
+/// plausibility checks stand down. A new baseline is captured at the first window at duty 0 once the fans' draw has
+/// settled. The caller has to provide that window.
 class CurrentSensor final {
 public:
     constexpr CurrentSensor(const uint16_t *raw_source, const uint16_t *min_source, const uint16_t *max_source,
@@ -29,6 +36,9 @@ public:
 
     /// Once per control window, with the heater duty that window ran at.
     void update(uint16_t duty_permille);
+
+    /// The fans' draw is about to change: the baseline is stale until re-captured
+    void fans_changed();
 
     [[nodiscard]] int32_t heater_ma() const { return heater_ma_; }
     [[nodiscard]] int32_t heater_min_ma() const { return min_ma_; }
@@ -50,6 +60,7 @@ private:
 
     uint32_t zero_uv_ { 0 };
     bool zeroed_ { false };
+    uint16_t settle_windows_ { 0 }; // windows left before the baseline may be captured again
     uint16_t raw_ { 0 };
     int32_t heater_ma_ { 0 };
     int32_t min_ma_ { 0 };
