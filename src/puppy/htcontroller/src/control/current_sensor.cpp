@@ -3,7 +3,10 @@
 #include <config.hpp>
 
 uint32_t CurrentSensor::raw_to_uv(uint16_t raw) const {
-    return static_cast<uint32_t>((static_cast<uint64_t>(raw) * (*vdda_mv_) * 1000ULL) / htcontroller::config::adc_full_scale);
+    // A dead reference reads VDDA 0, which would hide the rail current from the stuck-heater cut and the over-current
+    // trip. The upper bound of the VDDA window keeps them working, and errs high.
+    const uint32_t vdda_mv = *vdda_mv_ > 0 ? *vdda_mv_ : htcontroller::config::vdda_max_mv;
+    return static_cast<uint32_t>((static_cast<uint64_t>(raw) * vdda_mv * 1000ULL) / htcontroller::config::adc_full_scale);
 }
 
 int32_t CurrentSensor::uv_to_ma(int64_t uv) const {

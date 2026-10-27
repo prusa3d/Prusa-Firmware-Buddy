@@ -20,6 +20,7 @@
 #include <control/heater_limiter.hpp>
 #include <control/heater_monitor.hpp>
 #include <control/piecewise_linear.hpp>
+#include <control/reference_monitor.hpp>
 #include <control/regulator.hpp>
 #include <control/thermistor.hpp>
 #include <device/peripherals.hpp>
@@ -177,6 +178,13 @@ namespace {
     };
     constinit FanMonitor element_fan_monitor(fan_monitor_config);
 
+    constexpr ReferenceMonitor::Config reference_config {
+        .vdda_min_mv = vdda_min_mv,
+        .vdda_max_mv = vdda_max_mv,
+        .restart_hold_ms = adc_restart_hold_ms,
+    };
+    constinit ReferenceMonitor reference_monitor(reference_config); // whether the ADC can be trusted at all
+
     constexpr Regulator::Config regulator_config {
         .setpoint_milli_c = reg_setpoint_milli_c,
         .setpoint_max_milli_c = chamber_target_max_milli_c,
@@ -213,7 +221,7 @@ namespace {
     uint32_t empty_windows = 0;
 
     // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults and
-    // a fan fault. Clearing by themselves: a missing sensor, a silent master, a hot outlet.
+    // a fan fault. Clearing by themselves: a missing sensor, a silent master, a hot outlet, an untrustworthy ADC.
     // A stuck heater also switches the 24 V rail off, fans included.
     uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
     HeaterPair heater_temps {}; ///< this window's heater readings, by role
@@ -439,15 +447,21 @@ namespace {
         if (stalled) {
             latch_cut(mb::fault_fan, "element fan not turning");
         }
+        // Nothing the ADC reads can be relied on while its reference is implausible or its scan has just restarted
+        const bool reference_bad = reference_monitor.update({
+            .now_ms = now_ms,
+            .vdda_mv = adc.vdda_mv(),
+            .scan_restarts = adc.dma_restarts(),
+        });
         const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
-            | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults;
+            | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults | (reference_bad ? mb::fault_reference : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
         const bool cut_active = regulator.enabled() && holds_heater(faults);
         if (cut_active != was_cut) {
             if (cut_active) {
-                log_warning(HTController, "Heater held at 0: %s%s%s%s%s", latched_faults ? "latched " : "", retry_faults ? "retry " : "",
-                    sensor_bad ? "sensor " : "", outlet_hot ? "outlet hot " : "", link_tripped ? "master silent" : "");
+                log_warning(HTController, "Heater held at 0: %s%s%s%s%s%s", latched_faults ? "latched " : "", retry_faults ? "retry " : "",
+                    sensor_bad ? "sensor " : "", outlet_hot ? "outlet hot " : "", reference_bad ? "reference " : "", link_tripped ? "master silent" : "");
             } else {
                 log_info(HTController, "Heater released");
             }

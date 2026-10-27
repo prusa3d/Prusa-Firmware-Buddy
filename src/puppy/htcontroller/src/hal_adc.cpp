@@ -153,11 +153,10 @@ void AdcScanner::close_window() {
             raw_[i] = static_cast<uint16_t>(acc_sum_[i] / acc_scans_);
         }
         const uint16_t vref = raw_[config_.vrefint_slot];
-        if (vref > 0) {
-            // VDDA = cal_mv * VREFINT_CAL / measured. cal_mv is 3.0 V on this family; the 3.3 used by the part this
-            // design came from would scale every voltage 10 % high.
-            vdda_mv_ = (config_.vrefint_cal_mv * static_cast<uint32_t>(*VREFINT_CAL_ADDR)) / vref;
-        }
+        // VDDA = cal_mv * VREFINT_CAL / measured. cal_mv is 3.0 V on this family. The 3.3 used by the part this
+        // design came from would scale every voltage 10 % high. A reference that reads 0 gives VDDA 0, which the
+        // reference check rejects. The current conversion then uses the upper bound instead.
+        vdda_mv_ = vref > 0 ? (config_.vrefint_cal_mv * static_cast<uint32_t>(*VREFINT_CAL_ADDR)) / vref : 0;
     }
 
     // Per-channel means and extremes, so an oversampled channel reads as one number.

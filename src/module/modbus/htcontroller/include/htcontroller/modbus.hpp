@@ -89,11 +89,12 @@ static constexpr uint16_t fault_no_load = 0x100; ///< the duty ran and no curren
 static constexpr uint16_t fault_heater_stuck = 0x200; ///< current flowed at duty 0, until reset. The 24 V rail is off, fans included.
 static constexpr uint16_t fault_no_rise = 0x400; ///< the heater was powered and its sensors did not read above the chamber air, until reset
 static constexpr uint16_t fault_fan = 0x800; ///< the fan over the element (fan 0) was commanded and did not turn, until reset
+static constexpr uint16_t fault_reference = 0x1000; ///< the ADC reference (VDDA) is out of range or the ADC scan restarted lately. No measurement can be trusted. Clears by itself.
 
 /// Every bit above. A new bit goes here and into exactly one of the classes below.
 static constexpr uint16_t fault_all_mask = fault_overtemp | fault_sensor | fault_link | fault_hw_overcurrent
     | fault_fw_overcurrent | fault_hw_latch_active | fault_outlet_hot | fault_sensors_swapped | fault_no_load
-    | fault_heater_stuck | fault_no_rise | fault_fan;
+    | fault_heater_stuck | fault_no_rise | fault_fan | fault_reference;
 
 /// The bits that hold the heater off until the controller is reset
 static constexpr uint16_t fault_latched_mask = fault_overtemp | fault_hw_overcurrent | fault_fw_overcurrent
@@ -103,7 +104,7 @@ static constexpr uint16_t fault_latched_mask = fault_overtemp | fault_hw_overcur
 static constexpr uint16_t fault_retry_mask = fault_no_load;
 
 /// The bits that hold the heater off while their cause lasts, and clear by themselves
-static constexpr uint16_t fault_held_mask = fault_sensor | fault_link;
+static constexpr uint16_t fault_held_mask = fault_sensor | fault_link | fault_reference;
 
 /// The bits that only inform. The outlet hold is part of the regulation, the hardware latch has its latched bit.
 static constexpr uint16_t fault_info_mask = fault_hw_latch_active | fault_outlet_hot | fault_sensors_swapped;

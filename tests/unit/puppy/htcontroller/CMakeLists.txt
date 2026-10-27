@@ -57,3 +57,15 @@ target_include_directories(
   )
 
 add_catch_test(fan_monitor_tests)
+
+add_executable(
+  reference_monitor_tests
+  ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/reference_monitor.cpp
+  reference_monitor_tests.cpp
+  )
+
+target_include_directories(
+  reference_monitor_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+  )
+
+add_catch_test(reference_monitor_tests)

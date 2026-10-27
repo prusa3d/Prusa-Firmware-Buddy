@@ -157,6 +157,20 @@ constexpr uint32_t fan_fault_hold_ms = 2000;
 constexpr size_t element_fan = 0;
 static_assert(element_fan < modbus::fan_count);
 
+// -- ADC reference -------------------------------------------------------------------------------------------------
+// VDDA is measured against VREFINT every window. The thermistors are ratiometric, but the shunt current scales with
+// VDDA, and so do the limiter's power, the over-current trip and the plausibility checks. The conversion corrects
+// for the measured VDDA. A value outside this window is a fault in the measuring chain (the 3V3 regulator, the
+// VREFINT calibration word, the ADC itself), and no reading can be trusted.
+// ASSUMED: 3300 mV nominal, with a margin past a 3 % regulator and the VREFINT accuracy. Check against the regulator
+// on the netlist.
+// A scan restart after an ADC overrun means the DMA was held off the bus for longer than one conversion. The
+// readings count as suspect for this long after it, so that one event also reaches the master.
+// The heater is held off while either lasts. Nothing latches.
+constexpr uint32_t vdda_min_mv = 3150;
+constexpr uint32_t vdda_max_mv = 3450;
+constexpr uint32_t adc_restart_hold_ms = 10'000;
+
 // -- Chamber regulator ---------------------------------------------------------------------------------------------
 // A proportional band on the chamber temperature (the CHAMBER thermistor on PA4 plus its share of the bed's rise,
 // see below) with an integral term: full power at or below the setpoint, falling linearly to zero at setpoint +
