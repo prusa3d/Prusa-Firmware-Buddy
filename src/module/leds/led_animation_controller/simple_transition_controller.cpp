@@ -13,11 +13,9 @@ void SimpleTransitionController::update() {
         return;
     }
 
-    uint32_t time_ms = freertos::millis();
-
-    float blend = static_cast<float>(time_ms - transition_start) / transition_time;
-    if (blend < 1.0f) {
-        current_color = prev_color.blend(target_color, in_out_cubic(blend));
+    const uint32_t elapsed_ms = freertos::millis() - transition_start;
+    if (elapsed_ms < transition_time) {
+        current_color = prev_color.blend(target_color, in_out_cubic(static_cast<float>(elapsed_ms) / transition_time));
     } else {
         current_color = target_color;
         animation_finished = true;
