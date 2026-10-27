@@ -1043,7 +1043,9 @@ static void cycle() {
             server.htcontroller_faults = faults;
         }
         watch(buddy::chamber().heater_fault_reported(), server.htcontroller_heater_fault, WarningType::HtControllerHeaterFault);
-        watch((faults & htcontroller::modbus::fault_sensor) != 0, server.htcontroller_sensor_fault, WarningType::HtControllerSensorFault);
+        // Self-clearing measurement faults share one warning: a sensor open or shorted, an untrustworthy ADC
+        watch((faults & (htcontroller::modbus::fault_sensor | htcontroller::modbus::fault_reference)) != 0, server.htcontroller_sensor_fault,
+            WarningType::HtControllerSensorFault);
     }
 #endif
 

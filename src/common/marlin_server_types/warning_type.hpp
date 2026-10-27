@@ -157,7 +157,8 @@ enum class WarningType : uint32_t {
     /// The chamber heater controller cut the heater (over-temperature, over-current, no heating, fan). A latched cut
     /// holds until reset. A retry cut holds until the chamber target changes. The print continues.
     HtControllerHeaterFault,
-    /// A chamber heater thermistor reads open or shorted. The heater is held off while it lasts.
+    /// The chamber heater controller cannot trust a measurement: a thermistor open or shorted, its ADC reference out
+    /// of range or its ADC scan restarted. The heater is held off while it lasts.
     HtControllerSensorFault,
 #endif
 #if HAS_INDX()
