@@ -46,6 +46,7 @@ std::optional<HtController::Status> HtController::get_status() const {
         .fan_rpm = {},
         .heater_pwm = static_cast<uint8_t>(std::min<uint16_t>(heater_pwm.load(), 255)),
         .heater_avg_power = std::min<uint16_t>(heater_avg_power_permille.load(), 1000) / 1000.0f,
+        .heater_peak_current_ma = heater_peak_current_ma.load(),
         .fault_flags = fault_flags.load(),
         .node_state = node_state.load(),
     };
@@ -137,6 +138,7 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         }
         heater_pwm.store(regs.heater_pwm);
         heater_avg_power_permille.store(regs.heater_avg_power);
+        heater_peak_current_ma.store(regs.heater_peak_current);
         fault_flags.store(regs.fault_flags);
         node_state.store(regs.node_state);
         status_valid.store(true);

@@ -31,7 +31,8 @@ public:
         std::array<uint16_t, htcontroller::modbus::fan_count> fan_rpm; ///< heater fan speed (RPM)
         uint8_t heater_pwm; ///< heater duty actually applied (0-255)
         float heater_avg_power; ///< average heater power since the previous status read (0-1)
-        uint16_t fault_flags; ///< raw fault flags, 0 when healthy
+        uint16_t heater_peak_current_ma; ///< highest heater current since the previous status read
+        uint16_t fault_flags; ///< htcontroller::modbus::fault_* bits, 0 when healthy
         uint16_t node_state; ///< htcontroller::modbus::node_state_*
     };
 
@@ -98,6 +99,7 @@ private:
     std::array<std::atomic<uint16_t>, htcontroller::modbus::fan_count> fan_rpm {};
     std::atomic<uint16_t> heater_pwm { 0 };
     std::atomic<uint16_t> heater_avg_power_permille { 0 };
+    std::atomic<uint16_t> heater_peak_current_ma { 0 };
     std::atomic<uint16_t> fault_flags { 0 };
     std::atomic<uint16_t> node_state { htcontroller::modbus::node_state_initializing };
 

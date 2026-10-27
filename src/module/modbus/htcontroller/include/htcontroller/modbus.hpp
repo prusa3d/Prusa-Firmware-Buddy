@@ -45,6 +45,7 @@ struct Status {
     std::array<uint16_t, fan_count> fan_rpm; ///< heater fan speed (RPM)
     uint16_t heater_pwm; ///< heater duty actually applied (0-255)
     uint16_t heater_avg_power; ///< average heater duty since the previous Status read (0-1000, permille of full power)
+    uint16_t heater_peak_current; ///< highest heater current since the previous Status read (mA)
 };
 
 /// MODBUS register file with the commands from xlBuddy to the HT controller.
@@ -67,5 +68,13 @@ struct Control {
 // Values for Status::node_state
 static constexpr uint16_t node_state_initializing = 0;
 static constexpr uint16_t node_state_operational = 1;
+
+// Bits of Status::fault_flags. Any of them holds the heater off; the fans keep their policy.
+static constexpr uint16_t fault_overtemp = 0x01; ///< a sensor reached the trip temperature, until reset
+static constexpr uint16_t fault_sensor = 0x02; ///< a sensor is open or shorted, clears by itself
+static constexpr uint16_t fault_link = 0x04; ///< no new Control activity for too long, clears by itself
+static constexpr uint16_t fault_hw_overcurrent = 0x08; ///< the hardware over-current latch tripped, until reset
+static constexpr uint16_t fault_fw_overcurrent = 0x10; ///< the firmware over-current limit tripped, until reset
+static constexpr uint16_t fault_hw_latch_active = 0x20; ///< the hardware over-current latch is asserted right now
 
 } // namespace htcontroller::modbus

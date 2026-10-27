@@ -44,7 +44,7 @@ namespace {
         status = StatusRegs {
             .node_state = snapshot.operational ? ::htcontroller::modbus::node_state_operational : ::htcontroller::modbus::node_state_initializing,
             .uptime_s = static_cast<uint16_t>(ticks_ms() / 1000),
-            .fault_flags = 0,
+            .fault_flags = snapshot.fault_flags,
             .chamber_temp_dc = to_decidegree(snapshot.temps_milli_c[0]),
             .outlet_temp_dc = to_decidegree(snapshot.temps_milli_c[1]),
             .ribs_temp_dc = to_decidegree(snapshot.temps_milli_c[2]),
@@ -52,6 +52,8 @@ namespace {
             .heater_pwm = static_cast<uint16_t>(static_cast<uint32_t>(snapshot.applied_permille) * config::modbus_pwm_max / PERMILLE_MAX),
             // Average duty since the previous read; the read restarts the accumulation
             .heater_avg_power = static_cast<uint16_t>(snapshot.duty_windows ? snapshot.duty_sum_permille / snapshot.duty_windows : 0),
+            // Peak since the previous read; the read restarts it
+            .heater_peak_current = static_cast<uint16_t>(std::clamp<int32_t>(snapshot.heater_peak_ma, 0, UINT16_MAX)),
         };
     }
 

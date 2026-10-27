@@ -21,6 +21,8 @@ struct Snapshot {
     uint32_t duty_sum_permille; ///< sum of the applied duty over the windows since the last take_snapshot()
     uint32_t duty_windows; ///< number of those windows
     bool operational; ///< at least one control window has closed
+    uint16_t fault_flags; ///< htcontroller::modbus::fault_* bits
+    int32_t heater_peak_ma; ///< highest heater current since the last take_snapshot()
 };
 
 /// Copies the snapshot and restarts the average-duty accumulation.
