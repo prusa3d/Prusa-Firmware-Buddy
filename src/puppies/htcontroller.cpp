@@ -3,14 +3,45 @@
 #include <common/timing.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <logging/log.hpp>
 #include <modbus/server_address.hpp>
 #include <mutex>
 #include <utility>
 
+LOG_COMPONENT_REF(Puppies);
+
 namespace buddy::puppies {
 
 namespace {
+    /// Gates the warning about a failed Status read to the first failure of a run; puppy task only
+    bool last_read_ok = true;
+
+#if LOG_LOWEST_SEVERITY <= 1
+    // Trace of the HT controller exchange, puppy task only
+    constexpr uint32_t debug_log_period_ms = 1000;
+    uint32_t debug_last_status_log_ms = 0;
+    uint32_t debug_last_control_log_ms = 0;
+    uint16_t debug_last_fault_flags = 0;
+    htcontroller::modbus::Control debug_last_control {};
+
+    /// Fan register in the control trace: the duty, or "auto" for the sentinel that leaves the fan to the controller
+    struct FanPwmText {
+        explicit FanPwmText(uint16_t wire) {
+            if (wire == htcontroller::modbus::fan_pwm_auto) {
+                std::strcpy(text.data(), "auto");
+            } else {
+                snprintf(text.data(), text.size(), "%u", wire);
+            }
+        }
+        const char *c_str() const { return text.data(); }
+        std::array<char, 6> text {};
+    };
+#endif
+
     using Lock = std::unique_lock<freertos::Mutex>;
 
     constexpr uint8_t unit = std::to_underlying(modbus::ServerAddress::htcontroller);
@@ -142,10 +173,32 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         fault_flags.store(regs.fault_flags);
         node_state.store(regs.node_state);
         status_valid.store(true);
+
+#if LOG_LOWEST_SEVERITY <= 1
+        const uint32_t now = ticks_ms();
+        const bool faults_changed = regs.fault_flags != debug_last_fault_flags;
+        debug_last_fault_flags = regs.fault_flags;
+        if (faults_changed || !last_read_ok || now - debug_last_status_log_ms >= debug_log_period_ms) {
+            debug_last_status_log_ms = now;
+            namespace mb = htcontroller::modbus;
+            const uint16_t f = regs.fault_flags;
+            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s chamber %u outlet %u ribs %u ddegC, rpm %u/%u, heater pwm %u avg %u permille peak %u mA",
+                regs.node_state, regs.uptime_s, f,
+                (f & mb::fault_overtemp) ? " OVERTEMP" : "", (f & mb::fault_sensor) ? " SENSOR" : "", (f & mb::fault_link) ? " LINK" : "",
+                (f & mb::fault_hw_overcurrent) ? " HW_OC" : "", (f & mb::fault_fw_overcurrent) ? " FW_OC" : "", (f & mb::fault_hw_latch_active) ? " LATCH_NOW" : "",
+                regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc,
+                regs.fan_rpm[0], regs.fan_rpm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_peak_current);
+        }
+#endif
+        last_read_ok = true;
         break;
     }
     case CommunicationStatus::ERROR:
         status_valid.store(false);
+        if (last_read_ok) {
+            log_warning(Puppies, "HTC status read failed");
+        }
+        last_read_ok = false;
         break;
     case CommunicationStatus::SKIPPED:
         break;
@@ -176,6 +229,20 @@ CommunicationStatus HtController::write_control(PuppyModbus &bus) {
     block.dirty = true;
 
     const auto result = bus.write(unit, block);
+
+#if LOG_LOWEST_SEVERITY <= 1
+    const ControlRegs &c = block.value;
+    const bool changed = c.chamber_target_temp != debug_last_control.chamber_target_temp || c.heater_pwm_max != debug_last_control.heater_pwm_max
+        || c.fan_pwm != debug_last_control.fan_pwm || c.bed_target_temp != debug_last_control.bed_target_temp;
+    if (changed || result != CommunicationStatus::OK || now - debug_last_control_log_ms >= debug_log_period_ms) {
+        debug_last_control_log_ms = now;
+        debug_last_control = c;
+        log_debug(Puppies, "HTC control: target %u ddegC pwm_max %u fans %s/%s bed %u ddegC z %u mm activity %u -> %s",
+            c.chamber_target_temp, c.heater_pwm_max, FanPwmText(c.fan_pwm[0]).c_str(), FanPwmText(c.fan_pwm[1]).c_str(), c.bed_target_temp, c.bed_z_position, c.activity,
+            result == CommunicationStatus::OK ? "ok" : "FAILED");
+    }
+#endif
+
     if (result == CommunicationStatus::OK) {
         control_last_write_ms = now;
     } else {
