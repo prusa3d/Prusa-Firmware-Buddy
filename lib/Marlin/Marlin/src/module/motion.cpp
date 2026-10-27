@@ -1133,8 +1133,8 @@ bool homeaxis(const AxisEnum axis, const feedRate_t fr_mm_s, bool invert_home_di
             #endif
             home_bump_mm(axis)
           );
-          current_position[axis] -= bump;
-          line_to_current_position(fr_mm_s ? fr_mm_s : homing_feedrate(Z_AXIS));
+          const MachinePosXYZE pos = current_machine_position();
+          line_to_machine_pos(pos.with_z(pos.z - bump), fr_mm_s ? fr_mm_s : homing_feedrate(Z_AXIS));
           planner.synchronize();
         }
 
@@ -1158,8 +1158,8 @@ bool homeaxis(const AxisEnum axis, const feedRate_t fr_mm_s, bool invert_home_di
       if (axis == Z_AXIS && axis_home_dir < 0 && Z_HOMING_HEIGHT > 0) {
         // The last attempt left the nozzle touching the bed. Whoever handles the failure
         // (e.g. crash recovery rehoming XY) must not drag it across the bed.
-        current_position[axis] += Z_HOMING_HEIGHT;
-        line_to_current_position(homing_feedrate(Z_AXIS));
+        const MachinePosXYZE pos = current_machine_position();
+        line_to_machine_pos(pos.with_z(pos.z + Z_HOMING_HEIGHT), homing_feedrate(Z_AXIS));
         planner.synchronize();
       }
 
@@ -1190,8 +1190,9 @@ bool homeaxis(const AxisEnum axis, const feedRate_t fr_mm_s, bool invert_home_di
       if (enable_wavetable != NULL)
         enable_wavetable(axis);
 
-      current_position[axis] -= ABS(backoff_mm) * axis_home_dir;
-      line_to_current_position(
+      MachinePosXYZE target = current_machine_position();
+      target[axis] -= ABS(backoff_mm) * axis_home_dir;
+      line_to_machine_pos(target,
         #if HOMING_Z_WITH_PROBE
           (axis == Z_AXIS && homing_z_with_probe) ? MMM_TO_MMS(Z_PROBE_SPEED_FAST) :
         #endif
@@ -1270,8 +1271,9 @@ float homeaxis_single_run(const HomeAxisSingleRunArgs &args) {
     // Move away from the endstop by the axis HOME_BUMP_MM
     // We CANNOT use a stallguarded move here - it somehow manages to screw up results of the homing sensitivity calibration on cartesian printers
     // BFW-8396
-    current_position[axis] -= bump;
-    planner.buffer_segment(current_position, real_fr_mm_s, PhysicalToolIndex::currently_selected());
+    MachinePosXYZE target = current_machine_position();
+    target[axis] -= bump;
+    line_to_machine_pos(target, real_fr_mm_s);
     planner.synchronize();
 
     // Slow move towards endstop until triggered
