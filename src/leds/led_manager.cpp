@@ -243,9 +243,9 @@ void LEDManager::set_lcd_brightness(uint8_t value) {
 
 /// The eye sees roughly the square root of the backlight power, so the PWM has to fall
 /// much faster than the brightness at the dark end of the range.
-/// @param brightness perceived brightness, 0 = off, 1 = full
-static uint8_t lcd_backlight_pwm(float brightness) {
-    return static_cast<uint8_t>(std::lround(255.f * brightness * brightness));
+/// @param brightness perceived brightness, 0 = off, 255 = full
+static uint8_t lcd_backlight_pwm(uint8_t brightness) {
+    return static_cast<uint8_t>(std::lround(brightness * brightness / 255.f));
 }
 
 #if HAS_LIGHT_DIMMING()
@@ -260,14 +260,12 @@ void LEDManager::set_lcd_dimming_enabled(bool value) {
 #endif
 
 void LEDManager::update_lcd_brightness() {
-    float brightness = std::min<uint8_t>(lcd_brightness_, 100) / 100.f;
+    uint8_t brightness = std::min<uint8_t>(lcd_brightness_, 100) * 255 / 100;
 
 #if HAS_LIGHT_DIMMING()
     if (lcd_dimming_enabled_) {
-        auto &dimmer = buddy::LightDimmer::instance();
-        const float dimmed_brightness = std::min(dimmer.get_dimmed_brightness() / 255.f, brightness);
         // Fade in perceived brightness, so the steps look even
-        brightness = std::lerp(brightness, dimmed_brightness, dimmer.dim_factor(buddy::DimDuringAlerts::no));
+        brightness = buddy::LightDimmer::instance().brightness(brightness, buddy::DimDuringAlerts::no);
     }
 #endif
 

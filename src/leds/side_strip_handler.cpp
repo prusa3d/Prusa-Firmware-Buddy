@@ -27,16 +27,15 @@ void SideStripHandler::set_custom_color(ColorRGBW color, uint32_t duration_ms, u
 
 void SideStripHandler::update() {
     std::lock_guard lock(mutex);
-    const uint32_t time_ms = ticks_ms();
 
     auto &controller = controller_instance();
-    if (custom_color && time_ms - custom_color->start_ms < custom_color->duration_ms) {
-        apply_state(SideStripState::custom_color);
+    if (custom_color && ticks_ms() - custom_color->start_ms < custom_color->duration_ms) {
+        controller.set(custom_color->color, custom_color->transition_ms);
     } else {
+        // The dimmer fades the light, the transition only eases a custom color out
+        controller.set(light_color(), custom_color ? custom_color->transition_ms : 0);
         custom_color.reset();
-        apply_state(buddy::LightDimmer::instance().is_dimmed(buddy::DimDuringAlerts::yes) ? SideStripState::dimmed : SideStripState::active);
     }
-
     controller.update();
 }
 
@@ -61,31 +60,9 @@ leds::ColorRGBW SideStripHandler::color() const {
     return controller_instance().color();
 }
 
-void SideStripHandler::apply_state(SideStripState state) {
-    uint32_t duration;
-    if (state == SideStripState::dimmed) {
-        duration = buddy::LightDimmer::dim_down_ms;
-    } else if (state == SideStripState::custom_color) {
-        duration = custom_color->transition_ms;
-    } else {
-        duration = buddy::LightDimmer::dim_up_ms;
-    }
-    // The controller ignores a target it already has, so brightness changes need no tracking here
-    controller_instance().set(get_color_for_state(state), duration);
-}
-
-ColorRGBW SideStripHandler::get_color_for_state(SideStripState state) {
+ColorRGBW SideStripHandler::light_color() const {
     constexpr auto base_color = has_white_led() ? ColorRGBW(0, 0, 0, 255) : ColorRGBW(255, 255, 255);
-
-    switch (state) {
-    case SideStripState::dimmed:
-        return base_color.clamp(buddy::LightDimmer::instance().get_dimmed_brightness());
-    case SideStripState::active:
-        return base_color.clamp(max_brightness);
-    case SideStripState::custom_color:
-        return ColorRGBW(custom_color->color);
-    }
-    return {};
+    return base_color.clamp(buddy::LightDimmer::instance().brightness(max_brightness, buddy::DimDuringAlerts::yes));
 }
 
 } // namespace leds

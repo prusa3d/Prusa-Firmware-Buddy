@@ -9,13 +9,6 @@
 
 namespace leds {
 
-enum class SideStripState {
-    dimmed,
-    active,
-    custom_color,
-    _last = custom_color,
-};
-
 class SideStripHandler {
 public:
     static constexpr bool has_white_led_and_enclosure_on_second_driver() {
@@ -52,9 +45,8 @@ public:
     leds::ColorRGBW color() const;
 
 private:
-    void apply_state(SideStripState state);
-
-    ColorRGBW get_color_for_state(SideStripState state);
+    /// The chamber light as the dimmer has it right now
+    ColorRGBW light_color() const;
 
     struct CustomColorState {
         ColorRGBW color;

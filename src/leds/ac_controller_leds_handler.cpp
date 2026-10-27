@@ -9,8 +9,6 @@
 #include <feature/light_dimming/light_dimmer.hpp>
 #include <leds/side_strip_handler.hpp>
 
-#include <cmath>
-
 namespace leds {
 
 using namespace marlin_server;
@@ -89,10 +87,7 @@ static ac_controller::AnimationType marlin_to_anim_state() {
 /// Follow the chamber light brightness and dim together with the other lights.
 /// @return 0 = off, 1 = full
 static float brightness() {
-    const float max_brightness = SideStripHandler::instance().get_max_brightness() / 255.f;
-    const auto &dimmer = buddy::LightDimmer::instance();
-    const float dimmed_brightness = dimmer.get_dimmed_brightness() / 255.f;
-    return std::lerp(max_brightness, dimmed_brightness, dimmer.dim_factor(buddy::DimDuringAlerts::no));
+    return buddy::LightDimmer::instance().brightness(SideStripHandler::instance().get_max_brightness(), buddy::DimDuringAlerts::no) / 255.f;
 }
 
 void AcControllerLedsHandler::update(ColorRGBW &color, uint8_t progress_percent) {

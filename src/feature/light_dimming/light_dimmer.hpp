@@ -18,13 +18,10 @@ enum class DimDuringAlerts : bool {
 };
 
 /// Dims the lights down when the printer is idle.
-/// Every light that dims asks this, so they all dim at the same moment.
+/// Every light that dims asks this for its brightness, so they all dim at the same moment and pace.
 /// Safe to call from any thread.
 class LightDimmer final : public Uncopyable {
 public:
-    static constexpr uint32_t dim_down_ms = 5000; ///< Duration of the transition to dimmed
-    static constexpr uint32_t dim_up_ms = 500; ///< Duration of the transition back to bright
-
     static LightDimmer &instance();
 
     [[nodiscard]] DimmingMode get_mode() const;
@@ -34,27 +31,26 @@ public:
     [[nodiscard]] uint8_t get_dimmed_brightness() const;
     void set_dimmed_brightness(uint8_t value);
 
-    /// Call periodically, before the lights read the dimming state.
+    /// Call periodically, before the lights read their brightness.
     void update();
 
-    /// True while the light is dimmed down.
-    /// Honours the mode, the activity of the user, the printing state and the alerts.
-    [[nodiscard]] bool is_dimmed(DimDuringAlerts dim_during_alerts) const;
-
-    /// How far the light got with dimming down, 0 = bright, 1 = dimmed.
-    /// Follows is_dimmed() over dim_down_ms or dim_up_ms, for lights that do not run their own transitions.
-    float dim_factor(DimDuringAlerts dim_during_alerts) const;
+    /// Brightness a light with the given max brightness has right now, 0 = off, 255 = full.
+    /// Fades between the max and the dimmed brightness, so the light needs no transition of its own.
+    /// Never above the max, so dimming cannot brighten a light the user turned down.
+    [[nodiscard]] uint8_t brightness(uint8_t max_brightness, DimDuringAlerts dim_during_alerts) const;
 
 private:
+    static constexpr uint32_t dim_down_ms = 5000; ///< Duration of the transition to dimmed
+    static constexpr uint32_t dim_up_ms = 500; ///< Duration of the transition back to bright
+
     LightDimmer();
 
     // Cached from the config store, whose getter takes a mutex
     std::atomic<DimmingMode> mode_;
     std::atomic<uint8_t> dimmed_brightness_;
 
-    std::atomic<bool> is_dimmed_ = false; ///< Dimmed regardless of alerts
     std::atomic<bool> is_alert_ = false;
-    std::atomic<float> dim_factor_ = 0; ///< Regardless of alerts
+    std::atomic<float> dim_factor_ = 0; ///< How far the lights got with dimming down, 0 = bright, 1 = dimmed, regardless of alerts
 
     uint32_t last_update_ms_ = 0; ///< Only touched by update()
 };
