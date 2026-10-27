@@ -390,6 +390,7 @@ namespace {
     struct CutOffs {
         uint16_t faults; ///< the mb::fault_* bits reported to the master
         bool cut; ///< the heater is held at 0
+        bool cut_unlearned; ///< a cut that resets the integrals. A sensor drop-out shorter than the report does not.
     };
 
     /// Latches and logs the heater cut-offs.
@@ -466,7 +467,11 @@ namespace {
         });
         // The cut follows a bad sensor at once. The master hears of it only once it has lasted.
         const bool sensor_reported = sensor_report.update(sensor_bad, now_ms);
-        const bool cut = latched_faults || retry_faults || sensor_bad || outlet_hot || link_tripped || reference_bad;
+        const bool cut_by_other = latched_faults || retry_faults || outlet_hot || link_tripped || reference_bad;
+        const bool cut = cut_by_other || sensor_bad;
+        // A sensor drop-out shorter than the report cuts a window or two. The integrals survive it, so that a
+        // flapping connector does not keep the regulator in its P-band.
+        const bool cut_unlearned = cut_by_other || (sensor_bad && sensor_reported);
         // Before the first command the heater is held, but no link was lost. Reporting it would show a lost link at
         // every start.
         const bool link_lost = link_tripped && have_command;
@@ -484,20 +489,20 @@ namespace {
             }
             was_cut = cut_active;
         }
-        return { .faults = faults, .cut = cut };
+        return { .faults = faults, .cut = cut, .cut_unlearned = cut_unlearned };
     }
 
     /// Runs the chamber regulator and the outlet limiter and turns the smaller output into a heater duty; 0 while
     /// the regulator is stopped or a cut-off holds the heater.
-    uint16_t regulate(uint32_t now_ms, bool cut) {
+    uint16_t regulate(uint32_t now_ms, bool cut, bool cut_unlearned) {
         if (!regulator.enabled()) {
             return 0;
         }
-        if (cut) {
-            // A heater that is held off must not be integrated against. Deliberately also on the self-clearing
-            // cuts: a short master silence costs the integrated bias. Freeze it instead if that proves too slow.
-            // The outlet hold goes further: the limiter comes back preloaded to zero power, so the heater
-            // returns over Ti rather than at once.
+        if (cut_unlearned) {
+            // A heater that is held off must not be integrated against. A sensor drop-out shorter than the report is
+            // the exception. Deliberately also on the self-clearing cuts: a short master silence costs the integrated
+            // bias. Freeze it instead if that proves too slow. The outlet hold goes further: the limiter comes back
+            // preloaded to zero power, so the heater returns over Ti rather than at once.
             regulator.reset_integral();
             if (outlet_hot) {
                 outlet_limiter.preload_integral_min();
@@ -515,7 +520,7 @@ namespace {
         if (ticked) {
             // Only the strictly larger output tracks. On a tie neither limits the other, and both are commonly
             // saturated at full power during warm-up, where tracking would wind the chamber integral down to its
-            // minimum. A cut has just set both integrals and nothing runs the heater, so there is nothing to track.
+            // minimum. Nothing runs the heater during a cut, so there is nothing to track.
             if (!cut) {
                 if (outlet_ceiling < regulator.output()) {
                     regulator.track(outlet_ceiling);
@@ -602,10 +607,10 @@ namespace {
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 
         const mb::Control control = follow_command(now_ms);
-        const auto [faults, cut] = evaluate_cut_offs(now_ms, duty_ran, power_mw);
+        const auto [faults, cut, cut_unlearned] = evaluate_cut_offs(now_ms, duty_ran, power_mw);
 
         // The master's duty cap, a MIN like the limiter, never a bypass
-        const uint16_t requested = std::min(regulate(now_ms, cut), pwm_to_permille(control.heater_pwm_max));
+        const uint16_t requested = std::min(regulate(now_ms, cut, cut_unlearned), pwm_to_permille(control.heater_pwm_max));
 
         limiter.update(requested, duty_ran, power_mw, current.is_zeroed(), cut);
 

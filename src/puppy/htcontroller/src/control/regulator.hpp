@@ -81,8 +81,8 @@ public:
     [[nodiscard]] bool average_valid() const { return avg_valid_; }
     [[nodiscard]] int32_t average_milli_c() const { return avg_milli_c_; }
 
-    /// The integrator, in ppm of full power. A cut-off that holds the heater resets it: integrating against a heater
-    /// that is not running would be windup by another name.
+    /// The integrator, in ppm of full power. A cut-off that holds the heater resets it, except a short sensor
+    /// drop-out: integrating against a heater that is not running would be windup by another name.
     [[nodiscard]] int32_t integral_ppm() const { return integral_ppm_; }
     void reset_integral() { integral_ppm_ = 0; }
     /// Preloads the integrator to integral_min. The output is then zero until the temperature has dropped below the
