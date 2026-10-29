@@ -195,7 +195,7 @@ constexpr uint32_t adc_restart_hold_ms = 10'000;
 // the bed sat between the sensor and the heater inlet (150 s transport delay, gain margin 1.55) and held 61-62 C.
 // The 7 K band (45.7 W/K) with Ti = 10 min keeps a gain margin of 2.55 at that delay, stays stable at 200 s with
 // 30 % more heater gain, and holds the chamber within +-0.5 K of 60 C for 90 % of the print.
-constexpr int32_t reg_setpoint_milli_c = 60'000; // the value from reset; xlBuddy's target replaces it
+// The setpoint is xlBuddy's target, passed to the regulator every window. No copy of it is kept here.
 constexpr uint32_t reg_band_milli_k = 7000; // zero heater power at setpoint + 7 K
 constexpr uint32_t reg_ti_ms = 600'000; // integral time 10 min; 0 restores the pure band
 constexpr uint32_t reg_period_ms = 5000; // boxcar mean of the 50 ms samples inside it (~100)

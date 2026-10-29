@@ -30,10 +30,6 @@ void Regulator::stop() {
     integral_ppm_ = 0;
 }
 
-void Regulator::set_setpoint_milli_c(int32_t milli_c) {
-    setpoint_milli_c_ = std::min(milli_c, config_.setpoint_max_milli_c);
-}
-
 void Regulator::sample(int32_t milli_c) {
     if (!enabled_) {
         return;
@@ -43,7 +39,7 @@ void Regulator::sample(int32_t milli_c) {
 }
 
 void Regulator::track(uint16_t output) {
-    if (!avg_valid_ || config_.ti_ms == 0 || band_milli_k_ == 0) {
+    if (!avg_valid_ || config_.ti_ms == 0 || config_.band_milli_k == 0) {
         return;
     }
     const int64_t integral = static_cast<int64_t>(output) * full_power_ppm / PERMILLE_MAX - p_ppm_;
@@ -51,11 +47,12 @@ void Regulator::track(uint16_t output) {
     output_ = to_output(p_ppm_ + integral_ppm_);
 }
 
-bool Regulator::update(uint32_t now_ms) {
+bool Regulator::update(uint32_t now_ms, int32_t setpoint_milli_c) {
     if (!enabled_ || static_cast<int32_t>(now_ms - next_ms_) < 0) {
         return false;
     }
     next_ms_ += config_.period_ms; // from the schedule, not from now, so the loop's latency does not accumulate
+    setpoint_milli_c = std::min(setpoint_milli_c, config_.setpoint_max_milli_c);
 
     // No valid reading in the whole period: nothing to solve from, so hold the heater off.
     if (count_ == 0) {
@@ -70,8 +67,8 @@ bool Regulator::update(uint32_t now_ms) {
     count_ = 0;
 
     // Full power at or below the setpoint, falling linearly to nothing at setpoint + band.
-    const int64_t band = band_milli_k_;
-    const int64_t below_top = static_cast<int64_t>(setpoint_milli_c_) + band - avg_milli_c_;
+    const int64_t band = config_.band_milli_k;
+    const int64_t below_top = static_cast<int64_t>(setpoint_milli_c) + band - avg_milli_c_;
     if (config_.ti_ms == 0 || band == 0) {
         // The pure proportional band; band == 0 is on/off at the setpoint
         const int64_t permille = band == 0 ? (below_top > 0 ? PERMILLE_MAX : 0) : below_top * PERMILLE_MAX / band;

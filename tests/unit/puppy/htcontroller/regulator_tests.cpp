@@ -6,14 +6,16 @@ namespace {
 
 constexpr uint32_t period_ms = 5000;
 constexpr uint32_t ti_ms = 60'000;
-constexpr Regulator::Config pi_config { 66'000, 66'000, 6000, period_ms, ti_ms };
-constexpr Regulator::Config band_config { 60'000, 60'000, 7000, period_ms, 0 };
+constexpr int32_t pi_setpoint = 66'000;
+constexpr int32_t band_setpoint = 60'000;
+constexpr Regulator::Config pi_config { pi_setpoint, 6000, period_ms, ti_ms };
+constexpr Regulator::Config band_config { band_setpoint, 7000, period_ms, 0 };
 
 // One period of samples at a constant temperature, then the tick that closes it
-bool tick(Regulator &r, uint32_t &now_ms, int32_t milli_c) {
+bool tick(Regulator &r, uint32_t &now_ms, int32_t milli_c, int32_t setpoint_milli_c = pi_setpoint) {
     r.sample(milli_c);
     now_ms += period_ms;
-    return r.update(now_ms);
+    return r.update(now_ms, setpoint_milli_c);
 }
 
 } // namespace
@@ -24,16 +26,24 @@ TEST_CASE("regulator: the proportional band") {
     r.start(now);
     REQUIRE(r.output() == 0);
 
-    CHECK(tick(r, now, 50'000));
+    CHECK(tick(r, now, 50'000, band_setpoint));
     CHECK(r.output() == 1000);
-    tick(r, now, 60'000);
+    tick(r, now, 60'000, band_setpoint);
     CHECK(r.output() == 1000);
-    tick(r, now, 63'500);
+    tick(r, now, 63'500, band_setpoint);
     CHECK(r.output() == 500);
-    tick(r, now, 67'000);
+    tick(r, now, 67'000, band_setpoint);
     CHECK(r.output() == 0);
-    tick(r, now, 80'000);
+    tick(r, now, 80'000, band_setpoint);
     CHECK(r.output() == 0);
+}
+
+TEST_CASE("regulator: the setpoint is clamped to its maximum") {
+    Regulator r(band_config);
+    uint32_t now = 0;
+    r.start(now);
+    tick(r, now, 63'500, 90'000); // asked for 90 C, held at the 60 C maximum
+    CHECK(r.output() == 500);
 }
 
 TEST_CASE("regulator: a period without a sample is zero power") {
@@ -41,7 +51,7 @@ TEST_CASE("regulator: a period without a sample is zero power") {
     uint32_t now = 0;
     r.start(now);
     now += period_ms;
-    CHECK(r.update(now));
+    CHECK(r.update(now, band_setpoint));
     CHECK_FALSE(r.average_valid());
     CHECK(r.output() == 0);
 }
@@ -105,10 +115,10 @@ TEST_CASE("regulator: track puts the output at the delivered power") {
 TEST_CASE("regulator: tracking a saturated output to itself winds the integral down") {
     // Why the caller must not track on a tie: far under the setpoint the output saturates and update() keeps the
     // integral at zero, but tracking the same full power takes the whole proportional excess off the integral.
-    Regulator r(Regulator::Config { 60'000, 60'000, 7000, period_ms, ti_ms });
+    Regulator r(Regulator::Config { 60'000, 7000, period_ms, ti_ms });
     uint32_t now = 0;
     r.start(now);
-    tick(r, now, 40'000);
+    tick(r, now, 40'000, 60'000);
     REQUIRE(r.output() == 1000);
     CHECK(r.integral_ppm() == 0);
     r.track(1000);
@@ -142,7 +152,7 @@ TEST_CASE("regulator: track does nothing without a valid average or in the pure 
 
     Regulator band(band_config);
     band.start(now);
-    tick(band, now, 50'000);
+    tick(band, now, 50'000, band_setpoint);
     band.track(500);
     CHECK(band.output() == 1000);
 }

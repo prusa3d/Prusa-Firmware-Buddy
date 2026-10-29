@@ -192,17 +192,15 @@ namespace {
     constinit SensorReport sensor_report(sensor_report_config); // what the master is told about bad thermistors
 
     constexpr Regulator::Config regulator_config {
-        .setpoint_milli_c = reg_setpoint_milli_c,
         .setpoint_max_milli_c = chamber_target_max_milli_c,
         .band_milli_k = reg_band_milli_k,
         .period_ms = reg_period_ms,
         .ti_ms = reg_ti_ms,
     };
-    constinit Regulator regulator(regulator_config); // holds the chamber air
+    constinit Regulator regulator(regulator_config); // holds the chamber air at the master's target
 
     // Caps the chamber regulator by the outlet air: the heater runs at the smaller of the two outputs
     constexpr Regulator::Config outlet_limiter_config {
-        .setpoint_milli_c = outlet_setpoint_milli_c,
         .setpoint_max_milli_c = outlet_setpoint_milli_c,
         .band_milli_k = outlet_band_milli_k,
         .period_ms = reg_period_ms,
@@ -331,9 +329,9 @@ namespace {
             fans[0].rpm(), fans[1].rpm(), fans[0].tachometer().rejects(), fans[1].tachometer().rejects());
     }
 
-    /// Takes over the master's last command: starts and stops the regulator on the chamber target, moves its
-    /// setpoint, drives the fans and keeps the bed Z and temperature for the chamber temperature. Before the first
-    /// command it returns an all-zero Control: nothing heats.
+    /// Takes over the master's last command: starts and stops the regulator on the chamber target, drives the fans
+    /// and keeps the bed Z and temperature for the chamber temperature. Before the first command it returns an
+    /// all-zero Control: nothing heats.
     mb::Control follow_command(uint32_t now_ms) {
         const auto command = modbus_task::last_control();
         mb::Control control {};
@@ -377,9 +375,6 @@ namespace {
             }
             log_info(HTController, "Regulator stop, fans hold %u/%u permille until the heater cools",
                 static_cast<unsigned>(afterrun_permille[0]), static_cast<unsigned>(afterrun_permille[1]));
-        }
-        if (heating) {
-            regulator.set_setpoint_milli_c(static_cast<int32_t>(target_ddeg) * milli_c_per_decidegree);
         }
         release_afterrun_when_cooled();
         if (command) {
@@ -496,8 +491,8 @@ namespace {
 
     /// Runs the chamber regulator and the outlet limiter and turns the smaller output into a heater duty; 0 while
     /// the master asks for no heating or a cut-off holds the heater.
-    uint16_t regulate(uint32_t now_ms, bool heating, bool cut, bool cut_unlearned) {
-        if (!heating) {
+    uint16_t regulate(uint32_t now_ms, uint16_t target_ddeg, bool cut, bool cut_unlearned) {
+        if (target_ddeg == 0) {
             return 0;
         }
         if (cut_unlearned) {
@@ -514,8 +509,8 @@ namespace {
         }
         // Both tick together, and whichever is not the smaller one then tracks the other, so that each takes
         // over at its own setpoint from the operating power rather than from full power some kelvin later.
-        const bool ticked = regulator.update(now_ms);
-        outlet_limiter.update(now_ms);
+        const bool ticked = regulator.update(now_ms, static_cast<int32_t>(target_ddeg) * milli_c_per_decidegree);
+        outlet_limiter.update(now_ms, outlet_setpoint_milli_c);
         // Full power is the neutral element of the min: a period without a valid outlet reading only happens with
         // the outlet thermistor faulty, and the sensor cut already holds the heater off then.
         const uint16_t outlet_ceiling = outlet_limiter.average_valid() ? outlet_limiter.output() : PERMILLE_MAX;
@@ -613,7 +608,7 @@ namespace {
         const auto [faults, cut, cut_unlearned] = evaluate_cut_offs(now_ms, duty_ran, power_mw, heating);
 
         // The master's duty cap, a MIN like the limiter, never a bypass
-        const uint16_t requested = std::min(regulate(now_ms, heating, cut, cut_unlearned), pwm_to_permille(control.heater_pwm_max));
+        const uint16_t requested = std::min(regulate(now_ms, control.chamber_target_temp, cut, cut_unlearned), pwm_to_permille(control.heater_pwm_max));
 
         limiter.update(requested, duty_ran, power_mw, current.is_zeroed(), cut);
 

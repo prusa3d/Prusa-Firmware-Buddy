@@ -2,9 +2,10 @@
 
 #include <cstdint>
 
-/// Fixed-setpoint chamber regulator on the chamber temperature it is fed: a proportional band with an optional
-/// integral term. Full power at or below the setpoint, falling linearly to zero at setpoint + band; with an integral
-/// the band's bias is worked off so the chamber holds AT the setpoint instead of 1-3 K inside the band.
+/// Chamber regulator on the temperature it is fed, holding the setpoint it is given on every tick: a proportional
+/// band with an optional integral term. Full power at or below the setpoint, falling linearly to zero at setpoint +
+/// band, and with an integral the band's bias is worked off so the chamber holds AT the setpoint instead of 1-3 K
+/// inside the band.
 ///
 /// Samples arrive every control window (50 ms) and are averaged over one regulation period (5 s); the output is solved
 /// once per period on that mean. It is a FRACTION of full power, in per-mille: the controller multiplies it by the
@@ -37,8 +38,7 @@
 class Regulator final {
 public:
     struct Config {
-        int32_t setpoint_milli_c; ///< full power at or below, e.g. 60000 -- the value from reset
-        int32_t setpoint_max_milli_c; ///< set_setpoint_milli_c() clamps to this
+        int32_t setpoint_max_milli_c; ///< update() clamps the setpoint it is given to this
         uint32_t band_milli_k; ///< power falls to zero this far above the setpoint; 0 = on/off at the setpoint
         uint32_t period_ms; ///< e.g. 5000
         uint32_t ti_ms; ///< integral time; 0 = pure proportional band
@@ -50,9 +50,7 @@ public:
     static constexpr int32_t integral_max = 0;
 
     constexpr explicit Regulator(const Config &config)
-        : config_(config)
-        , setpoint_milli_c_(config.setpoint_milli_c)
-        , band_milli_k_(config.band_milli_k) {}
+        : config_(config) {}
 
     /// Clears every state variable, enables, and schedules the first tick one period from now.
     void start(uint32_t now_ms);
@@ -61,19 +59,14 @@ public:
     [[nodiscard]] bool enabled() const { return enabled_; }
     [[nodiscard]] const Config &config() const { return config_; }
 
-    /// Where the band sits, live. Starts at the config's values and lasts until reset: the master moves it without a
-    /// reflash, and the next period solves against the new values.
-    [[nodiscard]] int32_t setpoint_milli_c() const { return setpoint_milli_c_; }
-    [[nodiscard]] uint32_t band_milli_k() const { return band_milli_k_; }
-    void set_setpoint_milli_c(int32_t milli_c);
-    void set_band_milli_k(uint32_t milli_k) { band_milli_k_ = milli_k; }
-
     /// Once per control window, with the chamber temperature. A window whose thermistor has no reading is
     /// skipped by not calling this, so it is not counted.
     void sample(int32_t milli_c);
 
-    /// Once per control window. Returns true when a period closed and output() holds a new value.
-    bool update(uint32_t now_ms);
+    /// Once per control window, with the setpoint to hold. Returns true when a period closed and output() holds a
+    /// new value. The setpoint is a parameter, not state: the caller re-reads it from its source every window, so no
+    /// stored copy can go stale or get corrupted. Clamped to Config::setpoint_max_milli_c.
+    bool update(uint32_t now_ms, int32_t setpoint_milli_c);
 
     /// Per-mille of full power: 0 at or above setpoint + band, otherwise the band's demand less what the integrator
     /// has worked off.
@@ -95,8 +88,6 @@ public:
 
 private:
     Config config_;
-    int32_t setpoint_milli_c_;
-    uint32_t band_milli_k_;
 
     bool enabled_ { false };
     uint32_t next_ms_ { 0 };
