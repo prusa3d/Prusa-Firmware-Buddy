@@ -2,6 +2,8 @@
 
 #include <control/heater_limiter.hpp>
 
+#include <cstring>
+
 namespace {
 
 constexpr uint32_t budget_mw = 320'000;
@@ -78,4 +80,42 @@ TEST_CASE("heater limiter: no request or a fault re-arms the soft start") {
     REQUIRE(l.limit() > soft_start);
     l.update(1000, l.limit(), budget_mw / 2, true, true);
     CHECK(l.limit() == soft_start);
+}
+
+namespace {
+
+// Flips one bit of the ceiling's primary copy, found in the object as the value followed by its inverse
+void corrupt_limit(HeaterLimiter &l, uint16_t limit) {
+    unsigned char bytes[sizeof(l)];
+    std::memcpy(bytes, &l, sizeof(l));
+    for (size_t offset = 0; offset + 4 <= sizeof(bytes); offset += 2) {
+        uint16_t value, inverse;
+        std::memcpy(&value, bytes + offset, 2);
+        std::memcpy(&inverse, bytes + offset + 2, 2);
+        if (value == limit && inverse == static_cast<uint16_t>(~limit)) {
+            bytes[offset + 1] ^= 0x02; // bit 9: +512 per-mille, a ceiling past full duty
+            std::memcpy(&l, bytes, sizeof(l));
+            return;
+        }
+    }
+    FAIL("ceiling store not found in the object");
+}
+
+} // namespace
+
+TEST_CASE("heater limiter: a ceiling whose copies disagree re-arms the soft start") {
+    HeaterLimiter l(config);
+    l.update(1000, soft_start, budget_mw / 2, true, false);
+    const uint16_t raised = l.limit();
+    REQUIRE(raised > soft_start);
+    REQUIRE(l.rearms() == 0);
+
+    corrupt_limit(l, raised);
+    CHECK(l.limit() == soft_start); // the read itself repairs, before any duty is derived from it
+    CHECK(l.rearms() == 1);
+
+    corrupt_limit(l, soft_start);
+    l.update(1000, soft_start, budget_mw / 2, true, false); // and so does the update
+    CHECK(l.rearms() == 2);
+    CHECK(l.limit() == soft_start + slew); // solved on from the soft start, not from the corrupted value
 }

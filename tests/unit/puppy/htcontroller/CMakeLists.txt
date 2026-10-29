@@ -104,6 +104,8 @@ target_include_directories(
   heater_limiter_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
   )
 
+target_link_libraries(heater_limiter_tests safety)
+
 add_catch_test(heater_limiter_tests)
 
 add_executable(dead_man_tests dead_man_tests.cpp)
