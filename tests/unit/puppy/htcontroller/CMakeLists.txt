@@ -103,3 +103,9 @@ target_include_directories(
   )
 
 add_catch_test(heater_limiter_tests)
+
+add_executable(dead_man_tests dead_man_tests.cpp)
+
+target_include_directories(dead_man_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src)
+
+add_catch_test(dead_man_tests)

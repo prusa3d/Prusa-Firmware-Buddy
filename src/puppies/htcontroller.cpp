@@ -338,8 +338,9 @@ CommunicationStatus HtController::write_control(PuppyModbus &bus) {
 
     if (rejected) {
         // The controller answers, it refuses the values: a bug on this side, not a lost controller. The
-        // controller stores nothing, so its dead-man cuts the heater and reports fault_link until a write
-        // gets through. The heartbeat keeps offering the values, a setter change sends them at once.
+        // controller stores nothing. After an accepted write its dead-man cuts the heater and reports fault_link
+        // until a write gets through. Before the first one it holds no target and reports nothing. The heartbeat
+        // keeps offering the values, a setter change sends them at once.
         if (!control_rejected) {
             log_error(Puppies, "HTC Control rejected by the controller (Modbus exception %u): a value out of range or a register map mismatch", static_cast<unsigned>(bus.last_exception()));
         }

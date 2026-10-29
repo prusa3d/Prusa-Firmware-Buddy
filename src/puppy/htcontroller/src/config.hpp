@@ -121,10 +121,13 @@ constexpr int32_t fan_afterrun_release_milli_c = 50'000;
 // episode. A single drop-out shorter than the raise time is not reported. The cut is logged either way.
 constexpr uint32_t sensor_report_raise_ms = 2000;
 constexpr uint32_t sensor_report_hold_ms = 30'000;
-constexpr uint32_t command_timeout_ms = 5000; // dead-man's switch on the master's activity counter, DECISION: keep
+// Dead-man's switch on the master's activity counter: 5 s, counted in control windows rather than in time so that
+// a corrupted count is late by a bounded number of windows. DECISION: keep.
+constexpr uint8_t command_timeout_windows = 100;
 constexpr uint32_t fault_reset_pulse_ms = 2; // ~D_RS_RESET low this long at boot, never at runtime
 constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly after D_ENABLE rises; no heater until then
 constexpr uint32_t power_window_ms = 50; // the control window
+static_assert(command_timeout_windows * power_window_ms == 5000);
 // A realign after an ADC overrun can empty at most one window. More windows in a row without a sample mean the ADC
 // or its DMA has stopped and every reading is frozen: the board resets, which takes the heater off.
 constexpr uint32_t adc_stall_windows = 3;

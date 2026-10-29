@@ -16,6 +16,7 @@
 #include <cinttypes>
 #include <control/chamber_estimate.hpp>
 #include <control/current_sensor.hpp>
+#include <control/dead_man.hpp>
 #include <control/fan_monitor.hpp>
 #include <control/heater_limiter.hpp>
 #include <control/heater_monitor.hpp>
@@ -216,9 +217,7 @@ namespace {
     std::optional<int32_t> bed_milli_c;
     int32_t chamber_offset_milli_c = 0;
     int32_t chamber_milli_c = 0;
-    uint16_t prev_activity = 0;
-    bool have_command = false;
-    uint32_t last_command_ms = 0;
+    constinit DeadMan dead_man; ///< the master's silence, in windows
     uint32_t next_temp_log_ms = 0;
     uint32_t empty_windows = 0;
 
@@ -233,7 +232,6 @@ namespace {
     uint16_t retry_faults = 0; ///< the self-clearing heater plausibility faults, see plausibility_retry_ms
     std::array<uint16_t, mb::fan_count> afterrun_permille {}; ///< the duty each fan keeps after a stop, 0 = no afterrun
     bool was_cut = false;
-    bool link_tripped = true; // nothing has commanded anything yet
 
     Snapshot snapshot {};
 
@@ -336,12 +334,7 @@ namespace {
         mb::Control control {};
         if (command) {
             control = *command;
-            if (!have_command || control.activity != prev_activity) {
-                have_command = true;
-                prev_activity = control.activity;
-                last_command_ms = now_ms;
-                link_tripped = false;
-            }
+            dead_man.window(control.activity);
         }
         chamber_gain_permille = piecewise_linear(chamber_z_gain_knots, control.bed_z_position);
         bed_milli_c.reset();
@@ -408,9 +401,9 @@ namespace {
             }
         }
         detect_swapped_connectors(now_ms, power_mw);
-        if (heating && have_command && static_cast<uint32_t>(now_ms - last_command_ms) > command_timeout_ms) {
-            link_tripped = true;
-        }
+        // Computed every window, never stored. Not before the first command: there is no target to cut yet, and the
+        // master reads the status before its first write, so a link fault there would be a false alarm at every start.
+        const bool link_tripped = dead_man.tripped(command_timeout_windows);
         const bool hw_latch_active = heater.hardware_fault();
         if (hw_latch_active) {
             latch_cut(mb::fault_hw_overcurrent, "hardware over-current latch");
@@ -468,10 +461,7 @@ namespace {
         // A sensor drop-out shorter than the report cuts a window or two. The integrals survive it, so that a
         // flapping connector does not keep the regulator in its P-band.
         const bool cut_unlearned = cut_by_other || (sensor_bad && sensor_reported);
-        // Before the first command the heater is held, but no link was lost. Reporting it would show a lost link at
-        // every start.
-        const bool link_lost = link_tripped && have_command;
-        const uint16_t faults = latched_faults | (sensor_reported ? mb::fault_sensor : 0) | (link_lost ? mb::fault_link : 0)
+        const uint16_t faults = latched_faults | (sensor_reported ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
             | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults | (reference_bad ? mb::fault_reference : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
