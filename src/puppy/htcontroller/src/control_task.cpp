@@ -32,6 +32,7 @@
 #include <logging/log.hpp>
 #include <optional>
 #include <puppy_shared/watchdog.hpp>
+#include <safety/redundant.hpp>
 #include <utils/timing/latching_debouncer.hpp>
 
 LOG_COMPONENT_REF(HTController);
@@ -212,6 +213,26 @@ namespace {
     static_assert(outlet_limiter_config.period_ms == regulator_config.period_ms);
 
     // -- Loop state ------------------------------------------------------------------------------------------------
+    // SAFETY MAP: how each piece of this loop's state survives a flipped bit. The techniques and the reactions are
+    // explained in safety/redundant.hpp. This is the inventory for this target.
+    //  - Eliminated: the regulators' setpoints (a parameter of every tick), the limiter's budget (a constant of its
+    //    configuration), the rail enable mirror (the pin is read back), the previous target (the edges come from the
+    //    master's target against the regulators' state).
+    //  - Re-asserted every window: the heater compare register (set_duty), the rail enable and the latch reset pins
+    //    (both directions), the regulators' enable (restarted or stopped when it disagrees with the master's
+    //    target), the master's command itself (rewritten by xlBuddy every 250 ms).
+    //  - Bounded: the master's silence (a saturating window count, control/dead_man.hpp), the regulators' tick
+    //    deadline (at most one period either side of now), the window pass count (a corrupted count only brings the
+    //    next window forward, and the watchdog is kicked only behind a window).
+    //  - Stored redundantly, with the reaction at the accessor: the latched faults (faults(): the union of both
+    //    copies).
+    //  - Locked or verified in hardware: the heater timer and pins (hal_safety.hpp, the verification gates the
+    //    watchdog kick).
+    //  - Not covered on purpose: the hold timers (a flip only moves a report by its hold time), the rail's up time
+    //    (a flip either lets one window load the bank early or holds the heater until the next rail start), the
+    //    snapshot (reporting only), the ADC accumulators (one window long), FreeRTOS and the stacks (a corrupt word
+    //    there ends in a fault handler and a reset).
+    //
     // The chamber temperature: the CHAMBER thermistor plus a share of the bed's rise over it, the share set by the
     // bed Z position; both come from the master's last command. Without a bed reading the chamber is the thermistor.
     int32_t chamber_gain_permille = piecewise_linear(chamber_z_gain_knots, 0);
@@ -225,7 +246,7 @@ namespace {
     // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults and
     // a fan fault. Clearing by themselves: a missing sensor, a silent master, a hot outlet, an untrustworthy ADC.
     // A stuck heater also switches the 24 V rail off, fans included.
-    uint16_t latched_faults = 0; ///< mb::fault_* bits that hold until reset
+    safety::Redundant<uint16_t> latched_faults_store; ///< mb::fault_* bits that hold until reset, read through faults()
     HeaterPair heater_temps {}; ///< this window's heater readings, by role
     bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
     bool sensors_swapped = false; ///< the heater sensors sit on each other's connector, latched for reporting
@@ -236,9 +257,22 @@ namespace {
 
     Snapshot snapshot {};
 
+    /// The latched faults, verified on every read (safety/redundant.hpp). Copies that disagree are taken as the
+    /// union of both: a flipped bit can only add a latch, never clear one. No reset: it would clear the latches, and
+    /// leave the fans off for some ten seconds while the ribs may be hot.
+    uint16_t faults() {
+        if (!latched_faults_store.consistent()) {
+            const uint16_t repaired = latched_faults_store.value() | latched_faults_store.inverse_value();
+            log_error(HTController, "Latched faults copies disagree: 0x%04x and 0x%04x, holding the union 0x%04x",
+                latched_faults_store.value(), latched_faults_store.inverse_value(), repaired);
+            latched_faults_store.set(repaired);
+        }
+        return latched_faults_store.value();
+    }
+
     /// The only way up for the rail. A stuck heater holds it off: the enable is then written inactive.
     void enable_rail() {
-        const bool up = !(latched_faults & mb::fault_heater_stuck);
+        const bool up = !(faults() & mb::fault_heater_stuck);
         if (up && !heater.get_enable()) {
             // The bank charges through the shunt, and the baseline would follow it: capture a new one
             current.fans_changed();
@@ -275,10 +309,11 @@ namespace {
     }
 
     void latch_cut(uint16_t fault, const char *reason) {
-        if (!(latched_faults & fault)) {
+        const uint16_t latched = faults();
+        if (!(latched & fault)) {
             log_error(HTController, "Heater cut: %s, until reset", reason);
         }
-        latched_faults |= fault;
+        latched_faults_store.set(latched | fault);
     }
 
     /// Latches the swap report when the outlet channel reads clearly above the ribs channel while the heater draws
@@ -389,7 +424,7 @@ namespace {
 
     /// What the cut-offs decided in a window.
     struct CutOffs {
-        uint16_t faults; ///< the mb::fault_* bits reported to the master
+        uint16_t reported; ///< the mb::fault_* bits reported to the master
         bool cut; ///< the heater is held at 0
         bool cut_unlearned; ///< a cut that resets the integrals. A sensor drop-out shorter than the report does not.
     };
@@ -468,26 +503,27 @@ namespace {
         });
         // The cut follows a bad sensor at once. The master hears of it only once it has lasted.
         const bool sensor_reported = sensor_report.update(sensor_bad, now_ms);
-        const bool cut_by_other = latched_faults || retry_faults || outlet_hot || link_tripped || reference_bad;
+        const uint16_t latched = faults();
+        const bool cut_by_other = latched || retry_faults || outlet_hot || link_tripped || reference_bad;
         const bool cut = cut_by_other || sensor_bad;
         // A sensor drop-out shorter than the report cuts a window or two. The integrals survive it, so that a
         // flapping connector does not keep the regulator in its P-band.
         const bool cut_unlearned = cut_by_other || (sensor_bad && sensor_reported);
-        const uint16_t faults = latched_faults | (sensor_reported ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
+        const uint16_t reported = latched | (sensor_reported ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
             | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults | (reference_bad ? mb::fault_reference : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
         const bool cut_active = heating && cut;
         if (cut_active != was_cut) {
             if (cut_active) {
-                log_warning(HTController, "Heater held at 0: %s%s%s%s%s%s", latched_faults ? "latched " : "", retry_faults ? "retry " : "",
+                log_warning(HTController, "Heater held at 0: %s%s%s%s%s%s", latched ? "latched " : "", retry_faults ? "retry " : "",
                     sensor_bad ? "sensor " : "", outlet_hot ? "outlet hot " : "", reference_bad ? "reference " : "", link_tripped ? "master silent" : "");
             } else {
                 log_info(HTController, "Heater released");
             }
             was_cut = cut_active;
         }
-        return { .faults = faults, .cut = cut, .cut_unlearned = cut_unlearned };
+        return { .reported = reported, .cut = cut, .cut_unlearned = cut_unlearned };
     }
 
     /// Runs the chamber regulator and the outlet limiter and turns the smaller output into a heater duty; 0 while
@@ -547,7 +583,7 @@ namespace {
     }
 
     /// Hands what this window measured and applied to the Modbus task.
-    void publish(uint16_t applied, uint16_t faults) {
+    void publish(uint16_t applied, uint16_t reported) {
         taskENTER_CRITICAL();
         snapshot.temps_milli_c = { therm_chamber.milli_celsius(), heater_temps.outlet, heater_temps.ribs };
         snapshot.chamber_milli_c = snapshot.temps_milli_c[0] ? std::optional(chamber_milli_c) : std::nullopt;
@@ -561,7 +597,7 @@ namespace {
         snapshot.duty_sum_permille += applied;
         snapshot.duty_windows++;
         snapshot.operational = true;
-        snapshot.fault_flags = faults;
+        snapshot.fault_flags = reported;
         snapshot.heater_peak_ma = std::max(snapshot.heater_peak_ma, current.heater_max_ma());
         snapshot.heater_ma_sum += current.heater_ma();
         taskEXIT_CRITICAL();
@@ -602,7 +638,7 @@ namespace {
 
         const mb::Control control = follow_command(now_ms);
         const bool heating = control.chamber_target_temp != 0;
-        const auto [faults, cut, cut_unlearned] = evaluate_cut_offs(now_ms, duty_ran, power_mw, heating);
+        const auto [reported, cut, cut_unlearned] = evaluate_cut_offs(now_ms, duty_ran, power_mw, heating);
 
         // The master's duty cap, a MIN like the limiter, never a bypass
         const uint16_t requested = std::min(regulate(now_ms, control.chamber_target_temp, cut, cut_unlearned), pwm_to_permille(control.heater_pwm_max));
@@ -618,7 +654,7 @@ namespace {
         }
         heater.set_duty(applied);
 
-        publish(applied, faults);
+        publish(applied, reported);
 
         if (ticks_diff(now_ms, next_temp_log_ms) >= 0) {
             next_temp_log_ms = now_ms + temp_log_period_ms;
