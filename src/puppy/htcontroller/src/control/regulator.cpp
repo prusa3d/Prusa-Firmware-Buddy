@@ -48,7 +48,19 @@ void Regulator::track(uint16_t output) {
 }
 
 bool Regulator::update(uint32_t now_ms, int32_t setpoint_milli_c) {
-    if (!enabled_ || static_cast<int32_t>(now_ms - next_ms_) < 0) {
+    if (!enabled_) {
+        return false;
+    }
+    // A tick is never scheduled more than one period ahead and the caller is never a period late. So a deadline
+    // further than one period from now, in either direction, is a corrupted word. It is replaced by one period from
+    // now. A deadline far in the future would freeze the output for up to 24 days. One far in the past would tick at
+    // every window until the schedule catches up with the clock.
+    const int32_t until_deadline = static_cast<int32_t>(next_ms_ - now_ms);
+    const int32_t period = static_cast<int32_t>(config_.period_ms);
+    if (until_deadline > period || until_deadline < -period) {
+        next_ms_ = now_ms + config_.period_ms;
+    }
+    if (static_cast<int32_t>(now_ms - next_ms_) < 0) {
         return false;
     }
     next_ms_ += config_.period_ms; // from the schedule, not from now, so the loop's latency does not accumulate

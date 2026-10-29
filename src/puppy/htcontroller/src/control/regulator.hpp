@@ -65,7 +65,8 @@ public:
 
     /// Once per control window, with the setpoint to hold. Returns true when a period closed and output() holds a
     /// new value. The setpoint is a parameter, not state: the caller re-reads it from its source every window, so no
-    /// stored copy can go stale or get corrupted. Clamped to Config::setpoint_max_milli_c.
+    /// stored copy can go stale or get corrupted. Clamped to Config::setpoint_max_milli_c. The tick deadline is
+    /// bounded to one period either side of now, so a corrupted deadline costs at most one period.
     bool update(uint32_t now_ms, int32_t setpoint_milli_c);
 
     /// Per-mille of full power: 0 at or above setpoint + band, otherwise the band's demand less what the integrator

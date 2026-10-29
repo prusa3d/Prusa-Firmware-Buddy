@@ -46,6 +46,24 @@ TEST_CASE("regulator: the setpoint is clamped to its maximum") {
     CHECK(r.output() == 500);
 }
 
+TEST_CASE("regulator: a deadline beyond one period is pulled back") {
+    Regulator r(band_config);
+    r.start(1'000'000); // as if the deadline word had been corrupted far into the future
+    CHECK_FALSE(r.update(0, band_setpoint)); // pulled back to one period from now, not due yet
+    CHECK_FALSE(r.update(period_ms - 1, band_setpoint));
+    CHECK(r.update(period_ms, band_setpoint));
+}
+
+TEST_CASE("regulator: a deadline more than one period in the past is pulled forward") {
+    Regulator r(band_config);
+    r.start(0); // as if the deadline word had been corrupted far into the past
+    const uint32_t now = 1'000'000;
+    CHECK_FALSE(r.update(now, band_setpoint)); // one period from now, not a tick at every window until then
+    CHECK_FALSE(r.update(now + period_ms - 1, band_setpoint));
+    CHECK(r.update(now + period_ms, band_setpoint));
+    CHECK_FALSE(r.update(now + period_ms + 1, band_setpoint)); // the schedule continues from there
+}
+
 TEST_CASE("regulator: a period without a sample is zero power") {
     Regulator r(band_config);
     uint32_t now = 0;
