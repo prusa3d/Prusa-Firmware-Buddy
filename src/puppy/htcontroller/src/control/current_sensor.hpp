@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <safety/redundant.hpp>
 
 struct ShuntConfig {
     uint32_t uv_per_a; // shunt resistance x amplifier gain
@@ -24,6 +25,10 @@ struct ShuntConfig {
 /// fans_changed(). The baseline then counts as missing: is_zeroed() is false, the limiter holds its ceiling and the
 /// plausibility checks stand down. A new baseline is captured at the first window at duty 0 once the fans' draw has
 /// settled. The caller has to provide that window.
+///
+/// The baseline is kept in a redundant store (safety/redundant.hpp). It is subtracted from every heater reading, so a
+/// flipped bit could make the heater read lighter than it is, and the limiter would raise the duty. A baseline whose
+/// copies disagree is dropped as after a fan change: the heater pauses and a new one is measured.
 class CurrentSensor final {
 public:
     constexpr CurrentSensor(const uint16_t *raw_source, const uint16_t *min_source, const uint16_t *max_source,
@@ -47,6 +52,8 @@ public:
     [[nodiscard]] int32_t baseline_ma() const { return baseline_ma_; }
     [[nodiscard]] uint16_t raw() const { return raw_; }
     [[nodiscard]] bool is_zeroed() const { return zeroed_; }
+    /// How many times the baseline was dropped because its two copies disagreed. Should stay 0.
+    [[nodiscard]] uint16_t baseline_resets() const { return baseline_resets_; }
 
 private:
     [[nodiscard]] uint32_t raw_to_uv(uint16_t raw) const;
@@ -58,9 +65,10 @@ private:
     const uint32_t *vdda_mv_;
     ShuntConfig config_;
 
-    uint32_t zero_uv_ { 0 };
+    safety::Redundant<uint32_t> zero_uv_;
     bool zeroed_ { false };
     uint16_t settle_windows_ { 0 }; // windows left before the baseline may be captured again
+    uint16_t baseline_resets_ { 0 };
     uint16_t raw_ { 0 };
     int32_t heater_ma_ { 0 };
     int32_t min_ma_ { 0 };

@@ -91,6 +91,8 @@ target_include_directories(
                                ${CMAKE_SOURCE_DIR}/src/module/modbus/htcontroller/include
   )
 
+target_link_libraries(current_sensor_tests safety)
+
 add_catch_test(current_sensor_tests)
 
 add_executable(

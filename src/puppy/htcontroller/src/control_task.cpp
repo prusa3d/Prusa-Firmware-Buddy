@@ -225,7 +225,7 @@ namespace {
     //    deadline (at most one period either side of now), the window pass count (a corrupted count only brings the
     //    next window forward, and the watchdog is kicked only behind a window).
     //  - Stored redundantly, with the reaction at the accessor: the latched faults (faults(): the union of both
-    //    copies).
+    //    copies), the current baseline (CurrentSensor: dropped and measured again).
     //  - Locked or verified in hardware: the heater timer and pins (hal_safety.hpp, the verification gates the
     //    watchdog kick).
     //  - Not covered on purpose: the hold timers (a flip only moves a report by its hold time), the rail's up time
@@ -359,8 +359,9 @@ namespace {
         log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC",
             chamber_milli_c, therm_chamber.milli_celsius().value_or(0), chamber_offset_milli_c, bed_milli_c.value_or(-1), chamber_gain_permille,
             heater_temps.outlet.value_or(0), heater_temps.ribs.value_or(0));
-        log_info(HTController, "HEATER duty %u, %" PRId32 " rail %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32,
-            static_cast<unsigned>(heater.get_duty()), current.heater_ma(), current.rail_ma(), adc.vdda_mv(), adc.dma_restarts());
+        log_info(HTController, "HEATER duty %u, %" PRId32 " rail %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32 ", baseline resets %u",
+            static_cast<unsigned>(heater.get_duty()), current.heater_ma(), current.rail_ma(), adc.vdda_mv(), adc.dma_restarts(),
+            static_cast<unsigned>(current.baseline_resets()));
         log_info(HTController, "FANS %" PRIu32 "/%" PRIu32 " rpm (%" PRIu32 "/%" PRIu32 " rejects)",
             fans[0].rpm(), fans[1].rpm(), fans[0].tachometer().rejects(), fans[1].tachometer().rejects());
     }

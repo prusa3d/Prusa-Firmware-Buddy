@@ -3,6 +3,8 @@
 
 #include <control/current_sensor.hpp>
 
+#include <cstring>
+
 namespace {
 
 constexpr ShuntConfig config {
@@ -147,4 +149,54 @@ TEST_CASE("current sensor: a dead reference still shows the rail current, a bit 
     s.update(0);
     CHECK(s.rail_ma() > nominal_ma);
     CHECK(s.rail_ma() < nominal_ma * 11 / 10);
+}
+
+namespace {
+
+// Flips one bit of the baseline's primary copy, found in the object as the value followed by its inverse, the way a
+// particle would hit the word without any help from the class
+void corrupt_baseline(CurrentSensor &s, uint32_t baseline_uv) {
+    unsigned char bytes[sizeof(s)];
+    std::memcpy(bytes, &s, sizeof(s));
+    for (size_t offset = 0; offset + 8 <= sizeof(bytes); offset += 4) {
+        uint32_t value, inverse;
+        std::memcpy(&value, bytes + offset, 4);
+        std::memcpy(&inverse, bytes + offset + 4, 4);
+        if (value == baseline_uv && inverse == ~baseline_uv) {
+            bytes[offset + 2] ^= 0x10; // bit 20: 1 048 576 uV, about 5 A of baseline
+            std::memcpy(&s, bytes, sizeof(s));
+            return;
+        }
+    }
+    FAIL("baseline store not found in the object");
+}
+
+} // namespace
+
+TEST_CASE("current sensor: a baseline whose copies disagree is dropped and measured again") {
+    Channel ch;
+    CurrentSensor s(&ch.raw, &ch.min, &ch.max, &ch.vdda_mv, config);
+    ch.set(fans_raw);
+    s.update(0);
+    REQUIRE(s.is_zeroed());
+    REQUIRE(s.baseline_resets() == 0);
+    const uint32_t baseline_uv = static_cast<uint32_t>((static_cast<uint64_t>(fans_raw) * 3300ULL * 1000ULL) / 4095ULL);
+
+    ch.set(heating_raw);
+    s.update(500);
+    corrupt_baseline(s, baseline_uv);
+    s.update(500);
+    // Noticed at the first read: the baseline is gone, the heater is to be paused and the count says why
+    CHECK_FALSE(s.is_zeroed());
+    CHECK(s.baseline_resets() == 1);
+
+    // Captured anew after the settle, at duty 0, as after a fan change
+    ch.set(fans_raw);
+    for (uint16_t i = 0; i < config.rezero_settle_windows; ++i) {
+        s.update(0);
+    }
+    CHECK(s.is_zeroed());
+    CHECK(s.baseline_ma() == ma_of(fans_raw));
+    CHECK(s.heater_ma() == 0);
+    CHECK(s.baseline_resets() == 1);
 }
