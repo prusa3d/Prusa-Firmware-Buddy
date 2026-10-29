@@ -104,8 +104,9 @@ namespace {
     // The two heater channels, named by the layout. The readings decide which sensor sits on each, see heater_pair().
     constinit Thermistor therm_outlet_channel("OUTLET_CH", adc.channel_raw_ptr(slot_heater_outlet), ntc_heater_outlet);
     constinit Thermistor therm_ribs_channel("RIBS_CH", adc.channel_raw_ptr(slot_heater_ribs), ntc_heater_ribs);
-    // Same order as Snapshot::temps_milli_c
-    constinit const std::array<Thermistor *, Snapshot::temperature_count> thermistors { &therm_chamber, &therm_outlet_channel, &therm_ribs_channel };
+    // Same order as Snapshot::temps_milli_c. constexpr: the addresses are constant expressions, so the table lives in
+    // flash rather than as three pointers in RAM
+    constexpr std::array<Thermistor *, Snapshot::temperature_count> thermistors { &therm_chamber, &therm_outlet_channel, &therm_ribs_channel };
 
     struct HeaterPair {
         std::optional<int32_t> outlet; ///< the air leaving the heater: the lower reading
@@ -133,12 +134,16 @@ namespace {
 
     // -- Actuators -------------------------------------------------------------------------------------------------
     constexpr hal::Heater::Config heater_config { .fault_reset_pulse_ms = fault_reset_pulse_ms, .rail_settle_ms = rail_settle_ms };
-    hal::Heater heater(
-        hal::PwmOutput(&hal::peripherals::htim1, hal::heater::pwm_channel, D_HEATER_PWM_GPIO_Port, D_HEATER_PWM_Pin, hal::heater::pwm_af, hal::heater::pwm_polarity),
-        hal::GPIOPin(D_ENABLE_GPIO_Port, D_ENABLE_Pin, hal::GPIOPin::Active::high),
-        hal::GPIOPin(D_FAULT_GPIO_Port, D_FAULT_Pin, hal::GPIOPin::Active::low),
-        hal::GPIOPin(D_RS_RESET_GPIO_Port, D_RS_RESET_Pin, hal::GPIOPin::Active::low),
-        heater_config);
+    /// Built from constants on every call, so check_bindings() can compare the heater with a fresh copy
+    hal::Heater make_heater() {
+        return hal::Heater(
+            hal::PwmOutput(&hal::peripherals::htim1, hal::heater::pwm_channel, D_HEATER_PWM_GPIO_Port, D_HEATER_PWM_Pin, hal::heater::pwm_af, hal::heater::pwm_polarity),
+            hal::GPIOPin(D_ENABLE_GPIO_Port, D_ENABLE_Pin, hal::GPIOPin::Active::high),
+            hal::GPIOPin(D_FAULT_GPIO_Port, D_FAULT_Pin, hal::GPIOPin::Active::low),
+            hal::GPIOPin(D_RS_RESET_GPIO_Port, D_RS_RESET_Pin, hal::GPIOPin::Active::low),
+            heater_config);
+    }
+    hal::Heater heater = make_heater();
 
     // TIM_OCPOLARITY_LOW: the drive stage inverts, so this is what makes a commanded per-mille the fan's real duty.
     std::array<hal::Fan, mb::fan_count> fans { {
@@ -217,7 +222,7 @@ namespace {
     // explained in safety/redundant.hpp. This is the inventory for this target.
     //  - Eliminated: the regulators' setpoints (a parameter of every tick), the limiter's budget (a constant of its
     //    configuration), the rail enable mirror (the pin is read back), the previous target (the edges come from the
-    //    master's target against the regulators' state).
+    //    master's target against the regulators' state), the thermistor table (constexpr, in flash).
     //  - Re-asserted every window: the heater compare register (set_duty), the rail enable and the latch reset pins
     //    (both directions), the regulators' enable (restarted or stopped when it disagrees with the master's
     //    target), the master's command itself (rewritten by xlBuddy every 250 ms).
@@ -229,6 +234,9 @@ namespace {
     //    (HeaterLimiter: re-armed to the soft start).
     //  - Locked or verified in hardware: the heater timer and pins (hal_safety.hpp, the verification gates the
     //    watchdog kick).
+    //  - Reset on detection: the pointers the sensors were built with, the ADC scanner's buffer and peripherals, the
+    //    configuration the sensors, regulators, limiter, monitors, sensor report and heater hold, and the heater's
+    //    timer channel and pins (check_bindings()).
     //  - Not covered on purpose: the hold timers (a flip only moves a report by its hold time), the rail's up time
     //    (a flip either lets one window load the bank early or holds the heater until the next rail start), the
     //    snapshot (reporting only), the ADC accumulators (one window long), FreeRTOS and the stacks (a corrupt word
@@ -257,6 +265,40 @@ namespace {
     bool was_cut = false;
 
     Snapshot snapshot {};
+
+    /// Heater off, rail off, one log line, reset. The reaction for a corruption nothing can repair: the bootloader
+    /// holds the board until the master restarts it, and the master then re-sends its target.
+    [[noreturn]] void fail_safe(const char *reason) {
+        // Through a fresh copy: the heater's own binding may be the corrupted one
+        hal::Heater off = make_heater();
+        off.set_duty(0);
+        off.set_enable(false);
+        log_error(HTController, "Fail-safe: %s, resetting", reason);
+        vTaskDelay(pdMS_TO_TICKS(10)); // let the log line out
+        hal::reset();
+    }
+
+    /// Compares every pointer this loop was built with, every configuration copy its objects hold, and the heater's
+    /// timer channel and pins with their source: a constant in flash. A flipped bit in a pointer makes the loop read a wrong value for ever.
+    /// One in a configuration copy changes a constant, for example a trip threshold. Nothing can repair a pointer, so
+    /// this is the one check that resets.
+    void check_bindings() {
+        const bool bound = adc.config() == adc_config && adc.bound_to(adc_buffer, adc_dma_scans)
+            && therm_chamber.source() == adc.channel_raw_ptr(slot_chamber) && therm_chamber.config() == ntc_chamber
+            && therm_outlet_channel.source() == adc.channel_raw_ptr(slot_heater_outlet) && therm_outlet_channel.config() == ntc_heater_outlet
+            && therm_ribs_channel.source() == adc.channel_raw_ptr(slot_heater_ribs) && therm_ribs_channel.config() == ntc_heater_ribs
+            && current.raw_source() == adc.channel_raw_ptr(slot_current) && current.min_source() == adc.channel_min_ptr(slot_current)
+            && current.max_source() == adc.channel_max_ptr(slot_current) && current.vdda_source() == adc.vdda_mv_ptr()
+            && current.config() == shunt_config
+            && heater.same_bindings(make_heater()) && hal::peripherals::htim1.Instance == TIM1 && hal::fan::tachometers_bound()
+            && limiter.config() == limiter_config && &monitor.config() == &monitor_config
+            && &element_fan_monitor.config() == &fan_monitor_config
+            && &reference_monitor.config() == &reference_config && &sensor_report.config() == &sensor_report_config
+            && regulator.config() == regulator_config && outlet_limiter.config() == outlet_limiter_config;
+        if (!bound) {
+            fail_safe("a sensor or configuration binding changed");
+        }
+    }
 
     /// The latched faults, verified on every read (safety/redundant.hpp). Copies that disagree are taken as the
     /// union of both: a flipped bit can only add a latch, never clear one. No reset: it would clear the latches, and
@@ -605,6 +647,7 @@ namespace {
     }
 
     void window(uint32_t now_ms) {
+        check_bindings();
         // The window is annotated with the duty that ran WHILE it was measured, before anything reacts to it
         const uint16_t duty_ran = heater.get_duty();
         adc.close_window();

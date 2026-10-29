@@ -35,6 +35,7 @@ public:
     void update(uint32_t now_ms);
 
     [[nodiscard]] uint32_t rpm() const { return rpm_; }
+    [[nodiscard]] constexpr const TachometerConfig &config() const { return config_; }
     [[nodiscard]] uint32_t edges() const { return edges_; }
     /// Edges too close together to be a real period. Should stay 0; a rising count means the line is glitching.
     [[nodiscard]] uint32_t rejects() const { return rejects_; }

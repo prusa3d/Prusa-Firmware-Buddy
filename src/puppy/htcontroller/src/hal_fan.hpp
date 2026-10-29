@@ -46,6 +46,9 @@ namespace fan {
 
     /// The tachometer of the given fan, fed by the capture ISR.
     Tachometer &tachometer(size_t fan);
+
+    /// True while every tachometer refers to its constant configuration
+    [[nodiscard]] bool tachometers_bound();
 } // namespace fan
 
 } // namespace hal

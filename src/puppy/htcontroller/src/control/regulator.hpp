@@ -42,6 +42,8 @@ public:
         uint32_t band_milli_k; ///< power falls to zero this far above the setpoint; 0 = on/off at the setpoint
         uint32_t period_ms; ///< e.g. 5000
         uint32_t ti_ms; ///< integral time; 0 = pure proportional band
+
+        bool operator==(const Config &) const = default;
     };
 
     /// The integrator's unit and range: ppm of full power, and only ever a reduction of the band's bias.

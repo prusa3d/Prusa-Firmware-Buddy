@@ -23,13 +23,15 @@
 class HeaterLimiter final {
 public:
     struct Config {
-        uint32_t budget_mw; ///< the power the limiter holds the heater at. A constant of the configuration, no setter.
+        uint32_t budget_mw; ///< the power the limiter holds the heater at. No setter, the owner verifies the copy.
         uint32_t worst_case_mw; ///< full duty at the element's MINIMUM resistance; sizes the soft start
         uint16_t slew; ///< max opening step per window; cuts are never rate limited
         uint8_t gain_num;
         uint8_t gain_den;
         uint8_t hard_cut_pct;
         int32_t load_present_mw;
+
+        bool operator==(const Config &) const = default;
     };
 
     constexpr explicit HeaterLimiter(const Config &config)
@@ -58,6 +60,7 @@ public:
         const uint32_t d = (config_.budget_mw * PERMILLE_MAX) / config_.worst_case_mw;
         return static_cast<uint16_t>(std::min<uint32_t>(d, PERMILLE_MAX));
     }
+    [[nodiscard]] const Config &config() const { return config_; }
 
 private:
     constexpr void verify() {

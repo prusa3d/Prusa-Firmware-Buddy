@@ -33,6 +33,8 @@ public:
         uint32_t sample_rate_hz;
         uint32_t vrefint_cal_mv; ///< 3.0 V on this family, NOT the F4's 3.3
         uint8_t vrefint_slot;
+
+        bool operator==(const Config &) const = default;
     };
 
     /// The buffer belongs to the board, so its size is a board decision and this class stays allocation-free.
@@ -73,6 +75,12 @@ public:
     /// slot for good, so the only way back to a known channel order is to stop and start the DMA aligned to a new
     /// scan. Non-zero is worth knowing about: the bus was held off the DMA for longer than one conversion.
     [[nodiscard]] uint32_t dma_restarts() const { return dma_restarts_; }
+    [[nodiscard]] const Config &config() const { return config_; }
+    /// The buffer and the peripherals setup() bound this scanner to. The state is not compared.
+    [[nodiscard]] bool bound_to(const uint16_t *buffer, uint16_t scans) const {
+        return buffer_ == buffer && scans_ == scans && adc_.Instance == ADC1 && adc_.DMA_Handle == &dma_
+            && dma_.Instance == DMA1_Channel1 && dma_.Parent == &adc_;
+    }
 
 private:
     [[nodiscard]] uint16_t dma_write_scan() const;

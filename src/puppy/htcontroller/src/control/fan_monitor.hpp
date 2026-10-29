@@ -30,6 +30,8 @@ public:
     /// Once per control window. True while the fan has been expected to turn and does not.
     [[nodiscard]] bool update(const Input &in);
 
+    [[nodiscard]] const Config &config() const { return config_; }
+
 private:
     const Config &config_;
     utils::LatchingDebouncer expected_; // commanded above self start and powered, for the spin-up time

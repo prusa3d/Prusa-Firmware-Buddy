@@ -8,6 +8,8 @@ struct NtcConfig {
     float r25_ohm;
     float beta_k;
     float pullup_ohm; ///< the divider's pull-up; differs per channel
+
+    bool operator==(const NtcConfig &) const = default;
 };
 
 /// NTC to ground, pull-up to 3V3, read at the divider node:
@@ -48,6 +50,9 @@ public:
     [[nodiscard]] uint16_t raw() const { return raw_; }
 
     [[nodiscard]] const char *name() const { return name_; }
+    /// What this object was built with, for the binding check of the control loop
+    [[nodiscard]] const uint16_t *source() const { return raw_source_; }
+    [[nodiscard]] const NtcConfig &config() const { return config_; }
 
 private:
     const char *name_;

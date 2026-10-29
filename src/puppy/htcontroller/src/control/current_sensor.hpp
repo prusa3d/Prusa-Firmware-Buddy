@@ -7,6 +7,8 @@ struct ShuntConfig {
     uint32_t uv_per_a; // shunt resistance x amplifier gain
     uint32_t rail_mv; // assumed; this board has no rail voltage sense
     uint16_t rezero_settle_windows; // after fans_changed(), this many windows pass before a baseline is captured again
+
+    bool operator==(const ShuntConfig &) const = default;
 };
 
 /// Shunt + high-side sense amplifier + unity buffer -> one ADC channel.
@@ -52,6 +54,12 @@ public:
     [[nodiscard]] int32_t baseline_ma() const { return baseline_ma_; }
     [[nodiscard]] uint16_t raw() const { return raw_; }
     [[nodiscard]] bool is_zeroed() const { return zeroed_; }
+    /// What this object was built with, for the binding check of the control loop
+    [[nodiscard]] const uint16_t *raw_source() const { return raw_source_; }
+    [[nodiscard]] const uint16_t *min_source() const { return min_source_; }
+    [[nodiscard]] const uint16_t *max_source() const { return max_source_; }
+    [[nodiscard]] const uint32_t *vdda_source() const { return vdda_mv_; }
+    [[nodiscard]] const ShuntConfig &config() const { return config_; }
     /// How many times the baseline was dropped because its two copies disagreed. Should stay 0.
     [[nodiscard]] uint16_t baseline_resets() const { return baseline_resets_; }
 

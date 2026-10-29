@@ -28,6 +28,8 @@ public:
     struct Config {
         uint32_t fault_reset_pulse_ms;
         uint32_t rail_settle_ms; ///< the capacitor bank is still charging this long after the rail comes up
+
+        bool operator==(const Config &) const = default;
     };
 
     constexpr Heater(PwmOutput pwm, GPIOPin enable, GPIOPin fault_in, GPIOPin fault_reset, const Config &config)
@@ -62,6 +64,11 @@ public:
 
     /// Live state of the latch. The latch holds in hardware until it is reset, so a level read cannot miss a trip.
     [[nodiscard]] bool hardware_fault() const { return fault_in_.read(); }
+    /// Same channel, pins and configuration as @p other. The state is not compared.
+    [[nodiscard]] constexpr bool same_bindings(const Heater &other) const {
+        return pwm_.same_channel(other.pwm_) && enable_ == other.enable_ && fault_in_ == other.fault_in_
+            && fault_reset_ == other.fault_reset_ && config_ == other.config_;
+    }
 
 private:
     // Pulse the reset line low to clear the latch. Walked through the NAND truth table rather than assumed: both

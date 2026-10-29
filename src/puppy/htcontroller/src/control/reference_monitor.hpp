@@ -30,6 +30,8 @@ public:
     /// Once per control window. True while VDDA is out of range or a scan restart is recent.
     [[nodiscard]] bool update(const Input &in);
 
+    [[nodiscard]] const Config &config() const { return config_; }
+
 private:
     const Config &config_;
     uint32_t restarts_ { 0 };

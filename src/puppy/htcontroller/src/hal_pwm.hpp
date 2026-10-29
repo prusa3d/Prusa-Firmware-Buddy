@@ -38,6 +38,12 @@ public:
     void set(uint16_t permille);
     [[nodiscard]] uint16_t get() const { return permille_; }
 
+    /// Same timer, channel, pin and polarity. The duty is state, not a binding.
+    [[nodiscard]] constexpr bool same_channel(const PwmOutput &other) const {
+        return timer_ == other.timer_ && channel_ == other.channel_ && port_ == other.port_ && pin_ == other.pin_
+            && af_ == other.af_ && polarity_ == other.polarity_;
+    }
+
 private:
     TIM_HandleTypeDef *timer_;
     uint32_t channel_;

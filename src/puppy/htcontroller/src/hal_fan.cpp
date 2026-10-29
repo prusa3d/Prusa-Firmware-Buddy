@@ -3,6 +3,7 @@
 #include "config.hpp"
 #include "hal.hpp"
 
+#include <algorithm>
 #include <device/peripherals.hpp>
 
 namespace hal {
@@ -89,6 +90,10 @@ void fan::init_tachometer() {
 
 Tachometer &fan::tachometer(size_t fan) {
     return tachometers[fan];
+}
+
+bool fan::tachometers_bound() {
+    return std::ranges::all_of(tachometers, [](const Tachometer &t) { return &t.config() == &tach_config; });
 }
 
 } // namespace hal

@@ -47,6 +47,7 @@ public:
 
     /// Once per control window, after that window's current measurement.
     [[nodiscard]] Faults update(const Input &in);
+    [[nodiscard]] const Config &config() const { return config_; }
 
 private:
     /// True from a detection until retry_ms after the last one. The held heater cannot be judged, so the detection

@@ -23,6 +23,8 @@ public:
     /// Once per control window. True while the fault is reported to the master.
     [[nodiscard]] bool update(bool sensor_bad, uint32_t now_ms);
 
+    [[nodiscard]] const Config &config() const { return config_; }
+
 private:
     const Config &config_;
     bool bad_ { false }; ///< the previous window was bad

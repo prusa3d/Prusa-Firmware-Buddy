@@ -49,6 +49,8 @@ public:
         return (active_ == Active::high) ? high : !high;
     }
 
+    [[nodiscard]] constexpr bool operator==(const GPIOPin &) const = default;
+
 private:
     GPIO_TypeDef *port_;
     uint16_t pin_;

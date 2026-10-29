@@ -78,8 +78,9 @@ constexpr int32_t fw_trip_ma = 15000;
 
 // -- Heater power budget -------------------------------------------------------------------------------------------
 // The limiter's budget, a constant of its configuration. The master cannot change it, and a word in RAM with a
-// setter could raise the power when corrupted. The only bound is arithmetic: the limiter computes budget * 1000 in
-// uint32, so anything past ~4294 W overflows.
+// setter could raise the power when corrupted. The control task compares the limiter's copy with this source every
+// window. The only bound is arithmetic: the limiter computes budget * 1000 in uint32, so anything past ~4294 W
+// overflows.
 constexpr uint32_t budget_mw = 320'000;
 static_assert(budget_mw > 0 && budget_mw <= UINT32_MAX / PERMILLE_MAX);
 
