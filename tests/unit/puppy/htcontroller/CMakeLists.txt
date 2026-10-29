@@ -92,3 +92,14 @@ target_include_directories(
   )
 
 add_catch_test(current_sensor_tests)
+
+add_executable(
+  heater_limiter_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/heater_limiter.cpp
+                       heater_limiter_tests.cpp
+  )
+
+target_include_directories(
+  heater_limiter_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+  )
+
+add_catch_test(heater_limiter_tests)

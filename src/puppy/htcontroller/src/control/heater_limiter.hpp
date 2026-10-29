@@ -17,8 +17,7 @@
 class HeaterLimiter final {
 public:
     struct Config {
-        uint32_t default_budget_mw;
-        uint32_t max_budget_mw;
+        uint32_t budget_mw; ///< the power the limiter holds the heater at. A constant of the configuration, no setter.
         uint32_t worst_case_mw; ///< full duty at the element's MINIMUM resistance; sizes the soft start
         uint16_t slew; ///< max opening step per window; cuts are never rate limited
         uint8_t gain_num;
@@ -28,8 +27,7 @@ public:
     };
 
     constexpr explicit HeaterLimiter(const Config &config)
-        : config_(config)
-        , budget_mw_(config.default_budget_mw) {
+        : config_(config) {
         reset_to_soft_start();
     }
 
@@ -41,19 +39,15 @@ public:
     void update(uint16_t requested, uint16_t ran_at, int32_t measured_mw, bool have_measurement, bool faulted);
 
     [[nodiscard]] uint16_t limit() const { return limit_; }
-    [[nodiscard]] uint32_t budget_mw() const { return budget_mw_; }
-    /// Rejects anything above the configured maximum and keeps the old budget.
-    [[nodiscard]] bool set_budget_mw(uint32_t mw);
 
     /// Opening duty for a run, scaled budget/worst-case so the first window -- which has no measurement to solve
     /// from -- lands on budget for ANY budget. A fixed value is only ever safe for one.
     [[nodiscard]] constexpr uint16_t soft_start() const {
-        const uint32_t d = (budget_mw_ * PERMILLE_MAX) / config_.worst_case_mw;
+        const uint32_t d = (config_.budget_mw * PERMILLE_MAX) / config_.worst_case_mw;
         return static_cast<uint16_t>(std::min<uint32_t>(d, PERMILLE_MAX));
     }
 
 private:
     Config config_;
-    uint32_t budget_mw_;
     uint16_t limit_ { 0 };
 };

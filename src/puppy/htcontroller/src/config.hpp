@@ -77,10 +77,11 @@ constexpr uint16_t current_rezero_settle_windows = 60;
 constexpr int32_t fw_trip_ma = 15000;
 
 // -- Heater power budget -------------------------------------------------------------------------------------------
-// The limiter's budget. The only bound is arithmetic: the limiter computes budget * 1000 in uint32, so anything
-// past ~4294 W overflows; 2 kW leaves a wide margin.
-constexpr uint32_t budget_max_mw = 2'000'000;
-constexpr uint32_t budget_default_mw = 320'000;
+// The limiter's budget, a constant of its configuration. The master cannot change it, and a word in RAM with a
+// setter could raise the power when corrupted. The only bound is arithmetic: the limiter computes budget * 1000 in
+// uint32, so anything past ~4294 W overflows.
+constexpr uint32_t budget_mw = 320'000;
+static_assert(budget_mw > 0 && budget_mw <= UINT32_MAX / PERMILLE_MAX);
 
 // The element's MINIMUM resistance (PTC, Curie region), which sizes the soft start. ASSUMED: 20 A cold (~1.2 ohm)
 // and the 0.515x Curie ratio borrowed from ELDEV-584's element.

@@ -147,8 +147,7 @@ namespace {
 
     // -- Regulation ------------------------------------------------------------------------------------------------
     constexpr HeaterLimiter::Config limiter_config {
-        .default_budget_mw = budget_default_mw,
-        .max_budget_mw = budget_max_mw,
+        .budget_mw = budget_mw,
         .worst_case_mw = worst_case_mw,
         .slew = limiter_slew_per_window,
         .gain_num = limiter_gain_num,
