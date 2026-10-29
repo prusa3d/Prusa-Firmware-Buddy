@@ -24,6 +24,7 @@
 #include <control/piecewise_linear.hpp>
 #include <control/reference_monitor.hpp>
 #include <control/regulator.hpp>
+#include <control/self_test.hpp>
 #include <control/sensor_report.hpp>
 #include <control/thermistor.hpp>
 #include <device/peripherals.hpp>
@@ -178,6 +179,20 @@ namespace {
     };
     constinit HeaterMonitor monitor(monitor_config); // the faults the trips cannot see
 
+    constexpr SelfTest::Config self_test_config {
+        .duty_permille = self_test_duty_permille,
+        .settle_windows = self_test_settle_windows,
+        .measure_windows = self_test_measure_windows,
+        .step_timeout_windows = self_test_step_timeout_windows,
+        .off_max_ma = self_test_off_max_ma,
+        .on_min_ma = self_test_on_min_ma,
+        .on_max_ma = self_test_on_max_ma,
+        .peak_max_ma = fw_trip_ma,
+    };
+    constinit SelfTest self_test(self_test_config); // the power switches, once at start-up
+    safety::Redundant<bool> self_test_done_store; ///< the test's end, read through self_test_done()
+    bool self_test_waits = false; ///< the test is held at its first step, for the log
+
     constexpr FanMonitor::Config fan_monitor_config {
         .self_start_permille = fan_self_start_permille,
         .min_rpm = fan_min_rpm,
@@ -234,6 +249,8 @@ namespace {
     //    (HeaterLimiter: re-armed to the soft start).
     //  - Locked or verified in hardware: the heater timer and pins (hal_safety.hpp, the verification gates the
     //    watchdog kick).
+    //  - Tested once at start-up: the power switches (control/self_test.hpp, a failure latches). The test's end is
+    //    stored redundantly and one way (self_test_done()). An end without a pass latches the failure.
     //  - Reset on detection: the pointers the sensors were built with, the ADC scanner's buffer and peripherals, the
     //    configuration the sensors, regulators, limiter, monitors, sensor report and heater hold, and the heater's
     //    timer channel and pins (check_bindings()).
@@ -252,9 +269,9 @@ namespace {
     uint32_t next_temp_log_ms = 0;
     uint32_t empty_windows = 0;
 
-    // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults and
-    // a fan fault. Clearing by themselves: a missing sensor, a silent master, a hot outlet, an untrustworthy ADC.
-    // A stuck heater also switches the 24 V rail off, fans included.
+    // The heater cut-offs. Until reset: over-temperature, over-current, the hardware latch, the monitor faults, a fan
+    // fault and a failed power switch test. Clearing by themselves: a missing sensor, a silent master, a hot outlet,
+    // an untrustworthy ADC. A stuck heater and a failed switch test also switch the 24 V rail off, fans included.
     safety::Redundant<uint16_t> latched_faults_store; ///< mb::fault_* bits that hold until reset, read through faults()
     HeaterPair heater_temps {}; ///< this window's heater readings, by role
     bool outlet_hot = false; ///< the outlet air limit hold, with hysteresis
@@ -293,6 +310,7 @@ namespace {
             && limiter.config() == limiter_config && &monitor.config() == &monitor_config
             && &element_fan_monitor.config() == &fan_monitor_config
             && &reference_monitor.config() == &reference_config && &sensor_report.config() == &sensor_report_config
+            && &self_test.config() == &self_test_config
             && regulator.config() == regulator_config && outlet_limiter.config() == outlet_limiter_config;
         if (!bound) {
             fail_safe("a sensor or configuration binding changed");
@@ -312,9 +330,10 @@ namespace {
         return latched_faults_store.value();
     }
 
-    /// The only way up for the rail. A stuck heater holds it off: the enable is then written inactive.
+    /// The only way up for the rail. A stuck heater or a failed switch test holds it off: the enable is then written
+    /// inactive.
     void enable_rail() {
-        const bool up = !(faults() & mb::fault_heater_stuck);
+        const bool up = !(faults() & (mb::fault_heater_stuck | mb::fault_self_test));
         if (up && !heater.get_enable()) {
             // The bank charges through the shunt, and the baseline would follow it: capture a new one
             current.fans_changed();
@@ -348,6 +367,11 @@ namespace {
             const uint16_t asked = wire != mb::fan_pwm_auto ? pwm_to_permille(wire) : (heating ? reg_fan_permille : 0);
             set_fan(i, std::max(asked, afterrun_permille[i]));
         }
+    }
+
+    /// One way: copies that disagree read as done, so a flipped bit cannot run the test again during a print
+    bool self_test_done() {
+        return self_test_done_store.value() || self_test_done_store.inverse_value();
     }
 
     void latch_cut(uint16_t fault, const char *reason) {
@@ -393,6 +417,65 @@ namespace {
         }
         afterrun_permille = {};
         log_info(HTController, "Fans released: ribs %" PRId32 " outlet %" PRId32 " mC", heater_temps.ribs.value_or(0), heater_temps.outlet.value_or(0));
+    }
+
+    /// Nothing the ADC reads can be relied on while its reference is implausible or its scan has just restarted.
+    /// Once per control window.
+    bool reference_untrusted(uint32_t now_ms) {
+        return reference_monitor.update({
+            .now_ms = now_ms,
+            .vdda_mv = adc.vdda_mv(),
+            .scan_restarts = adc.dma_restarts(),
+        });
+    }
+
+    /// The start-up test of the power switches, in place of the regular window until it is done: the fans stay off,
+    /// the master's command waits, the monitors never see the test pulses, the snapshot stays not operational.
+    void self_test_window(uint32_t now_ms) {
+        // The test judges currents. While they cannot be trusted it waits at its first step, with both outputs off,
+        // and the master hears why.
+        const bool untrusted = reference_untrusted(now_ms);
+        taskENTER_CRITICAL();
+        snapshot.fault_flags = untrusted ? mb::fault_reference : 0;
+        taskEXIT_CRITICAL();
+        if (untrusted != self_test_waits) {
+            self_test_waits = untrusted;
+            log_warning(HTController, "Switch test %s", untrusted ? "waits for the ADC reference" : "starts over");
+        }
+        if (untrusted) {
+            self_test.restart();
+            heater.set_duty(0);
+            heater.set_enable(false);
+            heater.reassert();
+            return;
+        }
+        const SelfTest::Step before = self_test.step();
+        const SelfTest::Output out = self_test.update({
+            .rail_ma = current.rail_ma(),
+            .rail_max_ma = current.rail_max_ma(),
+            .rail_settled = heater.rail_settled(now_ms),
+            .hw_latch_active = heater.hardware_fault(),
+        });
+        heater.set_duty(out.duty_permille);
+        if (out.enable) {
+            enable_rail();
+        } else {
+            heater.set_enable(false);
+        }
+        heater.reassert();
+        if (self_test.step() == before) {
+            return;
+        }
+        if (self_test.passed()) {
+            log_info(HTController, "Switch test passed, offset %" PRId32 " mA", self_test.offset_ma());
+            // The loop's baseline was tracked through the test with the rail down and up: measure it again
+            current.fans_changed();
+        } else if (self_test.done()) {
+            log_error(HTController, "Switch test failed at %s: %" PRId32 " mA", SelfTest::name(self_test.failed_step()), self_test.failed_ma());
+            latch_cut(mb::fault_self_test, "power switch test failed");
+        } else {
+            log_info(HTController, "Switch test: %s", SelfTest::name(self_test.step()));
+        }
     }
 
     void log_temperatures() {
@@ -537,12 +620,7 @@ namespace {
         if (stalled) {
             latch_cut(mb::fault_fan, "element fan not turning");
         }
-        // Nothing the ADC reads can be relied on while its reference is implausible or its scan has just restarted
-        const bool reference_bad = reference_monitor.update({
-            .now_ms = now_ms,
-            .vdda_mv = adc.vdda_mv(),
-            .scan_restarts = adc.dma_restarts(),
-        });
+        const bool reference_bad = reference_untrusted(now_ms);
         // The cut follows a bad sensor at once. The master hears of it only once it has lasted.
         const bool sensor_reported = sensor_report.update(sensor_bad, now_ms);
         const uint16_t latched = faults();
@@ -677,6 +755,16 @@ namespace {
             outlet_limiter.sample(*heater_temps.outlet);
         }
         current.update(duty_ran);
+        if (!self_test_done()) {
+            self_test_window(now_ms);
+            if (self_test.done()) {
+                self_test_done_store.set(true);
+            }
+            return;
+        }
+        if (!self_test.passed()) {
+            latch_cut(mb::fault_self_test, "power switch test state lost");
+        }
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 
         const mb::Control control = follow_command(now_ms);

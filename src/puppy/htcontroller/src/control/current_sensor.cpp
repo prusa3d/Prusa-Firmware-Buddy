@@ -46,6 +46,7 @@ void CurrentSensor::update(uint16_t duty_permille) {
 
     const uint32_t zero_uv = zero_uv_.value();
     rail_ma_ = uv_to_ma(uv);
+    rail_max_ma_ = uv_to_ma(raw_to_uv(*max_source_));
     baseline_ma_ = uv_to_ma(zero_uv);
     heater_ma_ = uv_to_ma(static_cast<int64_t>(uv) - zero_uv);
     min_ma_ = uv_to_ma(static_cast<int64_t>(raw_to_uv(*min_source_)) - zero_uv);

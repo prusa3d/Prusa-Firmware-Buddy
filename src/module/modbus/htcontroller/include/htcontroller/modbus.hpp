@@ -90,15 +90,16 @@ static constexpr uint16_t fault_heater_stuck = 0x200; ///< current flowed at dut
 static constexpr uint16_t fault_no_rise = 0x400; ///< the heater was powered and its sensors did not read above the chamber air, until reset
 static constexpr uint16_t fault_fan = 0x800; ///< the fan over the element (fan 0) was commanded and did not turn, until reset
 static constexpr uint16_t fault_reference = 0x1000; ///< the ADC reference (VDDA) is out of range or the ADC scan restarted lately. No measurement can be trusted. Clears by itself.
+static constexpr uint16_t fault_self_test = 0x2000; ///< a power switch failed the start-up test. The heater and the 24 V rail are off, fans included, until reset.
 
 /// Every bit above. A new bit goes here and into exactly one of the classes below.
 static constexpr uint16_t fault_all_mask = fault_overtemp | fault_sensor | fault_link | fault_hw_overcurrent
     | fault_fw_overcurrent | fault_hw_latch_active | fault_outlet_hot | fault_sensors_swapped | fault_no_load
-    | fault_heater_stuck | fault_no_rise | fault_fan | fault_reference;
+    | fault_heater_stuck | fault_no_rise | fault_fan | fault_reference | fault_self_test;
 
 /// The bits that hold the heater off until the controller is reset
 static constexpr uint16_t fault_latched_mask = fault_overtemp | fault_hw_overcurrent | fault_fw_overcurrent
-    | fault_heater_stuck | fault_no_rise | fault_fan;
+    | fault_heater_stuck | fault_no_rise | fault_fan | fault_self_test;
 
 /// The bits that hold the heater off for a while, then the controller retries, for ever
 static constexpr uint16_t fault_retry_mask = fault_no_load;

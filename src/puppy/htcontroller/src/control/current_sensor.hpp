@@ -51,6 +51,7 @@ public:
     [[nodiscard]] int32_t heater_min_ma() const { return min_ma_; }
     [[nodiscard]] int32_t heater_max_ma() const { return max_ma_; }
     [[nodiscard]] int32_t rail_ma() const { return rail_ma_; }
+    [[nodiscard]] int32_t rail_max_ma() const { return rail_max_ma_; } ///< the window's highest sample, uncorrected
     [[nodiscard]] int32_t baseline_ma() const { return baseline_ma_; }
     [[nodiscard]] uint16_t raw() const { return raw_; }
     [[nodiscard]] bool is_zeroed() const { return zeroed_; }
@@ -82,5 +83,6 @@ private:
     int32_t min_ma_ { 0 };
     int32_t max_ma_ { 0 };
     int32_t rail_ma_ { 0 };
+    int32_t rail_max_ma_ { 0 };
     int32_t baseline_ma_ { 0 };
 };
