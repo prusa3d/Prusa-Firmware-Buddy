@@ -219,7 +219,6 @@ namespace {
     std::optional<int32_t> bed_milli_c;
     int32_t chamber_offset_milli_c = 0;
     int32_t chamber_milli_c = 0;
-    uint16_t prev_target_ddeg = 0;
     uint16_t prev_activity = 0;
     bool have_command = false;
     uint32_t last_command_ms = 0;
@@ -354,9 +353,12 @@ namespace {
         }
         const uint16_t target_ddeg = control.chamber_target_temp;
         const bool heating = target_ddeg != 0;
-        const bool started = heating && prev_target_ddeg == 0;
-        const bool stopped = !heating && prev_target_ddeg != 0;
-        prev_target_ddeg = target_ddeg;
+        // The start and stop edges compare the master's target, rewritten every 250 ms, with the regulators' state.
+        // A regulator with a corrupted enable flag disagrees with the target. It is restarted or stopped in the same
+        // window, before any duty is derived from it. Both regulators are checked: the outlet limiter disabled on its
+        // own would lift the outlet cap.
+        const bool started = heating && !(regulator.enabled() && outlet_limiter.enabled());
+        const bool stopped = !heating && (regulator.enabled() || outlet_limiter.enabled());
 
         if (started) {
             regulator.start(now_ms);
@@ -394,7 +396,7 @@ namespace {
     };
 
     /// Latches and logs the heater cut-offs.
-    CutOffs evaluate_cut_offs(uint32_t now_ms, uint16_t duty_ran, int32_t power_mw) {
+    CutOffs evaluate_cut_offs(uint32_t now_ms, uint16_t duty_ran, int32_t power_mw, bool heating) {
         bool sensor_bad = false;
         for (const Thermistor *t : thermistors) {
             const auto milli_c = t->milli_celsius();
@@ -412,14 +414,14 @@ namespace {
             }
         }
         detect_swapped_connectors(now_ms, power_mw);
-        if (regulator.enabled() && have_command && static_cast<uint32_t>(now_ms - last_command_ms) > command_timeout_ms) {
+        if (heating && have_command && static_cast<uint32_t>(now_ms - last_command_ms) > command_timeout_ms) {
             link_tripped = true;
         }
         const bool hw_latch_active = heater.hardware_fault();
         if (hw_latch_active) {
             latch_cut(mb::fault_hw_overcurrent, "hardware over-current latch");
         }
-        if (regulator.enabled() && current.is_zeroed() && current.heater_max_ma() > fw_trip_ma) {
+        if (heating && current.is_zeroed() && current.heater_max_ma() > fw_trip_ma) {
             latch_cut(mb::fault_fw_overcurrent, "over-current");
         }
         const auto chamber_thermistor_milli_c = therm_chamber.milli_celsius();
@@ -479,7 +481,7 @@ namespace {
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
             | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults | (reference_bad ? mb::fault_reference : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
-        const bool cut_active = regulator.enabled() && cut;
+        const bool cut_active = heating && cut;
         if (cut_active != was_cut) {
             if (cut_active) {
                 log_warning(HTController, "Heater held at 0: %s%s%s%s%s%s", latched_faults ? "latched " : "", retry_faults ? "retry " : "",
@@ -493,9 +495,9 @@ namespace {
     }
 
     /// Runs the chamber regulator and the outlet limiter and turns the smaller output into a heater duty; 0 while
-    /// the regulator is stopped or a cut-off holds the heater.
-    uint16_t regulate(uint32_t now_ms, bool cut, bool cut_unlearned) {
-        if (!regulator.enabled()) {
+    /// the master asks for no heating or a cut-off holds the heater.
+    uint16_t regulate(uint32_t now_ms, bool heating, bool cut, bool cut_unlearned) {
+        if (!heating) {
             return 0;
         }
         if (cut_unlearned) {
@@ -607,10 +609,11 @@ namespace {
         const int32_t power_mw = static_cast<int32_t>((static_cast<int64_t>(current.heater_ma()) * rail_mv) / 1000);
 
         const mb::Control control = follow_command(now_ms);
-        const auto [faults, cut, cut_unlearned] = evaluate_cut_offs(now_ms, duty_ran, power_mw);
+        const bool heating = control.chamber_target_temp != 0;
+        const auto [faults, cut, cut_unlearned] = evaluate_cut_offs(now_ms, duty_ran, power_mw, heating);
 
         // The master's duty cap, a MIN like the limiter, never a bypass
-        const uint16_t requested = std::min(regulate(now_ms, cut, cut_unlearned), pwm_to_permille(control.heater_pwm_max));
+        const uint16_t requested = std::min(regulate(now_ms, heating, cut, cut_unlearned), pwm_to_permille(control.heater_pwm_max));
 
         limiter.update(requested, duty_ran, power_mw, current.is_zeroed(), cut);
 
