@@ -9,3 +9,5 @@ add_subdirectory(onewire)
 add_subdirectory(signal_processing)
 add_subdirectory(fifo_coder)
 add_subdirectory(tpis)
+
+add_subdirectory(safety)

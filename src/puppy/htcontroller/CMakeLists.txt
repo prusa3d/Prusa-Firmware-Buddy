@@ -69,6 +69,7 @@ target_link_libraries(
           BuddyHeaders
           htcontroller
           modbus
+          safety
           cortex-m0-atomic
           Segger
           puppy_shared_watchdog
