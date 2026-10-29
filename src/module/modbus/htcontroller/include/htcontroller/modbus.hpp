@@ -101,6 +101,12 @@ static constexpr uint16_t fault_all_mask = fault_overtemp | fault_sensor | fault
 static constexpr uint16_t fault_latched_mask = fault_overtemp | fault_hw_overcurrent | fault_fw_overcurrent
     | fault_heater_stuck | fault_no_rise | fault_fan | fault_self_test;
 
+/// The latched bits the master keeps once seen, also over a restart of the controller, until the master itself
+/// restarts: the power switch faults. The controller tests its switches at every start and can report them clean
+/// again, and a switch that failed once is not trusted.
+static constexpr uint16_t fault_kept_by_master_mask = fault_heater_stuck | fault_self_test;
+static_assert((fault_kept_by_master_mask & ~fault_latched_mask) == 0, "only a latched bit can be kept");
+
 /// The bits that hold the heater off for a while, then the controller retries, for ever
 static constexpr uint16_t fault_retry_mask = fault_no_load;
 

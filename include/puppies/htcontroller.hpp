@@ -145,6 +145,9 @@ private:
     std::atomic<uint16_t> heater_peak_current_ma { 0 };
     std::atomic<uint16_t> heater_avg_current_ma { 0 };
     std::atomic<uint16_t> faults { 0 };
+    /// Bits kept set once seen, until xlBuddy restarts: a controller restarted from its bootloader runs its
+    /// start-up test again and may report 0, which must not unblock the heater. Puppy task only.
+    uint16_t sticky_faults { 0 };
     std::atomic<uint16_t> node_state { htcontroller::modbus::node_state_initializing };
 
     // --- Desired write-side state, set lock-free by setters, written by write_control() ---

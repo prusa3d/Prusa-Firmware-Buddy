@@ -238,17 +238,22 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         heater_avg_power_permille.store(regs.heater_avg_power);
         heater_peak_current_ma.store(regs.heater_peak_current);
         heater_avg_current_ma.store(regs.heater_avg_current);
-        uint16_t flags = regs.fault_flags;
+        namespace mb = htcontroller::modbus;
+        const uint16_t kept = regs.fault_flags & mb::fault_kept_by_master_mask;
+        if (kept & ~sticky_faults) {
+            log_error(Puppies, "HTC fault 0x%04x kept until restart: chamber heating stays off", kept);
+        }
+        sticky_faults |= kept;
+        const uint16_t f = regs.fault_flags | sticky_faults;
+        uint16_t flags = f;
         if (link_hidden) {
-            flags &= ~htcontroller::modbus::fault_link;
+            flags &= ~mb::fault_link;
             link_hidden = !link_write_accepted;
         }
         faults.store(flags);
         node_state.store(regs.node_state);
         status_valid.store(true);
 
-        namespace mb = htcontroller::modbus;
-        const uint16_t f = regs.fault_flags;
         if ((f ^ last_fault_flags) & mb::fault_outlet_hot) {
             if (f & mb::fault_outlet_hot) {
                 log_warning(Puppies, "HTC outlet air above limit at %u ddegC", regs.outlet_temp_dc);
@@ -262,13 +267,13 @@ CommunicationStatus HtController::refresh_input(PuppyModbus &bus, uint32_t max_a
         if (faults_changed || !last_read_ok || now - debug_last_status_log_ms >= debug_log_period_ms) {
             debug_last_status_log_ms = now;
             // Two lines: one would exceed the log message length and lose the heater fields
-            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC",
+            log_debug(Puppies, "HTC status: state %u up %us faults 0x%04x%s%s%s%s%s%s%s%s%s%s%s%s%s%s chamber %u (sensor %u) outlet %u ribs %u ddegC",
                 regs.node_state, regs.uptime_s, f,
                 (f & mb::fault_overtemp) ? " OVERTEMP" : "", (f & mb::fault_sensor) ? " SENSOR" : "", (f & mb::fault_link) ? " LINK" : "",
                 (f & mb::fault_hw_overcurrent) ? " HW_OC" : "", (f & mb::fault_fw_overcurrent) ? " FW_OC" : "", (f & mb::fault_hw_latch_active) ? " LATCH_NOW" : "",
                 (f & mb::fault_outlet_hot) ? " OUTLET_HOT" : "", (f & mb::fault_sensors_swapped) ? " SWAPPED" : "",
                 (f & mb::fault_no_load) ? " NO_LOAD" : "", (f & mb::fault_heater_stuck) ? " STUCK" : "", (f & mb::fault_no_rise) ? " NO_RISE" : "", (f & mb::fault_fan) ? " FAN" : "",
-                (f & mb::fault_reference) ? " REFERENCE" : "",
+                (f & mb::fault_reference) ? " REFERENCE" : "", (f & mb::fault_self_test) ? " SELF_TEST" : "",
                 regs.chamber_temp_corrected_dc, regs.chamber_temp_dc, regs.outlet_temp_dc, regs.ribs_temp_dc);
             log_debug(Puppies, "HTC outputs: fans rpm %u/%u pwm %u/%u, heater pwm %u avg %u permille, current avg %u peak %u mA",
                 regs.fan_rpm[0], regs.fan_rpm[1], regs.fan_pwm[0], regs.fan_pwm[1], regs.heater_pwm, regs.heater_avg_power, regs.heater_avg_current, regs.heater_peak_current);
