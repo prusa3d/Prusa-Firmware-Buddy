@@ -26,10 +26,13 @@ LOG_COMPONENT_REF(HTController);
 //  - SYSCFG CFGR2 routes a core lockup and a flash ECC error into the TIM1 break input and locks that routing. A
 //    break clears MOE and drives the heater pin to its idle level (low, OSSI with OIS2 = 0) before any software
 //    runs. The NMI handler, or the watchdog after a lockup, then resets the board.
+// A lock stops a write, not a bit that flips in the register itself. So the locked fields are verified every
+// millisecond too, with the registers below.
 //
 // NOT LOCKABLE, so verified every millisecond as the condition of the watchdog kick (heater_hardware_configured):
 //  - TIM1 CR1 (a stopped, one-pulse, update-disabled or center-aligned counter freezes or distorts the output), SMCR
 //    (a slave mode can stop the counter), RCR (delays every duty update), ARR and PSC (the duty scale),
+//  - the timer's clock enable in RCC, without the clock the output keeps its last level,
 //  - the ~D_RS_RESET output level, low holds the hardware comparator out of the circuit,
 //  - the lock bits themselves, so that a lock that got lost is noticed.
 // A failed check is not repaired from an image in RAM, which could be corrupted too: the kicks stop and the IWDG
@@ -37,8 +40,8 @@ LOG_COMPONENT_REF(HTController);
 // The ~D_RS_RESET level is the exception: the control loop writes it back every window, so a flip there only
 // withholds the kicks for one window.
 //
-// NOT CHECKED: CCR2 (rewritten every window by the control loop), MOE (cleared only by a break, which resets the
-// board on its own), the output level of the enable pin (an intent the control loop writes every window).
+// NOT CHECKED: CCR2 (rewritten every window by the control loop), the output level of the enable pin (an intent
+// the control loop writes every window).
 namespace hal::safety {
 
 namespace {
@@ -50,6 +53,7 @@ namespace {
     constexpr uintptr_t gpioa(size_t offset) { return GPIOA_BASE + offset; }
     constexpr uintptr_t gpiob(size_t offset) { return GPIOB_BASE + offset; }
     constexpr uintptr_t syscfg(size_t offset) { return SYSCFG_BASE + offset; }
+    constexpr uintptr_t rcc(size_t offset) { return RCC_BASE + offset; }
 
     // GPIO bit fields by pin mask: MODER two bits per pin, OTYPER one, AFRL four (pins 0-7 only)
     constexpr uint32_t pin_index(uint16_t pin) {
@@ -98,7 +102,7 @@ namespace {
     static_assert(heater::pwm_channel == TIM_CHANNEL_2, "the TIM1 images below are written for channel 2");
     static_assert(heater::pwm_polarity == TIM_OCPOLARITY_HIGH, "the TIM1 CCER image below expects CC2P clear");
 
-    // Read back once, right after locking: every field a lock covers, and the routing
+    // Every field a lock covers, and the routing
     constexpr RegisterImage locked_images[] = {
         { tim1(offsetof(TIM_TypeDef, BDTR)), bdtr_locked_fields | TIM_BDTR_MOE, bdtr_value | TIM_BDTR_MOE, "TIM1 BDTR" },
         { tim1(offsetof(TIM_TypeDef, CCER)), TIM_CCER_CC2E | TIM_CCER_CC2P | TIM_CCER_CC2NE | TIM_CCER_CC2NP, TIM_CCER_CC2E, "TIM1 CCER" },
@@ -117,8 +121,9 @@ namespace {
         { gpioa(offsetof(GPIO_TypeDef, OTYPER)), D_RS_RESET_Pin, 0, "GPIOA OTYPER" },
     };
 
-    // Checked every millisecond: what no lock covers and could switch the heater on or keep it on, plus the locks
+    // What no lock covers and could switch the heater on or keep it on, plus the locks
     constexpr RegisterImage running_images[] = {
+        { rcc(offsetof(RCC_TypeDef, APBENR2)), RCC_APBENR2_TIM1EN, RCC_APBENR2_TIM1EN, "RCC TIM1 clock" },
         { tim1(offsetof(TIM_TypeDef, CR1)), TIM_CR1_CEN | TIM_CR1_DIR | TIM_CR1_CMS | TIM_CR1_UDIS | TIM_CR1_OPM, TIM_CR1_CEN, "TIM1 CR1" },
         { tim1(offsetof(TIM_TypeDef, SMCR)), TIM_SMCR_SMS, 0, "TIM1 SMCR" },
         { tim1(offsetof(TIM_TypeDef, RCR)), TIM_RCR_REP, 0, "TIM1 RCR" },
@@ -130,13 +135,24 @@ namespace {
         { gpiob(offsetof(GPIO_TypeDef, LCKR)), GPIO_LCKR_LCKK, GPIO_LCKR_LCKK, "GPIOB lock" },
     };
 
+    const RegisterImage *first_heater_mismatch() {
+        if (const RegisterImage *mismatch = ::safety::first_mismatch(running_images); mismatch != nullptr) {
+            return mismatch;
+        }
+        return ::safety::first_mismatch(locked_images);
+    }
+
+    void log_mismatch(const RegisterImage &mismatch, const char *consequence) {
+        log_error(HTController, "Heater hardware: %s reads 0x%08" PRIx32 ", expected 0x%08" PRIx32 " under mask 0x%08" PRIx32 ", %s",
+            mismatch.name, mismatch.read(), mismatch.expected, mismatch.mask, consequence);
+    }
+
     void verify_or_reset(std::span<const RegisterImage> images) {
         const RegisterImage *mismatch = ::safety::first_mismatch(images);
         if (mismatch == nullptr) {
             return;
         }
-        log_error(HTController, "Heater hardware lock: %s reads 0x%08" PRIx32 ", expected 0x%08" PRIx32 " under mask 0x%08" PRIx32 ", resetting",
-            mismatch->name, mismatch->read(), mismatch->expected, mismatch->mask);
+        log_mismatch(*mismatch, "resetting");
         HAL_Delay(10); // let the log line out
         hal::reset();
     }
@@ -163,7 +179,13 @@ void lock_heater_hardware() {
 }
 
 bool heater_hardware_configured() {
-    return ::safety::first_mismatch(running_images) == nullptr;
+    return first_heater_mismatch() == nullptr;
+}
+
+void log_heater_hardware_mismatch() {
+    if (const RegisterImage *mismatch = first_heater_mismatch(); mismatch != nullptr) {
+        log_mismatch(*mismatch, "the watchdog kick is withheld");
+    }
 }
 
 } // namespace hal::safety

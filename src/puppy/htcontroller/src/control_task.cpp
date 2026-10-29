@@ -656,10 +656,18 @@ void run() {
     // The watchdog is kicked behind the window, never on the bare loop pass: the kick proves that a window ran, not
     // only that the task woke up. The budget is three windows: a window may run late by two.
     watchdog::Subsystem wd { watchdog_budget_control_ms };
+    bool hardware_held = true;
     for (;;) {
         // Wakes on a fixed grid, so neither a pass nor a window drifts by how long the previous one took
         xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(control_task_period_ms));
         adc.loop(); // fold DMA samples continuously, not just on the window tick
+
+        // A register that stops holding withholds the watchdog kick (vApplicationTickHook): name it before the reset
+        const bool holds = hal::safety::heater_hardware_configured();
+        if (hardware_held && !holds) {
+            hal::safety::log_heater_hardware_mismatch();
+        }
+        hardware_held = holds;
 
         if (++pass < passes_per_window) {
             continue;

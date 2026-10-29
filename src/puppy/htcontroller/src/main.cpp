@@ -1,6 +1,7 @@
 #include "config.hpp"
 #include "control_task.hpp"
 #include "hal.hpp"
+#include "hal_safety.hpp"
 #include "hal_watchdog.hpp"
 #include "logging.hpp"
 #include "modbus.hpp"
@@ -106,8 +107,13 @@ extern "C" int main() {
 static_assert(configTICK_RATE_HZ == 1000);
 
 // FreeRTOS SysTick hook: the one place the watchdog is kicked, on behalf of every task that has reported in time
+// and only while the heater hardware holds its configuration (hal_safety.cpp says why a mismatch is not repaired).
+// Until the control task has configured and locked the hardware, a few milliseconds after the scheduler starts, the
+// check fails and the kicks are withheld. That gap is far shorter than the watchdog period.
 extern "C" void vApplicationTickHook() {
-    watchdog::manager().tick();
+    if (hal::safety::heater_hardware_configured()) {
+        watchdog::manager().tick();
+    }
 }
 
 extern "C" void vApplicationStackOverflowHook([[maybe_unused]] TaskHandle_t xTask, [[maybe_unused]] char *pcTaskName) {

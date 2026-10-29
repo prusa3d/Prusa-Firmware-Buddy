@@ -16,8 +16,12 @@ void lock_heater_timer();
 /// lock bits are write-once per reset, and a lock that does not take must not go unnoticed.
 void lock_heater_hardware();
 
-/// True while every heater register that no lock covers and whose corruption could switch the heater on, or keep
-/// it on, holds its configured value. Reads only, cheap enough for the SysTick hook.
+/// True while every heater register whose corruption could switch the heater on, or keep it on, holds its
+/// configured value: the locked ones and the ones no lock covers. Reads only, cheap enough for the SysTick hook.
 [[nodiscard]] bool heater_hardware_configured();
+
+/// Logs the first register of that check that does not hold, with what it reads. For the diagnostics of a
+/// withheld watchdog kick, before the watchdog reset. Reads only.
+void log_heater_hardware_mismatch();
 
 } // namespace hal::safety
