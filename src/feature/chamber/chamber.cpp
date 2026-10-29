@@ -68,13 +68,18 @@ static_assert(htcontroller::modbus::chamber_target_temp_max % 10 == 0);
 constexpr buddy::Temperature htcontroller_chamber_maxtemp = htcontroller::modbus::chamber_target_temp_max / 10;
 /// The HT controller limits the heater power itself
 constexpr uint8_t htcontroller_heater_pwm_max = 255;
+/// A heater duty reported with no target sent counts as heating on its own only after this long. The status is
+/// refreshed every 250 ms and a regular stop shows one stale read, more with a retry on the bus.
+constexpr uint32_t htc_unbidden_hold_ms = 2000;
 } // namespace
     #endif
 #else
     #error
 #endif
 
+#if HAS_HTCONTROLLER()
 LOG_COMPONENT_REF(MarlinServer);
+#endif
 
 namespace buddy {
 
@@ -165,6 +170,23 @@ void Chamber::step_htcontroller_nolock() {
     puppies::htcontroller.set_bed_target_temperature(static_cast<float>(thermalManager.degTargetBed()));
     puppies::htcontroller.set_bed_temperature(thermalManager.degBed());
     puppies::htcontroller.set_bed_z_position(current_position.z);
+
+    // A heater duty reported while no target is sent is not our command. The controller's heating has come loose
+    // from the command, or it holds another command. Nothing more can be sent from here, so the user gets the heater
+    // fault warning. It stays until dismissed. The controller's own heater fault raises the same warning, so it also
+    // goes when that fault clears.
+    if (status.has_value() && !heater_target.has_value() && status->heater_pwm > 0) {
+        if (!htc_unbidden_since_ms_.has_value()) {
+            htc_unbidden_since_ms_ = now;
+        } else if (!htc_unbidden_reported_ && ticks_diff(now, *htc_unbidden_since_ms_) >= static_cast<int32_t>(htc_unbidden_hold_ms)) {
+            htc_unbidden_reported_ = true;
+            log_error(MarlinServer, "HT controller reports heater duty %u with no target sent", static_cast<unsigned>(status->heater_pwm));
+            marlin_server::set_warning(WarningType::HtControllerHeaterFault);
+        }
+    } else {
+        htc_unbidden_since_ms_.reset();
+        htc_unbidden_reported_ = false;
+    }
 
     // A target dropped mid-print, by a latched fault or the overheating protection, keeps the whole-bed mode until
     // the print ends. The outer bedlets do not cool down under a running print.

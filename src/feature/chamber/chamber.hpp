@@ -172,6 +172,9 @@ private:
     bool htc_latched_ = false;
     /// The last status held a latched fault, a self-clearing one, or the retries are exhausted
     bool htc_heater_held_ = false;
+    /// Since when the controller has reported a heater duty while no target was sent, nullopt while it does not.
+    std::optional<uint32_t> htc_unbidden_since_ms_;
+    bool htc_unbidden_reported_ = false;
 #endif
 
 #if HAS_CHAMBER_VENTS()
