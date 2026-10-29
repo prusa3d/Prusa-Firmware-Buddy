@@ -15,7 +15,6 @@ void Heater::setup() {
     // Order matters: the enable goes out inactive first, so the rail cannot come up while the PWM pin is still
     // being configured.
     enable_.setup_output();
-    enabled_ = false;
     fault_reset_.setup_output();
     fault_reset_.write(false); // inactive == idle high, see the pin's Active polarity
     fault_in_.setup_input();
@@ -30,11 +29,25 @@ void Heater::setup() {
 }
 
 void Heater::set_enable(bool enable) {
-    if (enable && !enabled_) {
-        rail_up_ms_ = HAL_GetTick();
+    const uint32_t now_ms = HAL_GetTick();
+    if (enable && !enable_.read()) {
+        rail_up_ms_ = now_ms;
+    } else if (enable) {
+        // Keeps the age between one and two settle times. Otherwise the signed age wraps after 24.8 days of rail up,
+        // and a flipped bit in the time lasts until the age wraps back. The second settle time is the margin for a
+        // caller whose time is older than the tick: its settle check must not see a settled rail as fresh.
+        const int32_t age_ms = static_cast<int32_t>(now_ms - rail_up_ms_);
+        if (age_ms < 0) {
+            rail_up_ms_ = now_ms;
+        } else if (age_ms > 2 * static_cast<int32_t>(config_.rail_settle_ms)) {
+            rail_up_ms_ = now_ms - 2 * config_.rail_settle_ms;
+        }
     }
-    enabled_ = enable;
     enable_.write(enable);
+}
+
+void Heater::reassert() {
+    fault_reset_.write(false);
 }
 
 // PULSED, never held. This is the latch's ~R input: holding it low pins ~D_FAULT deasserted and takes the hardware

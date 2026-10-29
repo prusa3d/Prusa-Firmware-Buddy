@@ -235,11 +235,14 @@ namespace {
 
     Snapshot snapshot {};
 
-    /// The only way up for the rail: refused while a stuck heater holds it off
+    /// The only way up for the rail. A stuck heater holds it off: the enable is then written inactive.
     void enable_rail() {
-        if (!(latched_faults & mb::fault_heater_stuck)) {
-            heater.set_enable(true);
+        const bool up = !(latched_faults & mb::fault_heater_stuck);
+        if (up && !heater.get_enable()) {
+            // The bank charges through the shunt, and the baseline would follow it: capture a new one
+            current.fans_changed();
         }
+        heater.set_enable(up);
     }
 
     void set_fan(size_t i, uint16_t permille) {
@@ -326,9 +329,9 @@ namespace {
             fans[0].rpm(), fans[1].rpm(), fans[0].tachometer().rejects(), fans[1].tachometer().rejects());
     }
 
-    /// Takes over the master's last command: starts and stops the regulator on the chamber target, drives the fans
-    /// and keeps the bed Z and temperature for the chamber temperature. Before the first command it returns an
-    /// all-zero Control: nothing heats.
+    /// Takes over the master's last command: starts and stops the regulator on the chamber target, drives the fans,
+    /// writes the rail enable and keeps the bed Z and temperature for the chamber temperature. Before the first
+    /// command it returns an all-zero Control: nothing heats.
     mb::Control follow_command(uint32_t now_ms) {
         const auto command = modbus_task::last_control();
         mb::Control control {};
@@ -353,7 +356,6 @@ namespace {
         if (started) {
             regulator.start(now_ms);
             outlet_limiter.start(now_ms);
-            enable_rail();
             afterrun_permille = {}; // the start policy sets the fans itself
             log_info(HTController, "Regulator start: target %u ddegC", static_cast<unsigned>(target_ddeg));
         }
@@ -372,6 +374,15 @@ namespace {
         if (command) {
             apply_fan_policy(control, heating);
         }
+        // The rail enable is written every window, in both directions. The pin is the only record of the rail state.
+        // A flipped output bit lasts one window, and an idle board does not hold 24 V at the heater connector.
+        const bool fans_asked = std::any_of(fans.begin(), fans.end(), [](const hal::Fan &fan) { return fan.get_duty() > 0; });
+        if (heating || fans_asked) {
+            enable_rail();
+        } else {
+            heater.set_enable(false);
+        }
+        heater.reassert();
         return control;
     }
 
@@ -531,11 +542,7 @@ namespace {
         // The output is a fraction of full power and the ceiling is the duty that delivers full power,
         // re-solved every window as the element's resistance moves -- so the duty is re-derived every window too.
         const uint16_t output = std::min(regulator.output(), outlet_ceiling);
-        const uint16_t requested = static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * output) / PERMILLE_MAX);
-        if (requested > 0) {
-            enable_rail();
-        }
-        return requested;
+        return static_cast<uint16_t>((static_cast<uint32_t>(limiter.limit()) * output) / PERMILLE_MAX);
     }
 
     /// Hands what this window measured and applied to the Modbus task.

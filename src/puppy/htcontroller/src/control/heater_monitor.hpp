@@ -27,7 +27,7 @@ public:
         int32_t power_mw; ///< heater power from the baseline-corrected current
         int32_t rail_ma; ///< everything past the shunt, fans included, uncorrected
         bool have_measurement; ///< the current baseline has been captured
-        bool rail_enabled; ///< the firmware holds the rail enable up; nothing can draw otherwise
+        bool rail_enabled; ///< the rail enable pin as read back, nothing can draw otherwise
         bool hw_latch_active; ///< the hardware latch holds the rail down, so no load is expected
         bool ribs_valid;
         int32_t ribs_milli_c; ///< the higher heater sensor
