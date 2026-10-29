@@ -709,20 +709,25 @@ namespace {
     /// Configures the heater, fans and ADC and parks every output. Brings the outputs up in the order that cannot
     /// energise anything early: the enable line goes out inactive before the PWM pins are handed to their timers.
     void init() {
+        log_debug(HTController, "Init: timers and ADC pins");
         hal::heater::init_timer();
         hal::fan::init_timer();
         hal::adc::init_peripherals();
+        log_debug(HTController, "Init: heater outputs, locking the timer, clearing the fault latch");
         heater.configure();
         // Between the channel configuration and the start: the first write to the timer's BDTR is the one that locks
         hal::safety::lock_heater_timer();
         heater.start();
+        log_debug(HTController, "Init: fans");
         for (hal::Fan &fan : fans) {
             fan.setup();
         }
         hal::fan::init_tachometer();
+        log_debug(HTController, "Init: ADC");
         adc.setup();
         // Last, once every heater pin and the timer hold their final configuration: locks them in hardware, routes the
         // system faults into the timer's break input and reads it all back
+        log_debug(HTController, "Init: locking the heater hardware");
         hal::safety::lock_heater_hardware();
     }
 
@@ -730,6 +735,7 @@ namespace {
 
 void run() {
     init();
+    log_debug(HTController, "Control task running, a window every %" PRIu32 " ms", power_window_ms);
 
     TickType_t last_wake = xTaskGetTickCount();
     uint32_t pass = 0;
@@ -737,6 +743,7 @@ void run() {
     // only that the task woke up. The budget is three windows: a window may run late by two.
     watchdog::Subsystem wd { watchdog_budget_control_ms };
     bool hardware_held = true;
+    bool first_window_logged = false;
     for (;;) {
         // Wakes on a fixed grid, so neither a pass nor a window drifts by how long the previous one took
         xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(control_task_period_ms));
@@ -755,6 +762,10 @@ void run() {
         pass = 0;
         window(ticks_ms());
         wd.kick();
+        if (!first_window_logged) {
+            first_window_logged = true;
+            log_debug(HTController, "First control window closed");
+        }
     }
 }
 

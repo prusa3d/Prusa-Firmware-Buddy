@@ -18,6 +18,8 @@
 #include <logging/log.hpp>
 #include <puppy_shared/watchdog.hpp>
 
+// The debug lines (init steps, bus counters, first request) are silent at this severity: raise it to debug and
+// build the debug preset to see them.
 LOG_COMPONENT_DEF(HTController, logging::Severity::info);
 
 // This magical incantation is required for fw_descriptor integration in cmake to work.
@@ -43,8 +45,27 @@ void main_task_code(void *) {
     FOREVER_WITH_WATCHDOG(htcontroller::config::watchdog_budget_main_ms) {
         freertos::delay(1000);
         check_bus_silence();
-        log_info(HTController, "1s tick alive");
+        [[maybe_unused]] const auto bus = htcontroller::modbus_task::stats();
+        log_debug(HTController, "Alive: bus frames %" PRIu32 ", answered %" PRIu32 ", last answer %" PRId32 " ms ago, heater hardware %s",
+            bus.frames_received, bus.responses_sent, ticks_diff(ticks_ms(), htcontroller::modbus_task::last_request_ms()),
+            hal::safety::heater_hardware_configured() ? "holds" : "MISMATCH");
     }
+}
+
+/// The bootloader leaves the reset flags alone, so the end of the previous run is readable here. A watchdog reset
+/// means the kicks stopped (a stalled task, or a heater register that stopped holding). A software reset is one of
+/// our own fail-safe paths, which log their reason before resetting.
+void log_reset_cause() {
+    const uint32_t csr = RCC->CSR;
+    log_info(HTController, "Starting, reset cause 0x%08" PRIx32 ":%s%s%s%s%s%s%s", csr,
+        __HAL_RCC_GET_FLAG(RCC_FLAG_PINRST) ? " PIN" : "", __HAL_RCC_GET_FLAG(RCC_FLAG_PWRRST) ? " BOR" : "",
+        __HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST) ? " SOFTWARE" : "", __HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST) ? " IWDG" : "",
+        __HAL_RCC_GET_FLAG(RCC_FLAG_WWDGRST) ? " WWDG" : "", __HAL_RCC_GET_FLAG(RCC_FLAG_LPWRRST) ? " LOW_POWER" : "",
+        __HAL_RCC_GET_FLAG(RCC_FLAG_OBLRST) ? " OPTION_BYTES" : "");
+    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)) {
+        log_error(HTController, "Started after a watchdog reset");
+    }
+    __HAL_RCC_CLEAR_RESET_FLAGS();
 }
 
 constexpr size_t main_task_stack_size = 2048 / sizeof(StackType_t);
@@ -64,11 +85,7 @@ StaticTask_t control_task_control_block;
 extern "C" int main() {
     hal::init();
     htcontroller::logging_init();
-    log_info(HTController, "Starting");
-    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)) {
-        log_error(HTController, "Started after a watchdog reset");
-    }
-    __HAL_RCC_CLEAR_RESET_FLAGS();
+    log_reset_cause();
     hal::watchdog::init();
 
     // The heating loop runs above the Modbus task: it is the one that keeps the heater safe

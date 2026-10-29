@@ -11,11 +11,15 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cinttypes>
 #include <optional>
 #include <htcontroller/modbus.hpp>
+#include <logging/log.hpp>
 #include <modbus/modbus.hpp>
 #include <modbus/register_file.hpp>
 #include <puppy_shared/watchdog.hpp>
+
+LOG_COMPONENT_REF(HTController);
 
 namespace htcontroller::modbus_task {
 
@@ -26,6 +30,9 @@ namespace {
     using Status = ::modbus::Callbacks::Status;
 
     std::atomic<uint32_t> last_request_ms_value { 0 };
+    // Written by the Modbus task only, read by the alive log line
+    std::atomic<uint32_t> frames_received_value { 0 };
+    std::atomic<uint32_t> responses_sent_value { 0 };
 
     // Shared between the Modbus task (writer) and the heater control (reader).
     // Wider than a word, so guarded by a critical section instead of being atomic.
@@ -97,6 +104,10 @@ uint32_t last_request_ms() {
     return last_request_ms_value.load();
 }
 
+Stats stats() {
+    return { frames_received_value.load(), responses_sent_value.load() };
+}
+
 std::optional<ControlRegs> last_control() {
     taskENTER_CRITICAL();
     const bool valid = last_control_valid;
@@ -116,14 +127,23 @@ void run() {
 
     // Armed before the first poll, so a master that never talks to us still trips the silence reset
     last_request_ms_value.store(ticks_ms());
+    log_debug(HTController, "Modbus task listening at address %u", static_cast<unsigned>(logic.server_address()));
 
     WritableBytes response;
     FOREVER_WITH_WATCHDOG(config::watchdog_budget_modbus_ms) {
         const auto request = hal::rs485::maybe_transmit_and_then_receive(response);
+        if (!request.empty()) {
+            frames_received_value.store(frames_received_value.load() + 1);
+        }
         response = ::modbus::handle_transaction(dispatch, request, response_buffer);
         if (!response.empty()) {
             // A response means a valid request for our address
             last_request_ms_value.store(ticks_ms());
+            if (responses_sent_value.load() == 0) {
+                log_debug(HTController, "First request answered: function %u, after %" PRIu32 " other frames",
+                    static_cast<unsigned>(response[1]), frames_received_value.load() - 1);
+            }
+            responses_sent_value.store(responses_sent_value.load() + 1);
         }
     }
 }
