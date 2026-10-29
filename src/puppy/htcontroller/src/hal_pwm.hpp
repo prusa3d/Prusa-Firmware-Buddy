@@ -25,7 +25,15 @@ public:
     /// Parks the pin at the channel's inactive level as a plain output FIRST, then hands it to the timer. Otherwise it
     /// floats between reset and timer configuration -- and on a fan channel floating means the external pull-up wins
     /// and the fan runs flat out before anything asked it to.
-    void setup();
+    void setup() {
+        configure();
+        start();
+    }
+
+    /// The two halves of setup(), for a timer whose configuration is locked in between: the channel is configured
+    /// (mode, polarity, preload) by configure(), the output and the counter are enabled by start().
+    void configure();
+    void start();
 
     void set(uint16_t permille);
     [[nodiscard]] uint16_t get() const { return permille_; }

@@ -11,7 +11,7 @@ namespace peripherals {
     TIM_HandleTypeDef htim1;
 } // namespace peripherals
 
-void Heater::setup() {
+void Heater::configure() {
     // Order matters: the enable goes out inactive first, so the rail cannot come up while the PWM pin is still
     // being configured.
     enable_.setup_output();
@@ -19,7 +19,11 @@ void Heater::setup() {
     fault_reset_.write(false); // inactive == idle high, see the pin's Active polarity
     fault_in_.setup_input();
 
-    pwm_.setup();
+    pwm_.configure();
+}
+
+void Heater::start() {
+    pwm_.start();
 
     // Clear whatever the latch held from a previous run, then release. Doing it at boot rather than waiting for an
     // operator is deliberate: a board that comes up dead because it tripped yesterday is one someone concludes is

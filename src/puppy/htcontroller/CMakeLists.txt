@@ -42,6 +42,7 @@ target_sources(
           src/hal_heater.cpp
           src/hal_pwm.cpp
           src/hal_rs485.cpp
+          src/hal_safety.cpp
           src/hal_watchdog.cpp
           src/logging.cpp
           src/main.cpp

@@ -6,7 +6,7 @@
 
 namespace hal {
 
-void PwmOutput::setup() {
+void PwmOutput::configure() {
     GPIO_InitTypeDef init {};
 
     // The inactive level is the opposite of the channel's active polarity, and the pin holds it until the timer
@@ -28,6 +28,9 @@ void PwmOutput::setup() {
     oc.OCPolarity = polarity_;
     oc.OCFastMode = TIM_OCFAST_DISABLE;
     check(HAL_TIM_PWM_ConfigChannel(timer_, &oc, channel_));
+}
+
+void PwmOutput::start() {
     check(HAL_TIM_PWM_Start(timer_, channel_));
     set(0);
 }

@@ -6,6 +6,7 @@
 #include "hal_adc.hpp"
 #include "hal_fan.hpp"
 #include "hal_heater.hpp"
+#include "hal_safety.hpp"
 #include "modbus.hpp"
 #include "timing.h"
 
@@ -132,7 +133,7 @@ namespace {
     // -- Actuators -------------------------------------------------------------------------------------------------
     constexpr hal::Heater::Config heater_config { .fault_reset_pulse_ms = fault_reset_pulse_ms, .rail_settle_ms = rail_settle_ms };
     hal::Heater heater(
-        hal::PwmOutput(&hal::peripherals::htim1, TIM_CHANNEL_2, D_HEATER_PWM_GPIO_Port, D_HEATER_PWM_Pin, GPIO_AF1_TIM1, TIM_OCPOLARITY_HIGH),
+        hal::PwmOutput(&hal::peripherals::htim1, hal::heater::pwm_channel, D_HEATER_PWM_GPIO_Port, D_HEATER_PWM_Pin, hal::heater::pwm_af, hal::heater::pwm_polarity),
         hal::GPIOPin(D_ENABLE_GPIO_Port, D_ENABLE_Pin, hal::GPIOPin::Active::high),
         hal::GPIOPin(D_FAULT_GPIO_Port, D_FAULT_Pin, hal::GPIOPin::Active::low),
         hal::GPIOPin(D_RS_RESET_GPIO_Port, D_RS_RESET_Pin, hal::GPIOPin::Active::low),
@@ -631,12 +632,18 @@ namespace {
         hal::heater::init_timer();
         hal::fan::init_timer();
         hal::adc::init_peripherals();
-        heater.setup();
+        heater.configure();
+        // Between the channel configuration and the start: the first write to the timer's BDTR is the one that locks
+        hal::safety::lock_heater_timer();
+        heater.start();
         for (hal::Fan &fan : fans) {
             fan.setup();
         }
         hal::fan::init_tachometer();
         adc.setup();
+        // Last, once every heater pin and the timer hold their final configuration: locks them in hardware, routes the
+        // system faults into the timer's break input and reads it all back
+        hal::safety::lock_heater_hardware();
     }
 
 } // namespace

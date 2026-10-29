@@ -4,6 +4,7 @@
 #include "hal_pwm.hpp"
 
 #include <cstdint>
+#include <stm32g0xx_hal.h>
 
 namespace hal {
 
@@ -17,7 +18,7 @@ namespace hal {
 /// SAFETY INVARIANT: the reset line is PULSED, never held. It is the latch's ~R input, so holding it low pins
 /// ~D_FAULT deasserted and the comparator stops being able to cut the rail at all -- the hardware current limit is
 /// gone for as long as the pin is low. clear_fault_latch() is the only code that pulls it low, it runs once from
-/// setup() and it is bounded by Config::fault_reset_pulse_ms. reassert() writes the line back to inactive every
+/// start() and it is bounded by Config::fault_reset_pulse_ms. reassert() writes the line back to inactive every
 /// control window, so a flipped bit in the port's output register lasts one window at most.
 ///
 /// The rail enable has no software mirror. The pin is read back wherever the rail state is needed, so a stuck heater
@@ -36,8 +37,12 @@ public:
         , fault_reset_(fault_reset)
         , config_(config) {}
 
-    /// Pulses the latch reset with a blocking HAL_Delay(), so call it before the scheduler starts.
-    void setup();
+    /// Brings the pins up parked and configures the PWM channel, without starting the timer: the timer's
+    /// configuration is locked in hardware between configure() and start().
+    void configure();
+
+    /// Starts the PWM output and clears the fault latch. Pulses the latch reset with a blocking HAL_Delay().
+    void start();
 
     void set_duty(uint16_t permille) { pwm_.set(permille); }
     [[nodiscard]] uint16_t get_duty() const { return pwm_.get(); }
@@ -74,7 +79,12 @@ private:
 };
 
 namespace heater {
-    /// Heater PWM timer (peripherals::htim1). Call once before PwmOutput::setup() of the heater channel.
+    /// The heater's TIM1 channel. The register images of the hardware check are written for these values.
+    inline constexpr uint32_t pwm_channel = TIM_CHANNEL_2;
+    inline constexpr uint8_t pwm_af = GPIO_AF1_TIM1;
+    inline constexpr uint32_t pwm_polarity = TIM_OCPOLARITY_HIGH;
+
+    /// Heater PWM timer (peripherals::htim1). Call once before Heater::configure().
     void init_timer();
 } // namespace heater
 
