@@ -113,3 +113,15 @@ add_executable(dead_man_tests dead_man_tests.cpp)
 target_include_directories(dead_man_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src)
 
 add_catch_test(dead_man_tests)
+
+add_executable(
+  self_test_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/self_test.cpp
+                  self_test_tests.cpp
+  )
+
+target_include_directories(
+  self_test_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                          ${CMAKE_SOURCE_DIR}/src/module/modbus/htcontroller/include
+  )
+
+add_catch_test(self_test_tests)

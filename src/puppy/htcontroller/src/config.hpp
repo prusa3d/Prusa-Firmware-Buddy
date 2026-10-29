@@ -163,6 +163,43 @@ constexpr int32_t no_rise_min_power_mw = 200'000;
 constexpr int32_t no_rise_min_milli_k = 2000;
 constexpr uint32_t no_rise_hold_ms = 120'000;
 
+// -- Power switch self-test ----------------------------------------------------------------------------------------
+// At every application start, before the first regular control window, both power switches are walked through their
+// four states and the rail current is judged at each (control/self_test.hpp). The shunt sits between the rail enable
+// and the heater switch, so with the enable off it reads the amplifier offset alone (NETLIST). A failure holds the
+// heater AND the rail off until reset: whichever switch failed, the other is the only one left.
+//
+// DECISION: the test duty is the limiter's cold soft start or less. The test loads the element no harder than the
+// first regulator window.
+// The test refuses a sample over the firmware trip, like the loop. MEASURED on beta1 (2026-10-30): the sense chain
+// filters the PWM, so a PTC's cold spike never shows and this rule costs nothing.
+// MEASURED there, cold element: offset 73 mA with +-40 mA of noise. Window average within 25 mA of the offset where
+// no current may flow. 2.2 A average at 250 permille (~2.75 ohm). The capacitor bank behind the shunt draws an
+// inrush (3.9 A peak) when the enable rises. It ends inside the rail's settle time. After the enable falls, only the
+// amplifier's ~2 ms tail follows, and one window covers it.
+// MEASURED (2026-11-18), a restart while heating, the fans stopped by the reset: at ribs 79 C the element
+// reads 3.7 A (~1.6 ohm) against 2.3 A cold at 29 C, and the offset is 132 mA. A warm PTC below its Curie region
+// reads more, not less.
+// DECISION: no current may read above 300 mA. That is twelve times the 25 mA measured where none flows, twice the
+// warm offset and a seventh of the cold reading.
+// DECISION: the range is 0.5 to 10 A. The low end is under a quarter of the cold reading and over ten times the
+// noise, so no current (open switch, missing element) is clear. The high end covers the element at its minimum
+// resistance. It stays under the firmware trip, which catches a short.
+constexpr uint16_t self_test_duty_permille = 250;
+constexpr uint8_t self_test_settle_windows = 1; // one window after every output change, which covers the amplifier's tail
+constexpr uint8_t self_test_measure_windows = 2;
+// DECISION: 1 s, over twice the longest step (the rail settle time plus the settle and the judged windows)
+constexpr uint8_t self_test_step_timeout_windows = 20;
+static_assert(self_test_step_timeout_windows * power_window_ms
+        >= 2 * (rail_settle_ms + (self_test_settle_windows + self_test_measure_windows) * power_window_ms),
+    "the timeout must not cut a healthy step");
+constexpr int32_t self_test_off_max_ma = 300;
+constexpr int32_t self_test_on_min_ma = 500;
+constexpr int32_t self_test_on_max_ma = 10'000;
+static_assert(self_test_on_max_ma >= static_cast<int32_t>((rail_mv * self_test_duty_permille) / heater_r_min_mohm) && self_test_on_max_ma < fw_trip_ma,
+    "the range holds the element at its minimum resistance and ends under the trip");
+static_assert(self_test_duty_permille <= (budget_mw * PERMILLE_MAX) / worst_case_mw, "the test loads the element no harder than the soft start");
+
 // -- Fan interlock -------------------------------------------------------------------------------------------------
 // Judged on the MEASURED rpm, not on the duty. Below the self-start duty a fan is not expected to turn.
 // Floor and self-start duty come from the ELDEV-589 bring-up (~3350 rpm at full speed).

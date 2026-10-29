@@ -32,6 +32,7 @@ target_sources(
           src/control/heater_monitor.cpp
           src/control/reference_monitor.cpp
           src/control/regulator.cpp
+          src/control/self_test.cpp
           src/control/sensor_report.cpp
           src/control/tachometer.cpp
           src/control/thermistor.cpp
