@@ -191,7 +191,8 @@ void WindowMenuPreheat::set_data(const PreheatData &data) {
 #if HAS_ANFC()
     index_mapping.set_item_enabled<Item::from_openprinttag>(
         std::holds_alternative<VirtualToolIndex>(tool) //
-        && buddy::openprinttag::is_openprinttag_enabled(std::get<VirtualToolIndex>(tool)));
+        && buddy::openprinttag::is_openprinttag_enabled(std::get<VirtualToolIndex>(tool)) //
+        && buddy::openprinttag::is_openprinttag_reader_ready());
 #endif
 
     update_list();
@@ -226,8 +227,10 @@ void WindowMenuPreheat::update_list() {
     setup_items();
 
 #if HAS_ANFC()
-    // If there is an NFC tag detected for the specified tool, auto-focus the "Load from openprinttag"
-    if (std::holds_alternative<VirtualToolIndex>(tool) //
+    // If an NFC tag is detected for the tool, auto-focus the "Data From OpenPrintTag" item.
+    // Gate on the item's visibility, not the reader: a tag cached from before the reader dropped out must not focus a hidden item.
+    // The item is enabled only for a VirtualToolIndex (set_data).
+    if (index_mapping.is_item_enabled<Item::from_openprinttag>() //
         && buddy::openprinttag::ToolTag::for_tool_ephemeral(std::get<VirtualToolIndex>(tool)).has_value()) {
         move_focus_to_index(index_mapping.to_index<Item::from_openprinttag>());
     }

@@ -2,6 +2,7 @@
 
 #include <config_store/store_instance.hpp>
 #include <feature/openprinttag/request_manager.hpp>
+#include <puppies/cyphal_node_table_host.hpp>
 
 #include <option/has_anfc_for_multiple_tools.h>
 #include <option/has_mmu2.h>
@@ -15,6 +16,10 @@ bool is_openprinttag_enabled([[maybe_unused]] VirtualToolIndex tool) {
 #else
     return true;
 #endif
+}
+
+bool is_openprinttag_reader_ready() {
+    return puppies::cyphal_node_table().get_node_state(xbuddy_extension::NodeName::cz_prusa3d_honeybee_nfc) == xbuddy_extension::NodeState::ready;
 }
 
 std::optional<ToolTag> ToolTag::for_tool_ephemeral(VirtualToolIndex tool) {

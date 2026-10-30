@@ -16,8 +16,14 @@ namespace buddy::openprinttag {
 
 /// Whether OpenPrintTag tags may be used for @p tool, by configuration.
 /// On MMU printers with a single reader this is false while the MMU is enabled; elsewhere it is always true.
-/// Says nothing about whether a reader is fitted or working. Reader status and the OpenPrintTag settings stay available regardless.
+/// Says nothing about whether a reader is fitted or working; see is_openprinttag_reader_ready().
 [[nodiscard]] bool is_openprinttag_enabled(VirtualToolIndex tool);
+
+/// Whether the ANFC reader can read tags right now, i.e. its node is ready.
+/// Every other state (absent, not yet enumerated, inert, verifying, flashing) cannot read a tag.
+/// A tag detected before the reader dropped out may still be reported by ToolTag::for_tool_ephemeral().
+/// Callable from any task.
+[[nodiscard]] bool is_openprinttag_reader_ready();
 
 struct TagUID {
     /// UID in the NFC-V wire order: LSB first (0xE0 is the last byte)
