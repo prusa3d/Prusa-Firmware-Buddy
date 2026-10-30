@@ -44,6 +44,7 @@ EndBSPDependencies */
 #include "usbh_msc_bot.h"
 #include "usbh_msc_scsi.h"
 #include <buddy/filesystem_semihosting.h>
+#include <inttypes.h>
 
 /** @addtogroup USBH_LIB
   * @{
@@ -305,7 +306,7 @@ static USBH_StatusTypeDef USBH_MSC_ClassRequest(USBH_HandleTypeDef *phost)
       if (status == USBH_OK)
       {
         MSC_Handle->max_lun = (MSC_Handle->max_lun > MAX_SUPPORTED_LUN) ? MAX_SUPPORTED_LUN : (MSC_Handle->max_lun + 1U);
-        USBH_UsrLog("Number of supported LUN: %d", MSC_Handle->max_lun);
+        USBH_UsrLog("Number of supported LUN: %"PRIu8, MSC_Handle->max_lun);
 
         for (lun_idx = 0U; lun_idx < MSC_Handle->max_lun; lun_idx++)
         {
@@ -368,7 +369,7 @@ static USBH_StatusTypeDef USBH_MSC_Process(USBH_HandleTypeDef *phost)
         switch (MSC_Handle->unit[MSC_Handle->current_lun].state)
         {
           case MSC_INIT:
-            USBH_UsrLog("LUN #%d: ", MSC_Handle->current_lun);
+            USBH_UsrLog("LUN #%"PRIu16": ", MSC_Handle->current_lun);
             MSC_Handle->unit[MSC_Handle->current_lun].state = MSC_READ_INQUIRY;
             MSC_Handle->timer = phost->Timer;
             break;
@@ -448,11 +449,11 @@ static USBH_StatusTypeDef USBH_MSC_Process(USBH_HandleTypeDef *phost)
             {
               if (MSC_Handle->unit[MSC_Handle->current_lun].state_changed == 1U)
               {
-                USBH_UsrLog("MSC Device capacity : %u Bytes", \
-                            (unsigned int)(MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_nbr *
+                USBH_UsrLog("MSC Device capacity : %"PRIu32" Bytes", \
+                            (MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_nbr *
                              MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_size));
-                USBH_UsrLog("Block number : %u", (unsigned int)(MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_nbr));
-                USBH_UsrLog("Block Size   : %u", (unsigned int)(MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_size));
+                USBH_UsrLog("Block number : %"PRIu32, (MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_nbr));
+                USBH_UsrLog("Block Size   : %"PRIu16, (MSC_Handle->unit[MSC_Handle->current_lun].capacity.block_size));
               }
               MSC_Handle->unit[MSC_Handle->current_lun].state = MSC_IDLE;
               MSC_Handle->unit[MSC_Handle->current_lun].error = MSC_OK;
@@ -488,9 +489,9 @@ static USBH_StatusTypeDef USBH_MSC_Process(USBH_HandleTypeDef *phost)
                 }
               }
 
-              USBH_UsrLog("Sense Key  : %x", MSC_Handle->unit[MSC_Handle->current_lun].sense.key);
-              USBH_UsrLog("Additional Sense Code : %x", MSC_Handle->unit[MSC_Handle->current_lun].sense.asc);
-              USBH_UsrLog("Additional Sense Code Qualifier: %x", MSC_Handle->unit[MSC_Handle->current_lun].sense.ascq);
+              USBH_UsrLog("Sense Key  : %"PRIx8, MSC_Handle->unit[MSC_Handle->current_lun].sense.key);
+              USBH_UsrLog("Additional Sense Code : %"PRIx8, MSC_Handle->unit[MSC_Handle->current_lun].sense.asc);
+              USBH_UsrLog("Additional Sense Code Qualifier: %"PRIx8, MSC_Handle->unit[MSC_Handle->current_lun].sense.ascq);
               MSC_Handle->unit[MSC_Handle->current_lun].state = MSC_IDLE;
               MSC_Handle->current_lun++;
             }
@@ -673,9 +674,9 @@ static USBH_StatusTypeDef USBH_MSC_RdWrProcess(USBH_HandleTypeDef *phost, uint8_
 
       if (scsi_status == USBH_OK)
       {
-        USBH_UsrLog("Sense Key  : %x", MSC_Handle->unit[lun].sense.key);
-        USBH_UsrLog("Additional Sense Code : %x", MSC_Handle->unit[lun].sense.asc);
-        USBH_UsrLog("Additional Sense Code Qualifier: %x", MSC_Handle->unit[lun].sense.ascq);
+        USBH_UsrLog("Sense Key  : %"PRIx8, (uint16_t)MSC_Handle->unit[lun].sense.key);
+        USBH_UsrLog("Additional Sense Code : %"PRIx8, MSC_Handle->unit[lun].sense.asc);
+        USBH_UsrLog("Additional Sense Code Qualifier: %"PRIx8, MSC_Handle->unit[lun].sense.ascq);
         MSC_Handle->unit[lun].state = MSC_IDLE;
         MSC_Handle->unit[lun].error = MSC_ERROR;
 

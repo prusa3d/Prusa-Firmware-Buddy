@@ -20,6 +20,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "usbh_core.h"
 #include <buddy/ccm_thread.hpp>
+#include <inttypes.h>
 
 
 /** @addtogroup USBH_LIB
@@ -310,10 +311,10 @@ USBH_StatusTypeDef USBH_SelectInterface(USBH_HandleTypeDef *phost, uint8_t inter
   if (interface < phost->device.CfgDesc.bNumInterfaces)
   {
     phost->device.current_interface = interface;
-    USBH_UsrLog("Switching to Interface (#%d)", interface);
-    USBH_UsrLog("Class    : %xh", phost->device.CfgDesc.Itf_Desc[interface].bInterfaceClass);
-    USBH_UsrLog("SubClass : %xh", phost->device.CfgDesc.Itf_Desc[interface].bInterfaceSubClass);
-    USBH_UsrLog("Protocol : %xh", phost->device.CfgDesc.Itf_Desc[interface].bInterfaceProtocol);
+    USBH_UsrLog("Switching to Interface (#%"PRId8")", interface);
+    USBH_UsrLog("Class    : %"PRIx8"h", phost->device.CfgDesc.Itf_Desc[interface].bInterfaceClass);
+    USBH_UsrLog("SubClass : %"PRIx8"h", phost->device.CfgDesc.Itf_Desc[interface].bInterfaceSubClass);
+    USBH_UsrLog("Protocol : %"PRIx8"h", phost->device.CfgDesc.Itf_Desc[interface].bInterfaceProtocol);
   }
   else
   {
@@ -874,8 +875,8 @@ static USBH_StatusTypeDef USBH_HandleEnum(USBH_HandleTypeDef *phost)
       ReqStatus = USBH_Get_DevDesc(phost, USB_DEVICE_DESC_SIZE);
       if (ReqStatus == USBH_OK)
       {
-        USBH_UsrLog("PID: %xh", phost->device.DevDesc.idProduct);
-        USBH_UsrLog("VID: %xh", phost->device.DevDesc.idVendor);
+        USBH_UsrLog("PID: %"PRIx16"h", phost->device.DevDesc.idProduct);
+        USBH_UsrLog("VID: %"PRIx16"h", phost->device.DevDesc.idVendor);
 
         phost->EnumState = ENUM_SET_ADDR;
       }
@@ -915,7 +916,7 @@ static USBH_StatusTypeDef USBH_HandleEnum(USBH_HandleTypeDef *phost)
         phost->device.address = USBH_DEVICE_ADDRESS;
 
         /* user callback for device address assigned */
-        USBH_UsrLog("Address (#%d) assigned.", phost->device.address);
+        USBH_UsrLog("Address (#%"PRId8") assigned.", phost->device.address);
         phost->EnumState = ENUM_GET_CFG_DESC;
 
         /* modify control channels to update device address */
