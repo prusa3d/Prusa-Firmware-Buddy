@@ -11,13 +11,10 @@
 #include <prusa3d/nfc/command/AcceptEvent_1_0.h>
 #include <prusa3d/nfc/command/Request_1_0.h>
 #include <prusa3d/nfc/event/Event_1_0.h>
-#include <puppies/cyphal_node_table_host.hpp>
 #include <logging/log.hpp>
 #include <timing.h>
 #include <utils/byte_utils.hpp>
-#include <option/has_anfc_for_multiple_tools.h>
 #include <option/has_indx.h>
-#include <option/has_mmu2.h>
 
 LOG_COMPONENT_REF(OpenPrintTag);
 
@@ -80,12 +77,12 @@ puppies::CommunicationStatus Manager::step(anfc::modbus::Client &client) {
 
         check_timeouts();
 
-        if (puppies::cyphal_node_table().get_node_state(xbuddy_extension::NodeName::cz_prusa3d_honeybee_nfc) != xbuddy_extension::NodeState::ready) {
+        if (!is_openprinttag_reader_ready()) {
             return result;
         }
 
-        for (DeviceState &device_state : devices) {
-            result = puppies::aggregate_communication_status({ result, device_state.step(client) });
+        for (VirtualToolIndex tool : VirtualToolIndex::all()) {
+            result = puppies::aggregate_communication_status({ result, devices[tool].step(client, tool) });
             if (result == puppies::CommunicationStatus::ERROR) {
                 return result;
             }
@@ -254,19 +251,15 @@ puppies::CommunicationStatus Manager::DeviceState::poll_events_unlocked(anfc::mo
     return puppies::CommunicationStatus::OK;
 }
 
-puppies::CommunicationStatus Manager::DeviceState::step(anfc::modbus::Client &client) {
+puppies::CommunicationStatus Manager::DeviceState::step(anfc::modbus::Client &client, VirtualToolIndex tool) {
     if (!device) {
         return puppies::CommunicationStatus::SKIPPED;
     }
 
     static_assert(!HAS_INDX(), "Revisit all HAS_ANFC_FOR_MULTIPLE_TOOLS block (especially code below) when implementing NFC for 'multi-tool' printers.");
-#if (HAS_MMU2() && !HAS_ANFC_FOR_MULTIPLE_TOOLS())
-    // Turn NFC antenna off if MMU is active
+    // Turn NFC antenna off while OpenPrintTag is disabled for the tool (MMU active)
     // !!This code should be temporary!!
-    const bool want_radio = !config_store().mmu2_enabled.get();
-#else
-    const bool want_radio = true;
-#endif
+    const bool want_radio = is_openprinttag_enabled(tool);
 
     if (radio_enabled != want_radio) {
         if (!enable_radio_request.has_value()) {

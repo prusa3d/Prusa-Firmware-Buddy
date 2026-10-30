@@ -108,7 +108,7 @@ private:
         /// However, the function can lock internally if it needs it
         [[nodiscard]] puppies::CommunicationStatus poll_events_unlocked(anfc::modbus::Client &);
 
-        [[nodiscard]] puppies::CommunicationStatus step(anfc::modbus::Client &);
+        [[nodiscard]] puppies::CommunicationStatus step(anfc::modbus::Client &, VirtualToolIndex tool);
 
         /// @returns event id to accept
         [[nodiscard]] std::optional<uint16_t> handle_event(const anfc::modbus::Event &);
