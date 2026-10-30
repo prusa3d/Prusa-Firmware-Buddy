@@ -69,7 +69,7 @@ extern "C" {
 #define USBH_memcpy memcpy
 
 /* DEBUG macros */
-void USBH_UsrLog(const char *fmt, ...);
+__attribute__((format(printf, 1, 2))) void USBH_UsrLog(const char *fmt, ...);
 void USBH_ErrLog(const char *fmt, ...);
 void USBH_DbgLog(const char *fmt, ...);
 
