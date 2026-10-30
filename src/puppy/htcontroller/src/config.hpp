@@ -115,6 +115,18 @@ constexpr uint16_t ntc_short_raw = 20; // at or below: node at ground, sensor sh
 constexpr uint16_t modbus_pwm_max = 255; // Control::heater_pwm_max, Control::fan_pwm, Status::heater_pwm
 constexpr int32_t milli_c_per_decidegree = 100;
 
+// -- Watchdog ------------------------------------------------------------------------------------------------------
+// The independent watchdog runs from the 32 kHz LSI: prescaler 32 and reload 999 give 1.0 s, the same window the
+// bootloader hands over with. It is kicked from the tick hook only while every task has reported within its budget.
+constexpr uint32_t iwdg_prescaler = 3; // the IWDG_PR register value for LSI / 32; no HAL here, this header is host-portable
+constexpr uint32_t iwdg_reload = 999;
+// Per-task budgets in milliseconds, each several times the task's longest legitimate pause
+constexpr uint16_t watchdog_budget_control_ms = 100; // 10 ms period
+constexpr uint16_t watchdog_budget_modbus_ms = 500; // bounded by the receive timeout below
+constexpr uint16_t watchdog_budget_main_ms = 2000; // 1 s period
+// The Modbus task wakes at least this often even on a silent bus, so it can report to the watchdog
+constexpr uint32_t rs485_receive_timeout_ms = 100;
+
 // -- Control task --------------------------------------------------------------------------------------------------
 // Folds the ADC DMA buffer every pass (it flags an overrun past 3/4 of adc_dma_scans, i.e. ~44 ms) and closes a
 // control window every power_window_ms.

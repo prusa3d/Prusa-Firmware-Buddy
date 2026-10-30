@@ -21,8 +21,10 @@ void check(HAL_StatusTypeDef status);
 namespace rs485 {
     void init();
 
-    /// Transmit @p tx_data (if not empty), then block until a complete frame
-    /// (terminated by line idle) has been received and return it.
+    /// Transmit @p tx_data (if not empty), then wait for a complete frame
+    /// (terminated by line idle) and return it. Returns an empty span when no
+    /// frame arrived within rs485_receive_timeout_ms; the receiver stays armed,
+    /// so the caller simply calls again with nothing to transmit.
     WritableBytes maybe_transmit_and_then_receive(WritableBytes tx_data);
 } // namespace rs485
 

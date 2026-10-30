@@ -37,6 +37,7 @@ target_sources(
           src/hal_heater.cpp
           src/hal_pwm.cpp
           src/hal_rs485.cpp
+          src/hal_watchdog.cpp
           src/logging.cpp
           src/main.cpp
           src/modbus.cpp
@@ -65,6 +66,7 @@ target_link_libraries(
           modbus
           cortex-m0-atomic
           Segger
+          puppy_shared_watchdog
   )
 
 # Keep the RTT control block a global symbol so the debugger can locate it LTO would otherwise

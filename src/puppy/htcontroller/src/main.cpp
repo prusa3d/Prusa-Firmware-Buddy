@@ -1,6 +1,7 @@
 #include "config.hpp"
 #include "control_task.hpp"
 #include "hal.hpp"
+#include "hal_watchdog.hpp"
 #include "logging.hpp"
 #include "modbus.hpp"
 #include "timing.h"
@@ -14,6 +15,7 @@
 #include <freertos/timing.hpp>
 #include <bsod/bsod.h>
 #include <logging/log.hpp>
+#include <puppy_shared/watchdog.hpp>
 
 LOG_COMPONENT_DEF(HTController, logging::Severity::info);
 
@@ -37,7 +39,7 @@ void check_bus_silence() {
 }
 
 void main_task_code(void *) {
-    while (true) {
+    FOREVER_WITH_WATCHDOG(htcontroller::config::watchdog_budget_main_ms) {
         freertos::delay(1000);
         check_bus_silence();
         log_info(HTController, "1s tick alive");
@@ -62,6 +64,11 @@ extern "C" int main() {
     hal::init();
     htcontroller::logging_init();
     log_info(HTController, "Starting");
+    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST)) {
+        log_error(HTController, "Started after a watchdog reset");
+    }
+    __HAL_RCC_CLEAR_RESET_FLAGS();
+    hal::watchdog::init();
 
     // The heating loop runs above the Modbus task: it is the one that keeps the heater safe
     [[maybe_unused]] TaskHandle_t control_task_handle = xTaskCreateStatic(
@@ -93,6 +100,14 @@ extern "C" int main() {
 
     // Start FreeRTOS scheduler and we are done.
     vTaskStartScheduler();
+}
+
+// The watchdog budgets in config.hpp are FreeRTOS ticks and read as milliseconds only at this rate
+static_assert(configTICK_RATE_HZ == 1000);
+
+// FreeRTOS SysTick hook: the one place the watchdog is kicked, on behalf of every task that has reported in time
+extern "C" void vApplicationTickHook() {
+    watchdog::manager().tick();
 }
 
 extern "C" void vApplicationStackOverflowHook([[maybe_unused]] TaskHandle_t xTask, [[maybe_unused]] char *pcTaskName) {

@@ -57,7 +57,7 @@ extern uint32_t SystemCoreClock;
 #define configMINIMAL_STACK_SIZE              32
 #define configUSE_PREEMPTION                  1
 #define configUSE_IDLE_HOOK                   0
-#define configUSE_TICK_HOOK                   0
+#define configUSE_TICK_HOOK                   1
 #define configUSE_MUTEXES                     1
 #define configUSE_RECURSIVE_MUTEXES           1
 #define configUSE_COUNTING_SEMAPHORES         1

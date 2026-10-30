@@ -15,6 +15,7 @@
 #include <htcontroller/modbus.hpp>
 #include <modbus/modbus.hpp>
 #include <modbus/register_file.hpp>
+#include <puppy_shared/watchdog.hpp>
 
 namespace htcontroller::modbus_task {
 
@@ -112,7 +113,7 @@ void run() {
     last_request_ms_value.store(ticks_ms());
 
     WritableBytes response;
-    for (;;) {
+    FOREVER_WITH_WATCHDOG(config::watchdog_budget_modbus_ms) {
         const auto request = hal::rs485::maybe_transmit_and_then_receive(response);
         response = ::modbus::handle_transaction(dispatch, request, response_buffer);
         if (!response.empty()) {

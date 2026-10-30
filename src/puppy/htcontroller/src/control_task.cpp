@@ -22,6 +22,7 @@
 #include <htcontroller/modbus.hpp>
 #include <iterator>
 #include <logging/log.hpp>
+#include <puppy_shared/watchdog.hpp>
 
 LOG_COMPONENT_REF(HTController);
 
@@ -366,7 +367,7 @@ namespace {
 void run() {
     init();
 
-    for (;;) {
+    FOREVER_WITH_WATCHDOG(watchdog_budget_control_ms) {
         freertos::delay(control_task_period_ms);
         adc.loop(); // fold DMA samples continuously, not just on the window tick
 

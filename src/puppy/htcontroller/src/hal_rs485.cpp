@@ -1,9 +1,12 @@
 #include "hal.hpp"
 
+#include "config.hpp"
+
 #include <bsod.h>
 #include <device/cmsis.h>
 #include <device/peripherals.hpp>
 #include <freertos/binary_semaphore.hpp>
+#include <puppy_shared/critical_section.hpp>
 #include <stm32g0xx_hal.h>
 #include <stm32g0xx_ll_usart.h>
 
@@ -16,6 +19,7 @@ struct State {
     volatile std::size_t size = 0;
     freertos::BinarySemaphore semaphore {};
     freertos::BinarySemaphore timer_semaphore {};
+    volatile bool frame_ready = false;
     alignas(uint16_t) std::byte buffer[256];
 };
 State state;
@@ -94,29 +98,36 @@ void init() {
 }
 
 WritableBytes maybe_transmit_and_then_receive(WritableBytes tx_data) {
-    // clear possible overrun error
-    (void)LL_USART_ReceiveData8(USART1);
-    LL_USART_ClearFlag_ORE(USART1);
-
     if (tx_data.empty()) {
-        // setup receiving
-        state.data = state.buffer;
-        state.size = sizeof(state.buffer);
-        LL_USART_EnableDirectionRx(USART1);
-        LL_USART_EnableIT_RXNE(USART1);
-        LL_USART_EnableIT_IDLE(USART1);
+        // Arm the receiver unless it is still listening from the previous call, or holds
+        // a frame that completed right after that call's wait ran out.
+        CriticalSection cs;
+        if (!LL_USART_IsEnabledIT_RXNE(USART1) && !state.frame_ready) {
+            LL_USART_ClearFlag_ORE(USART1);
+            state.data = state.buffer;
+            state.size = sizeof(state.buffer);
+            LL_USART_EnableDirectionRx(USART1);
+            LL_USART_EnableIT_RXNE(USART1);
+            LL_USART_EnableIT_IDLE(USART1);
+        }
     } else {
         // ensure silent interval
         WRITE_REG(TIM16->DIER, TIM_DIER_UIE);
         state.timer_semaphore.acquire();
 
-        // setup transmitting
+        // setup transmitting; the TC interrupt arms the receiver afterwards
+        LL_USART_ClearFlag_ORE(USART1);
         state.data = tx_data.data();
         state.size = tx_data.size();
         LL_USART_EnableIT_TXE(USART1);
     }
-    // and now we wait
-    state.semaphore.acquire();
+    // Wait, but not forever: the Modbus task reports to the watchdog on a silent bus too.
+    // A timeout only ends this wait; the receiver stays armed and a frame in flight is
+    // delivered by the next call.
+    if (!state.semaphore.try_acquire_for(htcontroller::config::rs485_receive_timeout_ms)) {
+        return {};
+    }
+    state.frame_ready = false;
     return { state.buffer, sizeof(state.buffer) - state.size };
 }
 
@@ -173,6 +184,7 @@ extern "C" void USART1_IRQHandler(void) {
             LL_USART_DisableIT_IDLE(USART1);
             LL_USART_DisableIT_RXNE(USART1);
             LL_USART_DisableDirectionRx(USART1);
+            state.frame_ready = true;
             state.semaphore.release_from_isr();
         } else {
             // idle expired and nothing received, keep waiting for another one
