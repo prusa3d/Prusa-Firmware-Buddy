@@ -1,5 +1,5 @@
 #include "hal.hpp"
-#include "critical_section.hpp"
+#include <puppy_shared/critical_section.hpp>
 #include "rtt.hpp"
 #include <filters/debouncer.hpp>
 

@@ -1,13 +1,13 @@
 #include "app.hpp"
 
-#include "critical_section.hpp"
+#include <puppy_shared/critical_section.hpp>
 #include "hal.hpp"
 #include "heater.hpp"
 #include "hotend_temp_compensation.hpp"
 #include <tpis/tpis.hpp>
 #include "timing.hpp"
 #include "rtt.hpp"
-#include "watchdog.hpp"
+#include <puppy_shared/watchdog.hpp>
 
 #include <coroutines/inplace_coroutine.hpp>
 #include <filters/debouncer.hpp>

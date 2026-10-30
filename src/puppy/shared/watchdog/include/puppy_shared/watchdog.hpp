@@ -11,6 +11,11 @@
 #define FOREVER_WITH_WATCHDOG(expire_ticks) \
     for (watchdog::Subsystem wd { expire_ticks };; wd.kick())
 
+namespace hal::watchdog {
+/// Refreshes the hardware watchdog. Provided by the puppy's HAL; the manager below is its only caller.
+void kick();
+} // namespace hal::watchdog
+
 namespace watchdog {
 
 using Ticks = std::uint16_t;

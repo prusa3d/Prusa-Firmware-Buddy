@@ -1,9 +1,7 @@
 
-#include "critical_section.hpp"
 #include "timing.hpp"
 #include "hal.hpp"
 #include "hal_crc.hpp"
-#include "watchdog.hpp"
 #include "spi_task.hpp"
 #include "app.hpp"
 #include "hotend_temp_compensation.hpp"
@@ -11,6 +9,8 @@
 #include <indx_head/modbus.hpp>
 #include <modbus/modbus.hpp>
 #include <fifo_coder/fifo_encoder.hpp>
+#include <puppy_shared/critical_section.hpp>
+#include <puppy_shared/watchdog.hpp>
 
 #include <array>
 #include <cstring>

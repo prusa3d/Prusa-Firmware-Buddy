@@ -1,12 +1,12 @@
 #include "hal.hpp"
 
-#include "critical_section.hpp"
 #include "hal_crc.hpp"
 #include "hal_spi.hpp"
 #include "heater.hpp"
 #include "spi_task.hpp"
-#include "watchdog.hpp"
 
+#include <puppy_shared/critical_section.hpp>
+#include <puppy_shared/watchdog.hpp>
 #include <stm32c0xx_hal.h>
 #include <stm32c0xx_ll_tim.h>
 #include <stm32c0xx_ll_gpio.h>

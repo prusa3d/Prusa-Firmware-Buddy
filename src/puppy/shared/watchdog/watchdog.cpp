@@ -1,8 +1,7 @@
 /// @file
-#include "watchdog.hpp"
+#include <puppy_shared/watchdog.hpp>
 
-#include "critical_section.hpp"
-#include "hal_watchdog.hpp"
+#include <puppy_shared/critical_section.hpp>
 
 namespace watchdog {
 
@@ -31,8 +30,12 @@ void Manager::remove_subsystem(Badge<Subsystem>, Subsystem &subsystem) {
     subsystems.remove(subsystem);
 }
 
+namespace {
+    // Constant-initialised, so the tick hook pays no guard check and nothing is constructed inside the tick interrupt
+    constinit Manager instance;
+} // namespace
+
 Manager &manager() {
-    static Manager instance;
     return instance;
 }
 

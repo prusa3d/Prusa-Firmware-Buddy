@@ -2,11 +2,11 @@
 
 #include "hal_spi.hpp"
 #include "timing.hpp"
-#include "watchdog.hpp"
 
 #include <freertos/binary_semaphore.hpp>
 #include <freertos/critical_section.hpp>
 #include <freertos/timing.hpp>
+#include <puppy_shared/watchdog.hpp>
 #include <utils/atomic_circular_queue.hpp>
 #include <utils/storage/enum_bitset.hpp>
 
