@@ -30,7 +30,7 @@ Every commit should be buildable and follow the rules in this document.
 - Write the module in lowercase
 - Limit the subject to 72 letters.
 - Wrap the body to 72 letters per line.
-- Put an issue tracker reference (BFW-xxxx) at the end of the body if you have one. Do not put it in the subject line.
+- Put an issue tracker reference (PD-xxxx) at the end of the body if you have one. Do not put it in the subject line.
 
 ## Formatting & Code Organization
 
@@ -48,6 +48,18 @@ Running `./utils/bootstrap.py` installs the [prek](https://github.com/j178/prek)
 Use the `#pragma once` as a file guard.
 Do not use the `#ifdef FILE_X`, `#define FILE_X`, `#endif` pattern.
 
+### Files: Includes
+
+- Include a header next to the including file (its own header, private
+  headers) with `#include "x.hpp"`.
+- Include module headers with `#include <module/x.hpp>`, even from inside the
+  same module.
+- Do not rely on a bare `#include <x.hpp>` being found through a global include
+  directory - a same-named header elsewhere on the include path can be picked
+  up instead.
+- Never include through `../`.
+- Include what you use, e.g. `<option/has_x.h>` for every `HAS_X()` you test.
+
 ### Files: Author & Copyright
 
 Do not add file headers with author/creation time/copyright, etc.
@@ -55,16 +67,47 @@ Those data are already stored in the commit, and we don't want to duplicate them
 
 This does not apply to 3rd party code in our repository.
 
+### Files: Doxygen Header
+
+Start every new source file with a bare `/// @file` line (before `#pragma once`
+in headers). Do not add the file name or anything else to it.
+
 ### Code Style: C/C++ Naming Conventions
 
 - Types & Classes are in `PascalCase`.
 - Global constants in `SCREAMING_CASE`
-- Variables (local, class, etc), class-level constants, `enum class` items, methods and namespaces are in `snake_case`.
+- Variables (local, class, etc), class-level constants, `enum class` items, non-type template parameters, methods and namespaces are in `snake_case`.
 - File names are in `snake_case.cpp` (even if the only thing the file contains is a class named in `PascalCase`).
 - Types never end with a `'_t'`.
+- Do not use a leading underscore or the `m_` prefix.
+- New code follows these conventions even in files that use a different legacy style.
+- Put the unit into the name of a physical quantity: `timeout_ms`, `delay_s`, `length_mm`.
+  If a strong type carrying the unit is available, prefer it over a plain number.
 
 ### Code Style: Coding Conventions
 - (recommendation) Prefer using anonymous namespaces instead of `static` cpp members.
+
+### Code Style: Feature Options
+
+- Condition code on a capability (`#if HAS_NOZZLE_CLEANER()`), not on a printer
+  model. If no option expresses the intent, introduce one.
+- Feature options are function-like macros (`#define HAS_X() 1`), tested with
+  `#if HAS_X()`. Do not use `#ifdef` or `defined()` for them.
+- End every `#if`/`#elif` chain over printers or variants with
+  `#else` + `#error`, so that a new configuration fails to compile.
+- Compile out a missing feature completely - definitions, members, enum values,
+  config store items, menu items - not just the call site.
+- Exclude source files of a missing feature in CMake rather than wrapping
+  their whole content in `#if`.
+
+### Code Style: Switching on Enums
+
+- Do not use `default:` in a `switch` over an `enum class`; list every item, so
+  that the compiler reports a newly added one. Put `bsod_unreachable()` after the
+  `switch` to catch invalid values.
+- Exception: enums loaded from the config store or other external input must
+  fall back to a safe value instead of a BSOD - an unknown value can come from a
+  different firmware version.
 
 ## Documentation
 
