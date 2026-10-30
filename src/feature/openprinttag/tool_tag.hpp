@@ -14,7 +14,10 @@
 
 namespace buddy::openprinttag {
 
-bool has_tool_openprinttag_reader(VirtualToolIndex tool);
+/// Whether OpenPrintTag tags may be used for @p tool, by configuration.
+/// On MMU printers with a single reader this is false while the MMU is enabled; elsewhere it is always true.
+/// Says nothing about whether a reader is fitted or working. Reader status and the OpenPrintTag settings stay available regardless.
+[[nodiscard]] bool is_openprinttag_enabled(VirtualToolIndex tool);
 
 struct TagUID {
     /// UID in the NFC-V wire order: LSB first (0xE0 is the last byte)

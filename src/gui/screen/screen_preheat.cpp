@@ -191,7 +191,7 @@ void WindowMenuPreheat::set_data(const PreheatData &data) {
 #if HAS_ANFC()
     index_mapping.set_item_enabled<Item::from_openprinttag>(
         std::holds_alternative<VirtualToolIndex>(tool) //
-        && buddy::openprinttag::has_tool_openprinttag_reader(std::get<VirtualToolIndex>(tool)));
+        && buddy::openprinttag::is_openprinttag_enabled(std::get<VirtualToolIndex>(tool)));
 #endif
 
     update_list();
