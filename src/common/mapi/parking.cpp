@@ -125,9 +125,10 @@ ParkingPosition get_parking_position(ParkPosition position, [[maybe_unused]] std
 #endif
     {
 #if HAS_INDX()
-        // The home corner (X to the min endstop, Y all the way back): out of the camera view and clear of the
-        // cleaner at high X so the bin can be pulled out, with the bed lowered for hand access (or 20 above tall prints)
-        return ParkingPosition { 0.0f, static_cast<float>(Y_MAX_POS), ParkingPosition::AtLeast { .above_print = 20, .absolute = Z_HAND_ACCESS_POS } };
+        // 10 in from the back left corner: out of the camera view and clear of the cleaner at high X so the bin
+        // can be pulled out, with the bed lowered for hand access (or 20 above tall prints)
+        constexpr float corner_margin = 10.0f;
+        return ParkingPosition { corner_margin, static_cast<float>(Y_MAX_POS) - corner_margin, ParkingPosition::AtLeast { .above_print = 20, .absolute = Z_HAND_ACCESS_POS } };
 #else
         static constexpr xyz_pos_t print_end_point { { XYZ_NOZZLE_PARK_POINT_ON_PRINT_END } };
         return ParkingPosition { print_end_point.x, print_end_point.y, print_end_point.z };
