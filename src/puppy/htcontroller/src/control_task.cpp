@@ -198,9 +198,12 @@ namespace {
 
     void log_temperatures() {
         // A sensor at a rail prints as 0; the cut-off reports it
-        log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC, duty %u, heater %" PRId32 " mA",
+        // Two lines: the log formats into 128 characters
+        log_info(HTController, "CHAMBER %" PRId32 " (sensor %" PRId32 " + %" PRId32 " at bed %" PRId32 " gain %" PRId32 ") OUTLET %" PRId32 " RIBS %" PRId32 " mC",
             chamber_milli_c, therm_chamber.milli_celsius().value_or(0), chamber_offset_milli_c, bed_milli_c.value_or(-1), chamber_gain_permille,
-            therm_heater_outlet.milli_celsius().value_or(0), therm_heater_ribs.milli_celsius().value_or(0), static_cast<unsigned>(heater.get_duty()), current.heater_ma());
+            therm_heater_outlet.milli_celsius().value_or(0), therm_heater_ribs.milli_celsius().value_or(0));
+        log_info(HTController, "HEATER duty %u, %" PRId32 " mA, vdda %" PRIu32 " mV, adc restarts %" PRIu32,
+            static_cast<unsigned>(heater.get_duty()), current.heater_ma(), adc.vdda_mv(), adc.dma_restarts());
     }
 
     /// Takes over the master's last command: starts and stops the regulator on the chamber target, moves its

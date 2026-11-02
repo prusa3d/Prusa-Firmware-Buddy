@@ -72,9 +72,18 @@ void AdcScanner::setup() {
         check(HAL_ADC_ConfigChannel(&adc_, &c));
     }
 
+    start_dma();
+    check(HAL_TIM_Base_Start(config_.trigger_timer));
+}
+
+void AdcScanner::start_dma() {
     check(HAL_ADC_Start_DMA(&adc_, reinterpret_cast<uint32_t *>(buffer_),
         static_cast<uint32_t>(scans_) * config_.slot_count));
-    check(HAL_TIM_Base_Start(config_.trigger_timer));
+}
+
+void AdcScanner::clear_window() {
+    acc_scans_ = 0;
+    std::ranges::fill(acc_sum_, 0);
 }
 
 uint16_t AdcScanner::dma_write_scan() const {
@@ -84,14 +93,32 @@ uint16_t AdcScanner::dma_write_scan() const {
     return static_cast<uint16_t>(written / config_.slot_count);
 }
 
+bool AdcScanner::realign_after_overrun() {
+    if (!__HAL_ADC_GET_FLAG(&adc_, ADC_FLAG_OVR)) {
+        return false;
+    }
+    // Everything in the buffer after the lost conversion is in an unknown slot order: drop it all and realign.
+    // The trigger timer keeps running; the next scan starts the sequence at rank 1 with the DMA at index 0.
+    dma_restarts_++;
+    check(HAL_ADC_Stop_DMA(&adc_));
+    read_scan_ = 0;
+    clear_window();
+    start_dma();
+    return true;
+}
+
 void AdcScanner::loop() {
+    if (realign_after_overrun()) {
+        return;
+    }
+
     const uint32_t write_scan = dma_write_scan();
     uint32_t pending = (write_scan + scans_ - read_scan_) % scans_;
     if (pending == 0) {
         return;
     }
     if (pending > (static_cast<uint32_t>(scans_) * 3U) / 4U) {
-        overruns_++;
+        fold_lags_++;
     }
 
     while (pending-- > 0) {
@@ -109,6 +136,10 @@ void AdcScanner::loop() {
         acc_scans_++;
         read_scan_ = (read_scan_ + 1U) % scans_;
     }
+
+    // An overrun that landed after the test above has put samples of unknown slot order into the fold; this test
+    // drops them before close_window() can publish them.
+    realign_after_overrun();
 }
 
 void AdcScanner::close_window() {
@@ -147,14 +178,14 @@ void AdcScanner::close_window() {
             }
         }
         channel_raw_[i] = n ? static_cast<uint16_t>(sum / n) : 0;
-        channel_min_[i] = n ? lo : 0;
-        channel_max_[i] = n ? hi : 0;
+        // A window without scans, e.g. all dropped by a realign, has no extremes of its own. The accumulators
+        // still hold those of the dropped scans, so report the held mean instead.
+        const bool has_extremes = acc_scans_ > 0 && n > 0;
+        channel_min_[i] = has_extremes ? lo : channel_raw_[i];
+        channel_max_[i] = has_extremes ? hi : channel_raw_[i];
     }
 
-    acc_scans_ = 0;
-    for (uint8_t i = 0; i < max_slots; ++i) {
-        acc_sum_[i] = 0;
-    }
+    clear_window();
 }
 
 void adc::init_peripherals() {

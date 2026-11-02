@@ -64,13 +64,23 @@ public:
     [[nodiscard]] constexpr const uint32_t *vdda_mv_ptr() const { return &vdda_mv_; }
     [[nodiscard]] uint32_t samples() const { return samples_; }
     [[nodiscard]] uint32_t window_ms() const { return window_ms_; }
-    /// Near-overrun count, NOT proof of integrity: the cursor is modulo the buffer with no generation counter, so a
-    /// complete lap while the loop is blocked can come back as a small pending count and go unseen. Non-zero means
-    /// samples were lost; zero only means no lap was caught. The per-window sample count is the stronger check.
-    [[nodiscard]] uint32_t overruns() const { return overruns_; }
+    /// Folds that found most of the buffer pending, NOT proof of integrity: the cursor is modulo the buffer with no
+    /// generation counter, so a complete lap while the loop is blocked can come back as a small pending count and go
+    /// unseen. Non-zero means samples were lost; zero only means no lap was caught. The per-window sample count is
+    /// the stronger check. This is the fold falling behind the DMA; the ADC overrun is the counter below.
+    [[nodiscard]] uint32_t fold_lags() const { return fold_lags_; }
+    /// Restarts after the ADC flagged an overrun. A conversion the DMA did not collect shifts every later sample by one
+    /// slot for good, so the only way back to a known channel order is to stop and start the DMA aligned to a new
+    /// scan. Non-zero is worth knowing about: the bus was held off the DMA for longer than one conversion.
+    [[nodiscard]] uint32_t dma_restarts() const { return dma_restarts_; }
 
 private:
     [[nodiscard]] uint16_t dma_write_scan() const;
+    void start_dma();
+    /// Starts a new window: drops the sums and the scan count, the extremes restart with the next scan.
+    void clear_window();
+    /// Stops and restarts the DMA aligned to a new scan when the overrun flag is set; true when it did.
+    bool realign_after_overrun();
 
     uint16_t *buffer_;
     uint16_t scans_;
@@ -84,7 +94,8 @@ private:
     uint32_t acc_sum_[max_slots] {};
     uint16_t acc_min_[max_slots] {};
     uint16_t acc_max_[max_slots] {};
-    uint32_t overruns_ { 0 };
+    uint32_t fold_lags_ { 0 };
+    uint32_t dma_restarts_ { 0 };
 
     uint16_t raw_[max_slots] {};
     uint16_t channel_raw_[max_slots] {};
