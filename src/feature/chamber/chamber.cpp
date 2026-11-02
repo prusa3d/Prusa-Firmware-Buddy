@@ -1,5 +1,6 @@
 #include "chamber.hpp"
 
+#include <algorithm>
 #include <bsod/bsod.h>
 #include <cmath>
 #include <config_store/store_instance.hpp>
@@ -34,6 +35,7 @@
 #if HAS_PUPPY_MODULARBED()
     #include <puppies/modular_bed.hpp>
 #endif
+static_assert(!HAS_HTCONTROLLER() || HAS_PUPPY_MODULARBED(), "The HT controller backend drives the modular bed flags");
 
 #if PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
     #define HAS_CHAMBER_TEMPERATURE_THERMISTOR_POSITION_OFFSET() 1
@@ -94,6 +96,8 @@ void Chamber::step() {
         if (!marlin_server::is_printing()) {
             heat_whole_bed_ = false;
         }
+        // Only the controller's fans blow over the bed. A lost controller must not leave the flag set.
+        puppies::modular_bed.set_chamber_airflow_active(false);
 #endif
 #if XL_ENCLOSURE_SUPPORT()
         thermistor_temperature_ = xl_enclosure.get_enclosure_temperature();
@@ -140,6 +144,11 @@ void Chamber::step_htcontroller_nolock() {
     puppies::htcontroller.set_bed_z_position(current_position.z);
 
     heat_whole_bed_ = heater_target.has_value();
+
+    // The heater fans cool the nearest bedlets, so the bed relaxes its checks while they spin, as for the print fan.
+    // The enclosure fan exhausts at the top: its draft over the bed is slow and even, the chamber temperature shows it.
+    const bool heater_airflow = status.has_value() && std::ranges::any_of(status->fan_rpm, [](uint16_t rpm) { return rpm > 0; });
+    puppies::modular_bed.set_chamber_airflow_active(heater_airflow);
 
     METRIC_DEF(metric_htc_target, "htc_ttemp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
     metric_record_float(&metric_htc_target, heater_target.value_or(NAN));

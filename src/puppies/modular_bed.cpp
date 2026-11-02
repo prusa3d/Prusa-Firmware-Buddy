@@ -121,6 +121,7 @@ CommunicationStatus ModularBed::write_test_heating(PuppyModbus &bus) {
 }
 
 CommunicationStatus ModularBed::write_print_fan_active(PuppyModbus &bus) {
+    update_print_fan_active_nolock();
     return bus.write(unit, print_fan_active);
 }
 
@@ -346,8 +347,20 @@ float ModularBed::get_temp(const uint16_t idx) {
 
 void ModularBed::set_print_fan_active(bool value) {
     Lock guard(mutex);
-    print_fan_active.dirty = true;
-    print_fan_active.value = value;
+    print_fan_on = value;
+    update_print_fan_active_nolock();
+}
+
+void ModularBed::set_chamber_airflow_active(bool value) {
+    chamber_airflow_on.store(value);
+}
+
+void ModularBed::update_print_fan_active_nolock() {
+    const bool value = print_fan_on || chamber_airflow_on.load();
+    if (print_fan_active.value != value) {
+        print_fan_active.value = value;
+        print_fan_active.dirty = true;
+    }
 }
 
 void ModularBed::set_chamber_temperature(std::optional<float> celsius) {

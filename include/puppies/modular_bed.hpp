@@ -86,6 +86,9 @@ public:
     // notify modular bed about activity of print fan (to relax temperature checks)
     void set_print_fan_active(bool active);
 
+    /// Airflow of the chamber heater fans over the bed. Relaxes the temperature checks like the print fan does.
+    void set_chamber_airflow_active(bool active);
+
     /// Chamber air temperature for the bedlet regulators and checks. nullopt keeps the last value.
     /// The register is written only when the rounded value changes, so this may be called every cycle.
     void set_chamber_temperature(std::optional<float> celsius);
@@ -183,6 +186,11 @@ private:
     uint32_t mcu_temperature_last_read_ms { 0 };
     bool bedlet_target_temp_dirty { false };
 
+    // The two inputs of the print_fan_active coil. print_fan_on is protected by mutex, chamber_airflow_on is set
+    // lock-free and taken over by the puppy task.
+    bool print_fan_on { false };
+    std::atomic<bool> chamber_airflow_on { false };
+
     // Target temperatures for all bedlets, protected by mutex.
     std::array<uint16_t, BEDLET_COUNT> bedlet_target_temps {};
 
@@ -192,6 +200,7 @@ private:
     void set_target(const uint8_t idx, float target_temp);
     float get_temp(const uint16_t idx);
     float get_target(const uint8_t idx);
+    void update_print_fan_active_nolock();
 
     CommunicationStatus write_clear_fault_status(PuppyModbus &);
     CommunicationStatus write_reset_overcurrent(PuppyModbus &);
