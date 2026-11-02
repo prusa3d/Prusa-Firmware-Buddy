@@ -893,7 +893,7 @@ bool Pause::nozzle_cleaner_purge_sequence() {
             return false; // This exits the loop and method and does not change the state so the whole loop will begin again
         };
 
-    #if HAS_WASTEBIN_COUNTER() && !HAS_INDX() // INDX counts only the ejected pellets (G12)
+    #if HAS_WASTEBIN_COUNTER()
         Odometer_s::instance().add_wastebin_dropping();
     #endif
 
