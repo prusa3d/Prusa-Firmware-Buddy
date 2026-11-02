@@ -1042,8 +1042,7 @@ static void cycle() {
             log_warning(MarlinServer, "HT controller faults 0x%04x -> 0x%04x", server.htcontroller_faults, faults);
             server.htcontroller_faults = faults;
         }
-        watch(buddy::puppies::htcontroller.heater_fault() == buddy::puppies::HtController::HeaterFault::latched, server.htcontroller_heater_fault,
-            WarningType::HtControllerHeaterFault);
+        watch(buddy::chamber().heater_fault_reported(), server.htcontroller_heater_fault, WarningType::HtControllerHeaterFault);
         watch((faults & htcontroller::modbus::fault_sensor) != 0, server.htcontroller_sensor_fault, WarningType::HtControllerSensorFault);
     }
 #endif

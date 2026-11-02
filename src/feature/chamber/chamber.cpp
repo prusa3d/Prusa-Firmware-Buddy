@@ -10,6 +10,7 @@
 #include <option/has_puppy_modularbed.h>
 #include <option/has_xbuddy_extension.h>
 #include <feature/safety_timer/safety_timer.hpp>
+#include <logging/log.hpp>
 #include "chamber_enums.hpp"
 
 #if HAS_CHAMBER_VENTS()
@@ -73,6 +74,8 @@ constexpr uint8_t htcontroller_heater_pwm_max = 255;
     #error
 #endif
 
+LOG_COMPONENT_REF(MarlinServer);
+
 namespace buddy {
 
 Chamber &chamber() {
@@ -132,18 +135,40 @@ void Chamber::step_htcontroller_nolock() {
     const auto status = puppies::htcontroller.get_status();
     // The controller adds a share of the bed's rise to its thermistor and regulates that value
     thermistor_temperature_ = status.has_value() ? status->chamber_temp_corrected : std::nullopt;
+    // A lost controller keeps the last fault state: that is the not-responding case, not a fault
+    using HeaterFault = puppies::HtController::HeaterFault;
+    const HeaterFault heater_fault = puppies::htcontroller.heater_fault();
+    htc_latched_ = heater_fault == HeaterFault::latched;
 
-    // Low targets are reached by the enclosure fan; the overheating protection holds the heater off
+    // Low targets are reached by the enclosure fan. The overheating protection and a latched fault hold the heater
+    // off: the controller gets no target and its fans run their afterrun. The target stays stored for a reset
+    // controller to resume. A retry fault keeps the target, so the controller can retry.
     const auto mode = XlChamberCooling::mode(target_temperature_);
-    const bool heat = mode == XlChamberCooling::Mode::heating && xl_enclosure.chamber_alarm_free();
+    const bool heat = mode == XlChamberCooling::Mode::heating && xl_enclosure.chamber_alarm_free() && !htc_latched_;
     const auto heater_target = heat ? target_temperature_ : std::nullopt;
     puppies::htcontroller.set_heater_pwm_max(htcontroller_heater_pwm_max);
     puppies::htcontroller.set_chamber_target_temperature(heater_target);
+
+    const bool was_exhausted = htc_retry_latch_.exhausted();
+    const uint8_t was_failed = htc_retry_latch_.failed();
+    htc_retry_latch_.update(heater_fault == HeaterFault::retrying, heater_target.has_value(), now);
+    if (htc_retry_latch_.failed() > was_failed) {
+        log_warning(MarlinServer, "HT controller retry fault %u of %u", htc_retry_latch_.failed(), htc_retry_latch_config.max_failed);
+    } else if (was_failed > 0 && htc_retry_latch_.failed() == 0) {
+        log_info(MarlinServer, "HT controller retry worked");
+    }
+    if (htc_retry_latch_.exhausted() && !was_exhausted) {
+        log_error(MarlinServer, "HT controller retries keep failing, heater held");
+    }
+    htc_heater_held_ = htc_latched_ || (puppies::htcontroller.fault_flags() & htcontroller::modbus::fault_held_mask) != 0
+        || htc_retry_latch_.exhausted();
     puppies::htcontroller.set_bed_target_temperature(static_cast<float>(thermalManager.degTargetBed()));
     puppies::htcontroller.set_bed_temperature(thermalManager.degBed());
     puppies::htcontroller.set_bed_z_position(current_position.z);
 
-    heat_whole_bed_ = heater_target.has_value();
+    // A target dropped mid-print, by a latched fault or the overheating protection, keeps the whole-bed mode until
+    // the print ends. The outer bedlets do not cool down under a running print.
+    heat_whole_bed_ = heater_target.has_value() || (heat_whole_bed_ && marlin_server::is_printing());
 
     // The heater fans cool the nearest bedlets, so the bed relaxes its checks while they spin, as for the print fan.
     // The enclosure fan exhausts at the top: its draft over the bed is slow and even, the chamber temperature shows it.
@@ -184,6 +209,7 @@ Chamber::Capabilities Chamber::capabilities_nolock() const {
     case Backend::htcontroller:
         return Capabilities {
             .temperature_reporting = true,
+            // The chamber has a heater, also while a fault holds it. A target set meanwhile is kept for later.
             .heating = true,
             .cooling = xl_enclosure.is_active() && !xl_enclosure.fan_target_pwm().has_value(),
             .always_show_temperature_control = true,
@@ -223,6 +249,23 @@ Chamber::Capabilities Chamber::capabilities() const {
 
     return capabilities_nolock();
 }
+
+bool Chamber::heater_held() const {
+#if HAS_HTCONTROLLER()
+    std::lock_guard _lg(mutex_);
+    // A lost controller keeps its last fault state, but it is not the backend then
+    return backend() == Backend::htcontroller && htc_heater_held_;
+#else
+    return false;
+#endif
+}
+
+#if HAS_HTCONTROLLER()
+bool Chamber::heater_fault_reported() const {
+    std::lock_guard _lg(mutex_);
+    return htc_latched_ || htc_retry_latch_.exhausted();
+}
+#endif
 
 Chamber::Backend Chamber::fan_backend() const {
     const Backend current = backend();
@@ -301,12 +344,25 @@ std::optional<Temperature> Chamber::set_target_temperature(std::optional<Tempera
     buddy::safety_timer().reset_restore_nonblocking();
 
     std::lock_guard _lg(mutex_);
+#if HAS_HTCONTROLLER()
+    const auto previous_target = target_temperature_;
+#endif
     target_temperature_ = target;
 
     const auto max_temp = capabilities_nolock().max_temp;
     if (max_temp.has_value() && target_temperature_.has_value()) {
         target_temperature_ = std::min(*target_temperature_, *max_temp);
     }
+
+#if HAS_HTCONTROLLER()
+    if (target_temperature_ != previous_target) {
+        htc_retry_latch_.target_changed();
+    }
+    // A target on a faulted heater shows the fault again, also after the user has closed the dialog
+    if (target_temperature_.has_value() && backend() == Backend::htcontroller && (htc_latched_ || htc_retry_latch_.exhausted())) {
+        marlin_server::set_warning(WarningType::HtControllerHeaterFault);
+    }
+#endif
 
     METRIC_DEF(metric_chamber_ttemp, "chamber_ttemp", METRIC_VALUE_FLOAT, 1000, METRIC_DISABLED);
     metric_record_float(&metric_chamber_ttemp, target_temperature_.value_or(NAN));
@@ -317,6 +373,9 @@ std::optional<Temperature> Chamber::set_target_temperature(std::optional<Tempera
 void Chamber::reset() {
     std::lock_guard _lg(mutex_);
     target_temperature_ = std::nullopt;
+#if HAS_HTCONTROLLER()
+    htc_retry_latch_.target_changed();
+#endif
 
 #if XL_ENCLOSURE_SUPPORT()
     xl_enclosure.set_fan_target_pwm(pwm_auto);

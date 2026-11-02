@@ -13,3 +13,10 @@ target_include_directories(
           ${CMAKE_BINARY_DIR}/include
   )
 add_catch_test(xl_chamber_cooling_tests)
+
+add_executable(
+  htc_retry_latch_tests ${CMAKE_SOURCE_DIR}/src/feature/chamber/htc_retry_latch.cpp
+                        htc_retry_latch_tests.cpp
+  )
+target_include_directories(htc_retry_latch_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
+add_catch_test(htc_retry_latch_tests)

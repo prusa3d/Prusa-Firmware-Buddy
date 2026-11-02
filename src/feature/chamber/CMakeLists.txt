@@ -5,5 +5,5 @@ if(XBUDDY_EXTENSION_VARIANT_IS_STANDARD OR HAS_HTCONTROLLER)
 endif()
 
 if(HAS_HTCONTROLLER)
-  target_sources(firmware PRIVATE xl_chamber_cooling.cpp)
+  target_sources(firmware PRIVATE htc_retry_latch.cpp xl_chamber_cooling.cpp)
 endif()

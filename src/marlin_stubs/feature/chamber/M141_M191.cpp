@@ -148,8 +148,8 @@ void PrusaGcodeSuite::M141_no_parser(const M141Args &args) {
             // We're at the target -> done
             break;
 
-        } else if (*current < target + tolerance && !args.wait_for_heating) {
-            // We're cool and not waiting for heat -> done
+        } else if (*current < target + tolerance && !(args.wait_for_heating && !chamber().heater_held())) {
+            // We're cool and not waiting for heat, or a fault holds the heater -> done
             break;
 
         } else if (*current > target - tolerance && !args.wait_for_cooling) {
