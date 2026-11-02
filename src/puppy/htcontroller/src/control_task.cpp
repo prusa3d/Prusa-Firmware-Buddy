@@ -18,7 +18,6 @@
 #include <control/regulator.hpp>
 #include <control/thermistor.hpp>
 #include <device/peripherals.hpp>
-#include <freertos/timing.hpp>
 #include <htcontroller/modbus.hpp>
 #include <iterator>
 #include <logging/log.hpp>
@@ -143,7 +142,6 @@ namespace {
     uint16_t prev_activity = 0;
     bool have_command = false;
     uint32_t last_command_ms = 0;
-    uint32_t next_window_ms = 0;
     uint32_t next_temp_log_ms = 0;
 
     // The heater cut-offs of the reference design. Over-temperature, over-current and the hardware latch stay cut
@@ -367,16 +365,18 @@ namespace {
 void run() {
     init();
 
+    TickType_t last_wake = xTaskGetTickCount();
+    uint32_t pass = 0;
     FOREVER_WITH_WATCHDOG(watchdog_budget_control_ms) {
-        freertos::delay(control_task_period_ms);
+        // Wakes on a fixed grid, so neither a pass nor a window drifts by how long the previous one took
+        xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(control_task_period_ms));
         adc.loop(); // fold DMA samples continuously, not just on the window tick
 
-        const uint32_t now_ms = ticks_ms();
-        if (ticks_diff(now_ms, next_window_ms) < 0) {
+        if (++pass < passes_per_window) {
             continue;
         }
-        next_window_ms = now_ms + power_window_ms;
-        window(now_ms);
+        pass = 0;
+        window(ticks_ms());
     }
 }
 

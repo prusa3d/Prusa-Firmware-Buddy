@@ -129,8 +129,10 @@ constexpr uint32_t rs485_receive_timeout_ms = 100;
 
 // -- Control task --------------------------------------------------------------------------------------------------
 // Folds the ADC DMA buffer every pass (it flags an overrun past 3/4 of adc_dma_scans, i.e. ~44 ms) and closes a
-// control window every power_window_ms.
+// control window every passes_per_window passes.
 constexpr uint32_t control_task_period_ms = 10;
+static_assert(power_window_ms % control_task_period_ms == 0, "a control window must be a whole number of passes");
+constexpr uint32_t passes_per_window = power_window_ms / control_task_period_ms;
 constexpr uint32_t control_task_stack_words = 384;
 constexpr uint32_t temp_log_period_ms = 1000;
 
