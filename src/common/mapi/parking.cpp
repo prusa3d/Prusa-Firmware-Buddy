@@ -581,7 +581,7 @@ void home_if_needed_and_park(const ParkingPosition &parking_position, const Park
         {
             .only_if_needed = true,
             .z_raise = 3,
-            .precise = false, // We don't need precise position for parking
+            .precise = parking_homing_is_precise,
         });
 
     park(parking_position, args);

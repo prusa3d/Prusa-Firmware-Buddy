@@ -182,6 +182,11 @@ struct ParkArgs {
  */
 bool park(const ParkingPosition &parking_position = get_parking_position(ParkPosition::park), const ParkArgs &args = ParkArgs::default_args);
 
+/// Whether homing before a park is precise.
+/// On INDX, a tool pickup or dock often follows the park and needs precise homing;
+/// homing precisely already for the park avoids a second homing.
+constexpr bool parking_homing_is_precise = HAS_INDX();
+
 /**
  * @brief Homes required axes if needed, then parks the toolhead.
  *

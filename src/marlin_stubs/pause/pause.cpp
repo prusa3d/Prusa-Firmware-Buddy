@@ -1627,12 +1627,13 @@ void Pause::park_nozzle_and_notify() {
     if (has_xy_park) {
         mapi::ParkingPosition xy_target = park;
 #if CORE_IS_XY
-        if (axes_need_homing(_BV(X_AXIS) | _BV(Y_AXIS))) {
+        constexpr AxisHomeLevel home_level = mapi::parking_homing_is_precise ? AxisHomeLevel::full : AxisHomeLevel::imprecise;
+        if (axes_need_homing(_BV(X_AXIS) | _BV(Y_AXIS), home_level)) {
             GcodeSuite::G28_no_parser(true, true, false,
                 {
                     .only_if_needed = true,
                     .z_raise = 0,
-                    .precise = false, // We don't need precise position for this procedure
+                    .precise = mapi::parking_homing_is_precise,
                 });
 
             // We have moved both axes, go to park position if not requested otherwise
@@ -1700,7 +1701,7 @@ void Pause::unpark_nozzle_and_notify() {
         {
             .only_if_needed = true,
             .z_raise = 0,
-            .precise = false, // We don't need precise position for this procedure
+            .precise = mapi::parking_homing_is_precise,
         });
 
     {

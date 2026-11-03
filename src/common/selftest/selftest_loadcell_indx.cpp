@@ -108,8 +108,9 @@ LoopResult CSelftestPart_Loadcell::stateCooldownInit() {
     if (need_cooling) {
         // park at nozzle cleaner
         GcodeSuite::G28_no_parser(true, true, false, {
-                                                         .only_if_needed = true, .z_raise = 3,
-                                                         .precise = false, // We don't need precise position for parking
+                                                         .only_if_needed = true,
+                                                         .z_raise = 3,
+                                                         .precise = mapi::parking_homing_is_precise,
                                                      });
         marlin_server::inject(nozzle_cleaner::get_sequence(nozzle_cleaner::Sequence::enter_cleaner));
 
