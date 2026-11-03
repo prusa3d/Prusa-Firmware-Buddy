@@ -652,7 +652,10 @@ void run() {
 
     TickType_t last_wake = xTaskGetTickCount();
     uint32_t pass = 0;
-    FOREVER_WITH_WATCHDOG(watchdog_budget_control_ms) {
+    // The watchdog is kicked behind the window, never on the bare loop pass: the kick proves that a window ran, not
+    // only that the task woke up. The budget is three windows: a window may run late by two.
+    watchdog::Subsystem wd { watchdog_budget_control_ms };
+    for (;;) {
         // Wakes on a fixed grid, so neither a pass nor a window drifts by how long the previous one took
         xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(control_task_period_ms));
         adc.loop(); // fold DMA samples continuously, not just on the window tick
@@ -662,6 +665,7 @@ void run() {
         }
         pass = 0;
         window(ticks_ms());
+        wd.kick();
     }
 }
 

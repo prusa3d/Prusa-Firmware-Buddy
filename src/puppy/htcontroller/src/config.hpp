@@ -293,7 +293,7 @@ constexpr int32_t milli_c_per_decidegree = 100;
 constexpr uint32_t iwdg_prescaler = 3; // the IWDG_PR register value for LSI / 32; no HAL here, this header is host-portable
 constexpr uint32_t iwdg_reload = 999;
 // Per-task budgets in milliseconds, each several times the task's longest legitimate pause
-constexpr uint16_t watchdog_budget_control_ms = 100; // 10 ms period
+constexpr uint16_t watchdog_budget_control_ms = 150; // kicked once per 50 ms window
 constexpr uint16_t watchdog_budget_modbus_ms = 500; // bounded by the receive timeout below
 constexpr uint16_t watchdog_budget_main_ms = 2000; // 1 s period
 // The Modbus task wakes at least this often even on a silent bus, so it can report to the watchdog
