@@ -99,6 +99,10 @@ void PrusaGcodeSuite::M1701() {
     constexpr auto fast_load_length = FILAMENT_CHANGE_FAST_LOAD_LENGTH;
     constexpr auto z_min_pos = Z_AXIS_LOAD_POS;
 
+    ScopeGuard autoload_clr = [&] {
+        FSensors_instance().ClrAutoloadSent();
+    };
+
     // FIXME:
     // It's a bit unclear if the target_extruder here shall be virtual or physical.
     //
@@ -129,9 +133,6 @@ void PrusaGcodeSuite::M1701() {
     filament::set_type_to_load(FilamentType::none);
 
     InProgress progress;
-    ScopeGuard autoload_clr = [&] {
-        FSensors_instance().ClrAutoloadSent();
-    };
 
     if constexpr (option::has_bowden) {
         config_store().set_filament_type(*virtual_tool, FilamentType::none);
