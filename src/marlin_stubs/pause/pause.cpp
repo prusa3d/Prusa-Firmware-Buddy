@@ -574,9 +574,13 @@ void Pause::filament_push_ask_process(Response response) {
         const bool is_mmu_rework_and_has_filament = !FSensors_instance().is_extruder_fs_independent() && has_filament;
         const bool side_fs_empty = FSensors_instance().no_filament_surely(LogicalFilamentSensor::side);
         const bool extruder_fs_not_working = FSensors_instance().sensor(LogicalFilamentSensor::extruder) && !FSensors_instance().is_working(LogicalFilamentSensor::extruder);
+        const bool is_autoload_without_extruder_fsensor = !option::has_extruder_fsensor && load_type == LoadType::load_to_gears;
 
         if (response == Response::Continue || is_mmu_rework_and_has_filament) {
             set(LoadState::load_to_gears);
+        } else if (!is_unstoppable() && side_fs_empty && is_autoload_without_extruder_fsensor) {
+            // Without an extruder sensor, an empty side sensor means the user pulled the filament out
+            set(LoadState::stop);
         } else if (!is_unstoppable() && side_fs_empty && extruder_fs_not_working) {
             // Extruder sensor unusable and side sensor empty: nothing can signal arrival, so exit
 #if HAS_SIDE_FSENSOR()
