@@ -85,12 +85,13 @@ void PrusaGcodeSuite::M1700() {
  *
  *#### Usage
  *
- *    M1701 [ T ]
+ *    M1701 [ T | P ]
  *
  *#### Parameters
  *
  * - `T` - Extruder number. Required for mixing extruder.
  *        For non-mixing, current extruder if omitted.
+ * - `P` - If set, the parameter 'T' is interpreted as a VirtualToolIndex (tool mapping is not applied)
  * - `G` - Use filament data from an OpenPrintTag with the specific UID hash (internal parameter)
  *
  * Default values are used for omitted arguments.
@@ -102,6 +103,11 @@ void PrusaGcodeSuite::M1701() {
     ScopeGuard autoload_clr = [&] {
         FSensors_instance().ClrAutoloadSent();
     };
+
+    GCodeParser2 p;
+    if (!p.parse_marlin_command()) {
+        return;
+    }
 
     // FIXME:
     // It's a bit unclear if the target_extruder here shall be virtual or physical.
@@ -116,7 +122,7 @@ void PrusaGcodeSuite::M1701() {
     // * We take a physical tool to load into by independently using
     //   PhysicalToolIndex::currently_selected, which seems completely wrong in
     //   principle.
-    const std::optional<VirtualToolIndex> virtual_tool = stdext::get_optional<VirtualToolIndex>(GcodeSuite::get_target_virtual_from_command());
+    const std::optional<VirtualToolIndex> virtual_tool = stdext::get_optional<VirtualToolIndex>(PrusaGcodeSuite::get_target_virtual_from_command_p(p));
     if (!virtual_tool.has_value()) {
         return;
     }
@@ -124,8 +130,7 @@ void PrusaGcodeSuite::M1701() {
 #if HAS_ANFC()
     buddy::openprinttag::ToolTag::UIDHashOptional tool_tag_hash;
     const auto ephemeral_tag = buddy::openprinttag::ToolTag::for_tool_ephemeral(*virtual_tool);
-    if (ephemeral_tag.has_value() && parser.seenval('G') && parser.value_ushort() == ephemeral_tag->uid_hash()) {
-        static_assert(sizeof(buddy::openprinttag::ToolTag::UIDHash) == 2, "value_ushort");
+    if (ephemeral_tag.has_value() && p.option<buddy::openprinttag::ToolTag::UIDHash>('G') == ephemeral_tag->uid_hash()) {
         tool_tag_hash = ephemeral_tag->uid_hash();
     }
 #endif
