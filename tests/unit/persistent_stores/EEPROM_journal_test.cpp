@@ -24,35 +24,32 @@ void reinit_journal() {
 }
 CATCH_REGISTER_ENUM(Backend::BankState, Backend::BankState::Valid, Backend::BankState::MissingEndItem, Backend::BankState::Corrupted);
 
+void append(std::vector<std::byte> &buffer, const auto &obj) {
+    const auto obj_bytes = trivial_as_bytes(obj);
+    buffer.insert(buffer.end(), obj_bytes.begin(), obj_bytes.end());
+}
+
 std::vector<std::byte> create_transaction(size_t num_of_items, uint16_t start_id = 0) {
     std::vector<std::byte> transaction {};
     if (num_of_items == 0) {
         return transaction;
     }
-    const auto append = [&transaction](auto obj) {
-        const auto obj_bytes = trivial_as_bytes(obj);
-        transaction.insert(transaction.end(), obj_bytes.begin(), obj_bytes.end());
-    };
     for (size_t i = 0; i < num_of_items; i++) {
         const bool last_item = i + 1 == num_of_items;
         constexpr uint16_t data_len = 10;
-        append(Backend::ItemHeader { last_item, start_id + i, data_len });
+        append(transaction, Backend::ItemHeader { last_item, start_id + i, data_len });
         std::array<std::byte, data_len> data;
         data.fill(std::byte { 0xAB });
-        append(data);
+        append(transaction, data);
     }
-    append(crc32(0, transaction));
+    append(transaction, crc32(0, transaction));
     return transaction;
 }
 
 std::vector<std::byte> create_last_item() {
     std::vector<std::byte> last_item {};
-    const auto append = [&last_item](auto obj) {
-        const auto obj_bytes = trivial_as_bytes(obj);
-        last_item.insert(last_item.end(), obj_bytes.begin(), obj_bytes.end());
-    };
-    append(Backend::LAST_ITEM_STOP);
-    append(crc32(0, last_item));
+    append(last_item, Backend::LAST_ITEM_STOP);
+    append(last_item, crc32(0, last_item));
     return last_item;
 }
 
@@ -185,7 +182,6 @@ TEST_CASE("journal::EEPROM::Test Bank choosing") {
     eeprom_chip.clear();
     Backend config_store(0, 8096, get_eeprom_chip());
 
-    constexpr static uint16_t second_bank_address = 8096 / 2;
     SECTION("Cold start") {
         auto res = config_store.choose_bank();
         REQUIRE_FALSE(res.has_value());
@@ -196,9 +192,9 @@ TEST_CASE("journal::EEPROM::Test Bank choosing") {
         auto res = config_store.choose_bank();
         REQUIRE(res.has_value());
         REQUIRE(res->main_bank == header);
-        REQUIRE(res->main_bank_address == 0);
+        REQUIRE(res->main_bank_selector == Backend::BankSelector::First);
         REQUIRE_FALSE(res->secondary_bank.has_value());
-        REQUIRE_FALSE(res->secondary_bank_address.has_value());
+        REQUIRE_FALSE(res->secondary_bank_selector.has_value());
     }
     SECTION("Bank 2 valid") {
         Backend::BankHeader header { .sequence_id = 0, .version = Backend::CURRENT_VERSION };
@@ -206,9 +202,9 @@ TEST_CASE("journal::EEPROM::Test Bank choosing") {
         auto res = config_store.choose_bank();
         REQUIRE(res.has_value());
         REQUIRE(res->main_bank == header);
-        REQUIRE(res->main_bank_address == second_bank_address);
+        REQUIRE(res->main_bank_selector == Backend::BankSelector::Second);
         REQUIRE_FALSE(res->secondary_bank.has_value());
-        REQUIRE_FALSE(res->secondary_bank_address.has_value());
+        REQUIRE_FALSE(res->secondary_bank_selector.has_value());
     }
     SECTION("Both valid, bank 1 newer") {
         Backend::BankHeader primary_header { .sequence_id = 1, .version = Backend::CURRENT_VERSION };
@@ -218,11 +214,11 @@ TEST_CASE("journal::EEPROM::Test Bank choosing") {
         auto res = config_store.choose_bank();
         REQUIRE(res.has_value());
         REQUIRE(res->main_bank.sequence_id == primary_header.sequence_id);
-        REQUIRE(res->main_bank_address == 0);
+        REQUIRE(res->main_bank_selector == Backend::BankSelector::First);
         REQUIRE(res->secondary_bank.has_value());
-        REQUIRE(res->secondary_bank_address.has_value());
+        REQUIRE(res->secondary_bank_selector.has_value());
         REQUIRE(res->secondary_bank->sequence_id == secondary_header.sequence_id);
-        REQUIRE(res->secondary_bank_address == second_bank_address);
+        REQUIRE(res->secondary_bank_selector == Backend::BankSelector::Second);
     }
     SECTION("Both valid, bank 2 newer") {
         Backend::BankHeader primary_header { .sequence_id = 1, .version = Backend::CURRENT_VERSION };
@@ -232,11 +228,11 @@ TEST_CASE("journal::EEPROM::Test Bank choosing") {
         auto res = config_store.choose_bank();
         REQUIRE(res.has_value());
         REQUIRE(res->main_bank.sequence_id == primary_header.sequence_id);
-        REQUIRE(res->main_bank_address == second_bank_address);
+        REQUIRE(res->main_bank_selector == Backend::BankSelector::Second);
         REQUIRE(res->secondary_bank.has_value());
-        REQUIRE(res->secondary_bank_address.has_value());
+        REQUIRE(res->secondary_bank_selector.has_value());
         REQUIRE(res->secondary_bank->sequence_id == secondary_header.sequence_id);
-        REQUIRE(res->secondary_bank_address.value() == 0);
+        REQUIRE(res->secondary_bank_selector == Backend::BankSelector::First);
     }
     SECTION("Both valid, edge id values") {
         Backend::BankHeader primary_header { .sequence_id = std::numeric_limits<uint32_t>::min(), .version = Backend::CURRENT_VERSION };
@@ -246,11 +242,11 @@ TEST_CASE("journal::EEPROM::Test Bank choosing") {
         auto res = config_store.choose_bank();
         REQUIRE(res.has_value());
         REQUIRE(res->main_bank.sequence_id == primary_header.sequence_id);
-        REQUIRE(res->main_bank_address == second_bank_address);
+        REQUIRE(res->main_bank_selector == Backend::BankSelector::Second);
         REQUIRE(res->secondary_bank.has_value());
-        REQUIRE(res->secondary_bank_address.has_value());
+        REQUIRE(res->secondary_bank_selector.has_value());
         REQUIRE(res->secondary_bank->sequence_id == secondary_header.sequence_id);
-        REQUIRE(res->secondary_bank_address.value() == 0);
+        REQUIRE(res->secondary_bank_selector == Backend::BankSelector::First);
     }
 }
 
@@ -354,6 +350,7 @@ TEST_CASE("journal::EEPROM::Config Store") {
     local_store->init();
     local_store->load_all();
     REQUIRE(Test_EEPROM_journal().journal_state == Backend::JournalState::ColdStart);
+    REQUIRE(Test_EEPROM_journal().current_bank == Backend::BankSelector::First);
     REQUIRE(Test_EEPROM_journal().current_address == Test_EEPROM_journal().start_address + 10);
 
     SECTION("Basic ops") {
@@ -364,6 +361,7 @@ TEST_CASE("journal::EEPROM::Config Store") {
 
         local_store->init();
         local_store->load_all();
+        REQUIRE(Test_EEPROM_journal().current_bank == Backend::BankSelector::First);
         REQUIRE(Test_EEPROM_journal().current_address == Test_EEPROM_journal().start_address + 21);
         REQUIRE(Test_EEPROM_journal().journal_state == Backend::JournalState::ValidStart);
         REQUIRE(local_store->int_item.get() == 10);
@@ -375,6 +373,7 @@ TEST_CASE("journal::EEPROM::Config Store") {
 
         local_store->init();
         local_store->load_all();
+        REQUIRE(Test_EEPROM_journal().current_bank == Backend::BankSelector::Second);
         REQUIRE(Test_EEPROM_journal().current_address == Test_EEPROM_journal().start_address + Test_EEPROM_journal().bank_size + 21);
         REQUIRE(Test_EEPROM_journal().journal_state == Backend::JournalState::ValidStart);
         REQUIRE(local_store->int_item.get() == 12);
@@ -385,6 +384,7 @@ TEST_CASE("journal::EEPROM::Config Store") {
 
         local_store->init();
         local_store->load_all();
+        REQUIRE(Test_EEPROM_journal().current_bank == Backend::BankSelector::First);
         REQUIRE(Test_EEPROM_journal().current_address == Test_EEPROM_journal().start_address + 21);
         REQUIRE(Test_EEPROM_journal().journal_state == Backend::JournalState::ValidStart);
         REQUIRE(local_store->int_item.get() == 13);
@@ -452,10 +452,12 @@ TEST_CASE("journal::EEPROM::Config store - error states") {
     local_store->init();
     local_store->load_all();
 
-    const auto break_end_item = []() {
-        const uint16_t address = Test_EEPROM_journal().current_address + 1;
+    const auto break_byte = [](uint16_t address) {
         const auto broken_value = std::byte { static_cast<uint8_t>(eeprom_chip.get(address)) + 2 };
         eeprom_chip.set(address, broken_value);
+    };
+    const auto break_end_item = [&]() {
+        break_byte(Test_EEPROM_journal().current_address + 1);
     };
 
     SECTION("Single valid bank") {
@@ -556,6 +558,27 @@ TEST_CASE("journal::EEPROM::Config store - error states") {
             REQUIRE(Test_EEPROM_journal().current_address == Test_EEPROM_journal().get_current_bank_start_address() + 21);
             REQUIRE(Test_EEPROM_journal().journal_state == journal::Backend::JournalState::ValidStart);
             REQUIRE(local_store->int_item.get() == 13);
+        }
+        SECTION("Corrupted newer bank") {
+            break_byte(Test_EEPROM_journal().get_current_bank_start_address() + Backend::BANK_HEADER_SIZE_WITH_CRC + 1);
+
+            reinit_journal();
+            local_store = std::make_unique<Store<TestEEPROMJournalConfigV0, TestDeprecatedEEPROMJournalItemsV0, test_migration_functions_span_v0>>();
+            local_store->init();
+            local_store->load_all();
+
+            // Loaded from the older bank 1, then migrated back into bank 2
+            REQUIRE(Test_EEPROM_journal().journal_state == journal::Backend::JournalState::ValidStart);
+            REQUIRE(Test_EEPROM_journal().current_bank == Backend::BankSelector::Second);
+            REQUIRE(local_store->int_item.get() == 11);
+
+            reinit_journal();
+            local_store = std::make_unique<Store<TestEEPROMJournalConfigV0, TestDeprecatedEEPROMJournalItemsV0, test_migration_functions_span_v0>>();
+            local_store->init();
+            local_store->load_all();
+
+            REQUIRE(Test_EEPROM_journal().journal_state == journal::Backend::JournalState::ValidStart);
+            REQUIRE(local_store->int_item.get() == 11);
         }
     }
 }
@@ -868,5 +891,131 @@ TEST_CASE("journal::EEPROM::Power loss during bank migration") {
     {
         auto store = boot();
         REQUIRE((store->int_item.get() == last_safely_stored_value || store->int_item.get() == 99));
+    }
+}
+
+/// Single transaction: filler items taking exactly `filler_size` bytes (with headers), then an int item with `value`.
+std::vector<std::byte> create_int_item_transaction(int32_t value, size_t filler_size = 0) {
+    constexpr size_t filler_id = 1;
+    constexpr size_t max_item_size = Backend::ITEM_HEADER_SIZE + 511; // data length is a 9-bit field
+
+    static_assert(max_item_size - Backend::ITEM_HEADER_SIZE >= Backend::ITEM_HEADER_SIZE); // shortened items still fit a header
+    std::vector<std::byte> transaction {};
+    REQUIRE((filler_size == 0 || filler_size >= Backend::ITEM_HEADER_SIZE));
+    for (size_t remaining = filler_size; remaining > 0;) {
+        size_t item_size = std::min(remaining, max_item_size);
+        if (const size_t rest = remaining - item_size; rest > 0 && rest < Backend::ITEM_HEADER_SIZE) {
+            // Leave room for the header of the next item
+            item_size -= Backend::ITEM_HEADER_SIZE;
+        }
+        const auto data_len = static_cast<uint16_t>(item_size - Backend::ITEM_HEADER_SIZE);
+        append(transaction, Backend::ItemHeader { false, filler_id, data_len });
+        transaction.insert(transaction.end(), data_len, std::byte { 0xAB });
+        remaining -= item_size;
+    }
+    append(transaction, Backend::ItemHeader { true, 0xAA, sizeof(value) });
+    append(transaction, value);
+    append(transaction, crc32(0, transaction));
+    return transaction;
+}
+
+TEST_CASE("journal::EEPROM::Transaction ending at the bank boundary") {
+    // Only the end of bank 1 is ambiguous (it is also the start of bank 2); bank 2 guards the symmetry.
+    const auto current = GENERATE(Backend::BankSelector::First, Backend::BankSelector::Second);
+    const auto older = current == Backend::BankSelector::First ? Backend::BankSelector::Second : Backend::BankSelector::First;
+
+    eeprom_chip.clear();
+    reinit_journal();
+    auto &backend = Test_EEPROM_journal();
+    const Backend::Address current_start = backend.get_bank_start_address(current);
+    const Backend::Address older_start = backend.get_bank_start_address(older);
+
+    // The older bank holds a different value, with a proper end item
+    backend.write_bank_header(older, 1);
+    const uint16_t older_end = eeprom_chip.set(older_start + Backend::BANK_HEADER_SIZE_WITH_CRC, create_int_item_transaction(7));
+    eeprom_chip.set(older_end, create_last_item());
+
+    // The current bank is filled up to its very last byte by a single transaction without an end item
+    backend.write_bank_header(current, 2);
+    constexpr size_t last_item_size = Backend::ITEM_HEADER_SIZE + sizeof(int32_t);
+    const auto transaction = create_int_item_transaction(42, backend.bank_size - Backend::BANK_HEADER_SIZE_WITH_CRC - last_item_size - Backend::CRC_SIZE);
+    REQUIRE(transaction.size() == backend.bank_size - Backend::BANK_HEADER_SIZE_WITH_CRC);
+    REQUIRE(eeprom_chip.set(current_start + Backend::BANK_HEADER_SIZE_WITH_CRC, transaction) == current_start + backend.bank_size);
+
+    const auto read_older_bank = [&] {
+        const Bytes bytes = eeprom_chip.get(older_start, backend.bank_size);
+        return std::vector<std::byte>(bytes.begin(), bytes.end());
+    };
+    const auto older_bank_before = read_older_bank();
+
+    const auto boot = [&]() {
+        reinit_journal();
+        auto store = std::make_unique<Store<TestEEPROMJournalConfigV0, TestDeprecatedEEPROMJournalItemsV0, test_migration_functions_span_v0>>();
+        store->init();
+        store->load_all();
+        return store;
+    };
+
+    // The journal stays unchanged until the next write, no matter how many times we boot
+    for (int i = 0; i < 2; i++) {
+        auto store = boot();
+        REQUIRE(store->int_item.get() == 42);
+        REQUIRE(backend.get_journal_state() == Backend::JournalState::MissingEndItem);
+        REQUIRE(backend.current_bank == current);
+        REQUIRE(backend.get_free_space_in_current_bank() == 0);
+        REQUIRE(read_older_bank() == older_bank_before);
+    }
+
+    // A write migrates to the other bank
+    auto store = boot();
+    store->int_item.set(43);
+    REQUIRE(backend.current_bank == older);
+
+    store = boot();
+    REQUIRE(store->int_item.get() == 43);
+    REQUIRE(backend.get_journal_state() == Backend::JournalState::ValidStart);
+    REQUIRE(backend.current_bank == older);
+}
+
+namespace {
+void no_save_migration(journal::Backend &) {}
+} // namespace
+
+inline constexpr journal::Backend::MigrationFunction test_migration_functions_no_save[] {
+    { no_save_migration, V1_deprecated_ids::int_item },
+};
+inline constexpr std::span<const journal::Backend::MigrationFunction> test_migration_functions_span_no_save { test_migration_functions_no_save };
+
+TEST_CASE("journal::EEPROM::Version migration into a dirty next bank") {
+    eeprom_chip.clear();
+    reinit_journal();
+    auto &backend = Test_EEPROM_journal();
+
+    // Version 0 data in bank 1, stale unparseable content in bank 2
+    auto old_store = std::make_unique<Store<TestEEPROMJournalConfigV0, TestDeprecatedEEPROMJournalItemsV0, test_migration_functions_span_v0>>();
+    old_store->init();
+    old_store->load_all();
+    old_store->int_item.set(10);
+
+    const Backend::Address second_start = backend.get_bank_start_address(Backend::BankSelector::Second);
+    eeprom_chip.set(second_start, std::vector<std::byte>(backend.bank_size, std::byte { 0xAB }));
+
+    SECTION("Prepared next bank is valid and empty") {
+        reinit_journal();
+        backend.init_bank(Backend::BankSelector::Second, 1, true);
+        const auto [state, num_of_transactions, end_of_last_transaction] = backend.validate_transactions(second_start + Backend::BANK_HEADER_SIZE_WITH_CRC);
+        REQUIRE(state == Backend::BankState::Valid);
+        REQUIRE(num_of_transactions == 0);
+    }
+
+    SECTION("Migration function saving nothing") {
+        reinit_journal();
+        auto v1_store = std::make_unique<Store<TestEEPROMJournalConfigV1, TestDeprecatedEEPROMJournalItemsV1, test_migration_functions_span_no_save>>();
+        v1_store->init();
+        v1_store->load_all();
+
+        REQUIRE(backend.get_journal_state() == Backend::JournalState::ValidStart);
+        REQUIRE(backend.current_bank == Backend::BankSelector::Second);
+        REQUIRE(v1_store->int_item.get() == default_int32_t);
     }
 }

@@ -110,10 +110,10 @@ public:
 
     struct BanksState {
         BankHeader main_bank;
-        uint16_t main_bank_address;
+        BankSelector main_bank_selector;
 
         std::optional<BankHeader> secondary_bank;
-        std::optional<uint16_t> secondary_bank_address;
+        std::optional<BankSelector> secondary_bank_selector;
     };
 
     using CRCType = uint32_t;
@@ -247,8 +247,16 @@ public:
     const Address start_address;
     Offset bank_size;
 
-    Address current_address = 0; // current position of the main bank 'end' (where next item will be stored ie without end item transaction)
-    Address current_next_address = 0; // current position of the next bank 'end' (needed for migrating_transaction)
+    /// The bank `current_address` belongs to
+    BankSelector current_bank = BankSelector::First;
+
+    /// Where the next item of the current bank will be stored (without the end item).
+    /// Points one past the bank's end if the bank is really full. Writes keep one byte of reserve,
+    /// so this indicates corruption.
+    Address current_address = 0;
+
+    /// Same as `current_address`, but for the next bank (needed for version migration transactions)
+    Address current_next_address = 0;
 
     /// Increases with each bank migration (persistent across restarts)
     uint32_t current_bank_id = 0;
@@ -319,22 +327,24 @@ public:
 
     bool fits_in_current_bank(uint16_t size) const;
 
-    uint16_t get_free_space_in_bank(Address address_in_bank) const;
+    /// Free space in `bank` after the absolute `address`, which must belong to that bank (or be one past its end).
+    /// The last byte of the bank is never used.
+    uint16_t get_free_space_in_bank(BankSelector bank, Address address) const;
     uint16_t get_free_space_in_current_bank() const {
-        return get_free_space_in_bank(current_address);
+        return get_free_space_in_bank(current_bank, current_address);
     }
 
-    Address get_bank_start_address(const BankSelector selector);
-    Address get_bank_start_address(Address address_in_bank) const;
+    Address get_bank_start_address(const BankSelector selector) const;
     inline Address get_current_bank_start_address() const {
-        return get_bank_start_address(current_address);
+        return get_bank_start_address(current_bank);
     }
 
     [[nodiscard]] Address get_next_bank_start_address() const;
-    BankSelector get_next_bank();
+    BankSelector get_next_bank() const;
 
     uint16_t write_item(Address address, Backend::ItemHeader, const Bytes &data, std::optional<CRCType> crc);
-    uint16_t write_end_item(Address address);
+    /// Returns the number of bytes written; 0 if the end item doesn't fit into `bank`.
+    uint16_t write_end_item(BankSelector bank, Address address);
     void store_single_item(Id id, const Bytes &data);
 
 public:

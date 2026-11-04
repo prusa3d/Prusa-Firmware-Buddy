@@ -216,7 +216,7 @@ void Backend::load_version_migrated_data(const UpdateFunction &update_function) 
 void Backend::load_all(const UpdateFunction &update_function, const std::span<const MigrationFunction> &migration_functions) {
     auto l = lock();
 
-    const auto [primary_bank, primary_address, secondary_header, secondary_address] = [this]() {
+    const auto [primary_bank, primary_selector, secondary_header, secondary_selector] = [this]() {
         const auto res = choose_bank();
 
         if (res.has_value()) {
@@ -227,14 +227,14 @@ void Backend::load_all(const UpdateFunction &update_function, const std::span<co
         journal_state = JournalState::ColdStart;
         BankHeader primary_header { .sequence_id = 1, .version = CURRENT_VERSION };
         init_bank(BankSelector::First, primary_header.sequence_id);
-        return BanksState { primary_header, get_bank_start_address(BankSelector::First), std::nullopt, std::nullopt };
+        return BanksState { primary_header, BankSelector::First, std::nullopt, std::nullopt };
     }();
 
     if (journal_state == JournalState::ColdStart) {
         return;
     }
 
-    uint16_t current_bank_address = primary_address;
+    current_bank = primary_selector;
     current_bank_id = primary_bank.sequence_id;
     uint32_t current_bank_version = primary_bank.version;
 
@@ -243,26 +243,26 @@ void Backend::load_all(const UpdateFunction &update_function, const std::span<co
         // currently exists only one version of bank, will maybe be used in future
     }
 
-    auto [state, num_of_transactions, end_of_last_transaction] = validate_transactions(current_bank_address + BANK_HEADER_SIZE_WITH_CRC);
+    auto [state, num_of_transactions, end_of_last_transaction] = validate_transactions(get_current_bank_start_address() + BANK_HEADER_SIZE_WITH_CRC);
     current_address = end_of_last_transaction;
 
     if (state == BankState::Corrupted) {
-        write_end_item(end_of_last_transaction); // "erase" this newer bank
+        write_end_item(primary_selector, end_of_last_transaction); // "erase" this newer bank
         if (secondary_header.has_value()) {
             // attempt to read from the older bank
             current_bank_id = secondary_header->sequence_id;
             current_bank_version = secondary_header->version;
-            current_bank_address = secondary_address.value();
+            current_bank = secondary_selector.value();
         } else {
             journal_state = JournalState::CorruptedBank;
             return;
         }
-        auto tmp = validate_transactions(current_bank_address + BANK_HEADER_SIZE_WITH_CRC); // cannot do structured binding of a non-tuple to an existing variables
+        auto tmp = validate_transactions(get_current_bank_start_address() + BANK_HEADER_SIZE_WITH_CRC); // cannot do structured binding of a non-tuple to an existing variables
 
         current_address = tmp.end_of_last_transaction;
 
         if (tmp.state == BankState::Corrupted) { // older bank also corrupted
-            write_end_item(tmp.end_of_last_transaction); // "erase" the older bank as well
+            write_end_item(current_bank, tmp.end_of_last_transaction); // "erase" the older bank as well
             journal_state = JournalState::CorruptedBank;
             return;
         }
@@ -273,7 +273,7 @@ void Backend::load_all(const UpdateFunction &update_function, const std::span<co
     }
 
     if (state == BankState::MissingEndItem) { // intentionally not 'else if'
-        write_end_item(current_address); // fix missing end item
+        write_end_item(current_bank, current_address); // fix missing end item
         journal_state = JournalState::MissingEndItem;
     } else if (state == BankState::Valid) {
         journal_state = JournalState::ValidStart;
@@ -308,17 +308,15 @@ std::optional<Backend::BanksState> Backend::choose_bank() const {
         bool bank1_is_newer = (bank1_header->sequence_id - bank2_header->sequence_id) < std::numeric_limits<uint32_t>::max() / 2;
 
         if (bank1_is_newer) {
-            return BanksState { bank1_header.value(), start_address, bank2_header, start_address + bank_size };
+            return BanksState { bank1_header.value(), BankSelector::First, bank2_header, BankSelector::Second };
         } else {
-            uint16_t bank_address = start_address + bank_size;
-            return BanksState { bank2_header.value(), bank_address, bank1_header, start_address };
+            return BanksState { bank2_header.value(), BankSelector::Second, bank1_header, BankSelector::First };
         }
 
     } else if (bank1_header.has_value()) {
-        return BanksState { bank1_header.value(), start_address, std::nullopt, std::nullopt };
+        return BanksState { bank1_header.value(), BankSelector::First, std::nullopt, std::nullopt };
     } else if (bank2_header.has_value()) {
-        uint16_t address = start_address + bank_size;
-        return BanksState { bank2_header.value(), address, std::nullopt, std::nullopt };
+        return BanksState { bank2_header.value(), BankSelector::Second, std::nullopt, std::nullopt };
     } else {
         return std::nullopt;
     }
@@ -389,11 +387,12 @@ void Backend::prepare_bank(const Backend::BankSelector selector, Backend::BankSe
     if (is_next_bank) {
         current_next_address = address + BANK_HEADER_SIZE_WITH_CRC;
     } else {
+        current_bank = selector;
         current_address = address + BANK_HEADER_SIZE_WITH_CRC;
         current_bank_id = id;
     }
 
-    write_end_item(address + BANK_HEADER_SIZE_WITH_CRC);
+    write_end_item(selector, address + BANK_HEADER_SIZE_WITH_CRC);
 }
 
 void Backend::write_bank_header(const Backend::BankSelector selector, Backend::BankSequenceId id) {
@@ -435,8 +434,8 @@ void Backend::load_items(uint16_t address, uint16_t len_of_transactions, const U
         update_function(header.id, { buffer.data(), header.len });
     });
 }
-uint16_t Backend::write_end_item(uint16_t address) {
-    if (get_free_space_in_bank(address) < END_ITEM_SIZE_WITH_CRC) {
+uint16_t Backend::write_end_item(BankSelector bank, uint16_t address) {
+    if (get_free_space_in_bank(bank, address) < END_ITEM_SIZE_WITH_CRC) {
         return 0;
     }
 
@@ -456,14 +455,10 @@ void Backend::store_single_item(uint16_t id, const Bytes &data) {
     const CRCType crc = calculate_crc(header, data);
 
     current_address += write_item(current_address, header, data, crc);
-    write_end_item(current_address);
+    write_end_item(current_bank, current_address);
 }
 Backend::Address Backend::get_next_bank_start_address() const {
-    if (current_address > start_address && current_address < start_address + bank_size) {
-        return start_address + bank_size;
-    } else {
-        return start_address;
-    }
+    return get_bank_start_address(get_next_bank());
 }
 void Backend::migrate_bank() {
 #ifndef UNITTESTS
@@ -545,15 +540,16 @@ auto Backend::version_migration_guard() -> VersionMigratingTransactionGuard {
 bool Backend::fits_in_current_bank(uint16_t size) const {
     return get_free_space_in_current_bank() >= size;
 }
-uint16_t Backend::get_free_space_in_bank(Address address_in_bank) const {
-    uint16_t used_space = current_address - get_bank_start_address(address_in_bank);
-    if (used_space >= bank_size) {
+uint16_t Backend::get_free_space_in_bank(BankSelector bank, Address address) const {
+    const Address bank_start = get_bank_start_address(bank);
+    const Address bank_end = bank_start + bank_size;
+    debug_assert(address >= bank_start && address <= bank_end);
+
+    // Keep the last byte unused for downgrade compatibility - old firmware couldn't cope with a full bank
+    if (address < bank_start || address + 1 >= bank_end) {
         return 0;
     }
-    return bank_size - used_space - 1; // 1 to prevent current_address going into next bank when you fit the item size just right
-}
-uint16_t Backend::get_bank_start_address(Address address_in_bank) const {
-    return start_address + (address_in_bank < start_address + bank_size ? 0 : bank_size);
+    return bank_end - address - 1;
 }
 
 uint16_t Backend::write_item(Address address, Backend::ItemHeader header, const Bytes &data, std::optional<CRCType> crc) {
@@ -605,14 +601,10 @@ Backend::Backend(uint16_t offset, uint16_t size, configuration_store::Storage &s
     , storage(storage) {
     debug_assert(bank_size > BANK_HEADER_SIZE_WITH_CRC + END_ITEM_SIZE_WITH_CRC);
 }
-Backend::BankSelector Backend::get_next_bank() {
-    if (current_address > start_address && current_address < start_address + bank_size) {
-        return BankSelector::Second;
-    } else {
-        return BankSelector::First;
-    }
+Backend::BankSelector Backend::get_next_bank() const {
+    return current_bank == BankSelector::First ? BankSelector::Second : BankSelector::First;
 }
-Backend::Address Backend::get_bank_start_address(const Backend::BankSelector selector) {
+Backend::Address Backend::get_bank_start_address(const Backend::BankSelector selector) const {
     return selector == BankSelector::First ? start_address : start_address + bank_size;
 }
 void Backend::bank_migration_start() {
@@ -661,7 +653,9 @@ Backend::Transaction::~Transaction() {
         return;
     }
 
-    auto &current_address = type == Type::version_migration ? backend.current_next_address : backend.current_address;
+    const bool in_next_bank = type == Type::version_migration;
+    const BankSelector bank = in_next_bank ? backend.get_next_bank() : backend.current_bank;
+    Address &current_address = in_next_bank ? backend.current_next_address : backend.current_address;
 
     // Append CRC
     backend.storage.write_bytes(current_address, trivial_as_bytes(last_item_crc));
@@ -671,7 +665,7 @@ Backend::Transaction::~Transaction() {
     backend.storage.write_bytes(last_item_address, trivial_as_bytes(last_item_header));
     current_address += CRC_SIZE;
 
-    backend.write_end_item(current_address);
+    backend.write_end_item(bank, current_address);
 }
 
 void Backend::Transaction::calculate_crc(Backend::Id id, const Bytes &data) {
