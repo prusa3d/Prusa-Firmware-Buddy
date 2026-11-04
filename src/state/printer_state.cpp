@@ -843,6 +843,11 @@ ErrCode warning_type_to_error_code(WarningType wtype) {
         return ErrCode::ERR_MECHANICAL_MANUAL_PRINTER_TYPE_XLS_MISMATCH;
 #endif
 
+#if HAS_INDX()
+    case WarningType::AutoloadToolChangeFailed:
+        return ErrCode::ERR_MECHANICAL_TOOL_CHANGE_FAILED;
+#endif
+
     case WarningType::_cnt:
         // Fallthrough to unreachable
         break;

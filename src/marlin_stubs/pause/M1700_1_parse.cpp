@@ -180,6 +180,9 @@ void PrusaGcodeSuite::M1701() {
     if (!Pause::Instance().tool_change(*virtual_tool, Pause::LoadType::autoload, settings)) {
         // Moving the head again could hit a tool that got stuck in its dock.
         park_after_autoload.disarm();
+        // Let the user move the head by hand to put the tools back.
+        disable_xy_steppers();
+        marlin_server::set_warning(WarningType::AutoloadToolChangeFailed);
         return;
     }
 #endif

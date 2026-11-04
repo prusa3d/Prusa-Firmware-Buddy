@@ -1464,6 +1464,7 @@ bool Pause::tool_change([[maybe_unused]] VirtualToolIndex target_tool, [[maybe_u
         FSM_HolderLoadUnload holder(*this);
         setPhase(PhasesLoadUnload::ChangingTool);
 
+        // TODO: Warn about a failure here for every flow, not only for autoload (PD-29122)
         // Change tool, don't lift or return Z as it was done by parking
         return prusa_toolchanger.tool_change(target_tool.to_physical(), tool_return_t::no_return, current_position.xyz(), tool_change_lift_t::no_lift, false);
     }
