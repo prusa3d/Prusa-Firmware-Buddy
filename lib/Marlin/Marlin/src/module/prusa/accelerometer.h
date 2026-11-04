@@ -6,6 +6,7 @@
 #include "../../inc/MarlinConfigPre.h"
 #include <option/has_local_accelerometer.h>
 #include <option/has_remote_accelerometer.h>
+#include <option/has_indx_head.h>
 #include <Marlin/src/core/types.h>
 #include <utils/enum_array.hpp>
 #include <numbers>
@@ -72,7 +73,15 @@ public:
     template <typename ACCELERATION>
     static ACCELERATION to_motor_coords(ACCELERATION &sample) {
         ACCELERATION out;
-#if PRINTER_IS_PRUSA_iX()
+#if HAS_INDX_HEAD()
+        debug_assert(X_AXIS == A_AXIS && Y_AXIS == B_AXIS);
+        // CoreXY: motor A moves the head along X + Y, motor B along X - Y.
+        const ACCELERATION printer = to_printer_coords(sample);
+        constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
+        out.val[A_AXIS] = static_cast<int16_t>((printer.val[X_AXIS] + printer.val[Y_AXIS]) * cos45);
+        out.val[B_AXIS] = static_cast<int16_t>((printer.val[X_AXIS] - printer.val[Y_AXIS]) * cos45);
+        out.val[Z_AXIS] = printer.val[Z_AXIS];
+#elif PRINTER_IS_PRUSA_iX()
         debug_assert(X_AXIS == A_AXIS && Y_AXIS == B_AXIS);
         // Accelerometer is fixed to the head in a way that is parallel to the logical axes and diagonal to the physical ones. Therefore, we need to perform a 45° rotation.
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
@@ -109,7 +118,13 @@ public:
     template <typename ACCELERATION>
     static ACCELERATION to_printer_coords(ACCELERATION &sample) {
         ACCELERATION out;
-#if PRINTER_IS_PRUSA_iX()
+#if HAS_INDX_HEAD()
+        // The INDX head carries the accelerometer upright and parallel to the logical axes:
+        // its X points to printer +X, its Y down (-Z) and its Z to printer +Y.
+        out.val[X_AXIS] = sample.val[0];
+        out.val[Y_AXIS] = sample.val[2];
+        out.val[Z_AXIS] = -sample.val[1];
+#elif PRINTER_IS_PRUSA_iX()
         // Accelerometer is fixed to the head in a way that is parallel to the logical axes. Therefore, just need to correctly swap the values.
         out.val[X_AXIS] = -sample.val[1];
         out.val[Y_AXIS] = sample.val[2];
