@@ -15,6 +15,7 @@
 #include <optional>
 #include "config_features.h"
 #include <tool_index.hpp>
+#include <gcode/inject_queue_actions.hpp>
 
 #include <inplace_function.hpp>
 
@@ -110,6 +111,9 @@ private:
     void reconfigure_sensors_if_needed(bool force);
     void process_events();
     void process_enable_state_update();
+
+    /// G-code that starts an autoload for the current sensor events; empty when none should start
+    GCodeLiteral autoload_gcode();
 
     inline bool isEvLocked() const { return event_lock > 0; }
     inline bool isAutoloadLocked() const { return autoload_lock > 0; }

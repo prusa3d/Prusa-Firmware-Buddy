@@ -115,8 +115,8 @@ void PrusaGcodeSuite::M1701() {
     // * It is triggered by a filament sensor on a physical head (that is, in case
     //   of MMU printer, there's single filament sensor, but 5 slots), which would
     //   suggest physical.
-    // * We do _not_ set the T parameter on trigger, and trigger it only in case we
-    //   have the specific head selected (on XL), ignoring for others.
+    // * We set the T parameter on trigger only on INDX; elsewhere we trigger only
+    //   in case we have the specific head selected (on XL), ignoring for others.
     // * We use the parameter for things like filament properties, which filament
     //   to load, etc, which suggest virtual.
     // * We take a physical tool to load into by independently using
