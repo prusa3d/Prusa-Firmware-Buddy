@@ -127,6 +127,13 @@ void PrusaGcodeSuite::M1701() {
         return;
     }
 
+#if HAS_INDX()
+    // Don't move the head unless the slot confirms the filament is still there.
+    if (GetSideFSensor(virtual_tool->to_physical())->get_state() != FilamentSensorState::HasFilament) {
+        return;
+    }
+#endif
+
 #if HAS_ANFC()
     buddy::openprinttag::ToolTag::UIDHashOptional tool_tag_hash;
     const auto ephemeral_tag = buddy::openprinttag::ToolTag::for_tool_ephemeral(*virtual_tool);
