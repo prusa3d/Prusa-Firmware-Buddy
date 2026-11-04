@@ -948,13 +948,12 @@ enum class RefineResult {
   success,
   hard_fail, ///< Failed hard, cannot recover
   refine_fail, ///< Failed to refine, but could potentially continue unrefined
-  calibrate_from_menu, ///< Needs calibration but cannot do it en-situ. The user needs to abort/ignroe and do it from the calibrations menu.
+  calibration_disallowed, ///< Needs calibration, but the homing is not allowed to calibrate without asking the user
 };
 
 RefineResult corexy_calibrate_homing_during_G28(float xy_mm_s, const G28Flags &flags) {
-  // We cannot calibrate -> this are bad, abort
   if (!flags.can_calibrate) {
-    return RefineResult::calibrate_from_menu;
+    return RefineResult::calibration_disallowed;
   }
 
 #if HAS_SWITCHABLE_HOMING_CALIBRATION()
@@ -1096,7 +1095,9 @@ RefineResult corexy_refine_during_G28_once(float fr_mm_s, const G28Flags &flags)
   return corexy_calibrate_homing_during_G28(fr_mm_s, flags);
 }
 
-bool corexy_refine_during_G28(float fr_mm_s, const G28Flags &flags) {
+bool corexy_refine_during_G28(float fr_mm_s, const G28Flags &requested_flags) {
+  // The user can allow the calibration from the prompt
+  G28Flags flags = requested_flags;
   RefineResult result;
   while (true) {
     result = corexy_refine_during_G28_once(fr_mm_s, flags);
@@ -1112,7 +1113,7 @@ bool corexy_refine_during_G28(float fr_mm_s, const G28Flags &flags) {
         return false;
 
       case RefineResult::refine_fail:
-      case RefineResult::calibrate_from_menu:
+      case RefineResult::calibration_disallowed:
         break;
     }
 
@@ -1121,9 +1122,22 @@ bool corexy_refine_during_G28(float fr_mm_s, const G28Flags &flags) {
       return false;
     }
 
-    const auto warning_type = (result == RefineResult::calibrate_from_menu) ? WarningType::HomingCalibrationFromMenuNeeded : WarningType::HomingRefinementFailed;
+    const WarningType warning_type = [&] {
+      if (result != RefineResult::calibration_disallowed) {
+        return WarningType::HomingRefinementFailed;
+      }
+      // Calibrating during a print would shift the home position against the already printed layers.
+      // A USB-streamed print counts as a print only when it runs with the serial printing screen.
+      return marlin_server::is_printing() ? WarningType::HomingCalibrationFromMenuNeeded : WarningType::HomingCalibrationInPlaceNeeded;
+    }();
     const auto prompt_result = marlin_server::prompt_warning(warning_type);
     switch(prompt_result) {
+
+    case Response::Calibrate:
+      flags.can_calibrate = true;
+      // The user asked for it, calibrate even if automatic recalibration is disabled
+      flags.force_calibrate = true;
+      continue;
 
     case Response::Retry:
       continue;

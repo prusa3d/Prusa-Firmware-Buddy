@@ -87,6 +87,9 @@ constexpr PhasesWarning warning_type_phase_constexpr(WarningType warning) {
 
     case WarningType::HomingCalibrationFromMenuNeeded:
         return PhasesWarning::HomingCalibrationFromMenuNeeded;
+
+    case WarningType::HomingCalibrationInPlaceNeeded:
+        return PhasesWarning::HomingCalibrationInPlaceNeeded;
 #endif
 
 #if HAS_ILI9488_DISPLAY() && HAS_HUMAN_INTERACTIONS()

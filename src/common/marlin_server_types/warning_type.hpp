@@ -122,6 +122,7 @@ enum class WarningType : uint32_t {
     HomingCalibrationNeeded,
     HomingRefinementFailed,
     HomingCalibrationFromMenuNeeded,
+    HomingCalibrationInPlaceNeeded,
 #endif
     AccelerometerCommunicationFailed,
 #if HAS_ANFC()

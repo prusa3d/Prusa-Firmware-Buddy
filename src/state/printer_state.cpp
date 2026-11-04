@@ -801,6 +801,7 @@ ErrCode warning_type_to_error_code(WarningType wtype) {
 
 #if HAS_PRECISE_HOMING_COREXY()
     case WarningType::HomingCalibrationNeeded:
+    case WarningType::HomingCalibrationInPlaceNeeded:
         return ErrCode::ERR_MECHANICAL_HOMING_CALIBRATION_NEEDED;
 
     case WarningType::HomingRefinementFailed:

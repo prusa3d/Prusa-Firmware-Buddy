@@ -374,6 +374,7 @@ enum class PhasesWarning : PhaseUnderlyingType {
     HomingCalibrationNeeded,
     HomingRefinementFailed,
     HomingCalibrationFromMenuNeeded,
+    HomingCalibrationInPlaceNeeded,
 #endif
 
 #if HAS_ILI9488_DISPLAY() && HAS_HUMAN_INTERACTIONS()
@@ -757,6 +758,7 @@ inline constexpr EnumArray<PhasesWarning, PhaseResponses, CountPhases<PhasesWarn
         { PhasesWarning::HomingCalibrationNeeded, { Response::Calibrate, Response::Skip, Response::Always, Response::Never } },
         { PhasesWarning::HomingRefinementFailed, { Response::Retry, Response::Abort, Response::Ignore } },
         { PhasesWarning::HomingCalibrationFromMenuNeeded, { Response::Abort, Response::Ignore } },
+        { PhasesWarning::HomingCalibrationInPlaceNeeded, { Response::Calibrate, Response::Abort, Response::Ignore } },
 #endif
 #if HAS_ILI9488_DISPLAY() && HAS_HUMAN_INTERACTIONS()
         { PhasesWarning::DisplayProblemDetected, { Response::Yes, Response::No } },
