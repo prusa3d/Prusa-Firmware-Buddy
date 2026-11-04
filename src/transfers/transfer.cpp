@@ -153,7 +153,9 @@ Transfer::BeginResult Transfer::begin(const char *destination_path, Download::Re
     }
 
     cleanup.disarm();
-    backup.reset();
+    if (fclose(backup.release()) != 0) {
+        log_error(transfers, "Failed to close backup file: errno %d", errno);
+    }
     slot->update_expected_size(file_size);
 
     Transfer transfer(std::move(*slot), partial_file);
@@ -164,7 +166,7 @@ Transfer::BeginResult Transfer::begin(const char *destination_path, Download::Re
 bool Transfer::restart_download() {
     auto backup_file = unique_file_ptr(fopen(path.as_backup(), "r"));
     if (backup_file.get() == nullptr) {
-        log_error(transfers, "Failed to open backup file");
+        log_error(transfers, "Failed to open backup file: errno %d", errno);
         last_connection_error_ms = ticks_ms();
         return false;
     }
@@ -200,6 +202,7 @@ bool Transfer::restart_download() {
         }
         partial_file = move(new_file);
     } else {
+        log_error(transfers, "Failed to reopen partial file: %s, errno %d", get<const char *>(open_result), errno);
         return false;
     }
 
@@ -261,7 +264,7 @@ void Transfer::update_backup(bool force) {
 
     unique_file_ptr backup_file(fopen(path.as_backup(), "r+"));
     if (backup_file.get() == nullptr) {
-        log_error(transfers, "Failed to open backup file for update");
+        log_error(transfers, "Failed to open backup file for update: errno %d", errno);
         return;
     }
 
@@ -304,7 +307,7 @@ Transfer::RecoverResult Transfer::recover(const char *destination_path) {
     {
         auto backup_file = unique_file_ptr(fopen(path.as_backup(), "r"));
         if (backup_file.get() == nullptr) {
-            log_error(transfers, "Failed to open backup file");
+            log_error(transfers, "Failed to open backup file: errno %d", errno);
             return Storage { "Failed to open backup file" };
         }
 
@@ -650,17 +653,23 @@ bool Transfer::cleanup_remove(Path &path) {
     // removed (eg. because it's being shown as a preview, or being printed).
     // In such case we want to make sure _not_ to delete the (possibly failed)
     // backup.
-    int remove_result = remove(path.as_partial());
+    const char *failed = nullptr;
     // Allow the partial-file not to exist any more (invalid state)
-    bool success = (remove_result == 0 || errno == ENOENT);
-    success = success && (remove(path.as_backup()) == 0) && (rmdir(path.as_destination()) == 0);
+    if (remove(path.as_partial()) != 0 && errno != ENOENT) {
+        failed = "partial file";
+    } else if (remove(path.as_backup()) != 0) {
+        failed = "backup";
+    } else if (rmdir(path.as_destination()) != 0) {
+        failed = "directory";
+    }
+    const int err = errno;
 
-    if (success) {
+    if (!failed) {
         ChangedPath::instance.changed_path(path.as_destination(), ChangedPath::Type::File, ChangedPath::Incident::Deleted);
     } else {
-        log_error(transfers, "Failed to remove aborted transfer %s", path.as_destination());
+        log_error(transfers, "Failed to remove %s of aborted transfer %s: errno %d", failed, path.as_destination(), err);
     }
-    return success;
+    return !failed;
 }
 
 bool Transfer::store_transfer_index(const char *path) {
