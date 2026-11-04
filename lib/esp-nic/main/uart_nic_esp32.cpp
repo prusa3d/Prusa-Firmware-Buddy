@@ -276,6 +276,7 @@ static void read_wifi_client_message() {
     wifi_config.sta.pmf_cfg.capable = 1;
     wifi_config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
     wifi_config.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+    wifi_config.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
 
     // If scan is in progress we need to stop it manually here to prevent reconnect to previous AP.
     if (scan.in_progress) {
