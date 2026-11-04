@@ -410,24 +410,35 @@ bool PrusaToolChanger::ensure_head_open(std::variant<PhysicalToolIndex, NoTool> 
 }
 
 bool PrusaToolChanger::manual_tool_park(std::optional<PhysicalToolIndex> tool) {
+    enum class DockResult {
+        parked,
+        failed,
+        /// Trying another dock would fail the same way, e.g. the user aborted the homing
+        homing_failed,
+    };
+
     // Bump → set_active → persist → park sequence shared by both paths.
     // On dock-occupied this surfaces the dock_not_empty FSM phase so both the
     // interactive and the direct caller get visual feedback.
-    const auto dock_tool = [this](PhysicalToolIndex t) -> bool {
-        if (!bump_to_dock(t)) {
+    const auto dock_tool = [this](PhysicalToolIndex t) -> DockResult {
+        if (const auto bump = bump_to_dock(t); !bump) {
+            if (bump.error() == BumpError::unsafe_move) {
+                log_warning(PrusaToolChanger, "Manual park: homing before bump to dock %u failed", t.to_raw());
+                return DockResult::homing_failed;
+            }
             log_warning(PrusaToolChanger, "Manual park: bump to dock %u failed", t.to_raw());
             marlin_server::fsm_change(PhaseNozzleMismatch::dock_not_empty);
             marlin_server::wait_for_response(PhaseNozzleMismatch::dock_not_empty);
-            return false;
+            return DockResult::failed;
         }
         log_info(PrusaToolChanger, "Bump to dock %u succeeded, parking tool", t.to_raw());
         set_active_extruder(t);
         persist_last_picked_tool(t);
         if (!park(t)) {
             log_warning(PrusaToolChanger, "Manual park of tool #%u failed", t.to_raw());
-            return false;
+            return DockResult::failed;
         }
-        return true;
+        return DockResult::parked;
     };
 
     // Prevent re-entry
@@ -438,7 +449,7 @@ bool PrusaToolChanger::manual_tool_park(std::optional<PhysicalToolIndex> tool) {
     // parking FSM so the user gets visual feedback during the procedure.
     if (tool) {
         marlin_server::FSM_Holder fsm(PhaseNozzleMismatch::parking);
-        return dock_tool(*tool);
+        return dock_tool(*tool) == DockResult::parked;
     }
 
     // Open on the buttonless homing screen so the prompt isn't shown while the head moves.
@@ -465,11 +476,18 @@ bool PrusaToolChanger::manual_tool_park(std::optional<PhysicalToolIndex> tool) {
         log_info(PrusaToolChanger, "User selected dock %u for unknown nozzle", *raw_dock);
 
         marlin_server::fsm_change(PhaseNozzleMismatch::parking);
-        if (dock_tool(tool_index)) {
+        switch (dock_tool(tool_index)) {
+        case DockResult::parked:
             return true; // FSM_Holder destructor closes the dialog
+
+        case DockResult::homing_failed:
+            return false;
+
+        case DockResult::failed:
+            // On dock-occupied it already showed dock_not_empty and waited.
+            // Loop back to dock_selection so the user can try another.
+            break;
         }
-        // dock_tool failed; on dock-occupied it already showed dock_not_empty
-        // and waited. Loop back to dock_selection so the user can try another.
     }
 }
 
