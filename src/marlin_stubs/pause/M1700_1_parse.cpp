@@ -169,6 +169,14 @@ void PrusaGcodeSuite::M1701() {
     pos.z = mapi::ParkingPosition::AtLeast { .above_print = Z_NOZZLE_PARK_RISE, .absolute = z_min_pos };
     settings.SetParkPoint(pos);
 
+#if HAS_INDX()
+    if (!Pause::Instance().tool_change(*virtual_tool, Pause::LoadType::autoload, settings)) {
+        // Moving the head again could hit a tool that got stuck in its dock.
+        park_after_autoload.disarm();
+        return;
+    }
+#endif
+
     auto active_tool = stdext::get_optional<PhysicalToolIndex>(PhysicalToolIndex::currently_selected());
     if (!active_tool.has_value()) {
         bsod("Autoload to notool");
