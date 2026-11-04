@@ -179,7 +179,9 @@ std::optional<Error> tls::connection(const char *connection_host, uint16_t conne
     mbedtls_ssl_conf_authmode(&ssl_config, MBEDTLS_SSL_VERIFY_REQUIRED);
 
     // set cipher suite to use
-    static const int tls_cipher_suites[2] = { MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, 0 };
+    // ChaCha20-Poly1305 is much cheaper in software than AES-GCM. Enable it as
+    // the only suite, as the server prefers AES-GCM if it is offered.
+    static const int tls_cipher_suites[2] = { MBEDTLS_TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256, 0 };
     mbedtls_ssl_conf_ciphersuites(&ssl_config, tls_cipher_suites);
 
     mbedtls_ssl_set_hostname(&ssl_context, destination_host);
