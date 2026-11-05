@@ -1,6 +1,7 @@
 /// \file
 
 #include <string_view>
+#include <cstdarg>
 #include <cstddef>
 #include <cstdint>
 #include <span>
