@@ -11,6 +11,7 @@
 #include <marlin_server.hpp>
 #include <common/marlin_vars.hpp>
 #include <bsod/bsod.h>
+#include <feature/activity_tracker/activity_tracker.hpp>
 #include <option/has_selftest.h>
 
 #include <option/has_toolchanger.h>
@@ -360,6 +361,8 @@ void FilamentSensors::process_events() {
         }
 
         if (check_autoload()) {
+            // Inserting filament means someone is at the printer
+            buddy::ActivityTracker::instance().activity_ping();
             return;
         }
     }
