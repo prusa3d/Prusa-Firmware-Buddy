@@ -8,6 +8,13 @@
 
 #include <bsod.h>
 
+extern "C" {
+
+// Inject for tests, which are compiled on systems without them in the header.
+size_t strlcpy(char *, const char *, size_t);
+size_t strlcat(char *, const char *, size_t);
+}
+
 namespace {
 
 template <class C>
