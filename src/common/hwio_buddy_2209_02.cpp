@@ -193,7 +193,7 @@ void hwio_update_1ms(void) {
 
 void hwio_arduino_error(int err, uint32_t pin32) {
     const int text_max_len = 64;
-    char text[text_max_len];
+    char text[text_max_len] = "";
 
     strlcat(text, "HWIO error\n", text_max_len);
     switch (err) {
