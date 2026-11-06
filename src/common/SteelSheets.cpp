@@ -7,7 +7,9 @@
 #include <cmath>
 #include <algorithm>
 #include <optional>
+#include <string_view>
 #include <config_store/store_instance.hpp>
+#include <utils/string_builder.hpp>
 
 uint32_t SteelSheets::NextSheet() {
     uint8_t index = GetActiveSheetIndex();
@@ -75,11 +77,20 @@ uint32_t SteelSheets::ActiveSheetName(const std::span<char> &target) {
 }
 
 uint32_t SteelSheets::SheetName(uint32_t index, const std::span<char> &target) {
-    if (index >= config_store_ns::sheets_num) {
+    if (target.empty()) {
         return 0;
     }
 
-    return strlcpy(target.data(), getSheet(index).name, target.size());
+    if (index >= config_store_ns::sheets_num) {
+        target[0] = '\0';
+        return 0;
+    }
+
+    // The stored name may lack a terminator
+    const Sheet sheet = getSheet(index);
+    StringBuilder builder(target);
+    builder.append_std_string_view(std::string_view(sheet.name, strnlen(sheet.name, MAX_SHEET_NAME_LENGTH)));
+    return builder.char_count();
 }
 
 uint32_t SteelSheets::RenameSheet(uint32_t index, const char *buffer, uint32_t length) {

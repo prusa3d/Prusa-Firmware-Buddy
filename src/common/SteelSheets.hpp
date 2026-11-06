@@ -49,21 +49,19 @@ public:
     static uint32_t NumOfCalibrated();
     ///////////////////////////////////////////////////////////////////////////////
     /// @brief Determine the name of the current active print sheet profile.
-    /// !!! DOES NOT APPEND TRAILING '\0'
+    /// The name is copied to the target and always NUL-terminated (truncated if it doesn't fit).
     ///
-    /// @param[out] buffer Buffer to store the print sheet profile
-    /// @param[in] length Size of the given buffer.
-    /// @return Number of characters written to the buffer. Number will be
-    ///        always less than MAX_SHEET_NAME_LENGTH
+    /// @param[out] target Buffer to store the print sheet profile name
+    /// @return Number of characters copied, excluding the terminator.
     static uint32_t ActiveSheetName(const std::span<char> &target);
     ///////////////////////////////////////////////////////////////////////////////
     /// @brief Determine the name of the given print sheet profile.
-    /// !!! DOES NOT APPEND TRAILING '\0'
+    /// The name is copied to the target and always NUL-terminated (truncated if it doesn't fit).
+    /// An invalid index yields an empty name.
     ///
     /// @param[in] index Index of the sheet profile
-    /// @param[out] target Buffer to store the print sheet profile. The data will always be stored with a terminating null.
-    /// @return Number of characters written to the buffer. Number will be
-    ///        always less than MAX_SHEET_NAME_LENGTH
+    /// @param[out] target Buffer to store the print sheet profile name
+    /// @return Number of characters copied, excluding the terminator.
     static uint32_t SheetName(uint32_t index, const std::span<char> &target);
     ///////////////////////////////////////////////////////////////////////////////
     /// @brief Rename the given print sheet profile.
@@ -72,7 +70,7 @@ public:
     /// @param[in] buffer New name of the print sheet profile
     /// @param[in] length Size of the given name.
     /// @return Number of characters written to the buffer. Number will be
-    ///        always less than MAX_SHEET_NAME_LENGTH
+    ///        at most MAX_SHEET_NAME_LENGTH
     static uint32_t RenameSheet(uint32_t index, char const *buffer, uint32_t length);
     ///////////////////////////////////////////////////////////////////////////////
     /// @brief Sets Z offset to currently selected sheet.
