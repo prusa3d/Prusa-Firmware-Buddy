@@ -135,6 +135,9 @@ namespace espif::scan {
 /// This function blocks until the data are received (the responses are relarivelly quick - 0.8ms).
 /// The parameter needs_password isn't 100% accurate since we know that the esp says that some APs doesn't need a
 /// password even though they actually need it.
+///
+/// The buffer receives up to wifi_max_ssid_len raw SSID bytes; it is not NUL-terminated when the SSID has the full
+/// length. The buffer and needs_password are written only on success.
 [[nodiscard]] err_t get_ap_info(uint8_t ap_index, std::span<uint8_t> ssid_buffer, bool &needs_password);
 } // namespace espif::scan
 

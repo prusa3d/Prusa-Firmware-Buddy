@@ -141,7 +141,7 @@ static struct __attribute__((packed)) {
 };
 
 struct APInfo {
-    std::span<uint8_t> ssid;
+    std::array<uint8_t, config_store_ns::wifi_max_ssid_len> ssid;
     uint8_t ap_index;
     bool requires_password;
 };
@@ -550,12 +550,16 @@ uint8_t espif::scan::get_ap_count() {
     debug_assert(index < ::scan.ap_count);
     debug_assert(buffer.size() >= config_store_ns::wifi_max_ssid_len);
     std::lock_guard lock(ScanData::get_ap_info_mutex);
-    ::scan.result.ssid = buffer;
 
     int tries = 4;
 
     err_t last_error = ERR_OK;
     APInfo info {};
+
+    // Drop stale replies to earlier requests
+    while (ScanData::ap_info_queue.try_receive(info, 0)) {
+    }
+
     while (tries >= 0) {
         --tries;
         const auto err = espif_tx_raw(MSG_SCAN_AP_GET, index, nullptr);
@@ -565,18 +569,24 @@ uint8_t espif::scan::get_ap_count() {
             continue;
         }
 
-        // There can be some old data in the queue if we just didn't make the timeout
-        if (ScanData::ap_info_queue.try_receive(info, ScanData::SYNC_EVENT_TIMEOUT) && info.ap_index == index && info.ssid.data() == buffer.data()) {
-            last_error = ERR_OK;
+        // Replies to other (timed-out) requests may still arrive; skip them
+        last_error = ERR_IF;
+        while (ScanData::ap_info_queue.try_receive(info, ScanData::SYNC_EVENT_TIMEOUT)) {
+            if (info.ap_index == index) {
+                last_error = ERR_OK;
+                break;
+            }
+        }
+
+        if (last_error == ERR_OK) {
             break;
-        } else {
-            last_error = ERR_IF;
         }
     }
 
     if (last_error != ERR_OK) {
         return last_error;
     }
+    std::copy_n(info.ssid.begin(), std::min(buffer.size(), info.ssid.size()), buffer.begin());
     needs_password = info.requires_password;
     return ERR_OK;
 }
