@@ -77,6 +77,7 @@
 #include <common/marlin_vars.hpp>
 #include <mapi/motion.hpp>
 #include <mapi/feedrates/standard_feedrates.hpp>
+#include <feature/filament_sensor/filament_sensors_handler.hpp>
 
 // print progress
 #include "M73_PE.h"
@@ -578,6 +579,12 @@ void resume_loop() {
             crash_s.recover_flags = d.recover_flags;
             crash_s.fr_mm_s = d.fr_mm_s;
             crash_s.counters.restore_data(d.counters);
+        }
+
+        // A runout in progress does not survive the power loss, and the sensors report only removals
+        // - not a filament that has been missing since boot.
+        if (const auto tool = PhysicalToolIndex::currently_selected_opt()) {
+            FSensors_instance().request_runout_check_by_state(*tool);
         }
 
         atomic_finish();

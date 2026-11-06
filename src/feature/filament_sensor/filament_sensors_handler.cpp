@@ -211,14 +211,24 @@ void FilamentSensors::process_events() {
         return;
     }
 
+    const uint8_t physical_tool_raw = tool_index;
+    const std::optional<PhysicalToolIndex> physical_tool = physical_tool_raw < PhysicalToolIndex::count
+        ? std::optional(PhysicalToolIndex::from_raw(physical_tool_raw))
+        : std::nullopt;
+    const bool check_by_state = physical_tool.has_value()
+        && runout_check_by_state_tool.load() == physical_tool
+        // Wait until the print continues, e.g. until the user resumes a print that was paused
+        && marlin_vars().print_state == marlin_server::State::Printing;
+
     const auto check_runout = [&](LogicalFilamentSensor s) {
         auto sen = sensor(s);
         if (sen == nullptr) {
             return false;
         }
 
-        const auto event = sen->last_event();
-        if (m600_sent || event != IFSensor::Event::filament_removed) {
+        const bool removed = sen->last_event() == IFSensor::Event::filament_removed;
+        const bool missing = check_by_state && no_filament_surely(s);
+        if (m600_sent || !(removed || missing)) {
             return false;
         }
 
@@ -235,7 +245,10 @@ void FilamentSensors::process_events() {
 
         if (tool.has_value()) {
             marlin_server::gcode_interrupt(GCodeLiteral { .gcode = "M600 A P T%.0f", .parameter = static_cast<float>(tool->to_raw()) });
-            log_info(FSensor, "Injected runout for T: %u", tool->to_raw());
+            log_info(FSensor, "Injected runout for T: %u (filament %s)", tool->to_raw(), removed ? "removed" : "missing");
+            if (check_by_state) {
+                runout_check_by_state_tool = std::nullopt;
+            }
         } else {
             return false;
         }
@@ -300,7 +313,21 @@ void FilamentSensors::process_events() {
         if (!has_mmu && check_runout(LogicalFilamentSensor::extruder)) {
             return;
         }
+
+        // Every sensor checked above has to confirm the filament; a missing one whose runout
+        // got blocked (crash recovery, M600 in progress) keeps the check for the next round.
+        const auto confirms_filament = [&](LogicalFilamentSensor s) {
+            return !sensor(s) || has_filament_surely(s);
+        };
+        if (check_by_state && confirms_filament(LogicalFilamentSensor::primary_runout)
+            && (has_mmu || confirms_filament(LogicalFilamentSensor::extruder))) {
+            runout_check_by_state_tool = std::nullopt;
+        }
     } else {
+        // Drop the check with the print. A state of an ongoing print that is_printing() did not
+        // count would drop it too early, before the print gets back to Printing.
+        runout_check_by_state_tool = std::nullopt;
+
         // During MMU standard operation, there is no filament loaded to the nozzle when not printing.
         // So it's not a good idea to reset what filament types we have stored.
         if (!has_mmu && no_filament_surely(LogicalFilamentSensor::closest_to_nozzle) && tool_index < PhysicalToolIndex::count) {

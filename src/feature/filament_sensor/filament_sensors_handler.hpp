@@ -12,6 +12,7 @@
 #include "../../lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_fsensor.h" // MMU2::FilamentState
 #include <atomic>
 #include <bitset>
+#include <optional>
 #include "config_features.h"
 #include <tool_index.hpp>
 
@@ -62,6 +63,11 @@ public:
     void ClrAutoloadSent() { autoload_sent = false; }
     bool IsAutoloadInProgress() { return autoload_sent; }
     MMU2::FilamentState WhereIsFilament();
+
+    /// Report a runout also for a filament that is missing, not only for one being removed,
+    /// once, the next time \p tool prints in the current print.
+    /// For filament that went missing while the runout detection was not running (e.g. power loss).
+    void request_runout_check_by_state(PhysicalToolIndex tool) { runout_check_by_state_tool = tool; }
 
     /// Thread-safe
     inline IFSensor *sensor(LogicalFilamentSensor sensor) const {
@@ -130,6 +136,9 @@ private:
     std::atomic<bool> autoload_sent = false;
     std::atomic<bool> has_mmu = false; // affect only MMU, named correctly .. it is not "has_side_sensor"
     std::atomic<bool> extruder_fs_independent = false; /// Whether the extruder FS can trigger without extruder turning
+
+    /// See request_runout_check_by_state()
+    std::atomic<std::optional<PhysicalToolIndex>> runout_check_by_state_tool { std::nullopt };
 };
 
 // singleton
