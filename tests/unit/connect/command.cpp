@@ -8,6 +8,7 @@
 #include <option/websocket.h>
 #include <cstring>
 #include <format>
+#include <memory>
 #include <string>
 #include <catch2/catch_test_macros.hpp>
 
@@ -24,11 +25,13 @@ SharedBuffer buffer;
 template <class D>
 D command_test(const char *cmd) {
     auto borrow = buffer.borrow();
-    char *cmd_str = new char[strlen(cmd) + 1];
-    strcpy(cmd_str, cmd);
+    // Exact size and unterminated, like the bodies received from the network.
+    const size_t len = strlen(cmd);
+    auto body = std::make_unique<char[]>(len);
+    memcpy(body.get(), cmd, len);
     // Not claimed / left hanging by previous test.
     REQUIRE(borrow.has_value());
-    const auto command = Command::parse_json_command(13, cmd_str, strlen(cmd_str), std::move(*borrow));
+    const auto command = Command::parse_json_command(13, body.get(), len, std::move(*borrow));
     REQUIRE(command.id == 13);
     REQUIRE(holds_alternative<D>(command.command_data));
     return get<D>(command.command_data);
@@ -190,6 +193,19 @@ TEST_CASE("connect::Start inline download", "[connect]") {
     REQUIRE(strcmp(cmd.hash, "abcdef") == 0);
     REQUIRE(cmd.team_id == 42);
     REQUIRE(cmd.orig_size == 1024);
+}
+
+TEST_CASE("connect::Start inline download - hash length", "[connect]") {
+    constexpr size_t max_len = StartInlineDownload::HASH_BUFF - 1;
+    const std::string long_hash = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn";
+    REQUIRE(long_hash.size() > max_len);
+
+    // Up to the max length the hash is kept whole, longer one is truncated.
+    for (const size_t input_len : { max_len, max_len + 1, long_hash.size() }) {
+        const std::string input = long_hash.substr(0, input_len);
+        auto cmd = command_test<StartInlineDownload>(std::format("{{\"command\": \"START_INLINE_DOWNLOAD\", \"args\": [], \"kwargs\": {{\"path\":\"/usb/whatever.gcode\", \"team_id\": 42, \"hash\": \"{}\", \"orig_size\":1024}}}}", input).c_str());
+        REQUIRE(cmd.hash == long_hash.substr(0, max_len));
+    }
 }
 
 TEST_CASE("connect::Start inline download - missing params", "[connect]") {

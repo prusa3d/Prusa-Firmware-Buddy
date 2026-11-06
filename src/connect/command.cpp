@@ -9,6 +9,7 @@
 #include <option/websocket.h>
 #include <netif_settings.h>
 #include <str_utils.hpp>
+#include <utils/string_builder.hpp>
 #include <logging/log.hpp>
 
 #include <option/has_tool_mapping.h>
@@ -19,6 +20,7 @@
 #include <cstdlib>
 #include <charconv>
 #include <limits>
+#include <span>
 
 using json::Event;
 using json::Type;
@@ -34,15 +36,18 @@ using std::string_view;
 
 LOG_COMPONENT_REF(connect);
 
-extern "C" {
-
-// Inject for tests, which are compiled on systems without it in the header.
-size_t strlcpy(char *, const char *, size_t);
-}
-
 namespace connect_client {
 
 namespace {
+
+    // The value is not NUL-terminated, so copy it by length. Truncates if it doesn't fit.
+    void copy_string_value(std::span<char> dst, string_view value) {
+        StringBuilder(dst).append_std_string_view(value);
+    }
+
+    void copy_string_value(SharedBuffer::Borrow &dst, string_view value) {
+        copy_string_value(std::span<char>(reinterpret_cast<char *>(dst.data()), dst.size()), value);
+    }
 
     // We are not completely sure what a token is in the notion of jsmn, besides we
     // may need a bit more because it's allowed to put more data in there. It's on
@@ -220,17 +225,17 @@ Command Command::parse_json_command(CommandId id, char *body, size_t body_size, 
             seen_args |= MARK;                                                              \
         }                                                                                   \
     }
-#define PATH_ARG(TYPE)                                                                \
-    if (auto *cmd = get_if<TYPE>(&data); cmd != nullptr && buffer_available) {        \
-        const size_t len = min(event.value->size() + 1, buff.size());                 \
-        if (len - 1 <= filename_defs::max_hybrid_path_length) {                       \
-            strlcpy(reinterpret_cast<char *>(buff.data()), event.value->data(), len); \
-            cmd->path = SharedPath(move(buff));                                       \
-            buffer_available = false;                                                 \
-            seen_args |= ArgPath;                                                     \
-        } else {                                                                      \
-            data = BrokenCommand { "Path too long" };                                 \
-        }                                                                             \
+#define PATH_ARG(TYPE)                                                         \
+    if (auto *cmd = get_if<TYPE>(&data); cmd != nullptr && buffer_available) { \
+        const size_t len = min(event.value->size() + 1, buff.size());          \
+        if (len - 1 <= filename_defs::max_hybrid_path_length) {                \
+            copy_string_value(buff, event.value.value());                      \
+            cmd->path = SharedPath(move(buff));                                \
+            buffer_available = false;                                          \
+            seen_args |= ArgPath;                                              \
+        } else {                                                               \
+            data = BrokenCommand { "Path too long" };                          \
+        }                                                                      \
     }
 #if !WEBSOCKET()
     #define HEX_ARG(FIELD, MARK)                                                 \
@@ -337,7 +342,7 @@ Command Command::parse_json_command(CommandId id, char *body, size_t body_size, 
             if (auto *cmd = get_if<SetToken>(&data); cmd != nullptr && buffer_available) {
                 const size_t len = min(event.value->size() + 1, buff.size());
                 if (len - 1 <= Printer::Config::CONNECT_TOKEN_LEN) {
-                    strlcpy(reinterpret_cast<char *>(buff.data()), event.value->data(), len);
+                    copy_string_value(buff, event.value.value());
                     cmd->token = std::make_shared<SharedBuffer::Borrow>(move(buff));
                     seen_args |= ArgToken;
                     buffer_available = false;
@@ -360,7 +365,7 @@ Command Command::parse_json_command(CommandId id, char *body, size_t body_size, 
                 if (len - 1 <= HOSTNAME_LEN) {
                     seen_args |= ArgSetValue;
                     cmd->name = PropertyName::HostName;
-                    strlcpy(reinterpret_cast<char *>(buff.data()), event.value->data(), len);
+                    copy_string_value(buff, event.value.value());
                     cmd->value = std::make_shared<SharedBuffer::Borrow>(move(buff));
                     buffer_available = false;
                 } else {
@@ -424,8 +429,7 @@ Command Command::parse_json_command(CommandId id, char *body, size_t body_size, 
             INT_ARG(StartInlineDownload, uint64_t, team_id, ArgTeamId)
         } else if (is_arg("hash", Type::String)) {
             if (auto *cmd = get_if<StartInlineDownload>(&data); cmd != nullptr) {
-                const size_t len = min(event.value->size() + 1, sizeof cmd->hash);
-                strlcpy(cmd->hash, event.value->data(), len);
+                copy_string_value(cmd->hash, event.value.value());
                 seen_args |= ArgHash;
             }
 #if !WEBSOCKET()
