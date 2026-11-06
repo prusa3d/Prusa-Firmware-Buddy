@@ -10,6 +10,7 @@
 #include <timing.h>
 #include <mutex>
 #include <memory>
+#include <tuple>
 
 #include <FreeRTOS.h>
 #include <freertos/binary_semaphore.hpp>
@@ -596,7 +597,8 @@ static void process_scan_ap_count(uint8_t ap_count) {
 }
 
 static void process_scan_ssid() {
-    ScanData::ap_info_queue.send(::scan.result);
+    // Don't block the networking task on a full queue; the requester retries.
+    std::ignore = ScanData::ap_info_queue.try_send(::scan.result, 0);
 }
 
 static void uart_input(uint8_t *data, size_t size, struct netif *netif) {
