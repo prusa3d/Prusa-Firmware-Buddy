@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <optional>
 
+#include <nozzle_cleaner.hpp>
+
 // Compiled into the build only where the feature is enabled (added via CMake). A static_assert
 // (instead of #if-ing the whole header) turns a stray include on a non-feature build into a hard
 // error rather than silently nothing.
@@ -24,17 +26,25 @@ public:
     /// [Thread-safe] Singleton accessor.
     static WastebinWatcher &instance();
 
-    /// [Marlin thread only] G12: account for one ejected blob (== one pellet). The moment the bin
-    /// fills mid-print, either pauses to have it emptied or just warns, per the auto-pause setting.
-    void account_ejected_pellet();
+    /// [Marlin thread only] Account for what an executed nozzle cleaner sequence left in the bin.
+    void account_sequence(nozzle_cleaner::Sequence seq);
+
+    /// [Marlin thread only] G12: count one tool change of the print.
+    void account_toolchange();
+
+    /// [Marlin thread only] If the bin is full during a print, either pause to have it emptied or
+    /// just warn, per the auto-pause setting. Reacts once per filling, and not to a bin that was
+    /// full already when the print started; call it only where the gcode stream may be held.
+    void react_if_full();
 
     /// [Marlin thread only] Park clear of the cleaner, block the gcode stream until the user
     /// confirms the bin is empty, then (mid-print) reheat over the cleaner and return.
     /// \p full also offers Ignore on the prompt (stop checking the bin for the rest of this print).
     void pause_to_empty(bool full);
 
-    /// [Thread-safe] True if this print is likely to overfill the bin (current fill + this print's
-    /// toolchanges exceed capacity). False when the gcode carries no toolchange count (older slicer).
+    /// [Thread-safe] True if this print is likely to overfill the bin (it is full already, or the
+    /// current fill + this print's toolchanges exceed capacity). A gcode that carries no toolchange
+    /// count (older slicer) is taken as adding nothing.
     bool print_will_overfill() const;
 
     /// [Thread-safe] Reset the per-print toolchange progress. Called when a print starts.
@@ -51,15 +61,19 @@ public:
     uint32_t capacity() const;
     /// [Thread-safe] Pellets in the bin since it was last emptied (current fill, not an action).
     float fill_level() const;
-    /// [Thread-safe] Pellets still expected to be ejected in the rest of this print (one per
-    /// remaining toolchange). std::nullopt if the gcode carries no toolchange count
-    std::optional<uint32_t> expected_remaining_pellets() const;
+    /// [Thread-safe] The fill level has reached the capacity.
+    bool is_full() const;
+    /// [Thread-safe] Tool changes still ahead in this print. std::nullopt if the gcode carries no
+    /// toolchange count
+    std::optional<uint32_t> expected_remaining_toolchanges() const;
 
 private:
     WastebinWatcher() = default;
 
     /// Set by the pre-print / mid-print "Ignore": stop checking the bin for the rest of this print.
     std::atomic<bool> ignored_for_print_ = false;
-    /// Pellets ejected during the current print (== toolchange progress). Reset at print start.
-    std::atomic<uint32_t> pellets_this_print_ = 0;
+    /// react_if_full() has acted on the bin being full, or the print started with it full.
+    std::atomic<bool> full_handled_ = false;
+    /// Tool changes done in the current print. Reset at print start.
+    std::atomic<uint32_t> toolchanges_this_print_ = 0;
 };

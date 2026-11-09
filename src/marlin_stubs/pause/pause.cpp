@@ -66,6 +66,7 @@ static_assert(HAS_PAUSE());
 #include <option/has_human_interactions.h>
 #include <option/has_wastebin.h>
 #include <option/has_wastebin_counter.h>
+#include <option/has_wastebin_fill_tracking.h>
 #include <option/has_side_fsensor.h>
 
 #include <option/has_toolchanger.h>
@@ -887,7 +888,7 @@ bool Pause::nozzle_cleaner_purge_sequence() {
             return false; // This exits the loop and method and does not change the state so the whole loop will begin again
         };
 
-    #if HAS_WASTEBIN_COUNTER()
+    #if HAS_WASTEBIN_COUNTER() && !HAS_WASTEBIN_FILL_TRACKING() // Fill tracking counts every nozzle cleaner sequence
         Odometer_s::instance().add_wastebin_droppings(1.f);
     #endif
 

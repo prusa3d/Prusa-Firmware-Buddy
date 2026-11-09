@@ -8,6 +8,10 @@
 #include <Marlin/src/module/planner.h>
 #include <Marlin/src/module/temperature.h>
 #include <option/has_indx.h>
+#include <option/has_wastebin_fill_tracking.h>
+#if HAS_WASTEBIN_FILL_TRACKING()
+    #include <feature/wastebin_watcher/wastebin_watcher.hpp>
+#endif
 #include <feature/print_status_message/print_status_message_guard.hpp>
 
 #if HAS_INDX()
@@ -284,6 +288,10 @@ bool load_and_execute(Sequence seq) {
         }
         idle(true);
     }
+
+#if HAS_WASTEBIN_FILL_TRACKING()
+    WastebinWatcher::instance().account_sequence(seq);
+#endif
 
     return true;
 }

@@ -16,6 +16,7 @@
 #include <mapi/motion.hpp>
 #include <mapi/feedrates/standard_feedrates.hpp>
 #include <nozzle_cleaner.hpp>
+#include <bsod/bsod.h>
 #include <Marlin/src/module/motion.h>
 #include <Marlin/src/module/temperature.h>
 #include <module/planner.h>
@@ -25,21 +26,56 @@ WastebinWatcher &WastebinWatcher::instance() {
     return watcher;
 }
 
-void WastebinWatcher::account_ejected_pellet() {
-    const float before = Odometer_s::instance().get_wastebin_droppings();
-    Odometer_s::instance().add_wastebin_droppings(1.f);
-    ++pellets_this_print_;
+namespace {
+/// Pellets a sequence leaves in the bin
+float deposit(nozzle_cleaner::Sequence seq) {
+    using Sequence = nozzle_cleaner::Sequence;
+    switch (seq) {
+    case Sequence::eject_blob:
+    case Sequence::purge_clean:
+    case Sequence::power_panic_purge:
+        return 1.f;
+    case Sequence::clean:
+    case Sequence::quick_clean:
+    case Sequence::deep_clean:
+    case Sequence::enter_cleaner:
+    case Sequence::exit_cleaner:
+    case Sequence::enter_cleaner_from_inside:
+        return 0.f;
+    case Sequence::_cnt:
+        break;
+    }
+    bsod_unreachable();
+}
+} // namespace
 
-    // React once, the moment the count crosses capacity during a print (unless monitoring was
-    // disabled for this print via Ignore).
-    const float cap = static_cast<float>(capacity());
-    if (!marlin_server::is_printing() || ignored_for_print_ || before >= cap || before + 1.f < cap) {
+void WastebinWatcher::account_sequence(nozzle_cleaner::Sequence seq) {
+    const float amount = deposit(seq);
+    if (amount == 0.f) {
         return;
     }
 
+    Odometer_s::instance().add_wastebin_droppings(amount);
+}
+
+void WastebinWatcher::account_toolchange() {
+    ++toolchanges_this_print_;
+}
+
+void WastebinWatcher::react_if_full() {
+    if (!is_full()) {
+        full_handled_ = false;
+        return;
+    }
+    // Monitoring can be disabled for this print via Ignore
+    if (full_handled_ || !marlin_server::is_printing() || ignored_for_print_) {
+        return;
+    }
+    full_handled_ = true;
+
     if (config_store().nozzle_cleaner_autopause_on_full.get()) {
-        // Auto-pause: park + hold the print right here (we're on the marlin thread, directly after
-        // the eject) until the user answers the prompt. No asynchronous gcode injection.
+        // Auto-pause: park + hold the print right here (we're on the marlin thread, in G12) until
+        // the user answers the prompt. No asynchronous gcode injection.
         pause_to_empty(/*full=*/true);
     } else {
         // Auto-pause off: informational only (the print keeps running; the user cannot safely empty
@@ -133,6 +169,9 @@ void WastebinWatcher::pause_to_empty(bool full) {
 }
 
 bool WastebinWatcher::print_will_overfill() const {
+    if (is_full()) {
+        return true;
+    }
     // Pre-print projection: will the whole upcoming print overflow the bin (one pellet per toolchange)?
     const auto total = GCodeInfo::getInstance().get_total_toolchanges();
     if (!total.has_value()) {
@@ -142,7 +181,9 @@ bool WastebinWatcher::print_will_overfill() const {
 }
 
 void WastebinWatcher::reset_print_progress() {
-    pellets_this_print_ = 0;
+    // The bin being full before the print is the job of the pre-print check
+    full_handled_ = is_full();
+    toolchanges_this_print_ = 0;
 }
 
 void WastebinWatcher::set_ignored_for_print(bool ignored) {
@@ -163,13 +204,15 @@ float WastebinWatcher::fill_level() const {
     return Odometer_s::instance().get_wastebin_droppings();
 }
 
-std::optional<uint32_t> WastebinWatcher::expected_remaining_pellets() const {
-    // One pellet is ejected per toolchange, so the gcode's total toolchange count is the number of
-    // pellets this print will eject; subtract the ones already ejected to get what is still ahead.
+bool WastebinWatcher::is_full() const {
+    return fill_level() >= static_cast<float>(capacity());
+}
+
+std::optional<uint32_t> WastebinWatcher::expected_remaining_toolchanges() const {
     const auto total = GCodeInfo::getInstance().get_total_toolchanges();
     if (!total.has_value()) {
         return std::nullopt;
     }
-    const uint32_t done = pellets_this_print_;
+    const uint32_t done = toolchanges_this_print_;
     return *total > done ? *total - done : 0;
 }

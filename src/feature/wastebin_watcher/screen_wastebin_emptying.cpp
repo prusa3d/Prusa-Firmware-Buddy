@@ -18,7 +18,7 @@ public:
     FrameWastebinFull(window_frame_t *parent)
         : FrameQRPrompt(parent, Phase::prompt_full, wastebin_emptying_phase_error_code_mapper) {
         // Without a toolchange count in the gcode there is nothing to add, keep the error text.
-        if (const std::optional<uint32_t> remaining = WastebinWatcher::instance().expected_remaining_pellets()) {
+        if (const std::optional<uint32_t> remaining = WastebinWatcher::instance().expected_remaining_toolchanges()) {
             set_info_text(_("Nozzle cleaner is full.\nTool changes remaining: %u.").formatted(params_, static_cast<unsigned>(*remaining)));
         }
     }
