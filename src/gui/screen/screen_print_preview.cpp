@@ -120,8 +120,8 @@ public:
             _("Nozzle cleaner may overflow"),
             _("This print may overfill the nozzle cleaner.\nNozzle cleaner: %u / %u pellets.\nThis print: %u tool changes.\n\nPrint: start the print anyway.\nIgnore: print without nozzle cleaner checks this print.\nEmpty: empty the nozzle cleaner now.")) {
         info.SetText(info.GetText().formatted(params_,
-            WastebinWatcher::instance().fill_level(),
-            WastebinWatcher::instance().capacity(),
+            static_cast<unsigned>(WastebinWatcher::instance().fill_level()),
+            static_cast<unsigned>(WastebinWatcher::instance().capacity()),
             static_cast<unsigned>(GCodeInfo::getInstance().get_total_toolchanges().value_or(0))));
     }
 

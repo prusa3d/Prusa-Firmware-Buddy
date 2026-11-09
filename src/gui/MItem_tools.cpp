@@ -284,11 +284,11 @@ MI_NOZZLE_CLEANER_FILL::MI_NOZZLE_CLEANER_FILL()
                 static_cast<unsigned>(WastebinWatcher::instance().fill_level()),
                 static_cast<unsigned>(WastebinWatcher::instance().capacity()));
         },
-        [](auto) { return WastebinWatcher::instance().fill_level(); }) {}
+        [](auto) { return static_cast<uint32_t>(WastebinWatcher::instance().fill_level()); }) {}
 
 #elif HAS_WASTEBIN_COUNTER()
 MI_NOZZLE_CLEANER_PURGES::MI_NOZZLE_CLEANER_PURGES()
-    : MenuItemAutoUpdatingLabel(_(label), "%" PRIu32, [](auto) { return Odometer_s::instance().get_wastebin_droppings(); }) {}
+    : MenuItemAutoUpdatingLabel(_(label), "%" PRIu32, [](auto) { return static_cast<uint32_t>(Odometer_s::instance().get_wastebin_droppings()); }) {}
 
 MI_NOZZLE_CLEANER_RESET_PURGES::MI_NOZZLE_CLEANER_RESET_PURGES()
     : IWindowMenuItem(_(label), nullptr, is_enabled_t::yes, is_hidden_t::no) {}

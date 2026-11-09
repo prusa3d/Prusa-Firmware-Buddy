@@ -135,11 +135,11 @@ uint32_t Odometer_s::get_mmu_changes() {
 }
 
 #if HAS_WASTEBIN_COUNTER()
-void Odometer_s::add_wastebin_dropping() {
-    wastebin_droppings++;
+void Odometer_s::add_wastebin_droppings(float amount) {
+    wastebin_droppings += amount;
 }
 
-uint32_t Odometer_s::get_wastebin_droppings() {
+float Odometer_s::get_wastebin_droppings() {
     return config_store().wastebin_droppings.get() + wastebin_droppings;
 }
 

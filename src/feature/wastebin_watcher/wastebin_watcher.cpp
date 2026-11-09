@@ -26,14 +26,14 @@ WastebinWatcher &WastebinWatcher::instance() {
 }
 
 void WastebinWatcher::account_ejected_pellet() {
-    const uint32_t before = Odometer_s::instance().get_wastebin_droppings();
-    Odometer_s::instance().add_wastebin_dropping();
+    const float before = Odometer_s::instance().get_wastebin_droppings();
+    Odometer_s::instance().add_wastebin_droppings(1.f);
     ++pellets_this_print_;
 
     // React once, the moment the count crosses capacity during a print (unless monitoring was
     // disabled for this print via Ignore).
-    const uint32_t cap = capacity();
-    if (!marlin_server::is_printing() || ignored_for_print_ || before >= cap || before + 1 < cap) {
+    const float cap = static_cast<float>(capacity());
+    if (!marlin_server::is_printing() || ignored_for_print_ || before >= cap || before + 1.f < cap) {
         return;
     }
 
@@ -138,7 +138,7 @@ bool WastebinWatcher::print_will_overfill() const {
     if (!total.has_value()) {
         return false;
     }
-    return Odometer_s::instance().get_wastebin_droppings() + *total > capacity();
+    return fill_level() + static_cast<float>(*total) > static_cast<float>(capacity());
 }
 
 void WastebinWatcher::reset_print_progress() {
@@ -159,7 +159,7 @@ uint32_t WastebinWatcher::capacity() const {
         : NOZZLE_CLEANER_WASTEBIN_CAPACITY_BASIC;
 }
 
-uint32_t WastebinWatcher::fill_level() const {
+float WastebinWatcher::fill_level() const {
     return Odometer_s::instance().get_wastebin_droppings();
 }
 

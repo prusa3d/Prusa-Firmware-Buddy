@@ -340,5 +340,14 @@ namespace migrations {
         using NewItem = decltype(CurrentStore::fsensor_enabled);
         backend.save_migration_item<NewItem::value_type>(NewItem::hashed_id, old_value);
     }
+
+#if HAS_WASTEBIN_COUNTER()
+    void wastebin_droppings(journal::Backend &backend) {
+        const auto old_value = read_old_item_value<decltype(DeprecatedStore::wastebin_droppings_v1)>(backend);
+
+        using NewItem = decltype(CurrentStore::wastebin_droppings);
+        backend.save_migration_item<NewItem::value_type>(NewItem::hashed_id, static_cast<float>(old_value));
+    }
+#endif
 } // namespace migrations
 } // namespace config_store_ns

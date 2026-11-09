@@ -697,10 +697,9 @@ struct CurrentStore
     StoreItem<uint16_t, 0, ItemFlag::stats, journal::hash("MMU fail bucket")> mmu_fail_bucket;
 
 #if HAS_WASTEBIN_COUNTER()
-    /// Number of droppings in the wastebin since it was last emptied (see Odometer_s).
+    /// Amount of droppings in the wastebin since it was last emptied (see Odometer_s).
     /// Printer state, not a stat: it resets on user input (emptying).
-    /// Note: hash is kept for backwards compatibility
-    StoreItem<uint32_t, 0, ItemFlag::printer_state, journal::hash("Nozzle cleaner pellets")> wastebin_droppings;
+    StoreItem<float, 0.f, ItemFlag::printer_state, journal::hash("Wastebin droppings")> wastebin_droppings;
 #endif
 #if HAS_WASTEBIN_FILL_TRACKING()
     /// Whether reaching the wastebin capacity mid-print auto-pauses the print (true) or just warns (false).
@@ -1220,6 +1219,11 @@ struct DeprecatedStore
     };
     StoreItem<bool, fsensor_enabled_v2_default, journal::hash("FSensor Enabled V2")> fsensor_enabled_v2;
     StoreItem<SelftestResult, defaults::selftest_result, journal::hash("Selftest Result INDX")> selftest_result;
+
+#if HAS_WASTEBIN_COUNTER()
+    // Replaced by a float, droppings are weighted
+    StoreItem<uint32_t, 0, journal::hash("Nozzle cleaner pellets")> wastebin_droppings_v1;
+#endif
 
     /*
         StoreItemArray<float, defaults::nozzle_diameter, ItemFlag::hw_config, journal::hash("Nozzle Diameter Array"), 16, HOTENDS> nozzle_diameters;

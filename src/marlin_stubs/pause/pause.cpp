@@ -888,7 +888,7 @@ bool Pause::nozzle_cleaner_purge_sequence() {
         };
 
     #if HAS_WASTEBIN_COUNTER()
-        Odometer_s::instance().add_wastebin_dropping();
+        Odometer_s::instance().add_wastebin_droppings(1.f);
     #endif
 
     #if HAS_INDX() // INDX_TODO: clean up this :)

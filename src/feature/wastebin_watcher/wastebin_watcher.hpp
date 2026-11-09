@@ -50,7 +50,7 @@ public:
     /// [Thread-safe] Pellet capacity of the installed cleaner (standard / extended), per the persisted setting.
     uint32_t capacity() const;
     /// [Thread-safe] Pellets in the bin since it was last emptied (current fill, not an action).
-    uint32_t fill_level() const;
+    float fill_level() const;
     /// [Thread-safe] Pellets still expected to be ejected in the rest of this print (one per
     /// remaining toolchange). std::nullopt if the gcode carries no toolchange count
     std::optional<uint32_t> expected_remaining_pellets() const;

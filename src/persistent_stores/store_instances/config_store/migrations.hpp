@@ -7,6 +7,7 @@
 #include <option/xl_enclosure_support.h>
 #include <option/has_emergency_stop.h>
 #include <option/has_auto_retract.h>
+#include <option/has_wastebin_counter.h>
 
 namespace config_store_ns {
 namespace deprecated_ids {
@@ -86,6 +87,11 @@ namespace deprecated_ids {
     inline constexpr uint16_t filament_order_v1[] {
         decltype(DeprecatedStore::filament_order_v1)::hashed_id,
     };
+#if HAS_WASTEBIN_COUNTER()
+    inline constexpr uint16_t wastebin_droppings_v1[] {
+        decltype(DeprecatedStore::wastebin_droppings_v1)::hashed_id,
+    };
+#endif
 } // namespace deprecated_ids
 
 namespace migrations {
@@ -117,6 +123,10 @@ namespace migrations {
     void fsensor_enabled(journal::Backend &backend);
 
     void filament_order(journal::Backend &backend);
+
+#if HAS_WASTEBIN_COUNTER()
+    void wastebin_droppings(journal::Backend &backend);
+#endif
 } // namespace migrations
 
 /**
@@ -148,6 +158,9 @@ inline constexpr journal::Backend::MigrationFunction migration_functions[] {
         { migrations::filament_order, deprecated_ids::filament_order_v1 },
         { migrations::printer_setup_done, deprecated_ids::printer_setup_done },
         { migrations::fsensor_enabled, deprecated_ids::fsensor_enabled },
+#if HAS_WASTEBIN_COUNTER()
+        { migrations::wastebin_droppings, deprecated_ids::wastebin_droppings_v1 },
+#endif
 };
 
 // Span of migration versions to simplify passing it around

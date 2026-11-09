@@ -32,9 +32,9 @@ private:
     std::atomic<uint32_t> mmu_changes = 0;
 #if HAS_WASTEBIN_COUNTER()
     /// Droppings in the wastebin since last emptied (RAM delta, flushed to eeprom).
-    /// INDX counts ejected pellets (fill-tracking policy on top of this lives in WastebinWatcher),
-    /// iX counts purged strings.
-    std::atomic<uint32_t> wastebin_droppings = 0;
+    /// INDX counts in pellets of a 0.4 mm nozzle (fill-tracking policy on top of this lives in
+    /// WastebinWatcher), iX counts purged strings.
+    std::atomic<float> wastebin_droppings = 0;
 #endif
 
     Odometer_s() = default;
@@ -113,11 +113,11 @@ public:
     uint32_t get_mmu_changes();
 
 #if HAS_WASTEBIN_COUNTER()
-    /// Register one dropping into the wastebin.
-    void add_wastebin_dropping();
+    /// Register droppings into the wastebin.
+    void add_wastebin_droppings(float amount);
 
-    /// Get the number of droppings in the wastebin since it was last emptied.
-    uint32_t get_wastebin_droppings();
+    /// Get the amount of droppings in the wastebin since it was last emptied.
+    float get_wastebin_droppings();
 
     /// Empty the wastebin: reset the dropping counter (RAM accumulator + persisted value) to zero.
     void reset_wastebin_droppings();

@@ -172,7 +172,7 @@ void AutoRetract::maybe_retract_from_nozzle(const RetractFromNozzleParams &param
         [[maybe_unused]] const bool rammed = sequence.execute();
 #if HAS_WASTEBIN_COUNTER() && !HAS_INDX() // INDX counts only the ejected pellets (G12)
         if (rammed && params.park_over_wastebin) {
-            Odometer_s::instance().add_wastebin_dropping();
+            Odometer_s::instance().add_wastebin_droppings(1.f);
         }
 #endif
     }
