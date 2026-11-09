@@ -241,6 +241,14 @@ bool WastebinWatcher::is_full() const {
     return fill_level() >= static_cast<float>(capacity());
 }
 
+uint32_t WastebinWatcher::fill_percent() const {
+    return static_cast<uint32_t>(std::max(fill_level(), 0.f) * 100.f / static_cast<float>(capacity()));
+}
+
+uint32_t WastebinWatcher::projected_print_fill_percent() const {
+    return static_cast<uint32_t>(std::ceil(projected_print_fill().value_or(0.f) * 100.f / static_cast<float>(capacity())));
+}
+
 std::optional<uint32_t> WastebinWatcher::expected_remaining_toolchanges() const {
     const auto total = GCodeInfo::getInstance().get_total_toolchanges();
     if (!total.has_value()) {

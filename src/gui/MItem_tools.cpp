@@ -277,14 +277,7 @@ void MI_NOZZLE_CLEANER_CAPACITY::OnChange(size_t /*old_index*/) {
 }
 
 MI_NOZZLE_CLEANER_FILL::MI_NOZZLE_CLEANER_FILL()
-    : MenuItemAutoUpdatingLabel(
-        _(label),
-        [](const std::span<char> &buffer) {
-            snprintf(buffer.data(), buffer.size(), "%u / %u",
-                static_cast<unsigned>(WastebinWatcher::instance().fill_level()),
-                static_cast<unsigned>(WastebinWatcher::instance().capacity()));
-        },
-        [](auto) { return static_cast<uint32_t>(WastebinWatcher::instance().fill_level()); }) {}
+    : MenuItemAutoUpdatingLabel(_(label), "%" PRIu32 "%%", [](auto) { return WastebinWatcher::instance().fill_percent(); }) {}
 
 #elif HAS_WASTEBIN_COUNTER()
 MI_NOZZLE_CLEANER_PURGES::MI_NOZZLE_CLEANER_PURGES()

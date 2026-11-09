@@ -25,11 +25,7 @@ changed_t FooterItemWastebin::updateValue() {
 }
 
 int FooterItemWastebin::static_readValue() {
-    const uint32_t capacity = WastebinWatcher::instance().capacity();
-    if (capacity == 0) {
-        return 0;
-    }
-    return static_cast<int>(WastebinWatcher::instance().fill_level() * 100 / capacity);
+    return static_cast<int>(WastebinWatcher::instance().fill_percent());
 }
 
 string_view_utf8 FooterItemWastebin::static_makeView(int value) {

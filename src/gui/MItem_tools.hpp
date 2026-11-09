@@ -136,9 +136,9 @@ protected:
     void OnChange(size_t old_index) final;
 };
 
-/// Wastebin submenu: read-only fill level (pellets ejected since last emptied / capacity).
+/// Wastebin submenu: read-only fill level in percent of the capacity.
 class MI_NOZZLE_CLEANER_FILL : public MenuItemAutoUpdatingLabel<uint32_t> {
-    static constexpr const char *const label = N_("Pellets");
+    static constexpr const char *const label = N_("Fill Level");
 
 public:
     MI_NOZZLE_CLEANER_FILL();

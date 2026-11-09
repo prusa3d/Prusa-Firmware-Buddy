@@ -70,6 +70,11 @@ public:
     float fill_level() const;
     /// [Thread-safe] The fill level has reached the capacity.
     bool is_full() const;
+    /// [Thread-safe] fill_level() in percent of the capacity, rounded down, can exceed 100.
+    uint32_t fill_percent() const;
+    /// [Thread-safe] projected_print_fill() in percent of the capacity, rounded up. 0 if the gcode
+    /// carries no toolchange count.
+    uint32_t projected_print_fill_percent() const;
     /// [Thread-safe] Tool changes still ahead in this print. std::nullopt if the gcode carries no
     /// toolchange count
     std::optional<uint32_t> expected_remaining_toolchanges() const;

@@ -118,11 +118,11 @@ public:
     FrameWastebinOverfill(window_frame_t *parent)
         : FramePrompt(parent, Phase::wastebin_overfill_warning,
             _("Nozzle cleaner may overflow"),
-            _("This print may overfill the nozzle cleaner.\nNozzle cleaner: %u / %u pellets.\nThis print: %u tool changes.\n\nPrint: start the print anyway.\nIgnore: print without nozzle cleaner checks this print.\nEmpty: empty the nozzle cleaner now.")) {
+            _("This print may overfill the nozzle cleaner.\nNozzle cleaner: %u%% full.\nThis print adds about %u%%.\n\nPrint: start the print anyway.\nIgnore: print without nozzle cleaner checks this print.\nEmpty: empty the nozzle cleaner now.")) {
+        const WastebinWatcher &watcher = WastebinWatcher::instance();
         info.SetText(info.GetText().formatted(params_,
-            static_cast<unsigned>(WastebinWatcher::instance().fill_level()),
-            static_cast<unsigned>(WastebinWatcher::instance().capacity()),
-            static_cast<unsigned>(GCodeInfo::getInstance().get_total_toolchanges().value_or(0))));
+            static_cast<unsigned>(watcher.fill_percent()),
+            static_cast<unsigned>(watcher.projected_print_fill_percent())));
     }
 
 private:
