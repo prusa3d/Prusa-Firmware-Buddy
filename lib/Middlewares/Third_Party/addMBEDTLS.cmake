@@ -83,6 +83,13 @@ set_source_files_properties(
   ${MBEDTLS_ROOT}/library/bignum.c PROPERTIES COMPILE_OPTIONS -fomit-frame-pointer
   )
 
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+  set_source_files_properties(
+    ${MBEDTLS_ROOT}/library/chacha20.c ${MBEDTLS_ROOT}/library/poly1305.c PROPERTIES COMPILE_OPTIONS
+                                                                                     -O2
+    )
+endif()
+
 target_include_directories(
   mbedTLS PUBLIC ${MBEDTLS_ROOT}/include ${MBEDTLS_ROOT}/include/mbedtls
                  ${CMAKE_BINARY_DIR}/include
