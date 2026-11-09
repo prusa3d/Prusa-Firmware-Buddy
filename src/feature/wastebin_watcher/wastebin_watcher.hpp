@@ -29,6 +29,9 @@ public:
     /// [Marlin thread only] Account for what an executed nozzle cleaner sequence left in the bin.
     void account_sequence(nozzle_cleaner::Sequence seq);
 
+    /// [Marlin thread only] Account for an auto retract ramming done over the bin.
+    void account_ramming();
+
     /// [Marlin thread only] G12: count one tool change of the print.
     void account_toolchange();
 
@@ -69,6 +72,8 @@ public:
 
 private:
     WastebinWatcher() = default;
+
+    void account(float pellets);
 
     /// Set by the pre-print / mid-print "Ignore": stop checking the bin for the rest of this print.
     std::atomic<bool> ignored_for_print_ = false;

@@ -50,12 +50,19 @@ float deposit(nozzle_cleaner::Sequence seq) {
 } // namespace
 
 void WastebinWatcher::account_sequence(nozzle_cleaner::Sequence seq) {
-    const float amount = deposit(seq);
-    if (amount == 0.f) {
+    account(deposit(seq));
+}
+
+void WastebinWatcher::account_ramming() {
+    account(1.f);
+}
+
+void WastebinWatcher::account(float pellets) {
+    if (pellets == 0.f) {
         return;
     }
 
-    Odometer_s::instance().add_wastebin_droppings(amount);
+    Odometer_s::instance().add_wastebin_droppings(pellets);
 }
 
 void WastebinWatcher::account_toolchange() {
