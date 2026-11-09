@@ -279,6 +279,11 @@ void MI_NOZZLE_CLEANER_CAPACITY::OnChange(size_t /*old_index*/) {
 MI_NOZZLE_CLEANER_FILL::MI_NOZZLE_CLEANER_FILL()
     : MenuItemAutoUpdatingLabel(_(label), "%" PRIu32 "%%", [](auto) { return WastebinWatcher::instance().fill_percent(); }) {}
 
+MI_NOZZLE_CLEANER_PELLETS::MI_NOZZLE_CLEANER_PELLETS()
+    : MenuItemAutoUpdatingLabel(string_view_utf8::MakeCPUFLASH("Pellets"), "%.1f", [](auto) { return WastebinWatcher::instance().fill_level(); }) {
+    showDevOnly();
+}
+
 #elif HAS_WASTEBIN_COUNTER()
 MI_NOZZLE_CLEANER_PURGES::MI_NOZZLE_CLEANER_PURGES()
     : MenuItemAutoUpdatingLabel(_(label), "%" PRIu32, [](auto) { return static_cast<uint32_t>(Odometer_s::instance().get_wastebin_droppings()); }) {}

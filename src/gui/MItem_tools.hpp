@@ -144,6 +144,12 @@ public:
     MI_NOZZLE_CLEANER_FILL();
 };
 
+/// Wastebin submenu: dev-only fill level in pellets, to check the weighting.
+class MI_NOZZLE_CLEANER_PELLETS : public MenuItemAutoUpdatingLabel<float> {
+public:
+    MI_NOZZLE_CLEANER_PELLETS();
+};
+
 #elif HAS_WASTEBIN_COUNTER()
 /// Wastebin submenu: read-only number of purges into the wastebin since the counter was reset.
 class MI_NOZZLE_CLEANER_PURGES : public MenuItemAutoUpdatingLabel<uint32_t> {
