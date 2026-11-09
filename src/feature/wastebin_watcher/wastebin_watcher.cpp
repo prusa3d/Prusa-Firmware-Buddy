@@ -2,6 +2,9 @@
 #include <feature/wastebin_watcher/wastebin_watcher.hpp>
 
 #include <algorithm>
+#include <cmath>
+
+#include <feature/wastebin_watcher/wastebin_volumes.hpp>
 
 #include <odometer.hpp>
 #include <config_store/store_instance.hpp>
@@ -27,14 +30,22 @@ WastebinWatcher &WastebinWatcher::instance() {
 }
 
 namespace {
+float current_nozzle_diameter_mm() {
+    const std::optional<PhysicalToolIndex> tool = PhysicalToolIndex::currently_selected_opt();
+    return tool ? config_store().get_nozzle_diameter(*tool) : NAN;
+}
+
 /// Pellets a sequence leaves in the bin
 float deposit(nozzle_cleaner::Sequence seq) {
     using Sequence = nozzle_cleaner::Sequence;
     switch (seq) {
     case Sequence::eject_blob:
+        return wastebin_volumes::blob_relative_volume(current_nozzle_diameter_mm());
     case Sequence::purge_clean:
+        // Ends with an auto retract ramming in the cleaner
+        return wastebin_volumes::PURGE_RELATIVE_VOLUME + wastebin_volumes::RAMMING_RELATIVE_VOLUME;
     case Sequence::power_panic_purge:
-        return 1.f;
+        return wastebin_volumes::PURGE_RELATIVE_VOLUME;
     case Sequence::clean:
     case Sequence::quick_clean:
     case Sequence::deep_clean:
@@ -54,7 +65,7 @@ void WastebinWatcher::account_sequence(nozzle_cleaner::Sequence seq) {
 }
 
 void WastebinWatcher::account_ramming() {
-    account(1.f);
+    account(wastebin_volumes::RAMMING_RELATIVE_VOLUME);
 }
 
 void WastebinWatcher::account(float pellets) {
