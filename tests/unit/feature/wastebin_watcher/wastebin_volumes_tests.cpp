@@ -1,10 +1,12 @@
 #include <feature/wastebin_watcher/wastebin_volumes.hpp>
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <limits>
 
 using namespace wastebin_volumes;
+using Catch::Approx;
 
 TEST_CASE("wastebin_volumes::blob_relative_volume") {
     SECTION("0.4 mm nozzle is the unit") {
@@ -46,5 +48,21 @@ TEST_CASE("wastebin_volumes::blob_relative_volume") {
             CHECK(relative_volume >= previous);
             previous = relative_volume;
         }
+    }
+}
+
+TEST_CASE("wastebin_volumes::mean_blob_relative_volume") {
+    SECTION("No nozzles count as the unit") {
+        CHECK(mean_blob_relative_volume({}) == 1.f);
+    }
+
+    SECTION("Single nozzle") {
+        const float diameters_mm[] { 0.8f };
+        CHECK(mean_blob_relative_volume(diameters_mm) == Approx(blob_relative_volume(0.8f)));
+    }
+
+    SECTION("Mixed nozzles average") {
+        const float diameters_mm[] { 0.4f, 0.6f, 0.8f, std::numeric_limits<float>::quiet_NaN() };
+        CHECK(mean_blob_relative_volume(diameters_mm) == Approx((blob_relative_volume(0.4f) + blob_relative_volume(0.6f) + blob_relative_volume(0.8f) + 1.f) / 4));
     }
 }

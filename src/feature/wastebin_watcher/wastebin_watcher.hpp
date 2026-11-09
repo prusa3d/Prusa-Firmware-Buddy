@@ -46,9 +46,13 @@ public:
     void pause_to_empty(bool full);
 
     /// [Thread-safe] True if this print is likely to overfill the bin (it is full already, or the
-    /// current fill + this print's toolchanges exceed capacity). A gcode that carries no toolchange
+    /// current fill + projected_print_fill() exceed capacity). A gcode that carries no toolchange
     /// count (older slicer) is taken as adding nothing.
     bool print_will_overfill() const;
+
+    /// [Thread-safe] Pellets the whole upcoming print is expected to leave in the bin, from its tool
+    /// changes and nozzle diameters. std::nullopt if the gcode carries no toolchange count.
+    std::optional<float> projected_print_fill() const;
 
     /// [Thread-safe] Reset the per-print toolchange progress. Called when a print starts.
     void reset_print_progress();

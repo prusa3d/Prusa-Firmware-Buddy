@@ -2,6 +2,7 @@
 #pragma once
 
 #include <array>
+#include <span>
 
 /// How much the nozzle cleaner sequences fill the wastebin, relative to the blob of a 0.4 mm nozzle tool change (a pellet).
 namespace wastebin_volumes {
@@ -46,5 +47,8 @@ inline constexpr float RAMMING_RELATIVE_VOLUME = 2.8f;
 /// - 1.0 mm counts as 0.8 mm
 /// - NaN counts as 1.0
 float blob_relative_volume(float nozzle_diameter_mm);
+
+/// Mean blob_relative_volume() of the given nozzles. No nozzles count as the reference 0.4 mm nozzle.
+float mean_blob_relative_volume(std::span<const float> nozzle_diameters_mm);
 
 } // namespace wastebin_volumes

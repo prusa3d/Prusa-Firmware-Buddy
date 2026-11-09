@@ -27,4 +27,16 @@ float blob_relative_volume(float nozzle_diameter_mm) {
     return match->relative_volume;
 }
 
+float mean_blob_relative_volume(std::span<const float> nozzle_diameters_mm) {
+    if (nozzle_diameters_mm.empty()) {
+        return 1.f;
+    }
+
+    float sum = 0.f;
+    for (const float nozzle_diameter_mm : nozzle_diameters_mm) {
+        sum += blob_relative_volume(nozzle_diameter_mm);
+    }
+    return sum / static_cast<float>(nozzle_diameters_mm.size());
+}
+
 } // namespace wastebin_volumes

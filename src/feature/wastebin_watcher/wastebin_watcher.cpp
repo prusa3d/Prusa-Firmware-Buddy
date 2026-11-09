@@ -2,6 +2,7 @@
 #include <feature/wastebin_watcher/wastebin_watcher.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #include <feature/wastebin_watcher/wastebin_volumes.hpp>
@@ -190,12 +191,26 @@ bool WastebinWatcher::print_will_overfill() const {
     if (is_full()) {
         return true;
     }
-    // Pre-print projection: will the whole upcoming print overflow the bin (one pellet per toolchange)?
-    const auto total = GCodeInfo::getInstance().get_total_toolchanges();
+    const std::optional<float> projected = projected_print_fill();
+    return projected.has_value() && fill_level() + *projected > static_cast<float>(capacity());
+}
+
+std::optional<float> WastebinWatcher::projected_print_fill() const {
+    const GCodeInfo &gcode = GCodeInfo::getInstance();
+    const auto total = gcode.get_total_toolchanges();
     if (!total.has_value()) {
-        return false;
+        return std::nullopt;
     }
-    return fill_level() + static_cast<float>(*total) > static_cast<float>(capacity());
+
+    // The gcode does not say how the tool changes split between the tools, assume evenly
+    std::array<float, EXTRUDERS> used_nozzle_diameters_mm;
+    size_t used_count = 0;
+    for (const GCodeInfo::ExtruderInfo &extruder : gcode.get_per_extruder_info()) {
+        if (extruder.used()) {
+            used_nozzle_diameters_mm[used_count++] = extruder.nozzle_diameter.value_or(NAN);
+        }
+    }
+    return static_cast<float>(*total) * wastebin_volumes::mean_blob_relative_volume({ used_nozzle_diameters_mm.data(), used_count });
 }
 
 void WastebinWatcher::reset_print_progress() {
