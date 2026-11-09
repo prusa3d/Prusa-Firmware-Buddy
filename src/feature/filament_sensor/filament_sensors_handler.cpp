@@ -239,18 +239,16 @@ void FilamentSensors::process_events() {
         }
 #endif
 
-        m600_sent = true;
-
         const auto tool = VirtualToolIndex::currently_selected_opt();
-
-        if (tool.has_value()) {
-            marlin_server::gcode_interrupt(GCodeLiteral { .gcode = "M600 A P T%.0f", .parameter = static_cast<float>(tool->to_raw()) });
-            log_info(FSensor, "Injected runout for T: %u (filament %s)", tool->to_raw(), removed ? "removed" : "missing");
-            if (check_by_state) {
-                runout_check_by_state_tool = std::nullopt;
-            }
-        } else {
+        if (!tool.has_value()) {
             return false;
+        }
+
+        m600_sent = true;
+        marlin_server::gcode_interrupt(GCodeLiteral { .gcode = "M600 A P T%.0f", .parameter = static_cast<float>(tool->to_raw()) });
+        log_info(FSensor, "Injected runout for T: %u (filament %s)", tool->to_raw(), removed ? "removed" : "missing");
+        if (check_by_state) {
+            runout_check_by_state_tool = std::nullopt;
         }
 
         return true;
