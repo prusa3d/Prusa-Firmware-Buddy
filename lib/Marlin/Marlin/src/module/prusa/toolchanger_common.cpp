@@ -111,7 +111,7 @@ void PrusaToolChanger::z_shift(const float diff) {
 
     } else {
         // Prevent nasty motor skipping
-        do_homing_move(Z_AXIS, diff, HOMING_FEEDRATE_INVERTED_Z);
+        do_unhomed_z_move(diff);
     }
 
     planner.synchronize();

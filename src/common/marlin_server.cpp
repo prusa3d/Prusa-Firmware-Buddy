@@ -3411,8 +3411,7 @@ static void lift_head() {
         planner.synchronize();
 
     } else {
-        // have to use HOMING_FEEDRATE, otherwise the stallguards might not trigger
-        do_homing_move(Z_AXIS, distance, HOMING_FEEDRATE_INVERTED_Z);
+        do_unhomed_z_move(distance);
     }
 }
 

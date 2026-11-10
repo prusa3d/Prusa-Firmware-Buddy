@@ -516,7 +516,7 @@ bool park(const ParkingPosition &parking_position, const ParkArgs &args) {
             return false;
 
         } else {
-            do_homing_move(Z_AXIS, park_destination.z - current_position.z, HOMING_FEEDRATE_INVERTED_Z);
+            do_unhomed_z_move(park_destination.z - current_position.z);
         }
         return true;
     };

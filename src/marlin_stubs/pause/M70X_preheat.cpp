@@ -398,7 +398,7 @@ void filament_gcodes::M1700_preheat(const M1700Args &args) {
         thermalManager.set_print_fan_speed(0);
 
     } else if (!axes_home_level.is_homed(Z_AXIS, AxisHomeLevel::imprecise)) {
-        unhomed_z_lift(10);
+        do_z_clearance(10);
     }
 
     if (args.save && response != Response::Cooldown) {

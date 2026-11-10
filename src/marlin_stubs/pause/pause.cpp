@@ -189,12 +189,6 @@ void do_pause_e_move(const float &length, const feedRate_t &fr_mm_s) {
     planner.synchronize();
 }
 
-void unhomed_z_lift(float amount_mm) {
-    if (amount_mm > current_position.z) {
-        do_homing_move((AxisEnum)(Z_AXIS), amount_mm - current_position.z, HOMING_FEEDRATE_INVERTED_Z, false); // warning: the speed must probably be exactly this, otherwise endstops don't work
-    }
-}
-
 /*****************************************************************************/
 // PausePrivatePhase
 
@@ -1615,7 +1609,7 @@ void Pause::park_nozzle_and_notify() {
     // Z lift
     if (isfinite(target_Z)) {
         if (axes_need_homing(_BV(Z_AXIS))) {
-            unhomed_z_lift(target_Z);
+            do_z_clearance(target_Z);
         } else {
             log_info(MarlinServer, "Parking Z");
             mapi::park({ .z = target_Z });

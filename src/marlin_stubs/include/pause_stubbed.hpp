@@ -27,9 +27,6 @@
 
 #include <utils/progress_mapper.hpp>
 
-// @brief With Z unhomed, ensure that it is at least amount_mm above bed.
-void unhomed_z_lift(float amount_mm);
-
 class PausePrivatePhase {
     friend class PauseFsmNotifier;
     friend class PauseFsmDurationNotifier;

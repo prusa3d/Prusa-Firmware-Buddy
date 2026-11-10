@@ -362,6 +362,12 @@ void restore_feedrate_and_scaling();
 
 #if HAS_Z_AXIS
   uint8_t do_z_clearance(const float zclear, const bool lower_allowed=false);
+
+  /// Move Z by distance while its position is not known, as a homing move that stops at the end of the axis.
+  /// After stopping there, back off, so that the next such move gets fast enough for the stall detection before it hits the end again -
+  /// from a standstill against the end, the stall does not trigger and the motor skips for the rest of the move.
+  /// @returns endstops.trigger_state() of the homing move
+  uint8_t do_unhomed_z_move(const float distance);
 #else
   // #error dead code found by automatic analyses (see BFW-5461)
   inline uint8_t do_z_clearance(float, bool=false) { return 0; }

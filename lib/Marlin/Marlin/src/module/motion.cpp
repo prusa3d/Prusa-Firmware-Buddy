@@ -368,9 +368,7 @@ void do_blocking_move_to_xy(const xy_pos_t &raw, const feedRate_t &fr_mm_s/*=0.0
 
       const auto distance = zdest - current_position.z;
 
-      // Move as a homing move to stop if we reach endstop
-      // Use HOMING_FEEDRATE_INVERTED_Z - the default homing feedrate is for loadcell probing
-      const auto trigger_state = do_homing_move(Z_AXIS, distance, HOMING_FEEDRATE_INVERTED_Z);
+      const auto trigger_state = do_unhomed_z_move(distance);
 
       if (planner.draining()) {
         return 0;
@@ -380,6 +378,22 @@ void do_blocking_move_to_xy(const xy_pos_t &raw, const feedRate_t &fr_mm_s/*=0.0
     }
 
     return 0;
+  }
+
+  uint8_t do_unhomed_z_move(const float distance) {
+    /// Room for the next move towards the same end to get fast enough for the stall detection - well over what it takes [mm]
+    static constexpr float backoff_mm = 1.0f;
+
+    // Use HOMING_FEEDRATE_INVERTED_Z - the default homing feedrate is for loadcell probing
+    const uint8_t trigger_state = do_homing_move(Z_AXIS, distance, HOMING_FEEDRATE_INVERTED_Z);
+
+    if (trigger_state && !planner.draining()) {
+      MachinePosXYZE target = current_machine_position();
+      target.z -= distance > 0 ? backoff_mm : -backoff_mm;
+      line_to_machine_pos(target, HOMING_FEEDRATE_INVERTED_Z);
+      planner.synchronize();
+    }
+    return trigger_state;
   }
 #endif
 
