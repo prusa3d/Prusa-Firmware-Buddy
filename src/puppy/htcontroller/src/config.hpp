@@ -89,6 +89,9 @@ constexpr uint32_t command_timeout_ms = 5000; // dead-man's switch on the master
 constexpr uint32_t fault_reset_pulse_ms = 2; // ~D_RS_RESET low this long at boot, never at runtime
 constexpr uint32_t rail_settle_ms = 200; // the capacitor bank charges slowly after D_ENABLE rises; no heater until then
 constexpr uint32_t power_window_ms = 50; // the control window
+// A realign after an ADC overrun can empty at most one window. More windows in a row without a sample mean the ADC
+// or its DMA has stopped and every reading is frozen: the board resets, which takes the heater off.
+constexpr uint32_t adc_stall_windows = 3;
 
 // -- Chamber regulator ---------------------------------------------------------------------------------------------
 // A proportional band on the chamber temperature (the CHAMBER thermistor on PA4 plus its share of the bed's rise,

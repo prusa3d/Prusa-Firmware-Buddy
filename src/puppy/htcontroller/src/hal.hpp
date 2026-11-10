@@ -14,7 +14,8 @@ void init();
 [[noreturn]] void panic();
 [[noreturn]] void reset();
 
-/// Dies on a failed HAL call: peripheral setup has no sensible recovery.
+/// Dies on a failed HAL call: peripheral setup has no sensible recovery, and at runtime the reset takes the heater
+/// off and leaves the peripheral in a known state.
 void check(HAL_StatusTypeDef status);
 
 /// Half-duplex RS485 link to xlBuddy (puppy bus), driven from the Modbus task

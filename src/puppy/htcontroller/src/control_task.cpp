@@ -2,6 +2,7 @@
 #include "control_task.hpp"
 
 #include "config.hpp"
+#include "hal.hpp"
 #include "hal_adc.hpp"
 #include "hal_fan.hpp"
 #include "hal_heater.hpp"
@@ -164,6 +165,7 @@ namespace {
     bool have_command = false;
     uint32_t last_command_ms = 0;
     uint32_t next_temp_log_ms = 0;
+    uint32_t empty_windows = 0;
 
     // The heater cut-offs of the reference design. Over-temperature, over-current and the hardware latch stay cut
     // until the board is reset; a missing sensor, a silent master and a hot outlet clear by themselves.
@@ -414,6 +416,11 @@ namespace {
         // The window is annotated with the duty that ran WHILE it was measured, before anything reacts to it
         const uint16_t duty_ran = heater.get_duty();
         adc.close_window();
+        empty_windows = adc.samples() == 0 ? empty_windows + 1 : 0;
+        if (empty_windows >= adc_stall_windows) {
+            log_error(HTController, "ADC stalled for %" PRIu32 " windows, resetting", empty_windows);
+            hal::panic();
+        }
         for (Thermistor *t : thermistors) {
             t->update();
         }
