@@ -1460,6 +1460,15 @@ Errors:
     gui_layout: "red_screen"
     approved: true
 
+  - code: "XX539"
+    printers: [XL]
+    title: "Chamber Heater Not Responding"
+    text: "The chamber heater controller is not responding. Chamber heating will remain off until communication is restored. Check the controller's cable connections and power supply."
+    id: "HTCONTROLLER_NOT_RESPONDING"
+    type: WARNING
+    gui_layout: "warning_dialog"
+    approved: true
+
   - code: "XX601"
     title: "UNKNOWN ERROR"
     text: "This error code is not found\nin our database.\nContact the support."
@@ -2087,6 +2096,24 @@ Errors:
     title: "Incompatible filament"
     text: "The filament is not compatible with the current printer hardware setup."
     id: "FILAMENT_INCOMPATIBLE"
+    type: "CONNECT"
+    gui_layout: "warning_dialog"
+    approved: true
+
+  - code: "XX855"
+    printers: [XL]
+    title: "Chamber Heater Fault"
+    text: "Chamber heating stopped because the heater controller detected a problem: abnormal temperature or current, no heating, a stopped fan, a failed safety check or a lost connection. The print continues without chamber heating."
+    id: "HTCONTROLLER_HEATER_FAULT"
+    type: "CONNECT"
+    gui_layout: "warning_dialog"
+    approved: true
+
+  - code: "XX856"
+    printers: [XL]
+    title: "Chamber Heater Sensor Error"
+    text: "The chamber heater controller detected an unreliable sensor reading. A temperature sensor may be disconnected or shorted, or the measurement electronics may be faulty. Chamber heating stays off until the issue is resolved."
+    id: "HTCONTROLLER_SENSOR_FAULT"
     type: "CONNECT"
     gui_layout: "warning_dialog"
     approved: true
