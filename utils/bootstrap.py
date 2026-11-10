@@ -156,8 +156,8 @@ dependencies = {
         'url': 'https://github.com/prusa3d/CrashDebug/archive/22acef8c6e248db2f04f65eebf4c2b470f4010c2.zip',
     },
     'esp8266-rtos-sdk': {
-        'version': 'a192988b7906680440213eefc730d99dec0ce237',
-        'url': 'https://github.com/espressif/ESP8266_RTOS_SDK/archive/a192988b7906680440213eefc730d99dec0ce237.zip',
+        'version': '816bf9bc249f3e3ddae07396490656fce82e25b0',
+        'url': 'https://github.com/espressif/ESP8266_RTOS_SDK/archive/816bf9bc249f3e3ddae07396490656fce82e25b0.zip',
         'submodules': {
             'components/lwip/lwip': 'https://github.com/espressif/esp-lwip/archive/4fd84abace0cd8a5a709c194fa54afb3cd39b3f7.zip',
             'components/mbedtls/mbedtls': 'https://github.com/espressif/mbedtls/archive/9ef92c551eb8d92677034c3ec8078a8076febf41.zip',
