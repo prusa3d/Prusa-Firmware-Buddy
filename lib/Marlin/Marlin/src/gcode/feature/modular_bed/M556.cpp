@@ -48,7 +48,7 @@
  * - `Y` - Coordinate on Y axis
  * - `I` - Betlet number
  * - `A` - activate selected betlet
- * - `D` - deactivate selected betlet; refused while Heat Entire Bed is enabled
+ * - `D` - deactivate selected betlet; refused while the entire bed is heated
  */
 void GcodeSuite::M556() {
 
@@ -73,7 +73,7 @@ void GcodeSuite::M556() {
         active |= affected_beds;
     } else if (parser.seen("D")) {
         if (Temperature::getHeatAllBedlets()) {
-            SERIAL_ERROR_MSG("Cannot deactivate a bedlet while Heat Entire Bed is enabled");
+            SERIAL_ERROR_MSG("Cannot deactivate a bedlet while the entire bed is heated");
             return;
         }
         active &= ~affected_beds;
