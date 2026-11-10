@@ -16,6 +16,8 @@
 
 #include <option/has_gantry_squareness_fixture.h>
 
+#include <cstdlib>
+
 namespace {
 
 constexpr auto txt_title = N_("Gantry Squareness Check");
@@ -114,7 +116,7 @@ public:
 
     void update(fsm::PhaseData data) {
         const auto result = fsm::deserialize_data<SquarenessData>(data);
-        info.SetText(_(txt_result_ok).formatted(params, static_cast<double>(result.dy_um / 1000.f), static_cast<double>(indx_gantry_squareness::dy_limit_mm)));
+        info.SetText(_(txt_result_ok).formatted(params, static_cast<double>(std::abs(result.dy_um) / 1000.f), static_cast<double>(indx_gantry_squareness::dy_limit_mm)));
     }
 
 private:
@@ -128,7 +130,7 @@ public:
 
     void update(fsm::PhaseData data) {
         const auto result = fsm::deserialize_data<SquarenessData>(data);
-        set_info_text(_(txt_result_skewed).formatted(params, static_cast<double>(result.dy_um / 1000.f), static_cast<double>(indx_gantry_squareness::dy_limit_mm)));
+        set_info_text(_(txt_result_skewed).formatted(params, static_cast<double>(std::abs(result.dy_um) / 1000.f), static_cast<double>(indx_gantry_squareness::dy_limit_mm)));
     }
 
 private:
