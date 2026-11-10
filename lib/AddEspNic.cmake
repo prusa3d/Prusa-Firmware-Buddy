@@ -9,7 +9,10 @@ endif()
 get_filename_component(sdk_dir "${sdk_dir}" REALPATH)
 
 set(project_dir "${CMAKE_CURRENT_SOURCE_DIR}/esp-nic")
-set(build_dir "${CMAKE_BINARY_DIR}/${variant}-nic-build")
+# Build dir per SDK path (the SDK's build caches it), short hash to keep ESP-IDF paths short
+string(MD5 sdk_tag "${sdk_dir}")
+string(SUBSTRING "${sdk_tag}" 0 8 sdk_tag)
+set(build_dir "${CMAKE_BINARY_DIR}/${variant}-nic-build-${sdk_tag}")
 set(images "${build_dir}/uart_wifi.bin" "${build_dir}/bootloader/bootloader.bin"
            "${build_dir}/partition_table/partition-table.bin"
     )
