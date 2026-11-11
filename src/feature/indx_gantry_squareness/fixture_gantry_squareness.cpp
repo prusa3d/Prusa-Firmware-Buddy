@@ -40,6 +40,10 @@ namespace {
     /// Pushes against the fixture per stop; the first one may still be seating a loosely inserted fixture
     constexpr size_t PUSH_COUNT = 3;
 
+    /// Largest spread of the pushes after the first one, small against the pass limit, as the median can be off
+    /// by that much. The pushes repeat to a full step (~0.16 mm) - that passes, two steps do not [mm]
+    constexpr float PUSH_SPREAD_LIMIT_MM = dy_limit_mm / 2;
+
     /// How far to back away from the fixture between the pushes, so that the push gets up to speed [mm]
     constexpr float PUSH_BACKOFF_MM = 10.0f;
 
@@ -161,9 +165,18 @@ namespace {
             return { .status = status };
         }
 
+        // The first push may still be seating the fixture, the others have to agree
+        const auto [min_it, max_it] = std::minmax_element(stops_mm.begin() + 1, stops_mm.end());
+        const float spread_mm = *max_it - *min_it;
+
         std::sort(stops_mm.begin(), stops_mm.end());
         const float median_mm = stops_mm[PUSH_COUNT / 2];
-        log_info(GantrySquareness, "Stop: median y=%.3f", static_cast<double>(median_mm));
+        log_info(GantrySquareness, "Stop: median y=%.3f spread=%.3f", static_cast<double>(median_mm), static_cast<double>(spread_mm));
+
+        if (spread_mm > PUSH_SPREAD_LIMIT_MM) {
+            log_error(GantrySquareness, "The pushes disagree, the fixture moves");
+            return { .status = Stop::Status::failed };
+        }
         return { .status = Stop::Status::measured, .y_mm = median_mm };
     }
 
