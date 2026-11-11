@@ -152,9 +152,9 @@ CommunicationStatus Dwarf::read_general_status(PuppyModbus &bus) {
     return status;
 }
 
-CommunicationStatus Dwarf::ping(PuppyModbus &bus) {
+CommunicationStatus Dwarf::ping(PuppyModbus &bus, size_t retries) {
     Lock guard(*mutex);
-    return bus.read(unit, GeneralStatic);
+    return bus.read(unit, GeneralStatic, 0, nullptr, retries);
 }
 
 CommunicationStatus Dwarf::initial_scan(PuppyModbus &bus) {

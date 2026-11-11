@@ -65,7 +65,8 @@ public:
     Dwarf(const uint8_t dwarf_number, uint8_t modbus_address);
     Dwarf(const Dwarf &) = delete;
 
-    CommunicationStatus ping(PuppyModbus &);
+    /// @param retries how many times a failed request is repeated
+    CommunicationStatus ping(PuppyModbus &, size_t retries = PuppyModbus::default_retries);
     CommunicationStatus initial_scan(PuppyModbus &);
 
     /**

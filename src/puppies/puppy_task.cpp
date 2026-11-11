@@ -617,6 +617,38 @@ static bool puppy_initial_scan(PuppyModbus &bus) {
     return true;
 }
 
+/// The Modbus puppies reset themselves after 30 s without a request addressed to them.
+/// Every wait before the main loop calls this, because nothing else talks to them meanwhile.
+/// It sends one ping to each puppy per second.
+[[maybe_unused]] static void keep_modbus_puppies_alive([[maybe_unused]] PuppyModbus &bus, uint32_t &last_ms) {
+    constexpr int32_t keep_alive_period_ms = 1000;
+    const uint32_t now = ticks_ms();
+    if (ticks_diff(now, last_ms) < keep_alive_period_ms) {
+        return;
+    }
+    last_ms = now;
+    // A puppy that does not answer is the main loop's to handle; the wait must not stop for it.
+    // No retries: the next ping comes in a second, and a retry only holds the wait up.
+    [[maybe_unused]] constexpr size_t retries = 0;
+#if HAS_DWARF()
+    for (Dwarf &dwarf : dwarfs) {
+        if (dwarf.is_enabled() && dwarf.ping(bus, retries) == CommunicationStatus::ERROR) {
+            log_warning(Puppies, "Dwarf keep-alive ping failed");
+        }
+    }
+#endif
+#if HAS_PUPPY_MODULARBED()
+    if (modular_bed.ping(bus, retries) == CommunicationStatus::ERROR) {
+        log_warning(Puppies, "Modular bed keep-alive ping failed");
+    }
+#endif
+#if HAS_HTCONTROLLER()
+    if (htcontroller.is_enabled() && htcontroller.ping(bus, retries) == CommunicationStatus::ERROR) {
+        log_warning(Puppies, "HT controller keep-alive ping failed");
+    }
+#endif
+}
+
 #if HAS_AC_CONTROLLER() || HAS_TOOL_OFFSET_SENSOR()
 namespace {
     struct CyphalNodeWait {
@@ -639,6 +671,7 @@ namespace {
     const CyphalNodeTableHost &node_table = cyphal_node_table();
     auto &bridge_host = cyphal_bridge_host();
     uint32_t last_seen_ms = ticks_ms();
+    uint32_t last_keep_alive_ms = ticks_ms();
 
     for (;;) {
         // The main loop is not running yet, so the bridge host is refreshed here. Without it
@@ -648,6 +681,7 @@ namespace {
         if (bridge_host.refresh(bus) == CommunicationStatus::ERROR) {
             return false;
         }
+        keep_modbus_puppies_alive(bus, last_keep_alive_ms);
 
         using xbuddy_extension::NodeState;
         switch (node_table.get_node_state(wait.node_name)) {
@@ -920,7 +954,10 @@ void run() {
 
 #if HAS_DWARF()
             // write current Marlin's state of the E TMC
-            TaskDeps::wait(TaskDeps::make(TaskDeps::Dependency::default_task_ready));
+            for (uint32_t last_keep_alive_ms = ticks_ms(); !TaskDeps::check(TaskDeps::Dependency::default_task_ready);) {
+                keep_modbus_puppies_alive(bus, last_keep_alive_ms);
+                freertos::delay(10);
+            }
             stepperE0.push();
 #endif
 

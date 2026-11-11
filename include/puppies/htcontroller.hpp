@@ -100,7 +100,8 @@ public:
     void mark_lost();
 
     /// Read the status block to verify the controller answers at its Modbus address.
-    CommunicationStatus ping(PuppyModbus &);
+    /// @param retries how many times a failed request is repeated
+    CommunicationStatus ping(PuppyModbus &, size_t retries = PuppyModbus::default_retries);
 
     /// Initial post-bootstrap scan: ping() and schedule a write of the current control values.
     CommunicationStatus initial_scan(PuppyModbus &);

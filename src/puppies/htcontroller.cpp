@@ -180,9 +180,9 @@ void HtController::mark_lost() {
     status_valid.store(false);
 }
 
-CommunicationStatus HtController::ping(PuppyModbus &bus) {
+CommunicationStatus HtController::ping(PuppyModbus &bus, size_t retries) {
     Lock lock(mutex);
-    return refresh_input(bus, 0);
+    return refresh_input(bus, 0, retries);
 }
 
 CommunicationStatus HtController::initial_scan(PuppyModbus &bus) {

@@ -184,8 +184,8 @@ public:
      * Synchronize discrete input with device
      */
     template <uint16_t ADDRESS, typename DATA_T>
-    CommunicationStatus read(uint8_t unit, ModbusDiscreteInputBlock<ADDRESS, DATA_T> &value, uint32_t max_age_ms = 0) {
-        return read_input(unit, value.registers, std::size(value.registers), ADDRESS, value.last_read_timestamp_ms, max_age_ms);
+    CommunicationStatus read(uint8_t unit, ModbusDiscreteInputBlock<ADDRESS, DATA_T> &value, uint32_t max_age_ms = 0, size_t retries = default_retries) {
+        return read_input(unit, value.registers, std::size(value.registers), ADDRESS, value.last_read_timestamp_ms, max_age_ms, retries);
     }
 
     /**
@@ -258,7 +258,7 @@ public:
     CommunicationStatus write_holding(uint8_t unit, const uint16_t *data, uint16_t count, uint16_t address, bool &dirty);
 
 private:
-    CommunicationStatus read_input(uint8_t unit, bool *data, uint16_t count, uint16_t address, uint32_t &timestamp_ms, uint32_t max_age_ms);
+    CommunicationStatus read_input(uint8_t unit, bool *data, uint16_t count, uint16_t address, uint32_t &timestamp_ms, uint32_t max_age_ms, size_t retries);
     CommunicationStatus write_coil(uint8_t unit, bool value, uint16_t address, bool &dirty);
 
     [[nodiscard]] bool read_input_registers_impl(modbus::ServerAddress server_address, uint16_t address, std::span<uint16_t> registers) final;

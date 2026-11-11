@@ -42,9 +42,9 @@ ModularBed::ModularBed(uint8_t modbus_address)
     chamber_temperature.value = chamber_temperature_desired.load();
 }
 
-CommunicationStatus ModularBed::ping(PuppyModbus &bus) {
+CommunicationStatus ModularBed::ping(PuppyModbus &bus, size_t retries) {
     Lock guard(mutex);
-    return bus.read(unit, general_status);
+    return bus.read(unit, general_status, 0, retries);
 }
 
 CommunicationStatus ModularBed::initial_scan(PuppyModbus &bus) {

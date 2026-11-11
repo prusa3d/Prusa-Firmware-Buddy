@@ -61,7 +61,8 @@ public:
     ModularBed(uint8_t modbus_address);
     ModularBed(const ModularBed &) = delete;
 
-    CommunicationStatus ping(PuppyModbus &);
+    /// @param retries how many times a failed request is repeated
+    CommunicationStatus ping(PuppyModbus &, size_t retries = PuppyModbus::default_retries);
     CommunicationStatus initial_scan(PuppyModbus &);
 
     /**
