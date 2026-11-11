@@ -873,7 +873,7 @@ else()
 endif()
 
 # Gantry squareness check (M1988), part of the selftest before the manual belt tuning
-set_feature_for_printers(HAS_GANTRY_SQUARENESS_CHECK "COREONE_INDX")
+set_feature_for_printers(HAS_GANTRY_SQUARENESS_CHECK "COREONE_INDX" "COREONEL_INDX")
 
 # The gantry squareness check pushes the gantry back against a fixture the user puts behind one of
 # its ends, then the other. Without it, the empty head bumps into the outermost INDX docks.
