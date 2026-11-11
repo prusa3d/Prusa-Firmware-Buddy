@@ -43,7 +43,7 @@ def system_includes(compiler):
 if __name__ == '__main__':
     # A source can be described by several build directories, newest wins.
     databases = sorted(
-        project_root.glob('build/*/esp*-nic-build/compile_commands.json'),
+        project_root.glob('build/*/esp*-nic-build-*/compile_commands.json'),
         key=lambda path: path.stat().st_mtime)
     entries = {
         entry['file']: entry
