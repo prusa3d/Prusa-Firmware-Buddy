@@ -23,6 +23,7 @@ This file is generated automatically so don't edit it directly
 - FlashBus: logging::Severity::info, src/common/spi_flash_bus.cpp
 - Fsm: logging::Severity::debug, src/common/fsm_states.cpp
 - GUI: logging::Severity::debug, src/gui/logger.cpp
+- GantrySquareness: logging::Severity::info, src/feature/indx_gantry_squareness/fixture_gantry_squareness.cpp
 - GantrySquareness: logging::Severity::info, src/feature/indx_gantry_squareness/indx_gantry_squareness.cpp
 - HTController: logging::Severity::info, src/puppy/htcontroller/src/main.cpp
 - HotendDetect: logging::Severity::info, src/common/tool/printer/tools_xbuddy.cpp
