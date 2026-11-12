@@ -227,6 +227,9 @@ public:
 
     // Get the request in case we are in inline mode and mark as started.
     std::optional<InlineRequest> inline_request();
+    /// Feeds a chunk into an inline download. Chunks of a foreign file_id (stale leftovers) are ignored and report success.
+    ///
+    /// \returns false (failing the download) on a server error, overflow or storage error, and for non-inline downloads.
     bool inline_chunk(const InlineChunk &chunk);
 };
 

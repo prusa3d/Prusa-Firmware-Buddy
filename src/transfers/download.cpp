@@ -504,10 +504,9 @@ Download::Download(const Request &request, PartialFile::Ptr destination, uint32_
         const bool seek_ok = destination->seek(start_range);
         InlinePtr in_ptr(new Inline {
             in.team_id,
-            // This is just a safety feature - making sure we don't mix chunks
-            // of different file in ourselves (which _shouldn't_ be possible in
-            // the protocol anyway). The chance of accidentally hitting the
-            // same ID being 1:2^32 is good enough.
+            // Tells our chunks apart from late ones of a previous (cancelled)
+            // transfer. Accidentally hitting the same ID has a 1:2^32 chance,
+            // which is good enough.
             rand_u(),
             in.transfer_id,
             start_range,
@@ -580,8 +579,11 @@ optional<Download::InlineRequest> Download::inline_request() {
 
 bool Download::inline_chunk(const InlineChunk &chunk) {
     if (auto *in = get_if<InlinePtr>(&engine); in != nullptr) {
+        if ((*in)->file_id != chunk.file_id) {
+            log_debug(transfers, "Ignoring stale chunk of file %" PRIu32, chunk.file_id);
+            return true;
+        }
         if ((*in)->status != DownloadStep::Continue
-            || (*in)->file_id != chunk.file_id /* Different transfer */
             || chunk.size == 0 /* Error indicated by server */
             || (*in)->start + chunk.size > (*in)->end + 1 /* end is inclusive */) {
             (*in)->status = DownloadStep::FailedRemote;

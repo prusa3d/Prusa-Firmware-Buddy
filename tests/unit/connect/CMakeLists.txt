@@ -224,6 +224,7 @@ add_executable(
   time_mock.cpp
   missing_functions.cpp
   planner.cpp
+  inline_download.cpp
   partial_file_mock.cpp
   gui_media_events_mock.cpp
   xbuddy_extension_mock.cpp
