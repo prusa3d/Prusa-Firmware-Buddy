@@ -9,6 +9,7 @@
 #include <common/timing.h>
 #include <freertos/timing.hpp>
 #include <logging/log.hpp>
+#include <optional>
 #include <option/has_toolchanger.h>
 #include <tasks.hpp>
 #include <option/has_indx.h>
@@ -68,7 +69,7 @@
     #include <puppies/htcontroller.hpp>
 #endif
 
-#if HAS_TOOL_OFFSET_SENSOR()
+#if HAS_AC_CONTROLLER() || HAS_TOOL_OFFSET_SENSOR()
     #include <puppies/cyphal_bridge_host.hpp>
 #endif
 
@@ -491,93 +492,88 @@ static bool puppy_initial_scan(PuppyModbus &bus) {
     return true;
 }
 
-#if HAS_AC_CONTROLLER()
-[[nodiscard]] static bool wait_for_ac_controller(PuppyModbus &bus) {
-    const CyphalNodeTableHost &node_table = cyphal_node_table();
+#if HAS_AC_CONTROLLER() || HAS_TOOL_OFFSET_SENSOR()
+namespace {
+    struct CyphalNodeWait {
+        xbuddy_extension::NodeName node_name;
+        /// Name of the node in the log
+        const char *display_name;
+        BootstrapStage unknown_stage;
+        BootstrapStage verify_stage;
+        BootstrapStage flash_stage;
+        BootstrapStage ready_stage;
+        /// How long the node may stay unknown. Without a value the wait has no limit.
+        std::optional<int32_t> absent_timeout_ms;
+    };
+} // namespace
 
-    // AC controller is vital part of the printer, there is no upper limit
-    // on how long we are willing to wait for the bootstrap.
+/// Waits until a node behind the Cyphal bridge is verified, flashed if needed, and ready.
+/// @return false on a communication error with the bridge host, or when the node stays
+///         unknown longer than its limit
+[[nodiscard]] static bool wait_for_cyphal_node(PuppyModbus &bus, const CyphalNodeWait &wait) {
+    const CyphalNodeTableHost &node_table = cyphal_node_table();
+    auto &bridge_host = cyphal_bridge_host();
+    uint32_t last_seen_ms = ticks_ms();
+
     for (;;) {
-        // At this point, puppy_task_loop() is not yet running, so we must
-        // manually call refresh() on puppies. Without this, XBE can't make
-        // progress while flashing/veryfing ACC. It would also stop sending
-        // healthy heartbeats which would in turn put ACC into safe state.
-        // We should run this as often as possible to minimize time when
-        // XBE is waiting for firmware chunk.
-        if (xbuddy_extension.refresh(bus) == CommunicationStatus::ERROR) {
+        // The main loop is not running yet, so the bridge host is refreshed here. Without it
+        // the bridge cannot verify or flash the node, and its heartbeat stops being healthy,
+        // which puts the node into its safe state. As often as possible: the bridge waits
+        // for every firmware chunk.
+        if (bridge_host.refresh(bus) == CommunicationStatus::ERROR) {
             return false;
         }
+
         using xbuddy_extension::NodeState;
-        switch (node_table.get_node_state(xbuddy_extension::NodeName::cz_prusa3d_honeybee_ac_controller)) {
+        switch (node_table.get_node_state(wait.node_name)) {
         case NodeState::unknown:
-            bootstrap_state_set(0, BootstrapStage::ac_controller_unknown);
+            if (wait.absent_timeout_ms && ticks_diff(ticks_ms(), last_seen_ms) > *wait.absent_timeout_ms) {
+                log_error(Puppies, "%s not detected", wait.display_name);
+                return false;
+            }
+            bootstrap_state_set(0, wait.unknown_stage);
             break;
         case NodeState::verify:
-            bootstrap_state_set(0, BootstrapStage::ac_controller_verify);
+            last_seen_ms = ticks_ms();
+            bootstrap_state_set(0, wait.verify_stage);
             break;
-        case NodeState::flash:
-            // is ac_controller actually flashing? another CAN puppy can flash at that time (see BFW-9369)
-            if (xbuddy_extension.get_flash_file_id() == xbuddy_extension::FileId::firmware_ac_controller) {
-                bootstrap_state_set(xbuddy_extension.get_flash_progress_percent(), BootstrapStage::ac_controller_flash);
-            } else {
-                bootstrap_state_set(0, BootstrapStage::ac_controller_flash);
-            }
+        case NodeState::flash: {
+            last_seen_ms = ticks_ms();
+            // The bridge flashes one node at a time, so the progress may belong to another node
+            const bool is_flashing_this_node = bridge_host.get_flash_file_id() == xbuddy_extension::firmware_file_id(wait.node_name);
+            bootstrap_state_set(is_flashing_this_node ? bridge_host.get_flash_progress_percent() : 0, wait.flash_stage);
             break;
+        }
         case NodeState::ready:
-            bootstrap_state_set(0, BootstrapStage::ac_controller_ready);
+            bootstrap_state_set(0, wait.ready_stage);
             return true;
         }
     }
 }
 #endif
 
+#if HAS_AC_CONTROLLER()
+constexpr CyphalNodeWait ac_controller_wait {
+    .node_name = xbuddy_extension::NodeName::cz_prusa3d_honeybee_ac_controller,
+    .display_name = "AC_CONTROLLER",
+    .unknown_stage = BootstrapStage::ac_controller_unknown,
+    .verify_stage = BootstrapStage::ac_controller_verify,
+    .flash_stage = BootstrapStage::ac_controller_flash,
+    .ready_stage = BootstrapStage::ac_controller_ready,
+    .absent_timeout_ms = std::nullopt,
+};
+#endif
+
 #if HAS_TOOL_OFFSET_SENSOR()
-// The sensor sits behind whichever puppy hosts the Cyphal bridge (xBE on INDX,
-// the XL-CAN bridge on XLS); both drive bridge-led firmware flashing. The
-// function pumps the bridge host's refresh and reports flash progress until
-// the sensor reaches ready.
-[[nodiscard]] static bool wait_for_tool_offset_sensor(PuppyModbus &bus) {
-    const CyphalNodeTableHost &node_table = cyphal_node_table();
-
-    constexpr int32_t absent_timeout_ms = 2000;
-    uint32_t timeout_start_ms = ticks_ms();
-
-    // On a multitool the sensor is a vital part of the printer, there is no
-    // upper limit on how long we are willing to wait for the bootstrap.
-    for (;;) {
-        // At this point, puppy_task_loop() is not yet running, so we must
-        // manually call refresh() on puppies. Without this, the bridge can't make
-        // progress while flashing/veryfing TOOL_OFFSET_SENSOR. It would also stop sending
-        // healthy heartbeats which would in turn put TOOL_OFFSET_SENSOR into safe state.
-        // We should run this as often as possible to minimize time when
-        // the bridge is waiting for firmware chunk.
-        if (cyphal_bridge_host().refresh(bus) == CommunicationStatus::ERROR) {
-            return false;
-        }
-        using xbuddy_extension::NodeState;
-        switch (node_table.get_node_state(xbuddy_extension::NodeName::cz_prusa3d_honeybee_tool_offset_sensor)) {
-        case NodeState::unknown:
-            if (ticks_diff(ticks_ms(), timeout_start_ms) > absent_timeout_ms) {
-                log_info(Puppies, "Tool offset sensor not detected, single tool -> continuing without it");
-                return false;
-            }
-            bootstrap_state_set(0, BootstrapStage::tool_offset_sensor_unknown);
-            break;
-        case NodeState::verify:
-            timeout_start_ms = ticks_ms();
-            bootstrap_state_set(0, BootstrapStage::tool_offset_sensor_verify);
-            break;
-        case NodeState::flash:
-            timeout_start_ms = ticks_ms();
-            bootstrap_state_set(cyphal_bridge_host().get_flash_progress_percent(), BootstrapStage::tool_offset_sensor_flash);
-            break;
-        case NodeState::ready:
-            bootstrap_state_set(0, BootstrapStage::tool_offset_sensor_ready);
-            tool_offset_sensor.set_enabled(true);
-            return true;
-        }
-    }
-}
+constexpr CyphalNodeWait tool_offset_sensor_wait {
+    .node_name = xbuddy_extension::NodeName::cz_prusa3d_honeybee_tool_offset_sensor,
+    .display_name = "TOOL_OFFSET_SENSOR",
+    .unknown_stage = BootstrapStage::tool_offset_sensor_unknown,
+    .verify_stage = BootstrapStage::tool_offset_sensor_verify,
+    .flash_stage = BootstrapStage::tool_offset_sensor_flash,
+    .ready_stage = BootstrapStage::tool_offset_sensor_ready,
+    .absent_timeout_ms = 2000,
+};
 #endif
 
 #if HAS_INDX_HEAD()
@@ -767,7 +763,7 @@ void run() {
 #endif
 
 #if HAS_AC_CONTROLLER()
-            if (!wait_for_ac_controller(bus)) {
+            if (!wait_for_cyphal_node(bus, ac_controller_wait)) {
                 break; // go to puppy recovery
             }
             if (ac_controller.initial_scan(bus) == CommunicationStatus::ERROR) {
@@ -777,9 +773,10 @@ void run() {
 
 #if HAS_TOOL_OFFSET_SENSOR()
             if (is_tool_offset_sensor_required()) {
-                if (!wait_for_tool_offset_sensor(bus)) {
+                if (!wait_for_cyphal_node(bus, tool_offset_sensor_wait)) {
                     break; // go to puppy recovery
                 }
+                tool_offset_sensor.set_enabled(true);
                 if (tool_offset_sensor.initial_scan(bus) == CommunicationStatus::ERROR) {
                     break; // go to puppy recovery
                 }

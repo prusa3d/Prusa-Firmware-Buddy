@@ -9,7 +9,7 @@
 #elif HAS_XL_CAN()
     #include <puppies/xl_can.hpp>
 #else
-    #error "Cyphal bridge host required for HAS_TOOL_OFFSET_SENSOR builds (need xBuddy Extension or XL-CAN bridge)"
+    #error "A Cyphal bridge host needs the xBuddy Extension or the XL-CAN bridge"
 #endif
 
 namespace buddy::puppies {
