@@ -88,12 +88,18 @@ constexpr uint8_t limiter_gain_den = 1;
 constexpr uint8_t limiter_hard_cut_pct = 90;
 constexpr int32_t limiter_load_present_mw = 5000;
 
-// -- Heater cut-offs (the reference's, kept as tested, plus the outlet air hold; error reporting is a separate task) --
-constexpr int32_t trip_milli_c = 130'000; // ASSUMED: over-temperature on any of the three sensors
+// -- Heater cut-offs -----------------------------------------------------------------------------------------------
+// DECISION: over-temperature on any of the three sensors, latched until reset. The outlet hold below has already
+// stopped the heater, so a reading above this means the regulation has failed.
+// MEASURED (Grafana, full duty): the ribs read at most 7 K above the outlet. At the outlet hold the ribs read about
+// 79 C. The trip also checks the higher heater reading, so a loose sensor cannot hide the real outlet air.
+constexpr int32_t trip_milli_c = 85'000;
 // DECISION: the heater outlet air limit. The heater is held at 0 from the upper value until the outlet has cooled
 // to the lower one, whatever the regulator asks for; the fans keep their policy meanwhile. A hold, not a latch.
 constexpr int32_t outlet_hold_milli_c = 72'000;
 constexpr int32_t outlet_release_milli_c = 67'000;
+constexpr int32_t ribs_over_outlet_max_milli_k = 7'000; // MEASURED, see trip_milli_c
+static_assert(trip_milli_c - (outlet_hold_milli_c + ribs_over_outlet_max_milli_k) >= 5'000, "keep 5 K margin to the trip");
 // DECISION: when the regulator stops, each fan keeps the duty it ran at until BOTH the ribs and the outlet air read
 // below this; the airflow that was cooling the ribs must not vanish while they are hot. A fan that was not running
 // stays off, it took nothing away. The outlet sensor reads the chamber air, so after a hot print this holds until
