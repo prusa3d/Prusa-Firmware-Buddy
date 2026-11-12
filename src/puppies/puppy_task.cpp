@@ -496,7 +496,7 @@ static bool puppy_initial_scan(PuppyModbus &bus) {
 namespace {
     struct CyphalNodeWait {
         xbuddy_extension::NodeName node_name;
-        /// Name of the node in the log
+        /// Shown on the error screen when the node is missing
         const char *display_name;
         BootstrapStage unknown_stage;
         BootstrapStage verify_stage;
@@ -508,8 +508,8 @@ namespace {
 } // namespace
 
 /// Waits until a node behind the Cyphal bridge is verified, flashed if needed, and ready.
-/// @return false on a communication error with the bridge host, or when the node stays
-///         unknown longer than its limit
+/// A node that stays unknown longer than its limit ends in a fatal error naming it.
+/// @return false on a communication error with the bridge host
 [[nodiscard]] static bool wait_for_cyphal_node(PuppyModbus &bus, const CyphalNodeWait &wait) {
     const CyphalNodeTableHost &node_table = cyphal_node_table();
     auto &bridge_host = cyphal_bridge_host();
@@ -528,8 +528,7 @@ namespace {
         switch (node_table.get_node_state(wait.node_name)) {
         case NodeState::unknown:
             if (wait.absent_timeout_ms && ticks_diff(ticks_ms(), last_seen_ms) > *wait.absent_timeout_ms) {
-                log_error(Puppies, "%s not detected", wait.display_name);
-                return false;
+                fatal_error(ErrCode::ERR_SYSTEM_PUPPY_NOT_RESPONDING, wait.display_name);
             }
             bootstrap_state_set(0, wait.unknown_stage);
             break;
@@ -572,7 +571,7 @@ constexpr CyphalNodeWait tool_offset_sensor_wait {
     .verify_stage = BootstrapStage::tool_offset_sensor_verify,
     .flash_stage = BootstrapStage::tool_offset_sensor_flash,
     .ready_stage = BootstrapStage::tool_offset_sensor_ready,
-    .absent_timeout_ms = 2000,
+    .absent_timeout_ms = 10'000,
 };
 #endif
 
