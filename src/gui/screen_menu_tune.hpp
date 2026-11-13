@@ -89,7 +89,7 @@ using ScreenMenuTune__ = ScreenMenu<EFooter::On, MI_RETURN,
     MI_LIGHTS,
 #endif
     MI_NETWORK,
-    MI_PRINTER_FEATURES,
+    MI_PRINTER_FUNCTIONS,
 #if DEVELOPMENT_ITEMS()
     MI_HARDWARE_TUNE,
 #endif

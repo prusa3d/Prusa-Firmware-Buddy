@@ -27,7 +27,7 @@
     #include <gui/menu_item/specific/menu_items_auto_retract.hpp>
 #endif
 
-using ScreenMenuPrinterFeatures_ = BasicScreenMenu<
+using ScreenMenuPrinterFunctions_ = BasicScreenMenu<
     MI_STEALTH_MODE,
 
     // Filament related
@@ -71,11 +71,11 @@ using ScreenMenuPrinterFeatures_ = BasicScreenMenu<
 
     MI_ALWAYS_HIDDEN>;
 
-class ScreenMenuPrinterFeatures final : public ScreenMenuPrinterFeatures_ {
+class ScreenMenuPrinterFunctions final : public ScreenMenuPrinterFunctions_ {
 public:
-    ScreenMenuPrinterFeatures()
-        : ScreenMenuPrinterFeatures_ {
-            _("PRINTER FEATURES"),
+    ScreenMenuPrinterFunctions()
+        : ScreenMenuPrinterFunctions_ {
+            _("PRINTER FUNCTIONS"),
             &img::settings_16x16,
         } {}
 };

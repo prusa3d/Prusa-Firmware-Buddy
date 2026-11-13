@@ -257,5 +257,5 @@ using MI_E2EE
     = MI_SCREEN<N_("Encryption"), class ScreenMenuE2ee, &img::padlock_16x16>;
 #endif
 
-using MI_PRINTER_FEATURES
-    = MI_SCREEN<N_("Printer Features"), class ScreenMenuPrinterFeatures>;
+using MI_PRINTER_FUNCTIONS
+    = MI_SCREEN<N_("Printer Functions"), class ScreenMenuPrinterFunctions>;

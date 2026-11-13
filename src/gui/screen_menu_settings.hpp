@@ -61,7 +61,7 @@ using ScreenMenuSettingsBase = BasicScreenMenu<
     MI_CHAMBER_FILTRATION,
 #endif
     MI_LANG_AND_TIME,
-    MI_PRINTER_FEATURES,
+    MI_PRINTER_FUNCTIONS,
     MI_HARDWARE,
 #if DEVELOPMENT_ITEMS()
     MI_DEVELOPMENT,
