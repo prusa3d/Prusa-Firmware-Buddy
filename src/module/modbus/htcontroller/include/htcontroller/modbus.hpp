@@ -79,7 +79,7 @@ static constexpr uint16_t node_state_operational = 1;
 // Bits of Status::fault_flags. Each holds the heater off unless noted; the fans keep their policy.
 static constexpr uint16_t fault_overtemp = 0x01; ///< a sensor reached the trip temperature, until reset
 static constexpr uint16_t fault_sensor = 0x02; ///< a sensor is open or shorted, clears by itself
-static constexpr uint16_t fault_link = 0x04; ///< no new Control activity for too long, clears by itself
+static constexpr uint16_t fault_link = 0x04; ///< no new Control activity for too long after a first command, clears by itself
 static constexpr uint16_t fault_hw_overcurrent = 0x08; ///< the hardware over-current latch tripped, until reset
 static constexpr uint16_t fault_fw_overcurrent = 0x10; ///< the firmware over-current limit tripped, until reset
 static constexpr uint16_t fault_hw_latch_active = 0x20; ///< the hardware over-current latch is asserted right now

@@ -453,7 +453,10 @@ namespace {
             .vdda_mv = adc.vdda_mv(),
             .scan_restarts = adc.dma_restarts(),
         });
-        const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_tripped ? mb::fault_link : 0)
+        // Before the first command the heater is held, but no link was lost. Reporting it would show a lost link at
+        // every start.
+        const bool link_lost = link_tripped && have_command;
+        const uint16_t faults = latched_faults | (sensor_bad ? mb::fault_sensor : 0) | (link_lost ? mb::fault_link : 0)
             | (hw_latch_active ? mb::fault_hw_latch_active : 0) | (outlet_hot ? mb::fault_outlet_hot : 0)
             | (sensors_swapped ? mb::fault_sensors_swapped : 0) | retry_faults | (reference_bad ? mb::fault_reference : 0);
         // Logged only while heating was asked for: at rest a silent master or an idle sensor is not news
