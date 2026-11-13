@@ -1,8 +1,9 @@
+#
 #: src/gui/screen/screen_filament_change.cpp:92
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: info@prusa3d.com\n"
-"POT-Creation-Date: 2026-11-10 08:50+0000\n"
+"POT-Creation-Date: 2026-11-13 11:59+0100\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -29,7 +30,7 @@ msgstr ""
 "%d\n"
 "%s"
 
-#: src/gui/MItem_tools.cpp:852
+#: src/gui/MItem_tools.cpp:878
 msgid ""
 "\n"
 "Loading settings finished.\n"
@@ -120,11 +121,11 @@ msgstr "%u %% / フメイ"
 msgid "-"
 msgstr "-"
 
-#: src/gui/screen_menu_network_status.hpp:33
+#: src/gui/screen_menu_network_status.hpp:37
 msgid "- DNS Server"
 msgstr "- DNS サーバー"
 
-#: src/gui/screen_menu_network_status.hpp:26
+#: src/gui/screen_menu_network_status.hpp:30
 msgid "- Gateway"
 msgstr "- ゲートウェイ"
 
@@ -144,7 +145,7 @@ msgstr ""
 "- プリントシートヲ ハズシテクダサイ\n"
 "- キャリブレーションピンヲ トリツケマス."
 
-#: src/gui/screen_network_setup.cpp:393
+#: src/gui/screen_network_setup.cpp:394
 msgid ""
 "1. Open Prusa app on your mobile device.\n"
 "\n"
@@ -202,7 +203,7 @@ msgstr ""
 msgid "4 DOCKS"
 msgstr "4ドック"
 
-#: src/gui/MItem_tools.cpp:672
+#: src/gui/MItem_tools.cpp:698
 msgid "5V Voltage"
 msgstr "5V デンアツ"
 
@@ -210,15 +211,15 @@ msgstr "5V デンアツ"
 msgid "8 DOCKS"
 msgstr "8ドック"
 
-#: src/gui/MItem_tools.cpp:352
+#: src/gui/MItem_tools.cpp:378
 msgid "A crash dump is being saved."
 msgstr "クラッシュダンプガ ホゾンサレマシタ"
 
-#: src/gui/MItem_tools.cpp:358
+#: src/gui/MItem_tools.cpp:384
 msgid "A crash dump report (file dump.bin) has been saved to the USB drive."
 msgstr "クラッシュレポート(file dump.bin)ガ USBドライブニ ホゾンサレマシタ"
 
-#: tmp_error_headers/error_list.hpp:1318
+#: tmp_error_headers/error_list.hpp:1325
 msgid "A filament specified in the G-code is either not loaded or wrong type."
 msgstr ""
 "Gコードデ シテイサレタフィラメントガ ロードサレテイナイカ, タイプガ チガイマ"
@@ -337,7 +338,7 @@ msgstr "ユウコウ ナ インターフェース"
 msgid "Actual belts frequencies"
 msgstr "ジッサイノ ベルトシュウハスウ"
 
-#: src/gui/screen_menu_connect.hpp:61
+#: src/gui/screen_menu_connect.cpp:134
 msgid "Add Printer to Connect"
 msgstr "プリンタヲ プルサコネクトニ ツイカ"
 
@@ -399,7 +400,7 @@ msgstr "ツールノ イチチョウセイ"
 msgid "Alignment issue detected"
 msgstr "アライメントノ モンダイガ ケンシュツサレマシタ"
 
-#: src/gui/MItem_tools.cpp:753
+#: src/gui/MItem_tools.cpp:779
 msgid "All"
 msgstr "スベテ"
 
@@ -415,7 +416,7 @@ msgstr "スベテノ フィラメントセンサーオン"
 msgid "All nozzles"
 msgstr "スベテノ ノズル"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:99
+#: src/gui/wizard/screen_fan_selftest.cpp:100
 msgid "All tests passed successfully."
 msgstr "スベテノテストガ セイジョウニ シュウリョウシマシタ."
 
@@ -423,7 +424,7 @@ msgstr "スベテノテストガ セイジョウニ シュウリョウシマシ�
 msgid "Alt fan correction"
 msgstr "ファン ノ カイテンホウコウ"
 
-#: src/gui/MItem_tools.cpp:922
+#: src/gui/screen_menu_modular_bed.cpp:10 src/gui/MItem_tools.cpp:979
 msgid "Always"
 msgstr "イツモ"
 
@@ -452,11 +453,11 @@ msgstr "ドックエリアデ ヨキセヌ ショウガイブツガ ケンシュ
 msgid "Approx. %d min"
 msgstr "オヨソ %d フン"
 
-#: src/gui/screen_printing_serial.cpp:82 src/gui/screen_printing.cpp:128
+#: src/gui/screen_printing.cpp:128 src/gui/screen_printing_serial.cpp:82
 msgid "Are you sure to stop this printing?"
 msgstr "ホントウニ プリントヲ テイシシマスカ?"
 
-#: tmp_error_headers/error_list.hpp:1640
+#: tmp_error_headers/error_list.hpp:1647
 msgid ""
 "Are you sure you want to abort the print?\n"
 "\n"
@@ -478,7 +479,7 @@ msgstr ""
 msgid "Are you sure you want to skip the door sensor calibration for now?"
 msgstr "ドアセンサーノ キャリブレーションヲ スキップシテ ヨロシイデスカ?"
 
-#: src/gui/MItem_hardware.cpp:242 src/gui/screen_menu_e2ee.cpp:66
+#: src/gui/screen_menu_e2ee.cpp:66 src/gui/MItem_hardware.cpp:242
 msgid "Ask"
 msgstr "ユーザーニ・カクニン"
 
@@ -486,7 +487,7 @@ msgstr "ユーザーニ・カクニン"
 msgid "Ask Color On Load"
 msgstr "ロードジ ニ カラー ヲ カクニン"
 
-#: src/gui/MItem_tools.cpp:383
+#: src/gui/MItem_tools.cpp:409
 msgid "Assist"
 msgstr "アシスト"
 
@@ -495,8 +496,8 @@ msgstr "アシスト"
 msgid "Attempt %d/%d"
 msgstr "%d/%d ヲ タメス"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:80
 #: src/gui/wizard/selftest_frame_revise_printer_setup.cpp:22
+#: src/gui/wizard/screen_heaters_selftest.cpp:80
 msgid ""
 "Attention, the test has failed.\n"
 "This could have been caused by a wrong configuration.\n"
@@ -518,8 +519,9 @@ msgstr ""
 "ガッテクダサイ:"
 
 #. Auto detection skipped or needs a restart, don't show type, just "auto"
-#: src/gui/MItem_hardware.cpp:102 src/gui/MItem_hardware.cpp:220
-#: src/gui/MItem_hardware.cpp:241 src/gui/numeric_input_config_common.cpp:61
+#: src/gui/screen_menu_modular_bed.cpp:9 src/gui/MItem_hardware.cpp:102
+#: src/gui/MItem_hardware.cpp:220 src/gui/MItem_hardware.cpp:241
+#: src/gui/numeric_input_config_common.cpp:61
 msgid "Auto"
 msgstr "オート"
 
@@ -529,7 +531,7 @@ msgstr "オート"
 msgid "Auto (%s)"
 msgstr "オート (%s)"
 
-#: src/gui/MItem_tools.cpp:205
+#: src/gui/MItem_tools.cpp:214
 msgid "Auto Home"
 msgstr "オートホーム"
 
@@ -596,7 +598,7 @@ msgstr ""
 msgid "BED LEVEL CORRECTION"
 msgstr "ベッドレベルホセイ"
 
-#: src/gui/screen_menu_board_info.cpp:128
+#: src/gui/screen_menu_board_info.cpp:145
 msgid "BOARD INFO"
 msgstr "ボードジョウホウ"
 
@@ -608,7 +610,7 @@ msgstr "モドル"
 msgid "Base Preset"
 msgstr "ベースプリセット"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:72
+#: src/gui/wizard/screen_fan_selftest.cpp:73
 msgid ""
 "Based on the test it looks like the fans connectors are switched. Double "
 "check your wiring and repeat the test."
@@ -616,7 +618,7 @@ msgstr ""
 "テストノ ケッカ, ファンノ コネクタガ キリカワッタヨウデス.ハイセンヲ サイカク"
 "ニンシ, テストヲ クリカエシテクダサイ."
 
-#: src/common/selftest/selftest_fans.hpp:64 src/common/footer_def.cpp:13
+#: src/common/footer_def.cpp:13 src/common/selftest/selftest_fans.hpp:64
 msgid "Bed"
 msgstr "ベッド"
 
@@ -647,7 +649,7 @@ msgstr "ベッドMCUファン"
 msgid "Bed MCU Temp"
 msgstr "ベッド MCU オンド"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:91
+#: src/gui/wizard/screen_fan_selftest.cpp:92
 msgid "Bed MCU fan"
 msgstr "ベッドMCUファン"
 
@@ -656,20 +658,20 @@ msgid "Bed Temp"
 msgstr "ベッド オンド"
 
 #: src/gui/screen/filament/screen_filament_detail.cpp:126
-#: src/gui/MItem_tools.cpp:549
+#: src/gui/MItem_tools.cpp:575
 msgid "Bed Temperature"
 msgstr "ベッドオンド"
 
-#: src/gui/MItem_tools.cpp:643
+#: src/gui/MItem_tools.cpp:669
 msgid "Bed Voltage"
 msgstr "ベッドデンアツ"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:82
+#: src/gui/wizard/screen_fan_selftest.cpp:83
 msgid "Bed fans"
 msgstr "ベッドファン"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:77
 #: src/gui/wizard/selftest_frame_temp.cpp:248
+#: src/gui/wizard/screen_heaters_selftest.cpp:77
 msgid ""
 "Bed heater selftest failed.\n"
 "\n"
@@ -681,7 +683,7 @@ msgstr ""
 "ヒートベッドノ ウエニ スチールシートヲ オキワスレタバアイハ, ソレヲ オイテカ"
 "ラ リトライシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1542
+#: tmp_error_headers/error_list.hpp:1549
 msgid "Bed leveling failed. Try again?"
 msgstr "ベッドレベリングシッパイ, モウイチドジッコウシマスカ?"
 
@@ -757,8 +759,8 @@ msgstr "ベルトチューニング"
 msgid "Belt tension has been successfully calibrated."
 msgstr "ベルトテンション キャリブレーション カンリョウ"
 
-#: src/common/fanctl/print_fan_type.hpp:26
 #: src/gui/menu_item/menu_item_color.cpp:28
+#: src/common/fanctl/print_fan_type.hpp:26
 msgid "Black"
 msgstr "ブラック"
 
@@ -775,7 +777,7 @@ msgstr "ブルー"
 msgid "Board Info"
 msgstr "ボードジョウホウ"
 
-#: src/gui/MItem_tools.cpp:688
+#: src/gui/MItem_tools.cpp:714
 msgid "Board Temperature"
 msgstr "ボードオンド"
 
@@ -791,8 +793,8 @@ msgstr "ボードオンドガ ヒクスギマス"
 msgid "Bootloader Version"
 msgstr "ブートローダーバージョン"
 
-#: src/gui/screen/openprinttag/screen_opt_info.cpp:301
 #: src/gui/standard_frame/frame_opt_prompt.cpp:38
+#: src/gui/screen/openprinttag/screen_opt_info.cpp:301
 msgid "Brand"
 msgstr "ブランド"
 
@@ -800,7 +802,7 @@ msgstr "ブランド"
 msgid "Brown"
 msgstr "ブラウン"
 
-#: src/gui/screen_menu_connect.cpp:73
+#: src/gui/screen_menu_connect.cpp:91
 msgid "Bug"
 msgstr "バグ"
 
@@ -889,14 +891,14 @@ msgstr "CPU"
 msgid "CPU Fan"
 msgstr "CPUファン"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:88
+#: src/gui/wizard/screen_fan_selftest.cpp:89
 msgid "CPU fan"
 msgstr "CPUファン"
 
 #. don't close on menu timeout
-#: src/gui/screen_crash_recovery.cpp:272 tmp_error_headers/error_list.hpp:1345
-#: tmp_error_headers/error_list.hpp:1352 tmp_error_headers/error_list.hpp:1359
-#: tmp_error_headers/error_list.hpp:1366 tmp_error_headers/error_list.hpp:1373
+#: src/gui/screen_crash_recovery.cpp:272 tmp_error_headers/error_list.hpp:1352
+#: tmp_error_headers/error_list.hpp:1359 tmp_error_headers/error_list.hpp:1366
+#: tmp_error_headers/error_list.hpp:1373 tmp_error_headers/error_list.hpp:1380
 msgid "CRASH DETECTED"
 msgstr "ショウトツケンチ"
 
@@ -957,7 +959,7 @@ msgstr "ツールオフセット キャリブレーションチュウ"
 msgid "Calibrating tool offsets."
 msgstr "ツールオフセットキャリブレーション"
 
-#: src/gui/MItem_input_shaper.cpp:109 src/gui/screen_menu_phase_stepping.cpp:9
+#: src/gui/screen_menu_phase_stepping.cpp:9 src/gui/MItem_input_shaper.cpp:109
 msgid "Calibration"
 msgstr "キャリブレーション"
 
@@ -972,7 +974,7 @@ msgid "Calibration failed with error."
 msgstr "エラーニヨル キャリブレーションシッパイ"
 
 #. %s is the measured offset, formatted as "<value> mm" or "N/A" when the nozzle never made contact.
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:42
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:44
 #, c-format
 msgid ""
 "Calibration failed.\n"
@@ -1048,7 +1050,7 @@ msgstr "フェイズスイープ ノ ピーク ガ カクニンデキマセン"
 msgid "Cannot perform the action, filament is already loaded. Unload it first."
 msgstr "フィラメントガ スデニ ロードサレテイマス.マズ アンロード シテクダサイ."
 
-#: src/gui/screen_menu_filament_changeall.cpp:166
+#: src/gui/screen_menu_filament_changeall.cpp:167
 msgid "Carry Out the Changes"
 msgstr "ヘンコウヲ モチコス"
 
@@ -1070,13 +1072,9 @@ msgstr ""
 msgid "Chamber"
 msgstr "チャンバー"
 
-#: tmp_error_headers/error_list.hpp:1583
+#: tmp_error_headers/error_list.hpp:1590
 msgid "Chamber Cooling Fan Error"
 msgstr "チャンバークーリングファンエラー"
-
-#: src/gui/MItem_tools.hpp:552
-msgid "Chamber Dimming"
-msgstr "チャンバーチョウセイ"
 
 #. translation: menu item showing info about chamber cooling fan, %d is the fan number
 #: src/gui/menu_item/specific/menu_items_xbuddy_extension.cpp:83
@@ -1092,22 +1090,34 @@ msgstr "チャンバーファン"
 msgid "Chamber Fans Limit"
 msgstr "チャンバーファンノ ゲンカイ"
 
-#: src/gui/MItem_menus.hpp:243
 #: src/gui/menu_item/specific/menu_items_chamber_filtration.cpp:17
+#: src/gui/MItem_menus.hpp:243
 msgid "Chamber Filtration"
 msgstr "チャンバーフィルター"
 
-#: tmp_error_headers/error_list.hpp:1590
+#: tmp_error_headers/error_list.hpp:1597
 msgid "Chamber Filtration Fan Error"
 msgstr "チャンバーフィルターファンエラー"
 
-#: src/gui/MItem_tools.hpp:524
+#: src/gui/menu_item/specific/menu_items_htcontroller.hpp:12
+msgid "Chamber Heater Fan Speed"
+msgstr "チャンバーヒーターファンソクド"
+
+#: tmp_error_headers/error_list.hpp:1695
+msgid "Chamber Heater Fault"
+msgstr "チャンバーヒーターエラー"
+
+#: tmp_error_headers/error_list.hpp:1128
+msgid "Chamber Heater Not Responding"
+msgstr "チャンバーヒーターガ ハンノウシテイマセン"
+
+#: tmp_error_headers/error_list.hpp:1702
+msgid "Chamber Heater Sensor Error"
+msgstr "チャンバーヒーターセンサーエラー"
+
+#: src/gui/MItem_tools.hpp:555
 msgid "Chamber Lights"
 msgstr "チャンバーライト"
-
-#: src/gui/MItem_tools.hpp:538
-msgid "Chamber Lights Dimmed"
-msgstr "チャンバーライトゲンコウ"
 
 #: tmp_error_headers/error_list.hpp:561
 msgid "Chamber Overheating"
@@ -1122,11 +1132,15 @@ msgstr "チャンバーオンド"
 msgid "Chamber Temperature Is Critical"
 msgstr "チャンバーオンドニ チュウイ"
 
+#: src/gui/screen_menu_sensor_info.cpp:74
+msgid "Chamber Thermistor"
+msgstr "チャンバーサーミスタ"
+
 #: src/gui/MItem_hardware.cpp:227
 msgid "Chamber Vent Control"
 msgstr "チャンバーベントコントロール"
 
-#: tmp_error_headers/error_list.hpp:1584
+#: tmp_error_headers/error_list.hpp:1591
 msgid ""
 "Chamber cooling fan is not spinning. Check it for possible debris, then "
 "inspect the wiring."
@@ -1134,13 +1148,24 @@ msgstr ""
 "チャンバーレイキャクファンガ カイテンシテイマセン.ゴミガツマッテイナイカ カク"
 "ニンシ, ハイセンヲ テンケンシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1591
+#: tmp_error_headers/error_list.hpp:1598
 msgid ""
 "Chamber filtration fan is not spinning. Check it for possible debris, then "
 "inspect the wiring."
 msgstr ""
 "チャンバーフィルターファンガ カイテンシテイマセン.ゴミガツイテナイカ カクニン"
 "シ, ハイセンヲ テンケンシテクダサイ."
+
+#: tmp_error_headers/error_list.hpp:1696
+msgid ""
+"Chamber heating stopped because the heater controller detected a problem: "
+"abnormal temperature or current, no heating, a stopped fan, a failed safety "
+"check or a lost connection. The print continues without chamber heating."
+msgstr ""
+"ヒーターコントローラガ モンダイヲ ケンシュツシタタメ、チャンバーノ カネツヲ "
+"テイシシマシタ。オンドマタハ デンリュウノ イジョウ、カネツフリョウ、ファンノ "
+"テイシ、アンゼンチェックノ シッパイ、マタハ セツゾクノ ソウシツ。プリントハ "
+"チャンバーカネツナシデ ツヅキマス。"
 
 #.
 #: src/common/footer_def.cpp:56
@@ -1191,7 +1216,7 @@ msgstr ""
 msgid "Change to %s"
 msgstr "%s ニ ヘンコウ"
 
-#: tmp_error_headers/error_list.hpp:1381
+#: tmp_error_headers/error_list.hpp:1388
 msgid ""
 "Changes of mapping available only in the Printer UI. Select Print to start "
 "the print with defaults."
@@ -1233,12 +1258,6 @@ msgstr ""
 #: src/feature/compatibility_checks/filament_compatibility.cpp:40
 msgid "Check idler door"
 msgstr "アイドラードアヲ カクニンシテクダサイ"
-
-#: tmp_error_headers/error_list.hpp:828
-msgid "Check that the accelerometer cable is plugged in and not damaged."
-msgstr ""
-"カソクドセンサーノ ケーブルガ サシコマレテイルカ, ソンショウシテイナイカ カク"
-"ニンシテクダサイ."
 
 #: tmp_error_headers/error_list.hpp:471 tmp_error_headers/error_list.hpp:478
 msgid "Check the chamber thermistor wiring for possible damage."
@@ -1321,9 +1340,9 @@ msgstr "スチールシートヲ キレイニ シテクダサイ"
 msgid "Cleaning nozzle"
 msgstr "ノズルクリーニング"
 
-#: tmp_error_headers/error_list.hpp:1597 tmp_error_headers/error_list.hpp:1604
-#: tmp_error_headers/error_list.hpp:1611 tmp_error_headers/error_list.hpp:1618
-#: tmp_error_headers/error_list.hpp:1625
+#: tmp_error_headers/error_list.hpp:1604 tmp_error_headers/error_list.hpp:1611
+#: tmp_error_headers/error_list.hpp:1618 tmp_error_headers/error_list.hpp:1625
+#: tmp_error_headers/error_list.hpp:1632
 msgid "Cleaning the nozzle"
 msgstr "ノズルヲクリーニングチュウ"
 
@@ -1335,7 +1354,7 @@ msgstr "マッピング ヲ クリア"
 msgid "Click the knob to close"
 msgstr "ノブヲ クリックシテ シュウリョウ"
 
-#: tmp_error_headers/error_list.hpp:1576
+#: tmp_error_headers/error_list.hpp:1583
 msgid "Close Chamber Ventilation"
 msgstr "チャンバーノ カンキマドヲ シメテクダサイ."
 
@@ -1362,7 +1381,7 @@ msgstr "チャンバーノツウキコウヲトジル"
 msgid "Code: %s"
 msgstr "コード: %s"
 
-#: src/gui/MItem_tools.hpp:473 tmp_error_headers/error_list.hpp:1261
+#: src/gui/MItem_tools.hpp:496 tmp_error_headers/error_list.hpp:1268
 msgid "Cold Pull"
 msgstr "コールドプル"
 
@@ -1380,8 +1399,8 @@ msgstr ""
 "ドシマス.プリントヲ ツヅケルコトガ デキマス.モンダイガ カイケツシナイバアイ"
 "ハ, コノステップヲ モウイチド クリカエシテクダサイ."
 
-#: src/gui/screen/filament/screen_filament_detail.cpp:73
 #: src/gui/screen/openprinttag/screen_opt_info.cpp:297
+#: src/gui/screen/filament/screen_filament_detail.cpp:73
 msgid "Color"
 msgstr "カラー"
 
@@ -1426,21 +1445,21 @@ msgstr "ベスト ヲ ケイサン シテイマス..."
 msgid "Confirm"
 msgstr "カクニン"
 
-#: src/gui/MItem_tools.cpp:861
+#: src/gui/MItem_tools.cpp:887
 msgid "Connect"
 msgstr "ツナゲル"
 
-#: src/gui/screen_menu_network_status.cpp:26
+#: src/gui/screen_menu_network_status.cpp:32
 msgid "Connect Host"
 msgstr "セツゾクシテイル ホスト"
 
-#: src/gui/MItem_network.cpp:51 src/gui/MItem_network.cpp:92
-#: src/gui/wizard/selftest_result_eth.cpp:17
+#: src/gui/wizard/selftest_result_eth.cpp:17 src/gui/MItem_network.cpp:51
+#: src/gui/MItem_network.cpp:92
 msgid "Connected"
 msgstr "セツゾク シマシタ"
 
-#: src/gui/screen_menu_connect.cpp:49 src/gui/screen_network_setup.cpp:319
-#: src/gui/screen_network_setup.cpp:326
+#: src/gui/screen_menu_connect.cpp:63 src/gui/screen_network_setup.cpp:320
+#: src/gui/screen_network_setup.cpp:327
 msgid "Connecting"
 msgstr "セツゾクチュウ"
 
@@ -1448,8 +1467,8 @@ msgstr "セツゾクチュウ"
 msgid "Consumed material"
 msgstr "ショウヒシタ ザイリョウ"
 
-#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:93
 #: src/gui/dialogs/resolution_480x320/radio_button_preview.cpp:60
+#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:93
 msgid "Continue"
 msgstr "ツヅケル"
 
@@ -1457,12 +1476,12 @@ msgstr "ツヅケル"
 msgid "Continue running Calibrations & Tests?"
 msgstr "キャリブレーショント テストヲ ツヅケマスカ?"
 
-#: src/gui/screen_home.cpp:139
+#: src/gui/screen_home.cpp:140
 msgid "Control"
 msgstr "コントロール"
 
 #: src/gui/screen_menu_move.hpp:40
-#: src/gui/screen_menu_temperature_and_fans.hpp:23
+#: src/gui/screen_menu_temperature_and_fans.hpp:27
 msgid "Cooldown"
 msgstr "クールダウン"
 
@@ -1475,7 +1494,7 @@ msgid ""
 "Cooling fan of the power supply unit is operating outside of specification."
 msgstr "デンゲンユニットノ クーリングファンガ キカクガイデ ドウサシテイマス."
 
-#: src/gui/wizard/screen_fan_selftest.cpp:76
+#: src/gui/wizard/screen_fan_selftest.cpp:77
 msgid "Cooling fans"
 msgstr "クーリング・ファン"
 
@@ -1520,11 +1539,11 @@ msgstr "Xジクデ クラッシュ"
 msgid "Crashes on Y Axis"
 msgstr "Yジクデ クラッシュ"
 
-#: src/gui/screen_network_setup.cpp:368
+#: src/gui/screen_network_setup.cpp:369
 msgid "Credentials from INI"
 msgstr "INI カラノ ニンショウジョウホウ"
 
-#: src/gui/screen_network_setup.cpp:392 src/gui/screen_network_setup.cpp:401
+#: src/gui/screen_network_setup.cpp:393 src/gui/screen_network_setup.cpp:402
 msgid "Credentials via NFC"
 msgstr "NFC ニンショウジョウホウ"
 
@@ -1545,8 +1564,8 @@ msgstr ""
 "アサインサレテイタ モノト コトナリマス."
 
 #. Used in filament type context (user-defined ad-hoc), for example: "XX (User)". Please try to fit the text in 6 characters.
-#: src/common/filament.cpp:143 src/gui/screen/screen_preheat.cpp:294
-#: src/gui/MItem_hardware.cpp:164
+#: src/gui/screen/screen_preheat.cpp:297 src/gui/MItem_hardware.cpp:164
+#: src/common/filament.cpp:143
 msgid "Custom"
 msgstr "カスタム"
 
@@ -1615,15 +1634,15 @@ msgstr "MMUユニットオフ"
 msgid "DISPLAY PROBLEM DETECTED"
 msgstr "ディスプレイノ モンダイガ ケンシュツサレマシタ"
 
-#: src/gui/screen_menu_network_status.cpp:99
+#: src/gui/screen_menu_network_status.cpp:105
 msgid "DNS FAIL"
 msgstr "DNS シッパイ"
 
-#: src/gui/MItem_network.hpp:163
+#: src/gui/MItem_network.hpp:144
 msgid "DNS Server"
 msgstr "DNS サーバー"
 
-#: src/gui/screen_menu_connect.cpp:68
+#: src/gui/screen_menu_connect.cpp:86
 msgid "DNS error"
 msgstr "DNSエラー"
 
@@ -1673,7 +1692,7 @@ msgstr "オープンプリントタグ データ ハソン.オペレーション
 msgid "Default"
 msgstr "デフォルト"
 
-#: src/gui/MItem_tools.cpp:781
+#: src/gui/MItem_tools.cpp:807
 msgid "Default Tool Mapping"
 msgstr "デフォルト ツール マッピング"
 
@@ -1681,11 +1700,11 @@ msgstr "デフォルト ツール マッピング"
 msgid "Delayed"
 msgstr "チエン"
 
-#: src/gui/screen_network_setup.cpp:376
+#: src/gui/screen_network_setup.cpp:377
 msgid "Delete INI file"
 msgstr "INIファイル ショウキョ"
 
-#: src/gui/screen_network_setup.cpp:376
+#: src/gui/screen_network_setup.cpp:377
 msgid "Delete credentials INI file? (Recommended)"
 msgstr "ニンショウジョウホウファイル ヲ サクジョ シマスカ?(スイショウ)"
 
@@ -1693,11 +1712,11 @@ msgstr "ニンショウジョウホウファイル ヲ サクジョ シマスカ
 msgid "Detecting steel sheet"
 msgstr "プリントシートノ ケンシュツ"
 
-#: src/gui/MItem_tools.hpp:493
+#: src/gui/MItem_tools.hpp:516
 msgid "Device Hash In QR"
 msgstr "QRコードノ デバイスハッシュ"
 
-#: src/gui/MItem_tools.cpp:766
+#: src/gui/MItem_tools.cpp:792
 msgid "Direct"
 msgstr "デフォルト ツール マッピング"
 
@@ -1705,7 +1724,7 @@ msgstr "デフォルト ツール マッピング"
 msgid "Direct Mapping"
 msgstr "ダイレクト マッピング"
 
-#: src/gui/MItem_tools.cpp:328
+#: src/gui/MItem_tools.cpp:354
 msgid "Disable Motors"
 msgstr "モーター オフ"
 
@@ -1736,7 +1755,15 @@ msgstr "セツダン"
 msgid "Disengaging idler"
 msgstr "アイドラーヲ ハズス"
 
-#: src/gui/MItem_tools.cpp:996
+#: src/gui/MItem_tools.hpp:534
+msgid "Display Brightness"
+msgstr "ディスプレイノ アカルサ"
+
+#: src/gui/MItem_tools.hpp:585
+msgid "Display Dimming"
+msgstr "ディスプレイ ディミング"
+
+#: src/gui/MItem_tools.cpp:1053
 msgid "Display Refresh Speed"
 msgstr "ディスプレイ リフレッシュスピード"
 
@@ -1795,11 +1822,11 @@ msgstr "デフォルトノ フィラメントセッテイニ モドシマスカ?
 msgid "Do you really want to restore default input shaper configuration?"
 msgstr "インプットシェーパー ノ セッティング ヲ フッキシマスカ?"
 
-#: src/gui/screen_network_setup.cpp:420
+#: src/gui/screen_network_setup.cpp:421
 msgid "Do you want to add your printer to Prusa Connect?"
 msgstr "プルサコネクトニ プリンタヲ ツイカシマスカ?"
 
-#: src/gui/screen_network_setup.cpp:384
+#: src/gui/screen_network_setup.cpp:385
 msgid ""
 "Do you want to connect to the Wi-Fi with the Prusa app on your phone using "
 "NFC?"
@@ -1844,8 +1871,8 @@ msgstr ""
 "デフォルト: %0.3f.\n"
 "デフォルトヲツカウバアイ, イイエ(スイショウ)"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:81
 #: src/gui/wizard/selftest_frame_revise_printer_setup.cpp:35
+#: src/gui/wizard/screen_heaters_selftest.cpp:81
 msgid "Do you wish to retry the failed selftest?"
 msgstr "シッパイシタ セルフテスト ヲ リトライシマスカ?"
 
@@ -1900,13 +1927,13 @@ msgstr "ドック %u"
 msgid "Dock Area Obstruction"
 msgstr "ドックエリアノ ショウガイブツ"
 
-#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:22
 #: src/gui/wizard/selftest_frame_dock.cpp:22
 #: src/gui/selftest_action_helpers.cpp:106
+#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:22
 msgid "Dock Calibration"
 msgstr "ドックキャリブレーション"
 
-#: src/gui/MItem_print.hpp:83
+#: src/gui/MItem_print.hpp:84
 msgid "Dock Fan"
 msgstr "ドックファン"
 
@@ -1926,11 +1953,11 @@ msgstr "ドックX"
 msgid "Dock Y"
 msgstr "ドックY"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:68
+#: src/gui/wizard/screen_fan_selftest.cpp:69
 msgid "Dock fan"
 msgstr "ドックファン"
 
-#: tmp_error_headers/error_list.hpp:1654
+#: tmp_error_headers/error_list.hpp:1661
 msgid "Dock fan is not spinning. Check for debris and inspect the wiring."
 msgstr ""
 "ドックファンガ カイテンシテイマセン.ゴミガ ツマッテイナイカ カクニンシ, ハイ"
@@ -1967,8 +1994,8 @@ msgstr "エクストルーダーニ サワラナイデ クダサイ"
 msgid "Done"
 msgstr "カンリョウ"
 
-#: src/gui/MItem_hardware.hpp:104 src/gui/selftest_action_helpers.cpp:81
-#: src/gui/MItem_tools.cpp:696
+#: src/gui/selftest_action_helpers.cpp:81 src/gui/MItem_hardware.hpp:104
+#: src/gui/MItem_tools.cpp:722
 msgid "Door Sensor"
 msgstr "ドアセンサー"
 
@@ -2072,9 +2099,9 @@ msgstr "エラー"
 msgid "ESP error"
 msgstr "ESPエラー"
 
-#: src/gui/screen_menu_network_settings.hpp:24
-msgid "ETHERNET SETTINGS"
-msgstr "イーサネットセッティング"
+#: src/gui/screen_menu_network_settings.cpp:9
+msgid "ETHERNET"
+msgstr "イーサネット"
 
 #: src/gui/screen_menu_statistics.cpp:87
 msgid "EXTRUDED FILAMENT"
@@ -2092,7 +2119,7 @@ msgstr "エクストルーダー サイダイオンドエラー"
 msgid "EXTRUDER MINTEMP ERROR"
 msgstr "エクストルーダー サイショウオンドエラー"
 
-#: tmp_error_headers/error_list.hpp:1233
+#: tmp_error_headers/error_list.hpp:1240
 msgid "EXTRUDER NOT DETECTED"
 msgstr "エクストルーダー ニンシキセズ"
 
@@ -2136,15 +2163,15 @@ msgstr "フィラメントイジェクト"
 msgid "Emergency stop invoked by G-code (M112)."
 msgstr "Gcode(M112)ニヨル ヒジョウテイシ"
 
-#: src/gui/MItem_tools.cpp:767
+#: src/gui/MItem_tools.cpp:793
 msgid "Empty"
 msgstr "カラ"
 
-#: src/gui/MItem_tools.hpp:103 tmp_error_headers/error_list.hpp:1674
+#: src/gui/MItem_tools.hpp:105 tmp_error_headers/error_list.hpp:1681
 msgid "Empty Nozzle Cleaner"
 msgstr "ノズルクリーナーヲ カラニスル"
 
-#: tmp_error_headers/error_list.hpp:1675
+#: tmp_error_headers/error_list.hpp:1682
 msgid "Empty the nozzle cleaner, then press Done."
 msgstr "ノズルクリーナーヲ カラニシテカラ, カンリョウヲ オシテクダサイ."
 
@@ -2156,16 +2183,16 @@ msgstr "ウオッチドッグエミュレート"
 msgid "Enable Filaments"
 msgstr "フィラメント ユウコウ"
 
-#: src/gui/screen_menu_metrics.cpp:60
+#: src/gui/screen_menu_metrics.cpp:61
 msgid "Enable Metrics"
 msgstr "メトリクス ユウコウ"
 
-#: src/gui/screen_prusa_link.hpp:29 src/gui/screen_menu_connect.hpp:12
+#: src/gui/screen_menu_connect.cpp:24 src/gui/screen_prusa_link.hpp:32
 msgid "Enabled"
 msgstr "ユウコウ"
 
-#: src/feature/chamber_filtration/chamber_filtration.cpp:46
 #: src/gui/MItem_enclosure.hpp:16
+#: src/feature/chamber_filtration/chamber_filtration.cpp:46
 msgid "Enclosure"
 msgstr "エンクロージャー"
 
@@ -2173,11 +2200,11 @@ msgstr "エンクロージャー"
 msgid "Enclosure Settings"
 msgstr "エンクロージャーセッティング"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:75
+#: src/gui/wizard/screen_fan_selftest.cpp:76
 msgid "Enclosure fan"
 msgstr "エンクロージャーファン"
 
-#: tmp_error_headers/error_list.hpp:1507
+#: tmp_error_headers/error_list.hpp:1514
 msgid ""
 "Enclosure fan not spinning. Check it for possible debris, then inspect the "
 "wiring."
@@ -2204,14 +2231,14 @@ msgstr "テスト シュウリョウ"
 msgid "Engaging idler"
 msgstr "アイドラーヲ ツケル"
 
-#: tmp_error_headers/error_list.hpp:1577
+#: tmp_error_headers/error_list.hpp:1584
 msgid ""
 "Ensure the top ventilation grille is closed for optimal chamber temperature."
 msgstr ""
 "チャンバーノ オンドヲ サイテキニ タモツタメ, ウエノ カンキマドガ トジテイルコ"
 "トヲ カクニンシマス."
 
-#: tmp_error_headers/error_list.hpp:1570
+#: tmp_error_headers/error_list.hpp:1577
 msgid "Ensure the top ventilation grille is open for proper airflow."
 msgstr ""
 "テキセツナ エアフローヲ カクホスルタメ, ウエノ カンキマドガ アイテイルコトヲ "
@@ -2230,12 +2257,12 @@ msgstr "ュウリョク サレタ チ ハ ユウコウ ナ ユーユーアイデ
 msgid "Erase all data on internal storage?"
 msgstr "ナイブ ストレージ ノ スベテ ノ データ ヲ ショウキョ シマスカ?"
 
-#: src/gui/screen_menu_connect.cpp:50 src/gui/screen_network_setup.cpp:341
-#: src/gui/screen_menu_connect.hpp:33 src/guiapi/src/window_msgbox.cpp:294
+#: src/gui/screen_menu_connect.cpp:64 src/gui/screen_menu_connect.cpp:76
+#: src/gui/screen_network_setup.cpp:342 src/guiapi/src/window_msgbox.cpp:294
 msgid "Error"
 msgstr "エラー"
 
-#: tmp_error_headers/error_list.hpp:1157
+#: tmp_error_headers/error_list.hpp:1164
 msgid ""
 "Error erasing\n"
 " flash! Restart\n"
@@ -2251,7 +2278,7 @@ msgstr ""
 msgid "Error invalid selftest state"
 msgstr "セルフテスト ムコウノ エラー"
 
-#: src/gui/MItem_tools.cpp:360
+#: src/gui/MItem_tools.cpp:386
 msgid ""
 "Error saving crash dump report to the USB drive. Please reinsert the USB "
 "drive and try again."
@@ -2287,7 +2314,7 @@ msgstr "エキスパンションジョイント Gen 2"
 msgid "Export Public Key"
 msgstr "パブリックキーヲエクスポート"
 
-#: src/gui/MItem_tools.cpp:258
+#: src/gui/MItem_tools.cpp:267
 msgid "Extended"
 msgstr "エンチョウ"
 
@@ -2299,7 +2326,7 @@ msgstr "エクストルードフィラメント"
 msgid "Extruder"
 msgstr "エクストルーダー"
 
-#: src/gui/screen_menu_sensor_info.hpp:132
+#: src/gui/screen_menu_sensor_info.hpp:157
 msgid "Extruder Filament Sensors"
 msgstr "エクストルーダーフィラメントセンサー"
 
@@ -2346,12 +2373,12 @@ msgstr "フィラメントガ スデニ ロードサレテイマス"
 msgid "FILAMENT"
 msgstr "フィラメント"
 
-#: src/gui/screen_menu_filament_changeall.cpp:255
+#: src/gui/screen_menu_filament_changeall.cpp:260
 msgid "FILAMENT CHANGE"
 msgstr "フィラメントチェンジ"
 
-#: src/gui/screen_menu_filament_changeall.cpp:148
-#: src/gui/screen/screen_preheat.cpp:431
+#: src/gui/screen/screen_preheat.cpp:434
+#: src/gui/screen_menu_filament_changeall.cpp:149
 msgid "FILAMENT COLOR"
 msgstr "フィラメント カラー"
 
@@ -2367,8 +2394,8 @@ msgstr "フィラメントイジェクト"
 msgid "FILAMENT LOADING WARNING"
 msgstr "フィラメント ロード ウォーニング"
 
-#: src/gui/screen/filament/screen_filament_management_list.cpp:71
 #: src/gui/screen/filament/screen_filament_management.cpp:4
+#: src/gui/screen/filament/screen_filament_management_list.cpp:71
 msgid "FILAMENT MANAGEMENT"
 msgstr "フィラメントノ カンリ"
 
@@ -2380,8 +2407,8 @@ msgstr "フィラメントマッピング"
 msgid "FILAMENT MMU"
 msgstr "MMUフィラメント"
 
-#: src/gui/screen/toolhead/screen_toolhead_settings_fs.cpp:74
 #: src/gui/screen_menu_filament_sensors.hpp:77
+#: src/gui/screen/toolhead/screen_toolhead_settings_fs.cpp:74
 msgid "FILAMENT SENSORS"
 msgstr "フィラメントセンサー"
 
@@ -2438,11 +2465,11 @@ msgstr ""
 msgid "FINISHED"
 msgstr "カンリョウ"
 
-#: tmp_error_headers/error_list.hpp:1212
+#: tmp_error_headers/error_list.hpp:1219
 msgid "FIRMWARE MISSING"
 msgstr "ファームウェアガ アリマセン"
 
-#: tmp_error_headers/error_list.hpp:1184 tmp_error_headers/error_list.hpp:1191
+#: tmp_error_headers/error_list.hpp:1191 tmp_error_headers/error_list.hpp:1198
 msgid "FIRMWARExPRINTER MISMATCH"
 msgstr "ファームウェアト プリンタノ ミスマッチ"
 
@@ -2450,7 +2477,7 @@ msgstr "ファームウェアト プリンタノ ミスマッチ"
 msgid "FIRST LAYER CALIBRATION"
 msgstr "ファーストレイヤーキャリブレーション"
 
-#: tmp_error_headers/error_list.hpp:1156
+#: tmp_error_headers/error_list.hpp:1163
 msgid "FLASH ERASE ERROR"
 msgstr "カキコミデータショウキョエラー"
 
@@ -2494,7 +2521,7 @@ msgstr "サイドフィラメントセンサー"
 msgid "FSensors Disabled"
 msgstr "フィラメントセンサームコウ"
 
-#: tmp_error_headers/error_list.hpp:1177
+#: tmp_error_headers/error_list.hpp:1184
 msgid "FW IN INTERNAL FLASH CORRUPTED"
 msgstr "ナイゾウメモリファイルノ ハソン"
 
@@ -2524,7 +2551,7 @@ msgstr ""
 msgid "Fail Stats"
 msgstr "シッパイノ トウケイジョウホウ"
 
-#: src/gui/MItem_tools.cpp:847
+#: src/gui/MItem_tools.cpp:873
 msgid "Failed"
 msgstr "シッパイ"
 
@@ -2544,7 +2571,7 @@ msgstr ""
 "ホームキャリブレーションニ シッパイシマシタ.ツヅケルト, サイド ゲンテンフッキ"
 "ゴニ レイヤーズレガ ハッセイスルカノウセイガ アリマス."
 
-#: src/gui/screen_menu_metrics.cpp:67
+#: src/gui/screen_menu_metrics.cpp:68
 msgid "Failed to enable metrics. Check your settings."
 msgstr ""
 "メトリクスノ ユウコウカニ シッパイシマシタ.セッテイヲ カクニンシテクダサイ."
@@ -2614,7 +2641,7 @@ msgstr ""
 msgid "Failed to home the extruder in Z-axis."
 msgstr "Zジク ニ オイテ, ゲンテンフッキニ シッパイシマシタ."
 
-#: src/gui/screen_menu_connect.cpp:103
+#: src/gui/screen_menu_connect.cpp:128
 msgid ""
 "Failed to load config. Make sure the ini file downloaded from Connect is on "
 "the USB drive and try again."
@@ -2627,7 +2654,7 @@ msgstr ""
 msgid "Failed to open file"
 msgstr "ファイルオープンニ シッパイシマシタ"
 
-#: src/gui/MItem_tools.cpp:1025
+#: src/gui/MItem_tools.cpp:1082
 #, c-format
 msgid "Failed to open file '%s' for writing."
 msgstr "ファイルノオープンニシッパイシマシタ '%s'"
@@ -2654,7 +2681,7 @@ msgstr "ヒートベッドノ ファン 0 ガ キカクガイデ ドウサシテ
 msgid "Fan 1 of the heated bed is operating outside of specification."
 msgstr "ヒートベッドノ ファン 1 ガ キカクガイデ ドウサシテイマス."
 
-#: src/gui/MItem_tools.hpp:277
+#: src/gui/MItem_tools.hpp:300
 msgid "Fan Check"
 msgstr "ファンノ カクニン"
 
@@ -2662,7 +2689,7 @@ msgstr "ファンノ カクニン"
 msgid "Fan Info"
 msgstr "ファンノジョウホウ"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:64
+#: src/gui/wizard/screen_fan_selftest.cpp:65
 msgid "Fan RPM tests"
 msgstr "ファンRPMテスト"
 
@@ -2709,7 +2736,7 @@ msgstr "ノズルヘ オクル"
 msgid "Fil. Sensor Troubleshooting"
 msgstr "フィラメントセンサートラブルシューティング"
 
-#: src/common/footer_def.cpp:14 src/gui/screen_home.cpp:138
+#: src/gui/screen_home.cpp:139 src/common/footer_def.cpp:14
 msgid "Filament"
 msgstr "フィラメント"
 
@@ -2718,7 +2745,7 @@ msgstr "フィラメント"
 msgid "Filament %d"
 msgstr "フィラメント %d"
 
-#: src/gui/MItem_tools.hpp:285
+#: src/gui/MItem_tools.hpp:308
 msgid "Filament Autoloading"
 msgstr "フィラメントオートロード"
 
@@ -2731,11 +2758,11 @@ msgid "Filament Change"
 msgstr "フィラメント コウカン"
 
 #. If the printer has filament sensors menu, this item is inside it and is supposed to be called differently (BFW-4973)
-#: src/gui/MItem_tools.hpp:43
+#: src/gui/MItem_tools.hpp:45
 msgid "Filament Sensing"
 msgstr "フィラメントセンシング"
 
-#: src/gui/MItem_tools.cpp:606 src/gui/MItem_tools.hpp:43
+#: src/gui/MItem_tools.hpp:45 src/gui/MItem_tools.cpp:632
 msgid "Filament Sensor"
 msgstr "フィラメントセンサー"
 
@@ -2787,7 +2814,7 @@ msgstr ""
 "フィラメントガ ケンシュツサレマシタ.フィラメントガ ロードサレテイナイコトヲ "
 "カクニンシテクダサイ.センサート ハイセンヲ カクニンシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1325
+#: tmp_error_headers/error_list.hpp:1332
 msgid ""
 "Filament detected. Unload filament now? Select NO to start the print with "
 "the currently loaded filament."
@@ -2830,7 +2857,7 @@ msgstr ""
 msgid "Filament is not customizable"
 msgstr "フィラメントハ カスタマイズデキマセン"
 
-#: tmp_error_headers/error_list.hpp:1563
+#: tmp_error_headers/error_list.hpp:1570
 msgid "Filament loading timed out."
 msgstr "フィラメントノ ローディングガ タイムアウトシマシタ."
 
@@ -2842,7 +2869,7 @@ msgstr "フィラメントヲ カネツシ, ノズルヘ オシモドスヒツ�
 msgid "Filament not calibrated"
 msgstr "フィラメントキャリブレーションミカンリョウ"
 
-#: tmp_error_headers/error_list.hpp:1304
+#: tmp_error_headers/error_list.hpp:1311
 msgid ""
 "Filament not detected. Load filament now?\n"
 "Select NO to cancel the print.\n"
@@ -2970,7 +2997,7 @@ msgstr "ファイルガ ハソン"
 msgid "File doesn't contain any print instructions"
 msgstr "ファイル ニ ハンゾク インストラクション ガ フクマレテイマセン"
 
-#: tmp_error_headers/error_list.hpp:1331 tmp_error_headers/error_list.hpp:1332
+#: tmp_error_headers/error_list.hpp:1338 tmp_error_headers/error_list.hpp:1339
 msgid "File error"
 msgstr "ファイルエラー"
 
@@ -2982,7 +3009,7 @@ msgstr "ファイルリードエラー"
 msgid "File removed or transfer aborted"
 msgstr "ファイルガ イドウサレタカ ソンザイシマセン"
 
-#: tmp_error_headers/error_list.hpp:1220
+#: tmp_error_headers/error_list.hpp:1227
 msgid ""
 "File system error!\n"
 "Try a different USB\n"
@@ -2998,7 +3025,7 @@ msgstr ""
 "フォーマットシテクダサイ.\n"
 "(データハウシナワレマス)"
 
-#: src/transfers/transfer_recovery.cpp:205
+#: src/transfers/transfer_recovery.cpp:211
 msgid "File transfer error"
 msgstr "ファイルイドウエラー"
 
@@ -3015,7 +3042,7 @@ msgstr "ユーセージ・フィルター"
 msgid "Filtration Fan"
 msgstr "フィルターファン"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:77
+#: src/gui/wizard/screen_fan_selftest.cpp:78
 msgid "Filtration fan"
 msgstr "フィルターファン"
 
@@ -3051,12 +3078,12 @@ msgstr ""
 msgid "Firmware Update"
 msgstr "ファームウェア アップデート"
 
-#: tmp_error_headers/error_list.hpp:1240 tmp_error_headers/error_list.hpp:1247
-#: tmp_error_headers/error_list.hpp:1254
+#: tmp_error_headers/error_list.hpp:1247 tmp_error_headers/error_list.hpp:1254
+#: tmp_error_headers/error_list.hpp:1261
 msgid "Firmware Update Required"
 msgstr "ファームウェア ヲ アップデート シテクダサイ"
 
-#: src/common/hw_check.cpp:6 src/gui/version_info_ILI9488.cpp:20
+#: src/gui/version_info_ILI9488.cpp:20 src/common/hw_check.cpp:6
 msgid "Firmware Version"
 msgstr "ファームウェアバージョン"
 
@@ -3064,7 +3091,7 @@ msgstr "ファームウェアバージョン"
 msgid "Firmware Version\n"
 msgstr "ファームウェアバージョン\n"
 
-#: tmp_error_headers/error_list.hpp:1185
+#: tmp_error_headers/error_list.hpp:1192
 msgid ""
 "Firmware and hardware\n"
 "versions do not\n"
@@ -3080,7 +3107,7 @@ msgstr ""
 "タダシイカ\n"
 "カクニンシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1192
+#: tmp_error_headers/error_list.hpp:1199
 msgid ""
 "Firmware and hardware versions do\n"
 "not match. Make sure you have\n"
@@ -3092,7 +3119,7 @@ msgstr ""
 "プリンタニタイシ ファームウェアファイルガ\n"
 "タダシイカ カクニンシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1150
+#: tmp_error_headers/error_list.hpp:1157
 msgid ""
 "Firmware file\n"
 "missing in the USB\n"
@@ -3102,7 +3129,7 @@ msgstr ""
 "USBニ アリマセン\n"
 "Flash!"
 
-#: tmp_error_headers/error_list.hpp:1143
+#: tmp_error_headers/error_list.hpp:1150
 msgid ""
 "Firmware file has\n"
 "invalid size!\n"
@@ -3116,7 +3143,7 @@ msgstr ""
 "USBドライブヲ カクニンシ\n"
 "リトライシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1171
+#: tmp_error_headers/error_list.hpp:1178
 msgid ""
 "Firmware hash\n"
 "verification failed!\n"
@@ -3133,7 +3160,7 @@ msgstr ""
 "モウイチドダウンロードシ\n"
 "USBドライブニ コピーシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1178
+#: tmp_error_headers/error_list.hpp:1185
 msgid ""
 "Firmware in the\n"
 "internal flash\n"
@@ -3146,7 +3173,7 @@ msgstr ""
 "モウイチド ファームウェアノ\n"
 "カキコミヲ ジッコウシテクダサイ!"
 
-#: tmp_error_headers/error_list.hpp:1164
+#: tmp_error_headers/error_list.hpp:1171
 msgid ""
 "Firmware signature\n"
 "verification failed!\n"
@@ -3164,7 +3191,7 @@ msgstr ""
 msgid "Firmware update required"
 msgstr "ファームウェア ヲ アップデート シテクダサイ"
 
-#: tmp_error_headers/error_list.hpp:1199
+#: tmp_error_headers/error_list.hpp:1206
 msgid ""
 "Firmware/printer\n"
 "types do not match.\n"
@@ -3180,7 +3207,7 @@ msgstr ""
 "タダシイカ\n"
 "カクニンシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1206
+#: tmp_error_headers/error_list.hpp:1213
 msgid ""
 "Firmware/printer\n"
 "versions do not\n"
@@ -3198,14 +3225,22 @@ msgstr ""
 "カキコミシヨウト\n"
 "シテイマス."
 
-#: src/gui/screen_menu_steel_sheets.hpp:44
 #: src/gui/selftest_action_helpers.cpp:73
+#: src/gui/screen_menu_steel_sheets.hpp:44
 msgid "First Layer Calibration"
 msgstr "ファーストレイヤーキャリブレーション"
 
 #: src/gui/screen/screen_factory_reset.cpp:27
 msgid "Fix Common Misconfigurations"
 msgstr "コモン・ミスコンフィグヲ・フィックス"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:39
+msgid "Fixture Not Detected"
+msgstr "フィクスチャ ミケンシュツ"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:40
+msgid "Fixture Still Inserted"
+msgstr "フィクスチャ ガ マダ ソウニュウ サレテ イマス"
 
 #: src/gui/MItem_network.cpp:70
 msgid "Flash ESP"
@@ -3233,7 +3268,7 @@ msgstr "フアームウェア フラシング エラー"
 msgid "Flow Factor"
 msgstr "フローファクター"
 
-#: src/gui/screen_menu_tune.hpp:74
+#: src/gui/MItem_print.hpp:119
 msgid "Flow Factors"
 msgstr "フローファクター"
 
@@ -3241,7 +3276,7 @@ msgstr "フローファクター"
 msgid "Footer"
 msgstr "フッター"
 
-#: src/gui/MItem_tools.cpp:757
+#: src/gui/MItem_tools.cpp:783
 msgid "For Filament Change, Preheat"
 msgstr "フィラメントチェンジノタメ プリヒート"
 
@@ -3409,7 +3444,7 @@ msgstr ""
 msgid "G-Code requires some features the printer does not have."
 msgstr "Gコードハ, プリンタガ モタナイ キノウヲ ヒツヨウトシマス."
 
-#: tmp_error_headers/error_list.hpp:1647
+#: tmp_error_headers/error_list.hpp:1654
 #, c-format
 msgid ""
 "G-Code signed by an identity not trusted by this printer. Do you want to "
@@ -3428,7 +3463,7 @@ msgstr ""
 msgid "G-Code tool is not mapped."
 msgstr "Gコードノ ツールガ マッピングサレテイマセン."
 
-#: tmp_error_headers/error_list.hpp:1465
+#: tmp_error_headers/error_list.hpp:1472
 msgid ""
 "G-Code transfer running too slow. Check your network for issues or use "
 "different USB drive. Press Continue to resume printing."
@@ -3449,7 +3484,7 @@ msgstr ""
 "Gコードコマンドガ ナガスギテ ナイブバッファヲ オーバーシマシタ.ソノタメ, マチ"
 "ガッテ ジッコウサレタカノウセイガアリマス."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:114
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:172
 msgid "GANTRY SQUARENESS"
 msgstr "ガントリー ノ チョッカクド"
 
@@ -3466,11 +3501,11 @@ msgstr "ギアボックス・アライメント"
 msgid "Gantry Squareness"
 msgstr "ガントリー ノ チョッカクド"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:18
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:23
 msgid "Gantry Squareness Check"
 msgstr "ガントリー ノ チョッカクド チェック"
 
-#: src/gui/screen_menu_network_status.hpp:26 src/gui/MItem_network.hpp:154
+#: src/gui/screen_menu_network_status.hpp:30 src/gui/MItem_network.hpp:136
 msgid "Gateway"
 msgstr "ゲートウェイ"
 
@@ -3515,7 +3550,7 @@ msgstr ""
 msgid "General Fails In Print"
 msgstr "プリントチュウノ ゼンパンシッパイ"
 
-#: src/gui/screen_prusa_link.hpp:17
+#: src/gui/screen_prusa_link.hpp:20
 msgid "Generate Password"
 msgstr "パスワードサクセイ"
 
@@ -3602,11 +3637,11 @@ msgstr ""
 msgid "HARD RESET"
 msgstr "ハードリセット"
 
-#: src/gui/screen_menu_hardware.cpp:11 src/gui/screen_menu_hardware_tune.hpp:25
+#: src/gui/screen_menu_hardware_tune.hpp:25 src/gui/screen_menu_hardware.cpp:11
 msgid "HARDWARE"
 msgstr "ハードウェア"
 
-#: tmp_error_headers/error_list.hpp:1170
+#: tmp_error_headers/error_list.hpp:1177
 msgid "HASH VERIFICATION FAILED"
 msgstr "ハッシュケンショウ シッパイ"
 
@@ -3638,11 +3673,11 @@ msgstr "ヒートアップ"
 msgid "HELP"
 msgstr "ヘルプ"
 
-#: tmp_error_headers/error_list.hpp:1534
+#: tmp_error_headers/error_list.hpp:1541
 msgid "HEPA Filter Expired"
 msgstr "HEPAフィルター キゲンギレ"
 
-#: tmp_error_headers/error_list.hpp:1520
+#: tmp_error_headers/error_list.hpp:1527
 msgid "HEPA Filter Expiring"
 msgstr "HEPAフィルター ジュミョウ"
 
@@ -3722,27 +3757,27 @@ msgstr "ハードリセット(ファームウェアヲ イレタUSBメモリガ 
 msgid "Hardware"
 msgstr "ハードウェア"
 
-#: src/gui/screen_menu_sensor_info.cpp:30
+#: src/gui/screen_menu_sensor_info.cpp:35
 msgid "Head Ambient Temperature"
 msgstr "ヘッドシュウイオンド"
 
-#: src/gui/screen_menu_sensor_info.cpp:19
+#: src/gui/screen_menu_sensor_info.cpp:24
 msgid "Head MCU Temperature"
 msgstr "ヘッド MCUオンド"
 
-#: src/gui/screen_menu_sensor_info.cpp:12
+#: src/gui/screen_menu_sensor_info.cpp:17
 msgid "Head PCB Temperature"
 msgstr "ヘッド PCBオンド"
 
-#: src/gui/screen_menu_modular_bed.cpp:9
+#: src/gui/screen_menu_modular_bed.cpp:17
 msgid "Heat Entire Bed"
 msgstr "ベッドゼンタイカネツ"
 
-#: src/gui/MItem_print.hpp:58 src/gui/wizard/selftest_result_heaters.cpp:14
+#: src/gui/wizard/selftest_result_heaters.cpp:14 src/gui/MItem_print.hpp:59
 msgid "Heatbed"
 msgstr "ヒートベッド"
 
-#: src/gui/MItem_print.hpp:60
+#: src/gui/MItem_print.hpp:61
 msgid "Heatbed Temperature"
 msgstr "ベッドオンド"
 
@@ -3755,8 +3790,8 @@ msgstr ""
 "ヒートベッドコネクタナンバー %d:\n"
 "ココニハ ナニモ セツゾク シナイデクダサイ"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:66
 #: src/gui/wizard/selftest_frame_temp.cpp:62
+#: src/gui/wizard/screen_heaters_selftest.cpp:66
 msgid "Heatbed heater check"
 msgstr "ヒートベッドヒーターカクニン"
 
@@ -3825,11 +3860,11 @@ msgstr ""
 "ヒートベッドタイル no. %d:\n"
 "ヨキシナイ オンドテイカ ケンシュツ"
 
-#: src/common/selftest/selftest_fans.hpp:53 src/common/footer_def.cpp:33
+#: src/common/footer_def.cpp:33 src/common/selftest/selftest_fans.hpp:53
 msgid "Heatbreak"
 msgstr "ヒートブレイク"
 
-#: src/common/footer_def.cpp:23 src/gui/screen_menu_fan_info.cpp:22
+#: src/gui/screen_menu_fan_info.cpp:22 src/common/footer_def.cpp:23
 msgid "Heatbreak Fan"
 msgstr "ヒートブレイクファン"
 
@@ -3842,16 +3877,16 @@ msgstr "ヒートブレイクオンド"
 msgid "Heatbreak Temperature"
 msgstr "ヒートブレイク オンド"
 
-#: src/gui/screen_menu_sensor_info.hpp:106
+#: src/gui/screen_menu_sensor_info.hpp:131
 msgid "Heatbreak Temperatures"
 msgstr "ヒートブレイクオンド"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:70
 #: src/gui/wizard/selftest_frame_temp.cpp:65
+#: src/gui/wizard/screen_heaters_selftest.cpp:70
 msgid "Heatbreak status"
 msgstr "ヒートブレイクノ ジョウキョウ"
 
-#: tmp_error_headers/error_list.hpp:1451
+#: tmp_error_headers/error_list.hpp:1458
 msgid "Heatbreak thermistor is disconnected. Inspect the wiring."
 msgstr ""
 "ヒートブレイクサーミスタガ セツゾクサレテイマセン, ハイセンヲ ミナオシテクダ"
@@ -3861,20 +3896,28 @@ msgstr ""
 msgid "Heated bed is operating outside of specification."
 msgstr "ヒートベッドガ シヨウヲコエテカドウシテイマス"
 
-#: src/gui/MItem_tools.cpp:654
+#: src/gui/MItem_tools.cpp:680
 msgid "Heater Current"
 msgstr "ヒーターデンリュウ"
+
+#: src/gui/screen_menu_sensor_info.cpp:83
+msgid "Heater Outlet Temp."
+msgstr "ヒーターデグチオンド"
+
+#: src/gui/screen_menu_sensor_info.cpp:92
+msgid "Heater Ribs Temp."
+msgstr "ヒーターフィンオンド"
 
 #: src/gui/selftest_action_helpers.cpp:55
 msgid "Heater Test"
 msgstr "ヒーターテスト"
 
-#: src/gui/MItem_tools.cpp:649
+#: src/gui/MItem_tools.cpp:675
 msgid "Heater Voltage"
 msgstr "ヒーターデンアツ"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:68
 #: src/gui/wizard/selftest_frame_temp.cpp:64
+#: src/gui/wizard/screen_heaters_selftest.cpp:68
 msgid "Heater testing"
 msgstr "ヒーターテスト"
 
@@ -3886,16 +3929,16 @@ msgstr "ヒーターチェック"
 msgid "Heating"
 msgstr "カネツチュウ"
 
-#: tmp_error_headers/error_list.hpp:1402 tmp_error_headers/error_list.hpp:1423
+#: tmp_error_headers/error_list.hpp:1409 tmp_error_headers/error_list.hpp:1430
 msgid "Heating disabled due to 10 minutes of inactivity."
 msgstr "10フンカンソウササレナカッタタメ, ヒーターヲ ムコウニシマス."
 
-#: tmp_error_headers/error_list.hpp:1409 tmp_error_headers/error_list.hpp:1430
+#: tmp_error_headers/error_list.hpp:1416 tmp_error_headers/error_list.hpp:1437
 msgid "Heating disabled due to 30 minutes of inactivity."
 msgstr "30フン シヨウサレナカッタタメ, カネツヲ テイシシマシタ."
 
-#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:35
 #: src/gui/screen_cold_pull.cpp:281
+#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:35
 msgid "Heating up the nozzle"
 msgstr "ノズルヲ カネツ"
 
@@ -3920,7 +3963,7 @@ msgstr ""
 "セットアップ ノ テジュン ヲ\n"
 "ゴアンナイ シマス。"
 
-#: src/gui/MItem_tools.cpp:992
+#: src/gui/MItem_tools.cpp:1049
 msgid "High"
 msgstr "ハイ"
 
@@ -3933,21 +3976,21 @@ msgid "Home"
 msgstr "ホーム"
 
 #. //MSG_PROGRESS_RETRACT_FINDA c=20
-#: src/feature/print_status_message/print_status_message_formatter_buddy.cpp:22
-#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:34
 #: src/gui/screen/screen_filament_change.cpp:80
-#: src/gui/screen_phase_stepping_calibration.cpp:42
 #: src/gui/screen_crash_recovery.cpp:94 src/gui/screen_crash_recovery.cpp:262
+#: src/gui/screen_phase_stepping_calibration.cpp:42
+#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:34
+#: src/feature/print_status_message/print_status_message_formatter_buddy.cpp:22
 #: src/mmu2/mmu2_progress_converter.cpp:33
 msgid "Homing"
 msgstr "ホーミング"
 
-#: src/gui/MItem_hardware.cpp:246 src/gui/selftest_action_helpers.cpp:77
+#: src/gui/selftest_action_helpers.cpp:77 src/gui/MItem_hardware.cpp:246
 msgid "Homing Calibration"
 msgstr "ホーミング キャリブレーション"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:27
 #: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:25
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:29
 msgid "Homing XY axes"
 msgstr "XYジクノ ホーミングチュウ"
 
@@ -3961,13 +4004,13 @@ msgstr ""
 msgid "Homing..."
 msgstr "ホーミングチュウ..."
 
-#: src/gui/screen_menu_metrics.cpp:18
+#: src/gui/screen_menu_metrics.cpp:19
 msgid "Host"
 msgstr "ホスト"
 
 #. Printer's name within network
-#: src/gui/MItem_network.cpp:167 src/gui/MItem_network.hpp:83
-#: src/gui/screen_menu_connect.hpp:42
+#: src/gui/screen_menu_connect.cpp:101 src/gui/MItem_network.cpp:167
+#: src/gui/MItem_network.hpp:75
 msgid "Hostname"
 msgstr "ホストネーム"
 
@@ -3983,7 +4026,7 @@ msgstr ""
 "- モジハ a-z A-Z 0-9 -' ノミヲ ツカウ\n"
 "- ハイフンカラ ハジマッテイナイ"
 
-#: src/common/footer_def.cpp:23 src/gui/screen_menu_fan_info.cpp:22
+#: src/gui/screen_menu_fan_info.cpp:22 src/common/footer_def.cpp:23
 msgid "Hotend Fan"
 msgstr "ホットエンドファン"
 
@@ -4019,11 +4062,11 @@ msgstr ""
 "\n"
 "コレデ タダシイデスカ?"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:65
+#: src/gui/wizard/screen_fan_selftest.cpp:66
 msgid "Hotend fan"
 msgstr "ホットエンドファン"
 
-#: tmp_error_headers/error_list.hpp:1493
+#: tmp_error_headers/error_list.hpp:1500
 msgid ""
 "Hotend fan not spinning. Check it for possible debris, then inspect the "
 "wiring."
@@ -4083,7 +4126,7 @@ msgstr "アイドラーガ ウゴキマセン"
 msgid "IGNORE"
 msgstr "ムシ"
 
-#: tmp_error_headers/error_list.hpp:1163
+#: tmp_error_headers/error_list.hpp:1170
 msgid "IMPOSTER! FAKE SIGNATURE"
 msgstr "ニセモノ ショメイデス!"
 
@@ -4115,7 +4158,7 @@ msgstr "ナイブエラー"
 msgid "INTERNAL STORAGE"
 msgstr "ナイブ ストレージ"
 
-#: tmp_error_headers/error_list.hpp:1142
+#: tmp_error_headers/error_list.hpp:1149
 msgid "INVALID FW SIZE ON USB FLASH DRIVE"
 msgstr "USBフラッシュドライブ ファームウェアサイズ ムコウ"
 
@@ -4123,15 +4166,15 @@ msgstr "USBフラッシュドライブ ファームウェアサイズ ムコウ"
 msgid "INVALID TOOL"
 msgstr "ムコウノ ツール"
 
-#: src/gui/MItem_network.hpp:136
+#: src/gui/MItem_network.hpp:120
 msgid "IPv4 Address"
 msgstr "IPv4 アドレス"
 
-#: src/gui/MItem_network.hpp:154
+#: src/gui/MItem_network.hpp:136
 msgid "IPv4 Gateway"
 msgstr "IPv4 ゲートウェイ"
 
-#: src/gui/MItem_network.hpp:145
+#: src/gui/MItem_network.hpp:128
 msgid "IPv4 Netmask"
 msgstr "IPv4 ネットマスク"
 
@@ -4171,7 +4214,7 @@ msgstr ""
 msgid "Inactive"
 msgstr "インアクティブ"
 
-#: tmp_error_headers/error_list.hpp:1681
+#: tmp_error_headers/error_list.hpp:1688
 msgid "Incompatible filament"
 msgstr "ゴカンセイノナイ フィラメント"
 
@@ -4183,7 +4226,7 @@ msgstr "ゴカンセイノナイ プリンタモデル"
 msgid "Increasing distance to bed"
 msgstr "ベッドマデノ キョリノ エンチョウ"
 
-#: src/gui/screen_home.cpp:141 src/gui/MItem_menus.hpp:144
+#: src/gui/screen_home.cpp:142 src/gui/MItem_menus.hpp:144
 msgid "Info"
 msgstr "ジョウホウ"
 
@@ -4195,11 +4238,11 @@ msgstr "ジョウホウ"
 msgid "Initialized"
 msgstr "ショキカズミ"
 
-#: src/gui/MItem_tools.cpp:660
+#: src/gui/MItem_tools.cpp:686
 msgid "Input Current"
 msgstr "ニュウリョクデンリュウ"
 
-#: src/common/hw_check.cpp:11 src/gui/MItem_menus.hpp:150
+#: src/gui/MItem_menus.hpp:150 src/common/hw_check.cpp:11
 msgid "Input Shaper"
 msgstr "インプットシェーパー"
 
@@ -4215,7 +4258,7 @@ msgstr "インプットシェーパー X"
 msgid "Input Shaper Y"
 msgstr "インプットシェーパー Y"
 
-#: tmp_error_headers/error_list.hpp:1241
+#: tmp_error_headers/error_list.hpp:1248
 msgid ""
 "Insert the bundled USB drive, restart the printer and click the knob once "
 "during the boot. This will install the MK4 firmware."
@@ -4223,7 +4266,7 @@ msgstr ""
 "フゾクノ USBドライブヲ イレテ, プリンタヲ サイキドウシマス.キドウチュウニ ノ"
 "ブヲ ワンクリックシマス.ファームウェアガ インストールサレマス."
 
-#: tmp_error_headers/error_list.hpp:1255
+#: tmp_error_headers/error_list.hpp:1262
 msgid ""
 "Insert the bundled USB drive, restart the printer and click the knob once "
 "during the boot. This will install the MK4/MK3.9 firmware."
@@ -4232,7 +4275,7 @@ msgstr ""
 "ブヲ ワンクリックシマス.コレデ MK4/MK3.9ファームウェアガ インストールサレマ"
 "ス."
 
-#: tmp_error_headers/error_list.hpp:1248
+#: tmp_error_headers/error_list.hpp:1255
 msgid ""
 "Insert the bundled USB drive, restart the printer and click the knob once "
 "during the boot. This will install the correct firmware for your hardware."
@@ -4257,6 +4300,18 @@ msgstr ""
 #: src/gui/screen/selftest/screen_selftest_fsensors.cpp:204
 msgid "Insert the filament into the filament sensor."
 msgstr "フィラメントヲ フィラメントセンサーニ ソウニュウシテクダサイ."
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:29
+msgid ""
+"Insert the fixture behind the left end of the gantry as shown in the "
+"picture.\n"
+"\n"
+"Push on its beveled edge to seat it, then press continue."
+msgstr ""
+"ズ ノ ヨウニ、フィクスチャ ヲ ガントリー ノ ヒダリハシ ノ ウシロ ニ ソウニュ"
+"ウ シテ クダサイ。\n"
+"\n"
+"ナナメ ノ フチ ヲ オシテ ハメコミ、ツヅケル ヲ オシテ クダサイ。"
 
 #: src/gui/screen/screen_filament_change.cpp:40
 msgid "Inserting"
@@ -4288,7 +4343,11 @@ msgstr "インスタンス ユーユーアイディー"
 msgid "Instant"
 msgstr "インスタント"
 
-#: src/feature/factory_reset/factory_reset.hpp:63 src/gui/MItem_menus.hpp:140
+#: src/gui/screen/screen_menu_storage_selection.hpp:19
+msgid "Internal"
+msgstr "ナイブ"
+
+#: src/gui/MItem_menus.hpp:140 src/feature/factory_reset/factory_reset.hpp:63
 msgid "Internal Storage"
 msgstr "ナイブ ストレージ"
 
@@ -4360,7 +4419,7 @@ msgstr "ケンマセイ ザイリョウ"
 msgid "Is Flexible"
 msgstr "ジュウナン"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:95
+#: src/gui/wizard/screen_fan_selftest.cpp:96
 msgid "Is Hotend fan (left) spinning?"
 msgstr "ホットエンドファン ガ カイテンシテイマスカ?"
 
@@ -4401,9 +4460,9 @@ msgstr "Item %i"
 msgid "Joining spool"
 msgstr "スプール・ケツゴウチュウ..."
 
-#: src/feature/factory_reset/factory_reset.cpp:132
-#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:45
 #: src/gui/screen/screen_factory_reset.cpp:53
+#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:45
+#: src/feature/factory_reset/factory_reset.cpp:132
 msgid "Keep"
 msgstr "キープ"
 
@@ -4499,7 +4558,7 @@ msgstr "ヒダリガワ"
 msgid "Left Side [um]"
 msgstr "ヒダリガワ [um]"
 
-#: tmp_error_headers/error_list.hpp:1346
+#: tmp_error_headers/error_list.hpp:1353
 msgid ""
 "Length of an axis is too long.\n"
 "Motor current is too low, probably.\n"
@@ -4509,7 +4568,7 @@ msgstr ""
 "モーターノ デンリュウガ ヒクスギマス.\n"
 "チェックヲ ヤリナオスカ, プリントヲ イチジテイ シマタハ サイカイシマスカ?"
 
-#: tmp_error_headers/error_list.hpp:1353
+#: tmp_error_headers/error_list.hpp:1360
 msgid ""
 "Length of an axis is too short.\n"
 "There's an obstacle or bearing issue.\n"
@@ -4527,18 +4586,26 @@ msgstr "ベルトテンションノ キャリブレーションヲ ハジメマ�
 msgid "Lights"
 msgstr "ライト"
 
+#: src/gui/MItem_tools.hpp:576
+msgid "Lights Dimmed"
+msgstr "ライトゲンコウ"
+
+#: src/gui/MItem_tools.hpp:568
+msgid "Lights Dimming"
+msgstr "ライト ディミング"
+
 #: src/gui/MItem_network.cpp:51 src/gui/MItem_network.cpp:80
 msgid "Link down"
 msgstr "リンクダウン"
 
-#: src/gui/screen_prusa_link.cpp:103
+#: src/gui/screen_prusa_link.cpp:102
 msgid ""
 "Link is valid only if you are connected to the same network as the printer."
 msgstr ""
 "コノリンクハ, プリンタト オナジネットワークニ セツゾクシテイルバアイノミ ユウ"
 "コウデス."
 
-#: src/gui/MItem_tools.hpp:82
+#: src/gui/MItem_tools.hpp:84
 msgid "Live Adjust Z"
 msgstr "ライブアジャストZ"
 
@@ -4572,11 +4639,11 @@ msgstr "フィラメント ロード"
 msgid "Load Filament %i"
 msgstr "フィラメント %i ヲ ロード"
 
-#: src/gui/screen_menu_connect.hpp:51
+#: src/gui/screen_menu_connect.cpp:113
 msgid "Load Settings"
 msgstr "セッティングヲ ロード"
 
-#: src/gui/MItem_tools.hpp:501
+#: src/gui/MItem_tools.hpp:524
 msgid "Load Settings From File"
 msgstr "ファイルカラ セッティングヲ ロード"
 
@@ -4588,7 +4655,7 @@ msgstr "ノズルヘノ ロード"
 msgid "Load filament"
 msgstr "ロード フィラメント"
 
-#: src/gui/screen/screen_preheat.cpp:344
+#: src/gui/screen/screen_preheat.cpp:347
 msgid "Load from OpenPrintTag?"
 msgstr "オープンプリントタグカラ ヨミコム"
 
@@ -4641,15 +4708,15 @@ msgstr "ロード サレタ フィラメント"
 msgid "Loaded Filaments"
 msgstr "ロード サレタ フィラメント"
 
-#: src/gui/screen_menu_connect.cpp:98
+#: src/gui/screen_menu_connect.cpp:123
 msgid "Loaded successfully. Connect will activate shortly."
 msgstr "タダシク ロードサレマシタ.マモナク セツゾクガ ユウコウニナリマス."
 
-#: src/gui/screen_menu_connect.cpp:100
+#: src/gui/screen_menu_connect.cpp:125
 msgid "Loaded successfully. Enable Connect to activate."
 msgstr "タダシク ロードサレマシタ.セツゾクヲ ユウコウニ シテクダサイ."
 
-#: src/gui/screen/screen_preheat.cpp:392
+#: src/gui/screen/screen_preheat.cpp:395
 msgid "Loading OpenPrintTag..."
 msgstr "OpenPrintTag ヲ ヨミコミチュウ..."
 
@@ -4657,7 +4724,7 @@ msgstr "OpenPrintTag ヲ ヨミコミチュウ..."
 msgid "Loading Test"
 msgstr "ローディングテスト"
 
-#: tmp_error_headers/error_list.hpp:1562
+#: tmp_error_headers/error_list.hpp:1569
 msgid "Loading Timeout"
 msgstr "ロード タイムアウト"
 
@@ -4689,7 +4756,7 @@ msgstr "ロードチュウ..."
 msgid "Lock the tool"
 msgstr "ツールヲ ロックスル"
 
-#: src/gui/MItem_tools.cpp:1011
+#: src/gui/MItem_tools.cpp:1068
 msgid "Logging has been turned off. You can now safely remove the USB drive."
 msgstr ""
 "ログガ オフニナリマシタ.コレデ USBドライブヲ アンゼンニ トリハズスコトガデキ"
@@ -4725,11 +4792,11 @@ msgstr ""
 "ドックピラーノ ミギニアル 2ツノネジ(オレンジノマーク)ヲ ユニレンチデ ユルメマ"
 "ス."
 
-#: src/gui/MItem_tools.cpp:381
+#: src/gui/MItem_tools.cpp:407
 msgid "Loud"
 msgstr "サイダイ"
 
-#: src/gui/MItem_tools.cpp:992
+#: src/gui/MItem_tools.cpp:1049
 msgid "Low"
 msgstr "ロー"
 
@@ -4742,13 +4809,13 @@ msgstr "オンドガ ヒクイ"
 msgid "Lower belt actual frequency"
 msgstr "シタノベルトノ ジッソウクシュウハスウ"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:28
 #: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:26
 #: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:32
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:30
 msgid "Lowering bed for clearance"
 msgstr "クリアランスカクホノタメ ベッドヲ サゲテイマス"
 
-#: src/gui/MItem_network.hpp:172
+#: src/gui/MItem_network.hpp:153
 msgid "MAC Address"
 msgstr "MACアドレス"
 
@@ -4777,7 +4844,7 @@ msgstr "MCUサイダイオンドエラー"
 msgid "MCU OVERHEAT"
 msgstr "MCUオーバーヒート"
 
-#: src/gui/MItem_tools.cpp:716
+#: src/gui/MItem_tools.cpp:742
 msgid "MCU Temperature"
 msgstr "MCUオンド"
 
@@ -4786,7 +4853,7 @@ msgstr "MCUオンド"
 msgid "MCU in %s is overheated."
 msgstr "MCU ガ %s オーバーヒート"
 
-#: tmp_error_headers/error_list.hpp:1472
+#: tmp_error_headers/error_list.hpp:1479
 msgid ""
 "MCU in Buddy is overheated, likely due to exceeding the printer's operating "
 "temperature. Prevent overheating for optimal performance."
@@ -4795,7 +4862,7 @@ msgstr ""
 "ラチャー オ コエタ コト ガ ゲンイン ト ミラレル. オプティマル パフォーマンス "
 "オ タモツ タメ ニ オーバーヒート オ フセイデ クダサイ."
 
-#: tmp_error_headers/error_list.hpp:1479
+#: tmp_error_headers/error_list.hpp:1486
 msgid ""
 "MCU in Dwarf is overheated, likely due to exceeding the printer's operating "
 "temperature. Prevent overheating for optimal performance."
@@ -4804,7 +4871,7 @@ msgstr ""
 "ペラチャー オ コエタ コト ガ ゲンイン ト ミラレル. オプティマル パフォーマン"
 "ス オ タモツ タメ ニ オーバーヒート オ フセイデ クダサイ."
 
-#: tmp_error_headers/error_list.hpp:1486
+#: tmp_error_headers/error_list.hpp:1493
 msgid ""
 "MCU in Modular Bed is overheated, likely due to exceeding the printer's "
 "operating temperature. Prevent overheating for optimal performance."
@@ -4818,7 +4885,7 @@ msgstr ""
 msgid "MESSAGES"
 msgstr "メッセージ"
 
-#: src/gui/screen_menu_metrics.cpp:81
+#: src/gui/screen_menu_metrics.cpp:83
 msgid "METRICS & LOG"
 msgstr "メトリクスト ログ"
 
@@ -4835,11 +4902,11 @@ msgstr "MINTEMP ERROR(サイショウオンドエラー)"
 msgid "MMU BL Status"
 msgstr "MMU BL ステータス"
 
-#: src/gui/MItem_tools.cpp:665
+#: src/gui/MItem_tools.cpp:691
 msgid "MMU Current"
 msgstr "MMUデンリュウ"
 
-#: tmp_error_headers/error_list.hpp:1387
+#: tmp_error_headers/error_list.hpp:1394
 msgid "MMU Error"
 msgstr "MMUエラー"
 
@@ -4966,7 +5033,7 @@ msgstr "モット"
 msgid "MOVE AXIS"
 msgstr "ジクヲ イドウ"
 
-#: src/gui/screen_menu_filament_changeall.cpp:255
+#: src/gui/screen_menu_filament_changeall.cpp:260
 msgid "MULTITOOL FILAMENT CHANGE"
 msgstr "マルチツールフィラメントチェンジ"
 
@@ -5037,7 +5104,7 @@ msgstr ""
 "Marlinクライアントガ Marlinサーバーニ メッセージヲ ソウシンデキズ, タイムアウ"
 "トシマシタ."
 
-#: src/gui/MItem_network.hpp:145
+#: src/gui/MItem_network.hpp:128
 msgid "Mask"
 msgstr "マスク"
 
@@ -5063,7 +5130,7 @@ msgstr ""
 "ガントリーノ イチアワセガ テキセツデアルコトヲ カクニンシ, サイド キャリブ"
 "レーションシテクダサイ."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:54
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:103
 #, c-format
 msgid ""
 "Measured skew: %0.2f mm (limit %0.2f mm)\n"
@@ -5074,7 +5141,19 @@ msgstr ""
 "\n"
 "ガントリー ハ スクエア デ アリマセン。アライメント ヲ ツヅケテ クダサイ."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:53
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:34
+#, c-format
+msgid ""
+"Measured skew: %0.2f mm (limit %0.2f mm)\n"
+"\n"
+"The gantry is not square. Remove the fixture, then continue to align it."
+msgstr ""
+"ソクテイ サレタ スキュー:%0.2f mm(リミット %0.2f mm)\n"
+"\n"
+"ガントリー ハ スクエア デ アリマセン。フィクスチャ ヲ トリハズシテ カラ、アラ"
+"イメント ヲ ツヅケテ クダサイ。"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:102
 #, c-format
 msgid ""
 "Measured skew: %0.2f mm (limit %0.2f mm)\n"
@@ -5085,7 +5164,19 @@ msgstr ""
 "\n"
 "ガントリー ハ チョッカク ニ ナッテ イマス。"
 
-#: tmp_error_headers/error_list.hpp:1416
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:33
+#, c-format
+msgid ""
+"Measured skew: %0.2f mm (limit %0.2f mm)\n"
+"\n"
+"The gantry is square. Remove the fixture."
+msgstr ""
+"ソクテイ サレタ ユガミ:%0.2f mm(ゲンカイ %0.2f mm)\n"
+"\n"
+"ガントリー ハ チョッカク ニ ナッテ イマス。フィクスチャ ヲ トリハズシテ クダ"
+"サイ。"
+
+#: tmp_error_headers/error_list.hpp:1423
 msgid ""
 "Measured temperature is not matching expected value. Check the thermistor is "
 "in contact with hotend. In case of damage, replace it."
@@ -5099,7 +5190,7 @@ msgid "Measurement failed."
 msgstr "ソクテイ ニ シッパイ"
 
 #. %c is the axis letter ('X' or 'Y')
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:37
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:39
 #, c-format
 msgid ""
 "Measuring %c position\n"
@@ -5131,7 +5222,7 @@ msgstr ""
 "\n"
 "プリンタニ サワラナイデクダサイ."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:52
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:107
 msgid "Measuring the gantry squareness, please wait."
 msgstr ""
 "ガントリー ノ チョッカクド ヲ ソクテイチュウ デス。シバラク オマチ クダサイ。"
@@ -5141,11 +5232,11 @@ msgid "Memory allocation failed for scheduled LED animation"
 msgstr ""
 "スケジュールサレタLEDアニメーションデ メモリノ ワリアテニ シッパイシマシタ."
 
-#: src/gui/MItem_tools.hpp:200
+#: src/gui/MItem_tools.hpp:223
 msgid "Menu Timeout"
 msgstr "メニュータイムアウト"
 
-#: src/gui/MItem_tools.hpp:172
+#: src/gui/MItem_tools.hpp:195
 msgid "Mesh Bed Leveling"
 msgstr "メッシュベッドレベリング"
 
@@ -5157,11 +5248,11 @@ msgstr "メッセージリレキ"
 msgid "Metrics & Log"
 msgstr "メトリクスト ログ"
 
-#: src/gui/screen_menu_metrics.cpp:73
+#: src/gui/screen_menu_metrics.cpp:74
 msgid "Metrics List"
 msgstr "メトリクス リスト"
 
-#: src/gui/screen_menu_metrics.cpp:36
+#: src/gui/screen_menu_metrics.cpp:37
 msgid "Metrics Port"
 msgstr "メトリクスポート"
 
@@ -5187,9 +5278,9 @@ msgstr "ゲツヨウ"
 msgid "More detail at"
 msgstr "クワシイコトハ,"
 
-#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:137
-#: src/gui/screen_error.cpp:32 src/gui/wizard/selftest_frame_loadcell.cpp:57
 #: src/gui/standard_frame/frame_qr_prompt.cpp:16
+#: src/gui/wizard/selftest_frame_loadcell.cpp:57 src/gui/screen_error.cpp:32
+#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:137
 msgid "More details at"
 msgstr "クワシイコトハ,"
 
@@ -5199,8 +5290,8 @@ msgid "Motor %c vibration reduced by %2d%%"
 msgstr "モーター %c シンドウノ ゲンショウ %2d%%"
 
 #. Identical wording to dock_calibration's txt_lock_position; kept verbatim so both share one POT entry.
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:32
 #: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:28
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:34
 msgid ""
 "Motors are now locked.\n"
 "\n"
@@ -5236,7 +5327,7 @@ msgstr "Yジクノ ソウサ"
 msgid "Move Z"
 msgstr "Zジクノ ソウサ"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:55
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:108
 msgid ""
 "Move printhead to the back. Check there's no gap between gantry and "
 "tensioner on both ends. If there is, follow the guide."
@@ -5254,7 +5345,19 @@ msgstr ""
 "ナーノ アイダニ スキマガナイコトヲ カクニンシマス.スキマガ アルバアイハ, ガイ"
 "ドニ シタガッテクダサイ."
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:35
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:30
+msgid ""
+"Move the fixture behind the right end of the gantry as shown in the "
+"picture.\n"
+"\n"
+"Push on its beveled edge to seat it, then press continue."
+msgstr ""
+"ズ ノ ヨウニ、フィクスチャ ヲ ガントリー ノ ミギハシ ノ ウシロ ニ イドウ シ"
+"テ クダサイ。\n"
+"\n"
+"ナナメ ノ フチ ヲ オシテ ハメコミ、ツヅケル ヲ オシテ クダサイ。"
+
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:37
 msgid ""
 "Move the nozzle precisely to the Y-axis calibration indent on the side of "
 "the nozzle cleaner bin.\n"
@@ -5292,15 +5395,15 @@ msgstr "NC"
 msgid "NCAL "
 msgstr "NCAL"
 
-#: src/gui/screen_menu_network.hpp:35
+#: src/gui/screen_menu_network.cpp:9
 msgid "NETWORK"
 msgstr "ネットワーク"
 
-#: src/gui/screen_network_setup.cpp:464
+#: src/gui/screen_network_setup.cpp:465
 msgid "NETWORK SETUP"
 msgstr "ネットワーク セットアップ"
 
-#: src/gui/screen_menu_network_status.hpp:75
+#: src/gui/screen_menu_network_status.hpp:78
 msgid "NETWORK STATUS"
 msgstr "ネットワーク ノ ジョウタイ"
 
@@ -5324,7 +5427,7 @@ msgstr "NINS / 0"
 msgid "NO"
 msgstr "イイエ"
 
-#: tmp_error_headers/error_list.hpp:1149
+#: tmp_error_headers/error_list.hpp:1156
 msgid "NO FW ON USB FLASH DRIVE"
 msgstr "USBフラッシュドライブニ ファームウェアガアリマセン"
 
@@ -5345,12 +5448,12 @@ msgstr "アトニ スル"
 msgid "NOW"
 msgstr "イマ"
 
+#: src/gui/screen_menu_wastebin.hpp:29
 #: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:42
-#: src/gui/screen_menu_wastebin.hpp:22
 msgid "NOZZLE CLEANER"
 msgstr "ノズルクリーナー"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:137
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:141
 msgid "NOZZLE CLEANER CALIBRATION"
 msgstr "ノズルクリーナー キャリブレーション"
 
@@ -5363,7 +5466,7 @@ msgid "NOZZLE OFFSET"
 msgstr "ノズルオフセット"
 
 #. Shorthand for "full name". Max ~9 chars.
-#: src/gui/standard_frame/frame_opt_prompt.cpp:36 src/gui/MItem_tools.cpp:417
+#: src/gui/standard_frame/frame_opt_prompt.cpp:36 src/gui/MItem_tools.cpp:443
 msgid "Name"
 msgstr "ネーム"
 
@@ -5379,11 +5482,11 @@ msgstr "ナマエハ '---' デハイケマセン"
 msgid "Name must not be empty"
 msgstr "ナマエヲ カラニスルコトハ デキマセン."
 
-#: src/gui/screen_menu_connect.cpp:74
+#: src/gui/screen_menu_connect.cpp:92
 msgid "Net fail"
 msgstr "ネットショウガイ"
 
-#: src/gui/MItem_tools.cpp:858 src/gui/MItem_menus.hpp:119
+#: src/gui/MItem_menus.hpp:119 src/gui/MItem_tools.cpp:884
 msgid "Network"
 msgstr "ネットワーク"
 
@@ -5395,15 +5498,15 @@ msgstr "ネットワークセッティング"
 msgid "Network Status"
 msgstr "ネットワーク ノ ジョウタイ"
 
-#: src/gui/MItem_hardware.cpp:240 src/gui/MItem_tools.cpp:921
+#: src/gui/MItem_hardware.cpp:240 src/gui/MItem_tools.cpp:978
 msgid "Never"
 msgstr "ナシ"
 
-#: tmp_error_headers/error_list.hpp:1283
+#: tmp_error_headers/error_list.hpp:1290
 msgid "New FW available"
 msgstr "アタラシイ ファームウェアガ アリマス"
 
-#: tmp_error_headers/error_list.hpp:1290
+#: tmp_error_headers/error_list.hpp:1297
 msgid "New firmware available"
 msgstr "アタラシイファームウェアガ アリマス"
 
@@ -5427,7 +5530,7 @@ msgstr "ネクストルーダー シリコンソックス"
 msgid "No AP"
 msgstr "APナシ"
 
-#: src/gui/screen_menu_connect.cpp:47
+#: src/gui/screen_menu_connect.cpp:61
 msgid "No Config"
 msgstr "コウセイファイルガ アリマセン"
 
@@ -5436,7 +5539,7 @@ msgstr "コウセイファイルガ アリマセン"
 msgid "No OpenPrintTag detected for slot %i"
 msgstr "スロット %i ノ オープンプリントタグガ ケンシュツサレマセンデシタ"
 
-#: src/gui/screen_home.cpp:142
+#: src/gui/screen_home.cpp:143
 msgid "No USB"
 msgstr "USBガ アリマセン"
 
@@ -5457,11 +5560,11 @@ msgstr ""
 "XL-CAN bridgeガ ミツカリマセンデシタ.プリンタタイプガ Original Prusa XL ニ "
 "セッテイサレマシタ.セッテイガ アップデートサレマシタ."
 
-#: src/gui/MItem_tools.cpp:347
+#: src/gui/MItem_tools.cpp:373
 msgid "No crash dump to save."
 msgstr "クラッシュダンプガ ホゾンサレテイマセン."
 
-#: tmp_error_headers/error_list.hpp:1213
+#: tmp_error_headers/error_list.hpp:1220
 msgid ""
 "No firmware found\n"
 "in the internal\n"
@@ -5485,7 +5588,7 @@ msgstr ""
 "ツヅケルヲ オシテキャリブレーションヲ オワルカ, チョウセイヲ オシテソクテイ"
 "ヲ クリカエシマス."
 
-#: src/gui/screen_network_setup.cpp:333
+#: src/gui/screen_network_setup.cpp:334
 msgid "No network interface"
 msgstr "ネットワーク インターフェースナシ"
 
@@ -5505,15 +5608,15 @@ msgstr "ノード アイディー"
 msgid "Nominal Chamber Temperature"
 msgstr "チャンバーオンド"
 
-#: src/common/footer_def.cpp:11
-#: src/feature/chamber_filtration/chamber_filtration.cpp:42
+#: src/gui/menu_item/menu_item_color.cpp:24
 #: src/gui/screen/filament/screen_filament_detail.cpp:105
 #: src/gui/MItem_hardware.cpp:26 src/gui/numeric_input_config_common.cpp:88
-#: src/gui/menu_item/menu_item_color.cpp:24
+#: src/feature/chamber_filtration/chamber_filtration.cpp:42
+#: src/common/footer_def.cpp:11
 msgid "None"
 msgstr "ナシ"
 
-#: src/gui/MItem_tools.cpp:257
+#: src/gui/MItem_tools.cpp:266
 msgid "Normal"
 msgstr "ツウジョウ"
 
@@ -5528,8 +5631,8 @@ msgid "Not available while a print or a file transfer is in progress."
 msgstr ""
 "プリント マタハ ファイル テンソウ ノ シンコウチュウ ハ リヨウ デキマセン。"
 
-#: src/gui/MItem_mmu.cpp:296
 #: src/gui/menu_item/menu_item_cyphal_node_status.cpp:31
+#: src/gui/MItem_mmu.cpp:296
 msgid "Not detected"
 msgstr "ノット ディテクテッド"
 
@@ -5577,7 +5680,7 @@ msgstr "インプットシェーピング ヒタイオウ"
 msgid "Now fully open the door and confirm that it is open."
 msgstr "ドアヲ カンゼンニアケテ, カクニンシマス."
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:34
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:36
 msgid ""
 "Now we will measure the X offset of the nozzle cleaner.\n"
 "\n"
@@ -5596,48 +5699,48 @@ msgid ""
 msgstr ""
 "ノズルセンタント プリントシートノ キョリヲ キャリブレーションシテイキマス."
 
-#: src/common/footer_def.cpp:12 src/common/hw_check.cpp:4
-#: src/gui/MItem_print.cpp:41 src/gui/wizard/selftest_result_heaters.cpp:13
-#: src/gui/MItem_tools.cpp:752
+#: src/gui/wizard/selftest_result_heaters.cpp:13 src/gui/MItem_print.cpp:41
+#: src/gui/MItem_tools.cpp:778 src/common/footer_def.cpp:12
+#: src/common/hw_check.cpp:4
 msgid "Nozzle"
 msgstr "ノズル"
 
 #. %c is the axis letter ('X', 'Y' or 'Z')
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:30
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:32
 #, c-format
 msgid "Nozzle %c-Axis Alignment"
 msgstr "ノズル %cジク イチアワセ"
 
-#: src/common/footer_def.cpp:68 src/gui/MItem_menus.hpp:132
+#: src/gui/MItem_menus.hpp:132 src/common/footer_def.cpp:68
 msgid "Nozzle Cleaner"
 msgstr "ノズルクリーナー"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:23
 #: src/gui/selftest_action_helpers.cpp:117
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:23
 msgid "Nozzle Cleaner Calibration"
 msgstr "ノズルクリーナー キャリブレーション"
 
-#: src/gui/MItem_tools.hpp:128
+#: src/gui/MItem_tools.hpp:130
 msgid "Nozzle Cleaner Capacity"
 msgstr "ノズルクリーナー ヨウリョウ"
 
-#: tmp_error_headers/error_list.hpp:1660
+#: tmp_error_headers/error_list.hpp:1667
 msgid "Nozzle Cleaner Full"
 msgstr "ノズルクリーナー マンタン"
 
-#: tmp_error_headers/error_list.hpp:1667
+#: tmp_error_headers/error_list.hpp:1674
 msgid "Nozzle Cleaner May Overflow"
 msgstr "ノズルクリーナー オーバーフローノ カノウセイ"
 
-#: src/gui/MItem_tools.hpp:150
+#: src/gui/MItem_tools.hpp:173
 msgid "Nozzle Cleaner X Offset"
 msgstr "ノズルクリーナー Xオフセット"
 
-#: src/gui/MItem_tools.hpp:161
+#: src/gui/MItem_tools.hpp:184
 msgid "Nozzle Cleaner Y Offset"
 msgstr "ノズルクリーナー Yオフセット"
 
-#: src/gui/MItem_tools.cpp:1039
+#: src/gui/MItem_tools.cpp:1096
 msgid "Nozzle Cleaning Retraction"
 msgstr "ノズルクリーニングリトラクション"
 
@@ -5665,7 +5768,7 @@ msgstr "ノズルオフセット"
 msgid "Nozzle PWM"
 msgstr "ノズルPWM"
 
-#: src/common/footer_def.cpp:73 src/gui/screen_menu_sensor_info.cpp:44
+#: src/gui/screen_menu_sensor_info.cpp:49 src/common/footer_def.cpp:73
 msgid "Nozzle Power"
 msgstr "ノズル デンリョク"
 
@@ -5673,7 +5776,7 @@ msgstr "ノズル デンリョク"
 msgid "Nozzle Preheat Temperature"
 msgstr "ノズル プレヒートオンド"
 
-#: src/gui/screen_menu_sensor_info.cpp:37
+#: src/gui/screen_menu_sensor_info.cpp:42
 msgid "Nozzle Raw Temperature"
 msgstr "ノズル ナマオンド"
 
@@ -5688,8 +5791,8 @@ msgid "Nozzle Temperature"
 msgstr "ノズルオンド"
 
 #. Multi-tool: additional submenu to set target temp for all tools, not just the active one.
-#: src/gui/screen_menu_temperature_and_fans.hpp:30
-#: src/gui/screen_menu_sensor_info.hpp:101
+#: src/gui/screen_menu_sensor_info.hpp:126
+#: src/gui/screen_menu_temperature_and_fans.hpp:34
 msgid "Nozzle Temperatures"
 msgstr "ノズルオンド"
 
@@ -5698,7 +5801,7 @@ msgstr "ノズルオンド"
 msgid "Nozzle Wiper"
 msgstr "ノズルクリーナー"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:38
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:40
 msgid "Nozzle cleaner calibrated."
 msgstr "ノズルクリーナーガ キャリブレーションサレマシタ."
 
@@ -5725,11 +5828,11 @@ msgstr "ノズルクリーナー ミキャリブレーション"
 msgid "Nozzle cleaning"
 msgstr "ノズルノ セイソウ"
 
-#: tmp_error_headers/error_list.hpp:1632
+#: tmp_error_headers/error_list.hpp:1639
 msgid "Nozzle cleaning failed"
 msgstr "ノズルクリーニングシッパイ"
 
-#: tmp_error_headers/error_list.hpp:1549
+#: tmp_error_headers/error_list.hpp:1556
 msgid "Nozzle cleaning failed."
 msgstr "ノズルクリーニング シッパイ"
 
@@ -5737,7 +5840,7 @@ msgstr "ノズルクリーニング シッパイ"
 msgid "Nozzle diameter"
 msgstr "ノズル チョッケイ"
 
-#: tmp_error_headers/error_list.hpp:1458
+#: tmp_error_headers/error_list.hpp:1465
 msgid ""
 "Nozzle doesn't seem to have round cross section. Make sure it is clean and "
 "perpendicular to the bed."
@@ -5758,8 +5861,8 @@ msgstr ""
 "- パーキングプレートヲ ソウジスル\n"
 "- カンリョウシタラ ツヅケルヲオス"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:65
 #: src/gui/wizard/selftest_frame_temp.cpp:61
+#: src/gui/wizard/screen_heaters_selftest.cpp:65
 msgid "Nozzle heater check"
 msgstr "ノズルヒーター カクニン"
 
@@ -5850,9 +5953,9 @@ msgstr "オフ"
 
 #. clang-format off
 #. 01234567890123456789
-#: src/common/client_response_texts.hpp:64
 #: src/gui/screen/openprinttag/screen_opt_info.cpp:35
 #: src/mmu2/mmu2_progress_converter.cpp:9
+#: src/common/client_response_texts.hpp:64
 msgid "OK"
 msgstr "OK"
 
@@ -5906,7 +6009,7 @@ msgid "Occupied dock"
 msgstr "オキュパイドドック"
 
 #. / Display string of the nullopt value
-#: src/gui/MItem_hardware.cpp:219 src/gui/screen_menu_connect.cpp:46
+#: src/gui/screen_menu_connect.cpp:60 src/gui/MItem_hardware.cpp:219
 #: src/guiapi/include/numeric_input_config.hpp:31
 msgid "Off"
 msgstr "オフ"
@@ -5920,15 +6023,15 @@ msgstr "オフセット"
 msgid "Offset %c"
 msgstr "オフセット %c"
 
-#: src/gui/MItem_tools.cpp:847
+#: src/gui/MItem_tools.cpp:873
 msgid "Ok"
 msgstr "OK"
 
-#: src/gui/MItem_tools.cpp:923
+#: src/gui/MItem_tools.cpp:980
 msgid "On Idle"
 msgstr "タイキ"
 
-#: src/gui/MItem_tools.cpp:380
+#: src/gui/MItem_tools.cpp:406
 msgid "Once"
 msgstr "イチド"
 
@@ -5948,11 +6051,11 @@ msgstr ""
 "シヨウスル ツールノ ヒトツニ フィラメントガ ロードサレテイマセン.コノプリント"
 "デハ フィラメントセンサーヲ ムコウニスル ヒツヨウガ アリマス."
 
-#: src/gui/screen_menu_connect.cpp:48
+#: src/gui/screen_menu_connect.cpp:62
 msgid "Online"
 msgstr "オンライン"
 
-#: tmp_error_headers/error_list.hpp:1569
+#: tmp_error_headers/error_list.hpp:1576
 msgid "Open Chamber Ventilation"
 msgstr "チャンバーノ カンキマドヲ アケテクダサイ."
 
@@ -6096,8 +6199,8 @@ msgstr "プリヒートエラー"
 msgid "PRELOAD ALL"
 msgstr "プリロード オール"
 
-#: src/common/client_response_texts.hpp:68
 #: src/gui/screen/screen_print_preview.cpp:47
+#: src/common/client_response_texts.hpp:68
 msgid "PRINT"
 msgstr "プリント"
 
@@ -6113,11 +6216,15 @@ msgstr "プリントヘッド"
 msgid "PRINTING ..."
 msgstr "プリンティング"
 
-#: src/gui/screen_filebrowser.cpp:27
+#: src/gui/screen_filebrowser.cpp:31
 msgid "PROJECTS"
 msgstr "プロジェクト"
 
-#: src/gui/screen_prusa_link.cpp:84
+#: src/gui/screen_menu_connect.cpp:150
+msgid "PRUSA CONNECT"
+msgstr "プルサコネクト"
+
+#: src/gui/screen_prusa_link.cpp:81
 msgid "PRUSALINK"
 msgstr "プルサリンク"
 
@@ -6126,7 +6233,7 @@ msgstr "プルサリンク"
 msgid "PSU Fan"
 msgstr "PSUファン"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:85
+#: src/gui/wizard/screen_fan_selftest.cpp:86
 msgid "PSU fan"
 msgstr "PSUファン"
 
@@ -6159,7 +6266,7 @@ msgstr "パラメータスイープムーブメントニ シッパイシマシ�
 msgid "Park Current Tool"
 msgstr "ゲンザイノ ツールヲ パーク"
 
-#: src/gui/MItem_tools.cpp:727
+#: src/gui/MItem_tools.cpp:753
 msgid "Park Fails"
 msgstr "パーク シッパイ"
 
@@ -6173,9 +6280,9 @@ msgstr "ツール ヲ パーク"
 msgid "Park Tool %i"
 msgstr "ツール %i ヲ パーク"
 
-#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:31
-#: src/gui/screen/screen_filament_change.cpp:26
 #: src/gui/screen_input_shaper_calibration.cpp:108
+#: src/gui/screen/screen_filament_change.cpp:26
+#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:31
 msgid "Parking"
 msgstr "パーキング"
 
@@ -6203,12 +6310,13 @@ msgstr ""
 msgid "Parking to dock..."
 msgstr "ドックニ パーキングチュウ..."
 
-#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:27
 #: src/gui/wizard/selftest_frame_dock.cpp:183
+#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:27
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:27
 msgid "Parking tool"
 msgstr "ツールパーキング"
 
-#: src/gui/screen_prusa_link.cpp:55 src/gui/screen_prusa_link.hpp:39
+#: src/gui/screen_prusa_link.hpp:42 src/gui/screen_prusa_link.cpp:51
 msgid "Password"
 msgstr "パスワード"
 
@@ -6221,7 +6329,7 @@ msgstr "%s ノ パスワード"
 msgid "Pause"
 msgstr "イチジテイシ"
 
-#: src/gui/MItem_tools.hpp:116
+#: src/gui/MItem_tools.hpp:118
 msgid "Pause On Full Nozzle Cleaner"
 msgstr "ノズルクリーナー マンタンジニ ポーズ"
 
@@ -6229,7 +6337,7 @@ msgstr "ノズルクリーナー マンタンジニ ポーズ"
 msgid "Pausing..."
 msgstr "イチジテイシチュウ"
 
-#: src/gui/MItem_tools.hpp:139
+#: src/gui/MItem_tools.hpp:141
 msgid "Pellets"
 msgstr "ペレット"
 
@@ -6281,22 +6389,22 @@ msgstr "ツール ヲ ピック"
 msgid "Pick Tool %i"
 msgstr "ツール %i ヲ ピック"
 
-#: src/gui/MItem_tools.hpp:587
+#: src/gui/MItem_tools.hpp:618
 msgid "Pick/Park Tool"
 msgstr "ツールノ ピック/パーク"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:26
-#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:33
-#: src/gui/wizard/screen_heaters_selftest.cpp:73
 #: src/gui/wizard/selftest_frame_temp.cpp:71
+#: src/gui/wizard/screen_heaters_selftest.cpp:73
+#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:33
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:28
 msgid "Picking up tool"
 msgstr "ツールヲ ピックアップチュウ"
 
-#: src/gui/MItem_tools.cpp:723
+#: src/gui/MItem_tools.cpp:749
 msgid "Pickup Fails"
 msgstr "ピックアップ シッパイ"
 
-#: src/gui/screen_menu_network_status.hpp:17
+#: src/gui/screen_menu_network_status.hpp:21
 msgid "Ping | Loss"
 msgstr "ピング | ロス"
 
@@ -6304,14 +6412,14 @@ msgstr "ピング | ロス"
 msgid "Pink"
 msgstr "ピンク"
 
-#: src/gui/screen_home.cpp:185
+#: src/gui/screen_home.cpp:186
 msgid ""
 "Please calibrate nozzle cleaner first before loading/unloading filaments."
 msgstr ""
 "フィラメントノ ロード/アンロードノ マエニ, マズ ノズルクリーナーヲ キャリブ"
 "レーションシテクダサイ."
 
-#: src/gui/MItem_tools.cpp:974
+#: src/gui/MItem_tools.cpp:1031
 msgid "Please calibrate the docks first."
 msgstr "マズ ドックヲ キャリブレーションシテクダサイ."
 
@@ -6319,13 +6427,13 @@ msgstr "マズ ドックヲ キャリブレーションシテクダサイ."
 msgid "Please calibrate the nozzle cleaner first."
 msgstr "マズ ノズルクリーナーヲ キャリブレーションシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1276
+#: tmp_error_headers/error_list.hpp:1283
 msgid "Please complete Calibrations & Tests before using the printer."
 msgstr ""
 "プリンタヲ シヨウスルマエニ, キャリブレーショント テストヲ カンリョウシテクダ"
 "サイ."
 
-#: src/gui/screen_network_setup.cpp:368
+#: src/gui/screen_network_setup.cpp:369
 msgid ""
 "Please insert a flash drive with a network configuration file.\n"
 "\n"
@@ -6370,7 +6478,7 @@ msgstr "アイドラーヲ ヒライテ, フィラメントヲ マニュアル�
 msgid "Please remove filament from filament sensor."
 msgstr "フィラメントセンサーカラ フィラメントヲ トリダシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1500
+#: tmp_error_headers/error_list.hpp:1507
 msgid "Please replace filament."
 msgstr "フィラメントヲ コウカン シテクダサイ"
 
@@ -6396,7 +6504,7 @@ msgstr ""
 msgid "Please wait"
 msgstr "オマチクダサイ"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:33
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:35
 msgid ""
 "Position the nozzle in the center of the silicone V-groove as shown.\n"
 "\n"
@@ -6453,7 +6561,7 @@ msgstr "パワーパニックガ ケンシュツサレマシタ"
 msgid "Power supply unit is operating outside of specification."
 msgstr "デンゲンユニットガ キカクガイデ ドウサシテイマス."
 
-#: src/gui/screen_home.cpp:137
+#: src/gui/screen_home.cpp:138
 msgid "Preheat"
 msgstr "プレヒート"
 
@@ -6465,19 +6573,19 @@ msgstr "プリヒートエラー"
 msgid "Preheat Temp"
 msgstr "プレヒート オンド"
 
-#: src/gui/screen/screen_preheat.cpp:464
+#: src/gui/screen/screen_preheat.cpp:467
 msgid "Preheating"
 msgstr "プレヒート"
 
-#: src/gui/screen/screen_preheat.cpp:469
+#: src/gui/screen/screen_preheat.cpp:472
 msgid "Preheating for load"
 msgstr "ロードノ タメノプレヒート"
 
-#: src/gui/screen/screen_preheat.cpp:475
+#: src/gui/screen/screen_preheat.cpp:478
 msgid "Preheating for purge"
 msgstr "パージノ タメノプレヒート"
 
-#: src/gui/screen/screen_preheat.cpp:472
+#: src/gui/screen/screen_preheat.cpp:475
 msgid "Preheating for unload"
 msgstr "アンロードノ タメノプレヒート"
 
@@ -6489,8 +6597,8 @@ msgstr "スベテ プリロード"
 msgid "Preload To MMU"
 msgstr "MMU プリロード"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:67
 #: src/gui/wizard/selftest_frame_temp.cpp:63
+#: src/gui/wizard/screen_heaters_selftest.cpp:67
 msgid "Preparing"
 msgstr "ジュンビチュウ"
 
@@ -6508,7 +6616,7 @@ msgstr "キャリブレーションピンノ トリツケノ ジュンビヲシ�
 msgid "Preparing for filament sensor calibration"
 msgstr "フィラメントセンサーキャリブレーションノジュンビ"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:20
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:24
 msgid "Preparing the printer, please wait."
 msgstr "プリンター ヲ ジュンビチュウ デス。シバラク オマチ クダサイ。"
 
@@ -6526,7 +6634,7 @@ msgid "Previous Calibrations & Tests are not all done. Continue anyway?"
 msgstr ""
 "ゼンカイノ キャリブレーショント テストガ スベテオワッテイマセン.ツヅケマスカ?"
 
-#: src/gui/screen_menu_connect.cpp:113
+#: src/gui/screen_menu_connect.cpp:143
 msgid "Previous registration to Connect will be forgotten. Proceed?"
 msgstr "イゼンノ コネクト トウロクハ サクジョサレマス. ゾッコウシマスカ?"
 
@@ -6535,16 +6643,17 @@ msgstr "イゼンノ コネクト トウロクハ サクジョサレマス. ゾ�
 msgid "Prime tower %dg"
 msgstr "プライムタワー %dg"
 
-#: src/common/selftest/selftest_fans.hpp:52 src/gui/screen_home.cpp:136
+#: src/gui/screen_home.cpp:137
 #: src/gui/dialogs/resolution_480x320/radio_button_preview.cpp:14
+#: src/common/selftest/selftest_fans.hpp:52
 msgid "Print"
 msgstr "プリント"
 
-#: src/gui/screen_menu_fan_info.cpp:14 src/gui/MItem_print.hpp:71
+#: src/gui/MItem_print.hpp:72 src/gui/screen_menu_fan_info.cpp:14
 msgid "Print Fan"
 msgstr "プリントファン"
 
-#: src/gui/MItem_print.hpp:73
+#: src/gui/MItem_print.hpp:74
 msgid "Print Fan Speed"
 msgstr "プリントファン スピード"
 
@@ -6556,11 +6665,11 @@ msgstr "プリントファンタイプ"
 msgid "Print Filtration"
 msgstr "プリントフィルトレーション"
 
-#: src/gui/MItem_tools.hpp:332
+#: src/gui/MItem_tools.hpp:355
 msgid "Print Progress Screen"
 msgstr "プリントシンチョクガメン"
 
-#: src/gui/MItem_print.hpp:92
+#: src/gui/MItem_print.hpp:93
 msgid "Print Speed"
 msgstr "プリントスピード"
 
@@ -6569,7 +6678,7 @@ msgid "Print Statistics"
 msgstr "プリントトウケイジョウホウ"
 
 #. First line - Print Time
-#: src/gui/gcode_description.cpp:146 src/gui/screen_menu_statistics.cpp:134
+#: src/gui/screen_menu_statistics.cpp:134 src/gui/gcode_description.cpp:146
 msgid "Print Time"
 msgstr "プリントタイム"
 
@@ -6577,11 +6686,11 @@ msgstr "プリントタイム"
 msgid "Print ended"
 msgstr "プリントエンド"
 
-#: src/common/footer_def.cpp:22 src/gui/wizard/screen_fan_selftest.cpp:66
+#: src/gui/wizard/screen_fan_selftest.cpp:67 src/common/footer_def.cpp:22
 msgid "Print fan"
 msgstr "プリントファン"
 
-#: tmp_error_headers/error_list.hpp:1395
+#: tmp_error_headers/error_list.hpp:1402
 msgid ""
 "Print fan not spinning. Check it for possible debris, then inspect the "
 "wiring."
@@ -6647,7 +6756,7 @@ msgstr ""
 "ツシマシタ.エクストルーダーヲ チェックスルコトヲ オススメシマス.prusa.io/mmu-"
 "careヲ ゴランクダサイ."
 
-#: src/gui/MItem_tools.cpp:97
+#: src/gui/MItem_tools.cpp:106
 msgid "Printer is busy. Please try repeating the action later."
 msgstr "ビジージョウタイ デス.ノチホド モウイチドソウサシテクダサイ."
 
@@ -6706,11 +6815,7 @@ msgstr ""
 msgid "Probing bed"
 msgstr "ベッド・プロービング"
 
-#: src/gui/MItem_network.cpp:229
-msgid "Protocol"
-msgstr "プロトコル"
-
-#: src/gui/screen_menu_connect.cpp:75
+#: src/gui/screen_menu_connect.cpp:93
 msgid "Protocol err"
 msgstr "プロトコルエラー"
 
@@ -6780,6 +6885,10 @@ msgstr ""
 msgid "Purge Filament"
 msgstr "フィラメント パージ"
 
+#: src/gui/MItem_tools.hpp:150
+msgid "Purges"
+msgstr "パージカイスウ"
+
 #: src/gui/screen/screen_filament_change.cpp:44
 msgid "Purging"
 msgstr "パージチュウ"
@@ -6788,7 +6897,7 @@ msgstr "パージチュウ"
 msgid "Purging filament"
 msgstr "フィラメント パージ チュウ"
 
-#: tmp_error_headers/error_list.hpp:1612
+#: tmp_error_headers/error_list.hpp:1619
 msgid ""
 "Purging the filament.\n"
 "\n"
@@ -6854,11 +6963,11 @@ msgstr "フィラメントヲ オス"
 msgid "Pushing filament to the nozzle"
 msgstr "フィラメントヲ ノズルニ オシコミマス"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:23
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:71
 msgid "Put the nozzles back into docks 1 and 8 (if you have them)."
 msgstr "ドック 1 ト 8 ニ ノズル ガ アッタ バアイ、モト ニ モドシテ クダサイ。"
 
-#: src/gui/screen_prusa_link.hpp:63
+#: src/gui/screen_prusa_link.hpp:66
 msgid "QR Code"
 msgstr "QRコード"
 
@@ -6874,11 +6983,11 @@ msgstr "チュウシ"
 msgid "Question"
 msgstr "シツモン"
 
-#: tmp_error_headers/error_list.hpp:1555
+#: tmp_error_headers/error_list.hpp:1562
 msgid "Quick Pause"
 msgstr "クイック ポーズ"
 
-#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:34
+#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:32
 msgid "READ OPENPRINTTAG"
 msgstr "オープンプリントタグ ヨミコミ"
 
@@ -6914,19 +7023,11 @@ msgstr "レジューム"
 msgid "RETRY"
 msgstr "リトライ"
 
-#: src/gui/MItem_tools.hpp:526
+#: src/gui/MItem_tools.hpp:557
 msgid "RGB Side Strip"
 msgstr "RGBサイドストリップ"
 
-#: src/gui/MItem_tools.hpp:540
-msgid "RGB Side Strip Dimmed"
-msgstr "アールジービーサイドストリップゲンコウ"
-
-#: src/gui/MItem_tools.hpp:554
-msgid "RGB Side Strip Dimming"
-msgstr "RGBサイドストリップ ディミング"
-
-#: src/gui/MItem_tools.hpp:511
+#: src/gui/MItem_tools.hpp:542
 msgid "RGB Status Bar"
 msgstr "RGBステータスバー"
 
@@ -6942,7 +7043,7 @@ msgstr "ベッドノジョウショウ"
 msgid "Ramming"
 msgstr "ラミング"
 
-#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:47
+#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:45
 msgid "Read OpenPrintTag"
 msgstr "オープンプリントタグ ヨミコミ"
 
@@ -6976,7 +7077,7 @@ msgid "Recalibrating home. This may take some time."
 msgstr ""
 "ホームヲ・サイキャリブレーションチュウ...シバラク・ジカンガ・カカリマス."
 
-#: tmp_error_headers/error_list.hpp:1282 tmp_error_headers/error_list.hpp:1289
+#: tmp_error_headers/error_list.hpp:1289 tmp_error_headers/error_list.hpp:1296
 msgid "Recommendation"
 msgstr "レコメンデーション"
 
@@ -6990,23 +7091,23 @@ msgstr "%cジク スイショウ シュウハスウ:"
 msgid "Red"
 msgstr "レッド"
 
-#: src/gui/screen_menu_connect.cpp:69
+#: src/gui/screen_menu_connect.cpp:87
 msgid "Refused"
 msgstr "キョヒ"
 
-#: src/gui/screen_menu_connect.cpp:52
+#: src/gui/screen_menu_connect.cpp:66
 msgid "Reg. code"
 msgstr "Regコード"
 
-#: src/gui/screen_menu_connect.cpp:53
+#: src/gui/screen_menu_connect.cpp:67
 msgid "Reg. done"
 msgstr "Regカンリョウ"
 
-#: src/gui/screen_menu_connect.cpp:54
+#: src/gui/screen_menu_connect.cpp:68
 msgid "Reg. error"
 msgstr "Regエラー"
 
-#: src/gui/screen_menu_connect.cpp:51
+#: src/gui/screen_menu_connect.cpp:65
 msgid "Registering"
 msgstr "トウロク"
 
@@ -7023,7 +7124,7 @@ msgstr ""
 msgid "Registration to Prusa Connect failed due to:"
 msgstr "プルサコネクト ノ トウロクニ シッパイ シマシタ:"
 
-#: src/gui/MItem_tools.hpp:598
+#: src/gui/MItem_tools.hpp:629
 msgid "Release Stuck Nozzle"
 msgstr "スタックシタ ノズルノ カイジョ"
 
@@ -7066,7 +7167,11 @@ msgstr "フィラメントセンサーカラ フィラメントヲトリダシ�
 msgid "Remove the filament manually"
 msgstr "フィラメントヲ シュドウデ トリハズシテクダサイ"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:21
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:31
+msgid "Remove the fixture."
+msgstr "フィクスチャ ヲ トリハズシテ クダサイ。"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:69
 msgid ""
 "Remove the nozzles from docks 1 and 8 (if you have them), then press "
 "continue."
@@ -7074,7 +7179,7 @@ msgstr ""
 "ドック 1 ト 8 ニ ノズル ガ アル バアイ、トリハズシテ カラ、ゾッコウ ヲ オシ"
 "テ クダサイ。"
 
-#: tmp_error_headers/error_list.hpp:1626
+#: tmp_error_headers/error_list.hpp:1633
 msgid ""
 "Remove the purged filament and ensure the nozzle is clean and ready.\n"
 "\n"
@@ -7093,7 +7198,7 @@ msgstr "リネーム"
 msgid "Reorder Filaments"
 msgstr "フィラメントノ イレカエ"
 
-#: tmp_error_headers/error_list.hpp:1360
+#: tmp_error_headers/error_list.hpp:1367
 msgid ""
 "Repeated collision has been detected.\n"
 "Do you want to resume or pause the print?"
@@ -7101,7 +7206,7 @@ msgstr ""
 "ショウトツガ クリカエ シケンシュツサレマシタ.\n"
 "プリントヲ サイカイ マタハ イチジテイシシマスカ?"
 
-#: tmp_error_headers/error_list.hpp:1499
+#: tmp_error_headers/error_list.hpp:1506
 msgid "Replace filament"
 msgstr "フィラメント コウカン"
 
@@ -7122,12 +7227,16 @@ msgstr ""
 msgid "Requires Filtration"
 msgstr "フィルター ガ ヒツヨウ"
 
-#: src/feature/factory_reset/factory_reset.cpp:133
-#: src/gui/screen/screen_factory_reset.cpp:52
+#: src/gui/MItem_tools.hpp:450 src/gui/screen/screen_factory_reset.cpp:52
+#: src/gui/screen_menu_steel_sheets.hpp:64
 #: src/gui/screen_menu_bed_level_correction.hpp:92
-#: src/gui/screen_menu_steel_sheets.hpp:64 src/gui/MItem_tools.hpp:427
+#: src/feature/factory_reset/factory_reset.cpp:133
 msgid "Reset"
 msgstr "リセット"
+
+#: src/gui/MItem_tools.hpp:158
+msgid "Reset Purge Counter"
+msgstr "パージカウンターヲ リセット"
 
 #: src/gui/MItem_experimental_tools.cpp:42
 msgid "Reset Z-length"
@@ -7149,6 +7258,13 @@ msgstr "フィルターノ・シヨウジョウキョウヲ・リセットシマ
 msgid "Reset steps per unit"
 msgstr "ユニットノ ステップスウヲ リセットスル"
 
+#. window_menu
+#: src/gui/MItem_tools.cpp:297
+msgid "Reset the purge counter? Do this after emptying the nozzle cleaner."
+msgstr ""
+"パージカウンターヲ リセットシマスカ?ノズルクリーナーヲ カラニシタアトニ オコ"
+"ナッテクダサイ。"
+
 #: tmp_error_headers/error_list.hpp:856
 msgid "Residual-current device tripped."
 msgstr "ロウデンシャダンソウチガサドウシマシタ"
@@ -7157,9 +7273,10 @@ msgstr "ロウデンシャダンソウチガサドウシマシタ"
 msgid "Restarting MMU"
 msgstr "リスターティング MMU"
 
-#: src/gui/screen/filament/screen_filaments_reorder.cpp:163
 #: src/gui/screen_menu_filament_sensors.hpp:14
-#: src/gui/MItem_input_shaper.cpp:122 src/gui/screen_menu_phase_stepping.cpp:16
+#: src/gui/screen_menu_phase_stepping.cpp:16
+#: src/gui/screen/filament/screen_filaments_reorder.cpp:163
+#: src/gui/MItem_input_shaper.cpp:122
 msgid "Restore Defaults"
 msgstr "デフォルト ノ フッキ"
 
@@ -7192,8 +7309,8 @@ msgstr "FINDAカラノ リトラクト"
 msgid "Retracting from FINDA"
 msgstr "FINDAカラノ リトラクト"
 
-#: src/gui/screen/screen_preheat.cpp:246 src/gui/screen_network_setup.cpp:33
-#: src/gui/screen_network_setup.cpp:51 src/gui/screen_network_setup.cpp:155
+#: src/gui/screen_network_setup.cpp:33 src/gui/screen_network_setup.cpp:51
+#: src/gui/screen_network_setup.cpp:155 src/gui/screen/screen_preheat.cpp:249
 #: src/guiapi/include/WindowMenuItems.hpp:46
 msgid "Return"
 msgstr "モドル"
@@ -7216,7 +7333,7 @@ msgstr "ミギガワ"
 msgid "Right Side [um]"
 msgstr "ミギガワ [um]"
 
-#: src/gui/screen_menu_sensor_info.cpp:51
+#: src/gui/screen_menu_sensor_info.cpp:56
 msgid "Ringdown Decay"
 msgstr "リングダウン ゲンスイ"
 
@@ -7257,6 +7374,10 @@ msgstr "ドックヲ センタク"
 msgid "SELECT LANGUAGE"
 msgstr "ゲンゴセンタク"
 
+#: src/gui/screen/screen_menu_storage_selection.hpp:26
+msgid "SELECT STORAGE"
+msgstr "ストレージセンタク"
+
 #: tmp_error_headers/error_list_mmu.hpp:66
 msgid "SELECTOR CANNOT HOME"
 msgstr "セレクターガ ホームニ アリマセン"
@@ -7265,7 +7386,7 @@ msgstr "セレクターガ ホームニ アリマセン"
 msgid "SELECTOR CANNOT MOVE"
 msgstr "セレクターガ ウゴキマセン"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:63 src/gui/ScreenSelftest.hpp:40
+#: src/gui/wizard/screen_fan_selftest.cpp:64 src/gui/ScreenSelftest.hpp:40
 msgid "SELFTEST"
 msgstr "セルフテスト"
 
@@ -7273,7 +7394,7 @@ msgstr "セルフテスト"
 msgid "SELFTEST NOT PASSED"
 msgstr "セルフテストフゴウカク"
 
-#: src/gui/screen_menu_sensor_info.cpp:60
+#: src/gui/screen_menu_sensor_info.cpp:103
 msgid "SENSOR INFO"
 msgstr "センサージョウホウ"
 
@@ -7301,12 +7422,12 @@ msgstr "スプールジョイン"
 msgid "SSID"
 msgstr "SSID"
 
-#: src/gui/screen_network_setup.cpp:326
+#: src/gui/screen_network_setup.cpp:327
 #, c-format
 msgid "SSID: %s"
 msgstr "SSID: %s"
 
-#: src/gui/screen_network_setup.cpp:352
+#: src/gui/screen_network_setup.cpp:353
 #, c-format
 msgid ""
 "SSID: %s\n"
@@ -7317,7 +7438,7 @@ msgstr ""
 "\n"
 "コレデ, プリンタノ スベテノ ネットワークキノウヲ カンゼンニ シヨウデキマス."
 
-#: src/gui/screen_network_setup.cpp:319
+#: src/gui/screen_network_setup.cpp:320
 #, c-format
 msgid ""
 "SSID: %s\n"
@@ -7357,7 +7478,7 @@ msgstr "リセット"
 msgid "SYSTEM"
 msgstr "システム"
 
-#: src/gui/MItem_tools.cpp:677
+#: src/gui/MItem_tools.cpp:703
 msgid "Sandwich 5V Current"
 msgstr "サンドイッチ5V デンリュウ"
 
@@ -7366,11 +7487,11 @@ msgstr "サンドイッチ5V デンリュウ"
 msgid "Sat"
 msgstr "ドヨウ"
 
-#: src/gui/MItem_tools.hpp:190
+#: src/gui/MItem_tools.hpp:213
 msgid "Save Crash Dump"
 msgstr "クラッシュダンプノ ホゾン"
 
-#: src/gui/MItem_tools.cpp:1006
+#: src/gui/MItem_tools.cpp:1063
 msgid "Save Logs To File"
 msgstr "ログヲ ファイルニホゾン"
 
@@ -7386,8 +7507,8 @@ msgstr "USBヘ ホゾン"
 msgid "Scan Networks"
 msgstr "ネットワーク ノ スキャン"
 
-#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:136
 #: src/gui/screen_error.cpp:33
+#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:136
 msgid "Scan me"
 msgstr "スキャンシテクダサイ"
 
@@ -7492,11 +7613,11 @@ msgstr "シリアル プリンティング スクリーン"
 msgid "Set All To"
 msgstr "スベテヲ ツギニ セッテイ"
 
-#: src/gui/MItem_tools.hpp:460 src/gui/ScreenPrintingModel.cpp:58
+#: src/gui/MItem_tools.hpp:483 src/gui/ScreenPrintingModel.cpp:58
 msgid "Set Ready"
 msgstr "ジュンビ カンリョウ"
 
-#: src/gui/screen_network_setup.cpp:420
+#: src/gui/screen_network_setup.cpp:421
 msgid "Set up Prusa Connect?"
 msgstr "プルサコネクト ヲ セットアップシマスカ?"
 
@@ -7514,7 +7635,7 @@ msgstr ""
 "インスタント:キュウテイシ シ、ダッチョウ ヲ ホセイ スル タメ ニ ゲンテン フッ"
 "キ シマス。"
 
-#: src/gui/screen_home.cpp:140
+#: src/gui/screen_home.cpp:141
 msgid "Settings"
 msgstr "セッティング"
 
@@ -7547,8 +7668,8 @@ msgstr "シッピングリセット"
 msgid "Short"
 msgstr "ショート"
 
-#: src/gui/screen/filament/screen_filament_detail.cpp:22
 #: src/gui/screen/openprinttag/screen_opt_info.cpp:314
+#: src/gui/screen/filament/screen_filament_detail.cpp:22
 msgid "Short Name"
 msgstr "ショート ネーム"
 
@@ -7579,7 +7700,7 @@ msgstr ""
 "テクダサイ.モンダイガ カイケツシナイバアイハ, サポートニ レンラクシテクダサ"
 "イ."
 
-#: src/gui/screen/screen_preheat.cpp:268
+#: src/gui/screen/screen_preheat.cpp:271
 msgid "Show All"
 msgstr "スベテヲ ヒョウジ"
 
@@ -7587,8 +7708,8 @@ msgstr "スベテヲ ヒョウジ"
 msgid "Side FSensor Remap"
 msgstr "フィラメントセンサー リマップ"
 
+#: src/gui/screen_menu_filament_sensors.cpp:21 src/gui/MItem_tools.cpp:656
 #: src/feature/filament_sensor/filament_sensors_handler_remap.cpp:50
-#: src/gui/MItem_tools.cpp:630 src/gui/screen_menu_filament_sensors.cpp:21
 msgid "Side Filament Sensor"
 msgstr "サイドフィラメントセンサー"
 
@@ -7598,8 +7719,8 @@ msgstr "サイドフィラメントセンサー"
 msgid "Side Filament Sensor %i"
 msgstr "サイド フィラメント センサー %i"
 
+#: src/gui/screen_menu_sensor_info.hpp:163
 #: src/feature/filament_sensor/filament_sensors_handler_remap.cpp:52
-#: src/gui/screen_menu_sensor_info.hpp:138
 msgid "Side Filament Sensors"
 msgstr "サイドフィラメントセンサー"
 
@@ -7614,12 +7735,12 @@ msgstr ""
 msgid "Signal"
 msgstr "シグナル"
 
-#: src/gui/MItem_tools.cpp:382
+#: src/gui/MItem_tools.cpp:408
 msgid "Silent"
 msgstr "サイレント"
 
-#: src/common/fanctl/print_fan_type.hpp:27
 #: src/gui/menu_item/menu_item_color.cpp:84
+#: src/common/fanctl/print_fan_type.hpp:27
 msgid "Silver"
 msgstr "シルバー"
 
@@ -7643,7 +7764,7 @@ msgstr "MMUヨウニ スライスズミ"
 msgid "Sliced with old INDX profiles"
 msgstr "フルイ INDXプロファイルデ スライスズミ"
 
-#: src/gui/MItem_tools.cpp:765
+#: src/gui/MItem_tools.cpp:791
 msgid "Smart"
 msgstr "スマート"
 
@@ -7651,7 +7772,7 @@ msgstr "スマート"
 msgid "Smart Mapping"
 msgstr "スマート マッピング"
 
-#: src/gui/MItem_tools.cpp:768
+#: src/gui/MItem_tools.cpp:794
 msgid "Smart+Color"
 msgstr "スマート+カラー"
 
@@ -7672,15 +7793,15 @@ msgstr ""
 "オープンプリントタグノ イチブノ パラメータガ フザイカ ムコウデシタ.ハイライト"
 "サレタ コウモクヲ ミナオシテクダサイ."
 
-#: src/gui/MItem_tools.cpp:421
+#: src/gui/MItem_tools.cpp:447
 msgid "Sort Files"
 msgstr "ファイルソート"
 
-#: src/gui/MItem_tools.cpp:391 src/gui/MItem_tools.hpp:213
+#: src/gui/MItem_tools.hpp:236 src/gui/MItem_tools.cpp:417
 msgid "Sound Mode"
 msgstr "サウンドモード"
 
-#: src/gui/MItem_tools.hpp:229
+#: src/gui/MItem_tools.hpp:252
 msgid "Sound Volume"
 msgstr "サウンドボリューム"
 
@@ -7708,7 +7829,7 @@ msgstr "スプールジョインセンサーノ ジュンビガ デキテイマ�
 msgid "Spool joined"
 msgstr "スプール・ジョイン・カンリョウ"
 
-#: src/gui/screen_menu_connect.cpp:72
+#: src/gui/screen_menu_connect.cpp:90
 msgid "Srv error"
 msgstr "Srvエラー"
 
@@ -7724,11 +7845,11 @@ msgstr "ステート"
 msgid "Statistics"
 msgstr "トウケイジョウホウ"
 
-#: src/gui/MItem_network.hpp:44 src/gui/screen_menu_connect.hpp:24
+#: src/gui/screen_menu_connect.cpp:50 src/gui/MItem_network.hpp:36
 msgid "Status"
 msgstr "ステータス"
 
-#: src/gui/MItem_mmu.hpp:176 src/gui/MItem_tools.hpp:72
+#: src/gui/MItem_tools.hpp:74 src/gui/MItem_mmu.hpp:176
 msgid "Stealth Mode"
 msgstr "ステルスモード"
 
@@ -7744,12 +7865,12 @@ msgstr ""
 "プリントシートガ ケンシュツサレマセンデシタ.プリンタノ ソンショウヲフセグタ"
 "メ, シートヲ ソウチャクシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1437
+#: tmp_error_headers/error_list.hpp:1444
 msgid "Steppers disabled due to inactivity."
 msgstr ""
 "シバラク ソウサガ ナカッタタメ, ステッパーモーターガ ムコウニナリマシタ."
 
-#: src/common/hotend_type.cpp:11 src/gui/MItem_mmu.cpp:228
+#: src/gui/MItem_mmu.cpp:228 src/common/hotend_type.cpp:11
 msgid "Stock"
 msgstr "ストック"
 
@@ -7765,11 +7886,11 @@ msgstr "ストッピング MMU"
 msgid "Strict"
 msgstr "ゲンミツ"
 
-#: src/gui/MItem_tools.hpp:59
+#: src/gui/MItem_tools.hpp:61
 msgid "Stuck Filament Detection"
 msgstr "フィラメントスタックノ ケンシュツ"
 
-#: src/gui/screen_network_setup.cpp:351
+#: src/gui/screen_network_setup.cpp:352
 msgid "Successfully connected"
 msgstr "セツゾクニ セイコウシマシタ"
 
@@ -7786,15 +7907,15 @@ msgstr ""
 "SuperPINDAセンサーガ コワレテイルカ ハズレテイル カノウセイガ アリ, Zジクヲ "
 "タダシク ゲンテンフッキ デキマセン."
 
-#: src/gui/screen_network_setup.cpp:300
+#: src/gui/screen_network_setup.cpp:301
 msgid "Switch to Wi-Fi"
 msgstr "Wi-Fi ニ ヘンコウ"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:71
+#: src/gui/wizard/screen_fan_selftest.cpp:72
 msgid "Switched fans"
 msgstr "ファンノ キリカエ"
 
-#: src/gui/screen_menu_metrics.cpp:44
+#: src/gui/screen_menu_metrics.cpp:45
 msgid "Syslog Port"
 msgstr "システムログポート"
 
@@ -7847,7 +7968,7 @@ msgstr "テストノ エラー"
 msgid "THERMAL RUNAWAY"
 msgstr "ネツボウソウ"
 
-#: src/gui/screen_menu_connect.cpp:70
+#: src/gui/screen_menu_connect.cpp:88
 msgid "TLS error"
 msgstr "TLSエラー"
 
@@ -8020,7 +8141,7 @@ msgstr "ツールヘッド"
 msgid "TOOLS SETTINGS"
 msgstr "ツールセッティング"
 
-#: src/gui/screen_menu_tune.hpp:120
+#: src/gui/screen_menu_tune.hpp:119
 msgid "TUNE"
 msgstr "チューニング"
 
@@ -8078,7 +8199,7 @@ msgstr "テストガ オコナワレマセンデシタ"
 msgid "Testing enclosure fan"
 msgstr "エンクロージャーファンテスト"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:98
+#: src/gui/wizard/screen_fan_selftest.cpp:99
 #, c-format
 msgid "Testing fan rotation on %d%% power, please wait."
 msgstr ""
@@ -8088,18 +8209,18 @@ msgstr ""
 msgid "Testing filament"
 msgstr "フィラメントテスト"
 
-#: tmp_error_headers/error_list.hpp:1297
+#: tmp_error_headers/error_list.hpp:1304
 msgid "The G-code isn't fully compatible"
 msgstr "Gコードニ ゴカンセイガ アリマセン"
 
-#: tmp_error_headers/error_list.hpp:1535
+#: tmp_error_headers/error_list.hpp:1542
 msgid ""
 "The HEPA filter has expired. Change the HEPA filter before your next print."
 msgstr ""
 "HEPAフィルターノ ジュミョウデス.ツギノ プリントマエニ HEPAフィルターヲ コウカ"
 "ンシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1528
+#: tmp_error_headers/error_list.hpp:1535
 msgid ""
 "The HEPA filter has expired. Change the HEPA filter before your next print. "
 "Visit prusa.io/xl-filter for more information."
@@ -8108,7 +8229,7 @@ msgstr ""
 "フィルターヲ コウカンシテクダサイ.クワシクハ prusa.io/xl-filter ヲ ゴランクダ"
 "サイ."
 
-#: tmp_error_headers/error_list.hpp:1514
+#: tmp_error_headers/error_list.hpp:1521
 msgid ""
 "The HEPA filter is nearing the end of its life span (100 hours of printing "
 "time remaining). We recommend purchasing a new one. Visit prusa.io/xl-filter "
@@ -8118,7 +8239,7 @@ msgstr ""
 "100hours).アタラシイモノヲ コウニュウスルコトヲ オススメシマス.クワシクハ "
 "prusa.io/xl-filter ヲ ゴランクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1521
+#: tmp_error_headers/error_list.hpp:1528
 msgid ""
 "The HEPA filter is nearing the end of its life span. We recommend purchasing "
 "a new one."
@@ -8205,7 +8326,7 @@ msgstr ""
 "OpenPrintTag リーダー ヲ アップデート シテイマス。アップデート カンリョウゴ"
 "ニ シヨウ デキマス。"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:100
+#: src/gui/wizard/screen_fan_selftest.cpp:101
 msgid ""
 "The RPM test has failed, check both fans are free to spin and connected "
 "correctly."
@@ -8228,7 +8349,7 @@ msgstr ""
 "セレクターガ ドウサシマセン.セレクターノ ウゴキヲ サマタゲルモノガ ナイカ, ハ"
 "イセンガ タダシイカ カクニンシテクダサイ."
 
-#: src/gui/screen_network_setup.cpp:333
+#: src/gui/screen_network_setup.cpp:334
 msgid ""
 "The Wi-Fi module is not working properly or is missing.\n"
 "\n"
@@ -8239,7 +8360,13 @@ msgstr ""
 "モジュール ヲ イレテ, プリンタ ヲ サイキドウスルカ, イーサネットケーブル ヲ "
 "シヨウシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1633
+#: tmp_error_headers/error_list.hpp:828
+msgid "The accelerometer is not responding. Check the wiring and retry."
+msgstr ""
+"カソクドセンサーガ ハンノウシテイマセン。ハイセンヲ カクニンシテ リトライシテ"
+"クダサイ。"
+
+#: tmp_error_headers/error_list.hpp:1640
 msgid ""
 "The auto-retract feature is disabled, which might have caused the failure.\n"
 "\n"
@@ -8266,6 +8393,12 @@ msgstr ""
 "ンメツシマス.\n"
 "ドックピンヲ ユルメテ トリハズス."
 
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:25
+msgid "The calibration requires a 0.4 mm nozzle, but no tool has one set."
+msgstr ""
+"キャリブレーションニハ 0.4 mm ノズルガ ヒツヨウデスガ、セッテイサレテイル "
+"ツールガ アリマセン。"
+
 #. Quick user can
 #. 1:15 - Home and install pin
 #. 2:15 - Calibrate tool
@@ -8276,6 +8409,28 @@ msgstr ""
 #, c-format
 msgid "The calibration should take a little over %d minutes."
 msgstr "キャリブレーションニハ %dフン ホド カカリマス."
+
+#: tmp_error_headers/error_list.hpp:1703
+msgid ""
+"The chamber heater controller detected an unreliable sensor reading. A "
+"temperature sensor may be disconnected or shorted, or the measurement "
+"electronics may be faulty. Chamber heating stays off until the issue is "
+"resolved."
+msgstr ""
+"チャンバーヒーターコントローラガ センサーノ イジョウナ ヨミトリヲ ケンシュツ"
+"シマシタ。オンドセンサーガ セツゾクサレテイナイカ ショートシテイル、マタハ ソ"
+"クテイカイロガ コショウシテイル カノウセイガ アリマス。モンダイガ カイケツス"
+"ルマデ チャンバーカネツハ オフノママデス。"
+
+#: tmp_error_headers/error_list.hpp:1129
+msgid ""
+"The chamber heater controller is not responding. Chamber heating will remain "
+"off until communication is restored. Check the controller's cable "
+"connections and power supply."
+msgstr ""
+"チャンバーヒーターコントローラガ ハンノウシテイマセン。ツウシンガ フッキュウ"
+"スルマデ チャンバーカネツハ オフノママデス。コントローラノ ケーブルセツゾク"
+"ト デンゲンヲ カクニンシテクダサイ。"
 
 #: tmp_error_headers/error_list.hpp:198
 msgid "The current print will be aborted."
@@ -8294,7 +8449,7 @@ msgstr ""
 "テ イマセン.フィラメント ヲ ロード デキマセン.フィラメント センサー セッティ"
 "ング デ ユウコウ ニ スル カ カリブレーション シテ クダサイ."
 
-#: tmp_error_headers/error_list.hpp:1619
+#: tmp_error_headers/error_list.hpp:1626
 msgid ""
 "The filament has been purged.\n"
 "\n"
@@ -8304,7 +8459,7 @@ msgstr ""
 "\n"
 "ノズルハオオジングヲフセグタメニフィラメントヲリトラクトシマス."
 
-#: tmp_error_headers/error_list.hpp:1682
+#: tmp_error_headers/error_list.hpp:1689
 msgid "The filament is not compatible with the current printer hardware setup."
 msgstr ""
 "フィラメントハ, プリンタノ ゲンザイノ HWコンフィグト ゴカンセイガ アリマセン."
@@ -8321,7 +8476,7 @@ msgstr ""
 msgid "The filament will be unloaded automatically."
 msgstr "フィラメントハ ジドウテキニ アンロードサレマス."
 
-#: src/transfers/transfer_recovery.cpp:194
+#: src/transfers/transfer_recovery.cpp:200
 msgid "The file disappeared"
 msgstr "ファイルガ キエテシマイマシタ"
 
@@ -8349,7 +8504,7 @@ msgstr ""
 "アボックスニノミ・ヒツヨウデス.ソレイガイノ・バアイハ, コノ・ステップヲ・ス"
 "キップデキマス."
 
-#: tmp_error_headers/error_list.hpp:1339
+#: tmp_error_headers/error_list.hpp:1346
 msgid ""
 "The heatbed cooled down during the power outage, printed object might have "
 "detached. Inspect it before continuing."
@@ -8358,8 +8513,8 @@ msgstr ""
 "タ カノウセイガアリマス.ゾッコウ スルマエニ テンケンシテクダサイ"
 
 #. dialog is for non-toolchanger printers
-#: src/gui/wizard/screen_heaters_selftest.cpp:75
 #: src/gui/wizard/selftest_frame_temp.cpp:67
+#: src/gui/wizard/screen_heaters_selftest.cpp:75
 msgid ""
 "The heater test will be skipped due to the failed hotend fan check. You may "
 "continue, but we strongly recommend resolving this issue before you start "
@@ -8397,14 +8552,20 @@ msgstr ""
 "ソクテイ サレタ センサー ノ イチ ガ アンゼン ゲンカイ ヲ コエテ イマス。セン"
 "サー ガ ショウゲキ デ ズレタ カノウセイ ガ アリマス。"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:56
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:101
 msgid ""
 "The measurement failed. Check that the outermost docks are empty, then retry."
 msgstr ""
 "ソクテイ ニ シッパイ シマシタ。リョウハシ ノ ドック ガ カラ デ アル コト ヲ "
 "カクニン シテカラ、サイシコウ シテ クダサイ。"
 
-#: tmp_error_headers/error_list.hpp:1661
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:32
+msgid "The measurement failed. Press retry to start over."
+msgstr ""
+"ソクテイ ニ シッパイ シマシタ。リトライ ヲ オシテ サイショ カラ ヤリナオシテ "
+"クダサイ。"
+
+#: tmp_error_headers/error_list.hpp:1668
 msgid ""
 "The nozzle cleaner is full. Empty it to prevent overflow. Caution: the "
 "nozzle and print bed may be hot."
@@ -8412,13 +8573,13 @@ msgstr ""
 "ノズルクリーナーガ マンタンデス.オーバーフローヲ フセグタメ カラニシテクダサ"
 "イ.チュウイ: ノズルト プリントベッドガ アツイ バアイガ アリマス."
 
-#: tmp_error_headers/error_list.hpp:1668
+#: tmp_error_headers/error_list.hpp:1675
 msgid "The nozzle cleaner may overflow during this print."
 msgstr ""
 "コノプリントチュウニ ノズルクリーナーガ オーバーフロースル カノウセイガ アリ"
 "マス."
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:39
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:41
 msgid ""
 "The nozzle diameter was measured wider than expected.\n"
 "\n"
@@ -8434,11 +8595,11 @@ msgstr ""
 "ノズルガ ヒジョウニ アツクナッテイマス.ヤケドヲ フセグタメ, ドアヲ シメテクダ"
 "サイ."
 
-#: src/transfers/transfer_recovery.cpp:166
+#: src/transfers/transfer_recovery.cpp:172
 msgid "The path does not exist"
 msgstr "パスガ アリマセン"
 
-#: src/gui/window_filebrowser.cpp:106
+#: src/gui/window_filebrowser.cpp:107
 msgid "The path is too long."
 msgstr "パスガ ナガスギマス."
 
@@ -8470,13 +8631,23 @@ msgstr ""
 
 #: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:24
 msgid ""
-"The printer will guide you through calibrating the nozzle cleaner. You will "
-"need to adjust the height screw."
+"The printer will guide you through calibrating the nozzle cleaner. It must "
+"be done with a 0.4 mm nozzle. You will need to adjust the height screw."
 msgstr ""
-"プリンタガ ノズルクリーナーノ キャリブレーションヲ ガイドシマス.タカサチョウ"
-"セイネジヲ アワセル ヒツヨウガ アリマス."
+"プリンタガ ノズルクリーナーノ キャリブレーションヲ ガイドシマス.0.4 mm ノズル"
+"デ オコナウ ヒツヨウガ アリマス.タカサチョウセイネジヲ アワセル ヒツヨウガ ア"
+"リマス."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:19
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:28
+msgid ""
+"The printer will measure the gantry skew by pushing the gantry against a "
+"fixture behind one of its ends, then the other."
+msgstr ""
+"プリンター ハ、ガントリー ヲ カタホウ ノ ハシ ノ ウシロ ニ アル フィクスチャ "
+"ニ オシアテ、ツギ ニ モウ カタホウ ノ ハシ デモ オシアテテ、ガントリー ノ ユ"
+"ガミ ヲ ソクテイ シマス。"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:68
 msgid ""
 "The printer will measure the gantry skew by touching the outermost docks "
 "with the empty printhead."
@@ -8484,7 +8655,7 @@ msgstr ""
 "プリンター ハ、カラ ノ プリントヘッド ヲ リョウハシ ノ ドック ニ セッショク "
 "サセテ、ガントリー ノ ユガミ ヲ ソクテイ シマス。"
 
-#: src/gui/MItem_tools.cpp:1033
+#: src/gui/MItem_tools.cpp:1090
 #, c-format
 msgid ""
 "The printer will now save all logs to file until restart.\n"
@@ -8616,7 +8787,7 @@ msgid ""
 "action."
 msgstr "ソクテイサンプルヲ マッテイルアイダニ タイムアウトガ ハッセイシマシタ."
 
-#: src/gui/screen_network_setup.cpp:341
+#: src/gui/screen_network_setup.cpp:342
 msgid "There was an error connecting to the Wi-Fi."
 msgstr "Wi-Fi セツゾクチュウ ニ エラーガ ハッセイ"
 
@@ -8636,7 +8807,7 @@ msgstr ""
 "セツゾクヲ オキカエマスカ?ソレトモ モトノ ツールノ フィラメントガ キレタトキ"
 "ニ キリカワル スプールジョインニ ツールヲ ツイカシマスカ?"
 
-#: tmp_error_headers/error_list.hpp:1311
+#: tmp_error_headers/error_list.hpp:1318
 msgid "This G-code was set up for another filament type."
 msgstr "コノGコードハ ベツノ フィラメントタイプニ セッテイサレテイマス."
 
@@ -8645,7 +8816,7 @@ msgid "This change will apply to all toolheads. Do you want to continue?"
 msgstr ""
 "コノ ヘンコウハ スベテノ ツールヘッドニ テキヨウ サレマス.ツヅケマスカ?"
 
-#: tmp_error_headers/error_list.hpp:1129
+#: tmp_error_headers/error_list.hpp:1136
 msgid ""
 "This error code is not found\n"
 "in our database.\n"
@@ -8655,7 +8826,7 @@ msgstr ""
 "データベースニ アリマセン.\n"
 "サポートニ オトイアワセクダサイ."
 
-#: src/gui/screen_menu_metrics.cpp:56
+#: src/gui/screen_menu_metrics.cpp:57
 msgid ""
 "This feature allows you to gather diagnostic data to show in Grafana.\n"
 "\n"
@@ -8779,23 +8950,23 @@ msgstr ""
 "\n"
 "ツギノ ステップデ, プリンタガ ウゴクノデ チュウイシテクダサイ."
 
-#: src/gui/MItem_tools.cpp:416 src/gui/MItem_tools.cpp:493
+#: src/gui/MItem_tools.cpp:442 src/gui/MItem_tools.cpp:519
 msgid "Time"
 msgstr "ジカン"
 
-#: src/gui/MItem_tools.cpp:481
+#: src/gui/MItem_tools.cpp:507
 msgid "Time Format"
 msgstr "ジカンノ ケイシキ"
 
-#: src/gui/MItem_tools.hpp:238
+#: src/gui/MItem_tools.hpp:261
 msgid "Time Zone Hour Offset"
 msgstr "タイムゾーン ジカン オフセット"
 
-#: src/gui/MItem_tools.cpp:455
+#: src/gui/MItem_tools.cpp:481
 msgid "Time Zone Minute Offset"
 msgstr "タイムゾーン フン オフセット"
 
-#: src/gui/MItem_tools.hpp:252
+#: src/gui/MItem_tools.hpp:275
 msgid "Time Zone Summertime"
 msgstr "サマータイムセッテイ"
 
@@ -8837,7 +9008,7 @@ msgstr ""
 "ファームウェア ノ ダウングレード ヲ フクム ショウサイニ ツイテハ, コチラヲ ゴ"
 "ランクダサイ:"
 
-#: src/gui/screen_network_setup.cpp:380
+#: src/gui/screen_network_setup.cpp:381
 msgid "To setup or troubleshoot your Wi-Fi, please visit:"
 msgstr ""
 "Wi-Fiセッテイヤ トラブルシューティングニツイテハ, コチラヲ カクニンシテクダサ"
@@ -8890,11 +9061,11 @@ msgstr "ツール %u / %u"
 msgid "Tool Changes"
 msgstr "ツールチェンジ"
 
-#: src/gui/MItem_tools.cpp:604
+#: src/gui/MItem_tools.cpp:630
 msgid "Tool Filament Sensor"
 msgstr "ツール フィラメントセンサー"
 
-#: src/gui/MItem_tools.hpp:565
+#: src/gui/MItem_tools.hpp:596
 msgid "Tool Light"
 msgstr "ツールライト"
 
@@ -8910,9 +9081,9 @@ msgstr "ツールオフセット キャリブレーション"
 msgid "Tool Offset Failed"
 msgstr "ツールオフセット シッパイ"
 
-#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:25
 #: src/gui/wizard/selftest_frame_tool_offsets.cpp:15
 #: src/gui/selftest_action_helpers.cpp:119
+#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:25
 msgid "Tool Offsets Calibration"
 msgstr "ツールオフセット キャリブレーション"
 
@@ -8924,7 +9095,7 @@ msgstr "ツールガ ムコウカ, マタハ コトナル タイプデス."
 msgid "Tool lost"
 msgstr "ツールロスト"
 
-#: tmp_error_headers/error_list.hpp:1380
+#: tmp_error_headers/error_list.hpp:1387
 msgid "Tool mapping"
 msgstr "ツール マッピング"
 
@@ -8959,7 +9130,7 @@ msgstr "ツールノ パークニ シッパイシマシタ"
 msgid "Tool pickup failed"
 msgstr "ツールノ ピックアップニ シッパイシマシタ"
 
-#: tmp_error_headers/error_list.hpp:1374
+#: tmp_error_headers/error_list.hpp:1381
 msgid ""
 "Toolchanger problem has been detected.\n"
 "Park all tools to docks\n"
@@ -9008,7 +9179,7 @@ msgid "Touch driver failed to initialize, touch functionality disabled"
 msgstr ""
 "タッチドライバノ ショキカニ シッパイシ, タッチキノウガ ムコウニナリマシタ."
 
-#: src/gui/MItem_tools.hpp:575
+#: src/gui/MItem_tools.hpp:606
 msgid "Trigger Power Panic"
 msgstr "パワーパニック ジッコウ"
 
@@ -9088,7 +9259,7 @@ msgstr "ノブヲマワシテ ヒートベッドヲ ウゴカシマス"
 msgid "Turn the knob to move Z-axis"
 msgstr "ノブヲマワシテ Zジクヲ ウゴカシマス"
 
-#: src/gui/MItem_tools.cpp:1034
+#: src/gui/MItem_tools.cpp:1091
 msgid ""
 "Turn the logging off before disconnecting the USB drive, or you risk "
 "damaging the filesystem!"
@@ -9108,8 +9279,8 @@ msgstr "UI セッテイ"
 msgid "UNEVEN BED"
 msgstr "ベッドガ ユガンデイマス"
 
-#: tmp_error_headers/error_list.hpp:1128
 #: tmp_error_headers/error_list_mmu.hpp:318
+#: tmp_error_headers/error_list.hpp:1135
 msgid "UNKNOWN ERROR"
 msgstr "フメイナ エラー"
 
@@ -9121,19 +9292,19 @@ msgstr "アンロード"
 msgid "UNLOAD MANUALLY"
 msgstr "マニュアルアンロード"
 
-#: tmp_error_headers/error_list.hpp:1205
+#: tmp_error_headers/error_list.hpp:1212
 msgid "UNSUPPORTED BUDDY FW"
 msgstr "タイオウシテイナイ BUDYYファームウェア"
 
-#: tmp_error_headers/error_list.hpp:1226
+#: tmp_error_headers/error_list.hpp:1233
 msgid "UNSUPPORTED FIRMWARE BBF FILE"
 msgstr "ミタイオウファームウェアノ BBFファイル"
 
-#: tmp_error_headers/error_list.hpp:1198
+#: tmp_error_headers/error_list.hpp:1205
 msgid "UNSUPPORTED PRINTER MODEL"
 msgstr "タイオウシテイナイ プリンターモデル"
 
-#: tmp_error_headers/error_list.hpp:1646
+#: tmp_error_headers/error_list.hpp:1653
 msgid "UNTRUSTED IDENTITY"
 msgstr "シンライデキナイID"
 
@@ -9141,15 +9312,19 @@ msgstr "シンライデキナイID"
 msgid "UP"
 msgstr "アップ"
 
+#: src/gui/screen/screen_menu_storage_selection.hpp:13
+msgid "USB"
+msgstr "USB"
+
 #: tmp_error_headers/error_list.hpp:715
 msgid "USB DEVICE OVERCURRENT"
 msgstr "USBデバイスノ カデンリュウ"
 
-#: tmp_error_headers/error_list.hpp:1135
+#: tmp_error_headers/error_list.hpp:1142
 msgid "USB FLASH DRIVE NOT CONNECTED"
 msgstr "USBドライブガ セツゾクサレテイマセン"
 
-#: tmp_error_headers/error_list.hpp:1219
+#: tmp_error_headers/error_list.hpp:1226
 msgid "USB FLASH ERROR"
 msgstr "USBフラッシュエラー"
 
@@ -9157,7 +9332,7 @@ msgstr "USBフラッシュエラー"
 msgid "USB PORT OVERCURRENT"
 msgstr "USBポート カデンリュウ"
 
-#: tmp_error_headers/error_list.hpp:1136
+#: tmp_error_headers/error_list.hpp:1143
 msgid ""
 "USB drive not\n"
 "connected! Please\n"
@@ -9171,13 +9346,13 @@ msgstr ""
 "イレタUSBドライブヲ\n"
 "ソウニュウシテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1444
+#: tmp_error_headers/error_list.hpp:1451
 msgid "USB drive or file error, the print is now paused. Reconnect the drive."
 msgstr ""
 "USBドライブ マタハ ファイルニ エラーガ ハッセイシ, プリントガ イチジテイシ シ"
 "テイマス.ドライブヲ サイセツゾク シテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1227
+#: tmp_error_headers/error_list.hpp:1234
 msgid ""
 "USB flash drive contains\n"
 "unsupported firmware BBF file."
@@ -9189,7 +9364,7 @@ msgstr ""
 msgid "USER INTERFACE"
 msgstr "ユーザーインターフェース"
 
-#: tmp_error_headers/error_list.hpp:1367
+#: tmp_error_headers/error_list.hpp:1374
 msgid ""
 "Unable to home the printer.\n"
 "Do you want to try again?"
@@ -9201,7 +9376,7 @@ msgstr ""
 msgid "Unable to start puppy application"
 msgstr "Puppyアプリケーションガ キドウデキマセン"
 
-#: tmp_error_headers/error_list.hpp:1234
+#: tmp_error_headers/error_list.hpp:1241
 msgid "Unable to verify the extruder type, check the wiring and connectors."
 msgstr ""
 "エクストルーダーノ タイプヲ カクニン デキナイバアイハ, ハイセント コネクタヲ "
@@ -9211,7 +9386,7 @@ msgstr ""
 msgid "Unassigned puppy found"
 msgstr "アサインサレテイナイ Puppyガ アリマス"
 
-#: src/gui/screen_menu_connect.cpp:71
+#: src/gui/screen_menu_connect.cpp:89
 msgid "Unauthorized"
 msgstr "ミショウニン"
 
@@ -9232,7 +9407,7 @@ msgstr "ヨキシナイ ムコウナ デンリュウガ ナガレマシタ."
 msgid "Uninitialized"
 msgstr "ショキカサレテイマセン"
 
-#: src/gui/MItem_network.cpp:83 src/gui/screen_menu_connect.cpp:45
+#: src/gui/screen_menu_connect.cpp:59 src/gui/MItem_network.cpp:83
 msgid "Unknown"
 msgstr "フメイ"
 
@@ -9241,7 +9416,7 @@ msgstr "フメイ"
 msgid "Unknown file error"
 msgstr "アンノウン ファイル エラー"
 
-#: tmp_error_headers/error_list.hpp:1268
+#: tmp_error_headers/error_list.hpp:1275
 msgid "Unknown file system"
 msgstr "ミチノ ファイルシステム"
 
@@ -9358,7 +9533,7 @@ msgstr ""
 "ネジチョウセイノケイサンジュンビガデキマシタ.\n"
 "コンティニューヲオシテススミマス."
 
-#: tmp_error_headers/error_list.hpp:1269
+#: tmp_error_headers/error_list.hpp:1276
 msgid ""
 "Use a different USB drive or reformat this one to the supported FAT32 file "
 "system."
@@ -9372,7 +9547,7 @@ msgid "Used Amount"
 msgstr "シヨウリョウ"
 
 #. Used in filament type context (user-defined preset), for example: "PCCF (User)". Please try to fit the text in 6 characters.
-#: src/common/filament.cpp:139 src/gui/screen_prusa_link.hpp:56
+#: src/gui/screen_prusa_link.hpp:59 src/common/filament.cpp:139
 msgid "User"
 msgstr "ユーザー"
 
@@ -9384,8 +9559,8 @@ msgstr "ユーザーインターフェース"
 msgid "User Presets"
 msgstr "ユーザー プリセット"
 
-#: src/gui/version_info_ILI9488.cpp:60
 #: src/gui/screen_menu_version_info_mini.hpp:17
+#: src/gui/version_info_ILI9488.cpp:60
 msgid "VERSION INFO"
 msgstr "バージョンジョウホウ"
 
@@ -9393,7 +9568,7 @@ msgstr "バージョンジョウホウ"
 msgid "Validity check"
 msgstr "ユウコウセイカクニン"
 
-#: src/gui/MItem_tools.hpp:485
+#: src/gui/MItem_tools.hpp:508
 msgid "Verify GCode"
 msgstr "Gコード ノ ケンショウ"
 
@@ -9419,9 +9594,9 @@ msgstr "ケイコク"
 msgid "WARNING TMC TOO HOT"
 msgstr "ケイコク! TMCガ オーバーヒート"
 
-#: src/gui/screen_menu_network_settings.hpp:46
-msgid "WI-FI SETTINGS"
-msgstr "Wi-Fi セッティング"
+#: src/gui/screen_menu_network_settings.cpp:16
+msgid "WI-FI"
+msgstr "Wi-Fi"
 
 #: src/gui/ScreenSelftest.hpp:37
 msgid "WIZARD"
@@ -9439,7 +9614,7 @@ msgstr "ウィザード- OK"
 msgid "WRONG TAG"
 msgstr "マチガッタ タグ"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:25
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:26
 msgid ""
 "Wait!\n"
 "\n"
@@ -9470,7 +9645,7 @@ msgid "Waiting for hotends to stabilize at calibration temperature:"
 msgstr ""
 "ホットエンドガ キャリブレーションオンドデ アンテイスルマデ タイキシマス:"
 
-#: tmp_error_headers/error_list.hpp:1605
+#: tmp_error_headers/error_list.hpp:1612
 msgid "Waiting for nozzle temperature..."
 msgstr "ノズルオンドヲマッテイマス..."
 
@@ -9486,13 +9661,13 @@ msgstr "Puppyスタートドウサガ タイムアウト"
 msgid "Waiting for temperature"
 msgstr "オンド タイキチュウ"
 
-#: tmp_error_headers/error_list.hpp:1556
+#: tmp_error_headers/error_list.hpp:1563
 msgid "Waiting for the user. Press \"Resume\" once the printer is ready."
 msgstr ""
 "ユーザーソウサヲ マッテイマス.プリンターノ ジュンビガ デキタラ サイカイ ヲ オ"
 "シテクダサイ."
 
-#: tmp_error_headers/error_list.hpp:1388
+#: tmp_error_headers/error_list.hpp:1395
 msgid "Waiting for user input"
 msgstr "ユーザーノ ソウサヲ マッテイマス"
 
@@ -9500,21 +9675,21 @@ msgstr "ユーザーノ ソウサヲ マッテイマス"
 msgid "Warn"
 msgstr "チュウイ"
 
-#: src/guiapi/src/window_msgbox.cpp:310 tmp_error_headers/error_list.hpp:1275
-#: tmp_error_headers/error_list.hpp:1296 tmp_error_headers/error_list.hpp:1303
-#: tmp_error_headers/error_list.hpp:1310 tmp_error_headers/error_list.hpp:1317
-#: tmp_error_headers/error_list.hpp:1324 tmp_error_headers/error_list.hpp:1338
-#: tmp_error_headers/error_list.hpp:1394 tmp_error_headers/error_list.hpp:1401
-#: tmp_error_headers/error_list.hpp:1408 tmp_error_headers/error_list.hpp:1415
-#: tmp_error_headers/error_list.hpp:1422 tmp_error_headers/error_list.hpp:1429
-#: tmp_error_headers/error_list.hpp:1436 tmp_error_headers/error_list.hpp:1443
-#: tmp_error_headers/error_list.hpp:1450 tmp_error_headers/error_list.hpp:1457
-#: tmp_error_headers/error_list.hpp:1464 tmp_error_headers/error_list.hpp:1471
-#: tmp_error_headers/error_list.hpp:1478 tmp_error_headers/error_list.hpp:1485
-#: tmp_error_headers/error_list.hpp:1492 tmp_error_headers/error_list.hpp:1506
-#: tmp_error_headers/error_list.hpp:1513 tmp_error_headers/error_list.hpp:1527
-#: tmp_error_headers/error_list.hpp:1541 tmp_error_headers/error_list.hpp:1548
-#: tmp_error_headers/error_list.hpp:1639 tmp_error_headers/error_list.hpp:1653
+#: src/guiapi/src/window_msgbox.cpp:310 tmp_error_headers/error_list.hpp:1282
+#: tmp_error_headers/error_list.hpp:1303 tmp_error_headers/error_list.hpp:1310
+#: tmp_error_headers/error_list.hpp:1317 tmp_error_headers/error_list.hpp:1324
+#: tmp_error_headers/error_list.hpp:1331 tmp_error_headers/error_list.hpp:1345
+#: tmp_error_headers/error_list.hpp:1401 tmp_error_headers/error_list.hpp:1408
+#: tmp_error_headers/error_list.hpp:1415 tmp_error_headers/error_list.hpp:1422
+#: tmp_error_headers/error_list.hpp:1429 tmp_error_headers/error_list.hpp:1436
+#: tmp_error_headers/error_list.hpp:1443 tmp_error_headers/error_list.hpp:1450
+#: tmp_error_headers/error_list.hpp:1457 tmp_error_headers/error_list.hpp:1464
+#: tmp_error_headers/error_list.hpp:1471 tmp_error_headers/error_list.hpp:1478
+#: tmp_error_headers/error_list.hpp:1485 tmp_error_headers/error_list.hpp:1492
+#: tmp_error_headers/error_list.hpp:1499 tmp_error_headers/error_list.hpp:1513
+#: tmp_error_headers/error_list.hpp:1520 tmp_error_headers/error_list.hpp:1534
+#: tmp_error_headers/error_list.hpp:1548 tmp_error_headers/error_list.hpp:1555
+#: tmp_error_headers/error_list.hpp:1646 tmp_error_headers/error_list.hpp:1660
 msgid "Warning"
 msgstr "ケイコク"
 
@@ -9581,7 +9756,7 @@ msgstr "スイヨウ"
 msgid "Weight"
 msgstr "オモサ"
 
-#: tmp_error_headers/error_list.hpp:1262
+#: tmp_error_headers/error_list.hpp:1269
 msgid ""
 "Welcome to the Cold Pull wizard. Prepare a 30cm piece of PLA filament and "
 "follow the instructions. For more details, visit:"
@@ -9589,7 +9764,7 @@ msgstr ""
 "コールドプルウィザードヘ ヨウコソ.30cmノ PLAフィラメントヲ ヨウイシ, シジニ "
 "シタガッテクダサイ.ショウサイハ コチラヲ ゴランクダサイ:"
 
-#: src/gui/screen_menu_metrics.cpp:53
+#: src/gui/screen_menu_metrics.cpp:54
 msgid "What is this?"
 msgstr "コレハ ナニカ?"
 
@@ -9605,15 +9780,15 @@ msgstr "シロ"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/gui/MItem_network.hpp:44
+#: src/gui/MItem_network.hpp:36
 msgid "Wi-Fi Status"
 msgstr "Wi-Fi ノ ジョウキョウ"
 
-#: src/gui/MItem_network.hpp:65
+#: src/gui/MItem_network.hpp:57
 msgid "Wi-Fi Wizard"
 msgstr "Wi-Fi ノ ウィザード"
 
-#: src/gui/screen_home.cpp:390
+#: src/gui/screen_home.cpp:391
 msgid ""
 "Wi-Fi credentials (SSID and password) discovered on the USB flash drive. "
 "Would you like to connect your printer to Wi-Fi now?"
@@ -9621,7 +9796,7 @@ msgstr ""
 "USBフラッシュドライブニ Wi-Fiニンショウジョウホウ(SSIDト パスワード)ガ ケン"
 "シュツサレマシタ.プリンタヲ Wi-Fiセツゾクシマスカ?"
 
-#: src/gui/screen_network_setup.cpp:402
+#: src/gui/screen_network_setup.cpp:403
 #, c-format
 msgid ""
 "Wi-Fi credentials loaded via NFC.\n"
@@ -9655,7 +9830,7 @@ msgstr "ソックス アリ"
 msgid "Wizard"
 msgstr "ウィザード"
 
-#: tmp_error_headers/error_list.hpp:1598
+#: tmp_error_headers/error_list.hpp:1605
 msgid ""
 "Would you like to purge the filament?\n"
 "\n"
@@ -9718,7 +9893,7 @@ msgstr "Xジク ノ ホウコウ"
 msgid "X-axis steps per unit"
 msgstr "タンイアタリノ Xジク ステップスウ"
 
-#: src/gui/MItem_tools.cpp:682
+#: src/gui/MItem_tools.cpp:708
 msgid "XL Buddy 5V Current"
 msgstr "XL Buddy 5V デンリュウ"
 
@@ -9841,7 +10016,7 @@ msgid "You did not tap the nozzle or you tapped it too soon. Retry?"
 msgstr ""
 "ノズルヲ タタカナカッタカ タタクタイミングガ ハヤイデス.リトライシマスカ?"
 
-#: src/gui/screen_network_setup.cpp:300
+#: src/gui/screen_network_setup.cpp:301
 msgid ""
 "You're already successfully connected through the ethernet cable.\n"
 "Switch to Wi-Fi and continue?"
@@ -9897,12 +10072,12 @@ msgstr "Zジク ノ ナガサ"
 msgid "Z-axis steps per unit"
 msgstr "タンイアタリノ Zジク ステップスウ"
 
-#: src/gui/wizard/selftest_frame_axis.cpp:29
-#: src/gui/wizard/selftest_frame_axis.cpp:30
-#: src/gui/wizard/selftest_frame_axis.cpp:31
 #: src/gui/wizard/selftest_result_axis.cpp:14
 #: src/gui/wizard/selftest_result_axis.cpp:15
 #: src/gui/wizard/selftest_result_axis.cpp:16
+#: src/gui/wizard/selftest_frame_axis.cpp:29
+#: src/gui/wizard/selftest_frame_axis.cpp:30
+#: src/gui/wizard/selftest_frame_axis.cpp:31
 msgid "axis"
 msgstr "ジク"
 
@@ -9924,11 +10099,11 @@ msgstr ""
 "ジクノ シュウハスウガ ヒクスギマス.\n"
 "ベルトヲ シメテクダサイ."
 
-#: src/gui/MItem_tools.cpp:706
+#: src/gui/MItem_tools.cpp:732
 msgid "closed"
 msgstr "トジル"
 
-#: src/gui/MItem_tools.cpp:704
+#: src/gui/MItem_tools.cpp:730
 msgid "detached"
 msgstr "ハズス"
 
@@ -9936,7 +10111,7 @@ msgstr "ハズス"
 msgid "loosen"
 msgstr "ユルメル"
 
-#: src/gui/MItem_tools.cpp:705
+#: src/gui/MItem_tools.cpp:731
 msgid "open"
 msgstr "アケル"
 

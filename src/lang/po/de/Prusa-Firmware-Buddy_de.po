@@ -1,9 +1,10 @@
+#
 #: src/gui/screen/screen_filament_change.cpp:92
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: info@prusa3d.com\n"
-"POT-Creation-Date: 2026-11-10 08:50+0000\n"
+"POT-Creation-Date: 2026-11-13 11:59+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -33,7 +34,7 @@ msgstr ""
 "%d\n"
 "%s"
 
-#: src/gui/MItem_tools.cpp:852
+#: src/gui/MItem_tools.cpp:878
 msgid ""
 "\n"
 "Loading settings finished.\n"
@@ -124,11 +125,11 @@ msgstr "%u %% / unbekannt"
 msgid "-"
 msgstr "-"
 
-#: src/gui/screen_menu_network_status.hpp:33
+#: src/gui/screen_menu_network_status.hpp:37
 msgid "- DNS Server"
 msgstr "- DNS Server"
 
-#: src/gui/screen_menu_network_status.hpp:26
+#: src/gui/screen_menu_network_status.hpp:30
 msgid "- Gateway"
 msgstr "- Gateway"
 
@@ -148,7 +149,7 @@ msgstr ""
 "- Entfernen Sie das Heizbett Blech.\n"
 "- Setzen Sie den Kalibrierungsstift ein."
 
-#: src/gui/screen_network_setup.cpp:393
+#: src/gui/screen_network_setup.cpp:394
 msgid ""
 "1. Open Prusa app on your mobile device.\n"
 "\n"
@@ -205,7 +206,7 @@ msgstr ""
 msgid "4 DOCKS"
 msgstr "4 DOCKS"
 
-#: src/gui/MItem_tools.cpp:672
+#: src/gui/MItem_tools.cpp:698
 msgid "5V Voltage"
 msgstr "5V Spannung"
 
@@ -213,17 +214,17 @@ msgstr "5V Spannung"
 msgid "8 DOCKS"
 msgstr "8 DOCKS"
 
-#: src/gui/MItem_tools.cpp:352
+#: src/gui/MItem_tools.cpp:378
 msgid "A crash dump is being saved."
 msgstr "Es wird ein Crash Dump gespeichert."
 
-#: src/gui/MItem_tools.cpp:358
+#: src/gui/MItem_tools.cpp:384
 msgid "A crash dump report (file dump.bin) has been saved to the USB drive."
 msgstr ""
 "Ein Crash-Dump-Bericht (Datei dump.bin) wurde auf dem USB-Laufwerk "
 "gespeichert."
 
-#: tmp_error_headers/error_list.hpp:1318
+#: tmp_error_headers/error_list.hpp:1325
 msgid "A filament specified in the G-code is either not loaded or wrong type."
 msgstr ""
 "Ein im G-Code angegebenes Filament ist entweder nicht geladen oder vom "
@@ -343,7 +344,7 @@ msgstr "Aktive Schnittstelle"
 msgid "Actual belts frequencies"
 msgstr "Aktuelle Riemenfrequenzen"
 
-#: src/gui/screen_menu_connect.hpp:61
+#: src/gui/screen_menu_connect.cpp:134
 msgid "Add Printer to Connect"
 msgstr "Drucker zu Connect hinzufügen"
 
@@ -405,7 +406,7 @@ msgstr "Werkzeug ausrichten"
 msgid "Alignment issue detected"
 msgstr "Ausrichtungsproblem erkannt"
 
-#: src/gui/MItem_tools.cpp:753
+#: src/gui/MItem_tools.cpp:779
 msgid "All"
 msgstr "Alle"
 
@@ -421,7 +422,7 @@ msgstr "Alle Filamentsensoren aktiviert."
 msgid "All nozzles"
 msgstr "Alle Düsen"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:99
+#: src/gui/wizard/screen_fan_selftest.cpp:100
 msgid "All tests passed successfully."
 msgstr "Alle Tests erfolgreich abgeschlossen."
 
@@ -429,7 +430,7 @@ msgstr "Alle Tests erfolgreich abgeschlossen."
 msgid "Alt fan correction"
 msgstr "Alt Lüfter Korrektur"
 
-#: src/gui/MItem_tools.cpp:922
+#: src/gui/screen_menu_modular_bed.cpp:10 src/gui/MItem_tools.cpp:979
 msgid "Always"
 msgstr "Immer"
 
@@ -459,11 +460,11 @@ msgstr "Im Dock-Bereich wurde eine unerwartete Behinderung festgestellt."
 msgid "Approx. %d min"
 msgstr "Etwa %d min"
 
-#: src/gui/screen_printing_serial.cpp:82 src/gui/screen_printing.cpp:128
+#: src/gui/screen_printing.cpp:128 src/gui/screen_printing_serial.cpp:82
 msgid "Are you sure to stop this printing?"
 msgstr "Druck wirklich beenden?"
 
-#: tmp_error_headers/error_list.hpp:1640
+#: tmp_error_headers/error_list.hpp:1647
 msgid ""
 "Are you sure you want to abort the print?\n"
 "\n"
@@ -488,7 +489,7 @@ msgstr ""
 "Sind Sie sicher, dass Sie die Kalibrierung des Türsensors erst einmal "
 "überspringen wollen?"
 
-#: src/gui/MItem_hardware.cpp:242 src/gui/screen_menu_e2ee.cpp:66
+#: src/gui/screen_menu_e2ee.cpp:66 src/gui/MItem_hardware.cpp:242
 msgid "Ask"
 msgstr "Fragen"
 
@@ -496,7 +497,7 @@ msgstr "Fragen"
 msgid "Ask Color On Load"
 msgstr "Farbe beim Laden abfragen"
 
-#: src/gui/MItem_tools.cpp:383
+#: src/gui/MItem_tools.cpp:409
 msgid "Assist"
 msgstr "Assist"
 
@@ -505,8 +506,8 @@ msgstr "Assist"
 msgid "Attempt %d/%d"
 msgstr "Versuch %d/%d"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:80
 #: src/gui/wizard/selftest_frame_revise_printer_setup.cpp:22
+#: src/gui/wizard/screen_heaters_selftest.cpp:80
 msgid ""
 "Attention, the test has failed.\n"
 "This could have been caused by a wrong configuration.\n"
@@ -528,8 +529,9 @@ msgstr ""
 "folgenden Link:"
 
 #. Auto detection skipped or needs a restart, don't show type, just "auto"
-#: src/gui/MItem_hardware.cpp:102 src/gui/MItem_hardware.cpp:220
-#: src/gui/MItem_hardware.cpp:241 src/gui/numeric_input_config_common.cpp:61
+#: src/gui/screen_menu_modular_bed.cpp:9 src/gui/MItem_hardware.cpp:102
+#: src/gui/MItem_hardware.cpp:220 src/gui/MItem_hardware.cpp:241
+#: src/gui/numeric_input_config_common.cpp:61
 msgid "Auto"
 msgstr "Auto"
 
@@ -539,7 +541,7 @@ msgstr "Auto"
 msgid "Auto (%s)"
 msgstr "Auto (%s)"
 
-#: src/gui/MItem_tools.cpp:205
+#: src/gui/MItem_tools.cpp:214
 msgid "Auto Home"
 msgstr "Auto Home"
 
@@ -605,7 +607,7 @@ msgstr ""
 msgid "BED LEVEL CORRECTION"
 msgstr "Druckbett-Nivellierung"
 
-#: src/gui/screen_menu_board_info.cpp:128
+#: src/gui/screen_menu_board_info.cpp:145
 msgid "BOARD INFO"
 msgstr "PLATINEN INFO"
 
@@ -617,7 +619,7 @@ msgstr "Zurück"
 msgid "Base Preset"
 msgstr "Grundvoreinstellung"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:72
+#: src/gui/wizard/screen_fan_selftest.cpp:73
 msgid ""
 "Based on the test it looks like the fans connectors are switched. Double "
 "check your wiring and repeat the test."
@@ -625,7 +627,7 @@ msgstr ""
 "Nach dem Test sieht es so aus, als ob die Anschlüsse der Lüfter vertauscht "
 "sind. Überprüfen Sie Ihre Verkabelung und wiederholen Sie den Test."
 
-#: src/common/selftest/selftest_fans.hpp:64 src/common/footer_def.cpp:13
+#: src/common/footer_def.cpp:13 src/common/selftest/selftest_fans.hpp:64
 msgid "Bed"
 msgstr "Bett"
 
@@ -656,7 +658,7 @@ msgstr "Bett MCU Lüfter"
 msgid "Bed MCU Temp"
 msgstr "Bett MCU Temp"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:91
+#: src/gui/wizard/screen_fan_selftest.cpp:92
 msgid "Bed MCU fan"
 msgstr "Bett MCU Lüfter"
 
@@ -665,20 +667,20 @@ msgid "Bed Temp"
 msgstr "Bett-Temp."
 
 #: src/gui/screen/filament/screen_filament_detail.cpp:126
-#: src/gui/MItem_tools.cpp:549
+#: src/gui/MItem_tools.cpp:575
 msgid "Bed Temperature"
 msgstr "Temperatur Heizbett"
 
-#: src/gui/MItem_tools.cpp:643
+#: src/gui/MItem_tools.cpp:669
 msgid "Bed Voltage"
 msgstr "Bett-Spannung"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:82
+#: src/gui/wizard/screen_fan_selftest.cpp:83
 msgid "Bed fans"
 msgstr "Bettlüfter"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:77
 #: src/gui/wizard/selftest_frame_temp.cpp:248
+#: src/gui/wizard/screen_heaters_selftest.cpp:77
 msgid ""
 "Bed heater selftest failed.\n"
 "\n"
@@ -690,7 +692,7 @@ msgstr ""
 "Wenn Sie vergessen haben, das Blech auf das Heizbett zu legen, legen Sie es "
 "auf und drücken Sie auf Wiederholen."
 
-#: tmp_error_headers/error_list.hpp:1542
+#: tmp_error_headers/error_list.hpp:1549
 msgid "Bed leveling failed. Try again?"
 msgstr "Bettnivellierung fehlgeschlagen. Nochmals versuchen?"
 
@@ -766,8 +768,8 @@ msgstr "Riemen-Tuning"
 msgid "Belt tension has been successfully calibrated."
 msgstr "Die Spannung des Riemens wurde erfolgreich kalibriert."
 
-#: src/common/fanctl/print_fan_type.hpp:26
 #: src/gui/menu_item/menu_item_color.cpp:28
+#: src/common/fanctl/print_fan_type.hpp:26
 msgid "Black"
 msgstr "Schwarz"
 
@@ -784,7 +786,7 @@ msgstr "Blau"
 msgid "Board Info"
 msgstr "Platinen-Info"
 
-#: src/gui/MItem_tools.cpp:688
+#: src/gui/MItem_tools.cpp:714
 msgid "Board Temperature"
 msgstr "Temperatur Board"
 
@@ -800,8 +802,8 @@ msgstr "Platinen-Temperatur zu niedrig"
 msgid "Bootloader Version"
 msgstr "Bootloader Version"
 
-#: src/gui/screen/openprinttag/screen_opt_info.cpp:301
 #: src/gui/standard_frame/frame_opt_prompt.cpp:38
+#: src/gui/screen/openprinttag/screen_opt_info.cpp:301
 msgid "Brand"
 msgstr "Marke"
 
@@ -809,7 +811,7 @@ msgstr "Marke"
 msgid "Brown"
 msgstr "Braun"
 
-#: src/gui/screen_menu_connect.cpp:73
+#: src/gui/screen_menu_connect.cpp:91
 msgid "Bug"
 msgstr "Fehler"
 
@@ -898,14 +900,14 @@ msgstr "CPU"
 msgid "CPU Fan"
 msgstr "CPU Lüfter"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:88
+#: src/gui/wizard/screen_fan_selftest.cpp:89
 msgid "CPU fan"
 msgstr "CPU Lüfter"
 
 #. don't close on menu timeout
-#: src/gui/screen_crash_recovery.cpp:272 tmp_error_headers/error_list.hpp:1345
-#: tmp_error_headers/error_list.hpp:1352 tmp_error_headers/error_list.hpp:1359
-#: tmp_error_headers/error_list.hpp:1366 tmp_error_headers/error_list.hpp:1373
+#: src/gui/screen_crash_recovery.cpp:272 tmp_error_headers/error_list.hpp:1352
+#: tmp_error_headers/error_list.hpp:1359 tmp_error_headers/error_list.hpp:1366
+#: tmp_error_headers/error_list.hpp:1373 tmp_error_headers/error_list.hpp:1380
 msgid "CRASH DETECTED"
 msgstr "CRASH ERKANNT"
 
@@ -966,7 +968,7 @@ msgstr "Kalibriere Werkzeug-Offsets"
 msgid "Calibrating tool offsets."
 msgstr "Werkzeug-Offsets kalibrieren."
 
-#: src/gui/MItem_input_shaper.cpp:109 src/gui/screen_menu_phase_stepping.cpp:9
+#: src/gui/screen_menu_phase_stepping.cpp:9 src/gui/MItem_input_shaper.cpp:109
 msgid "Calibration"
 msgstr "Kalibrierung"
 
@@ -979,7 +981,7 @@ msgid "Calibration failed with error."
 msgstr "Kalibrierung mit Fehler fehlgeschlagen."
 
 #. %s is the measured offset, formatted as "<value> mm" or "N/A" when the nozzle never made contact.
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:42
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:44
 #, c-format
 msgid ""
 "Calibration failed.\n"
@@ -1058,7 +1060,7 @@ msgstr ""
 "Die Aktion kann nicht ausgeführt werden, das Filament ist bereits geladen. "
 "Entladen Sie es zuerst."
 
-#: src/gui/screen_menu_filament_changeall.cpp:166
+#: src/gui/screen_menu_filament_changeall.cpp:167
 msgid "Carry Out the Changes"
 msgstr "Änderungen durchführen"
 
@@ -1080,13 +1082,9 @@ msgstr ""
 msgid "Chamber"
 msgstr "Kammer"
 
-#: tmp_error_headers/error_list.hpp:1583
+#: tmp_error_headers/error_list.hpp:1590
 msgid "Chamber Cooling Fan Error"
 msgstr "Kammer Kühllüfter Fehler"
-
-#: src/gui/MItem_tools.hpp:552
-msgid "Chamber Dimming"
-msgstr "Kammer Dimmen"
 
 #. translation: menu item showing info about chamber cooling fan, %d is the fan number
 #: src/gui/menu_item/specific/menu_items_xbuddy_extension.cpp:83
@@ -1102,22 +1100,34 @@ msgstr "Kammerlüfter"
 msgid "Chamber Fans Limit"
 msgstr "Kammerlüfter Limit"
 
-#: src/gui/MItem_menus.hpp:243
 #: src/gui/menu_item/specific/menu_items_chamber_filtration.cpp:17
+#: src/gui/MItem_menus.hpp:243
 msgid "Chamber Filtration"
 msgstr "Kammer Filtrierung"
 
-#: tmp_error_headers/error_list.hpp:1590
+#: tmp_error_headers/error_list.hpp:1597
 msgid "Chamber Filtration Fan Error"
 msgstr "Kammer Filterlüfter Fehler"
 
-#: src/gui/MItem_tools.hpp:524
+#: src/gui/menu_item/specific/menu_items_htcontroller.hpp:12
+msgid "Chamber Heater Fan Speed"
+msgstr "Kammerheizung Lüfterdrehzahl"
+
+#: tmp_error_headers/error_list.hpp:1695
+msgid "Chamber Heater Fault"
+msgstr "Kammerheizung Fehler"
+
+#: tmp_error_headers/error_list.hpp:1128
+msgid "Chamber Heater Not Responding"
+msgstr "Kammerheizung antwortet nicht"
+
+#: tmp_error_headers/error_list.hpp:1702
+msgid "Chamber Heater Sensor Error"
+msgstr "Kammerheizung Sensorfehler"
+
+#: src/gui/MItem_tools.hpp:555
 msgid "Chamber Lights"
 msgstr "Kammerbeleuchtung"
-
-#: src/gui/MItem_tools.hpp:538
-msgid "Chamber Lights Dimmed"
-msgstr "Kammerbeleuchtung gedimmt"
 
 #: tmp_error_headers/error_list.hpp:561
 msgid "Chamber Overheating"
@@ -1132,11 +1142,15 @@ msgstr "Kammertemperatur"
 msgid "Chamber Temperature Is Critical"
 msgstr "Kammertemperatur ist kritisch"
 
+#: src/gui/screen_menu_sensor_info.cpp:74
+msgid "Chamber Thermistor"
+msgstr "Kammerthermistor"
+
 #: src/gui/MItem_hardware.cpp:227
 msgid "Chamber Vent Control"
 msgstr "Kammerlüftungssteuerung"
 
-#: tmp_error_headers/error_list.hpp:1584
+#: tmp_error_headers/error_list.hpp:1591
 msgid ""
 "Chamber cooling fan is not spinning. Check it for possible debris, then "
 "inspect the wiring."
@@ -1144,13 +1158,24 @@ msgstr ""
 "Der Kühllüfter der Kammer dreht sich nicht. Überprüfen Sie ihn auf mögliche "
 "Verschmutzungen und dann die Verkabelung."
 
-#: tmp_error_headers/error_list.hpp:1591
+#: tmp_error_headers/error_list.hpp:1598
 msgid ""
 "Chamber filtration fan is not spinning. Check it for possible debris, then "
 "inspect the wiring."
 msgstr ""
 "Der Filterlüfter der Kammer dreht sich nicht. Überprüfen Sie ihn auf "
 "mögliche Verschmutzungen und dann die Verkabelung."
+
+#: tmp_error_headers/error_list.hpp:1696
+msgid ""
+"Chamber heating stopped because the heater controller detected a problem: "
+"abnormal temperature or current, no heating, a stopped fan, a failed safety "
+"check or a lost connection. The print continues without chamber heating."
+msgstr ""
+"Die Kammerheizung wurde gestoppt, weil der Heizungscontroller ein Problem "
+"erkannt hat: abnormale Temperatur oder Stromstärke, keine Heizleistung, ein "
+"stehender Lüfter, eine fehlgeschlagene Sicherheitsprüfung oder eine "
+"unterbrochene Verbindung. Der Druck wird ohne Kammerheizung fortgesetzt."
 
 #.
 #: src/common/footer_def.cpp:56
@@ -1201,7 +1226,7 @@ msgstr ""
 msgid "Change to %s"
 msgstr "Ändern auf %s"
 
-#: tmp_error_headers/error_list.hpp:1381
+#: tmp_error_headers/error_list.hpp:1388
 msgid ""
 "Changes of mapping available only in the Printer UI. Select Print to start "
 "the print with defaults."
@@ -1243,12 +1268,6 @@ msgstr ""
 #: src/feature/compatibility_checks/filament_compatibility.cpp:40
 msgid "Check idler door"
 msgstr "Spannrollentür prüfen"
-
-#: tmp_error_headers/error_list.hpp:828
-msgid "Check that the accelerometer cable is plugged in and not damaged."
-msgstr ""
-"Prüfen Sie, ob das Kabel des Beschleunigungsmessers eingesteckt und nicht "
-"beschädigt ist."
 
 #: tmp_error_headers/error_list.hpp:471 tmp_error_headers/error_list.hpp:478
 msgid "Check the chamber thermistor wiring for possible damage."
@@ -1327,9 +1346,9 @@ msgstr "Stahlblech reinigen."
 msgid "Cleaning nozzle"
 msgstr "Reinige Düse"
 
-#: tmp_error_headers/error_list.hpp:1597 tmp_error_headers/error_list.hpp:1604
-#: tmp_error_headers/error_list.hpp:1611 tmp_error_headers/error_list.hpp:1618
-#: tmp_error_headers/error_list.hpp:1625
+#: tmp_error_headers/error_list.hpp:1604 tmp_error_headers/error_list.hpp:1611
+#: tmp_error_headers/error_list.hpp:1618 tmp_error_headers/error_list.hpp:1625
+#: tmp_error_headers/error_list.hpp:1632
 msgid "Cleaning the nozzle"
 msgstr "Reinigen der Düse"
 
@@ -1341,7 +1360,7 @@ msgstr "Zuordnung löschen"
 msgid "Click the knob to close"
 msgstr "Knopf zum Schließen drücken"
 
-#: tmp_error_headers/error_list.hpp:1576
+#: tmp_error_headers/error_list.hpp:1583
 msgid "Close Chamber Ventilation"
 msgstr "Geschlossene Kammerbelüftung"
 
@@ -1368,7 +1387,7 @@ msgstr "Schliessen der Kammerentlüftungen"
 msgid "Code: %s"
 msgstr "Code: %s"
 
-#: src/gui/MItem_tools.hpp:473 tmp_error_headers/error_list.hpp:1261
+#: src/gui/MItem_tools.hpp:496 tmp_error_headers/error_list.hpp:1268
 msgid "Cold Pull"
 msgstr "Kaltzug"
 
@@ -1386,8 +1405,8 @@ msgstr ""
 "das Fitting ein. Sie können mit dem Drucken fortfahren. Wenn das Problem "
 "weiterhin besteht, wiederholen Sie diesen Vorgang."
 
-#: src/gui/screen/filament/screen_filament_detail.cpp:73
 #: src/gui/screen/openprinttag/screen_opt_info.cpp:297
+#: src/gui/screen/filament/screen_filament_detail.cpp:73
 msgid "Color"
 msgstr "Farbe"
 
@@ -1432,21 +1451,21 @@ msgstr "Berechnen der besten Shaper..."
 msgid "Confirm"
 msgstr "Bestätigen"
 
-#: src/gui/MItem_tools.cpp:861
+#: src/gui/MItem_tools.cpp:887
 msgid "Connect"
 msgstr "Verbindung"
 
-#: src/gui/screen_menu_network_status.cpp:26
+#: src/gui/screen_menu_network_status.cpp:32
 msgid "Connect Host"
 msgstr "Host verbinden"
 
-#: src/gui/MItem_network.cpp:51 src/gui/MItem_network.cpp:92
-#: src/gui/wizard/selftest_result_eth.cpp:17
+#: src/gui/wizard/selftest_result_eth.cpp:17 src/gui/MItem_network.cpp:51
+#: src/gui/MItem_network.cpp:92
 msgid "Connected"
 msgstr "Verbunden"
 
-#: src/gui/screen_menu_connect.cpp:49 src/gui/screen_network_setup.cpp:319
-#: src/gui/screen_network_setup.cpp:326
+#: src/gui/screen_menu_connect.cpp:63 src/gui/screen_network_setup.cpp:320
+#: src/gui/screen_network_setup.cpp:327
 msgid "Connecting"
 msgstr "Verbinde"
 
@@ -1454,8 +1473,8 @@ msgstr "Verbinde"
 msgid "Consumed material"
 msgstr "Verbrauchtes Material"
 
-#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:93
 #: src/gui/dialogs/resolution_480x320/radio_button_preview.cpp:60
+#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:93
 msgid "Continue"
 msgstr "Weiter"
 
@@ -1463,12 +1482,12 @@ msgstr "Weiter"
 msgid "Continue running Calibrations & Tests?"
 msgstr "Kalibrierung & Tests weiter ausführen?"
 
-#: src/gui/screen_home.cpp:139
+#: src/gui/screen_home.cpp:140
 msgid "Control"
 msgstr "Steuerung"
 
 #: src/gui/screen_menu_move.hpp:40
-#: src/gui/screen_menu_temperature_and_fans.hpp:23
+#: src/gui/screen_menu_temperature_and_fans.hpp:27
 msgid "Cooldown"
 msgstr "Abkühlen"
 
@@ -1481,7 +1500,7 @@ msgid ""
 "Cooling fan of the power supply unit is operating outside of specification."
 msgstr "Der Lüfter des Netzteils arbeitet außerhalb der Spezifikationen."
 
-#: src/gui/wizard/screen_fan_selftest.cpp:76
+#: src/gui/wizard/screen_fan_selftest.cpp:77
 msgid "Cooling fans"
 msgstr "Kühllüfter"
 
@@ -1527,11 +1546,11 @@ msgstr "Kollisionen X-Achse"
 msgid "Crashes on Y Axis"
 msgstr "Kollisionen Y-Achse"
 
-#: src/gui/screen_network_setup.cpp:368
+#: src/gui/screen_network_setup.cpp:369
 msgid "Credentials from INI"
 msgstr "Zugangsdaten von INI"
 
-#: src/gui/screen_network_setup.cpp:392 src/gui/screen_network_setup.cpp:401
+#: src/gui/screen_network_setup.cpp:393 src/gui/screen_network_setup.cpp:402
 msgid "Credentials via NFC"
 msgstr "Zugangsdaten via NFC"
 
@@ -1552,8 +1571,8 @@ msgstr ""
 "beim Einlegen des Filaments vorhanden war."
 
 #. Used in filament type context (user-defined ad-hoc), for example: "XX (User)". Please try to fit the text in 6 characters.
-#: src/common/filament.cpp:143 src/gui/screen/screen_preheat.cpp:294
-#: src/gui/MItem_hardware.cpp:164
+#: src/gui/screen/screen_preheat.cpp:297 src/gui/MItem_hardware.cpp:164
+#: src/common/filament.cpp:143
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
@@ -1622,15 +1641,15 @@ msgstr "MMU ABSCHALTEN"
 msgid "DISPLAY PROBLEM DETECTED"
 msgstr "DISPLAY PROBLEM ERKANNT"
 
-#: src/gui/screen_menu_network_status.cpp:99
+#: src/gui/screen_menu_network_status.cpp:105
 msgid "DNS FAIL"
 msgstr "DNS Fehler"
 
-#: src/gui/MItem_network.hpp:163
+#: src/gui/MItem_network.hpp:144
 msgid "DNS Server"
 msgstr "DNS Server"
 
-#: src/gui/screen_menu_connect.cpp:68
+#: src/gui/screen_menu_connect.cpp:86
 msgid "DNS error"
 msgstr "DNS Fehler"
 
@@ -1682,7 +1701,7 @@ msgstr ""
 msgid "Default"
 msgstr "Standard"
 
-#: src/gui/MItem_tools.cpp:781
+#: src/gui/MItem_tools.cpp:807
 msgid "Default Tool Mapping"
 msgstr "Standard Werkzeug-Zuordnung"
 
@@ -1690,11 +1709,11 @@ msgstr "Standard Werkzeug-Zuordnung"
 msgid "Delayed"
 msgstr "Verzögert"
 
-#: src/gui/screen_network_setup.cpp:376
+#: src/gui/screen_network_setup.cpp:377
 msgid "Delete INI file"
 msgstr "INI-Datei löschen"
 
-#: src/gui/screen_network_setup.cpp:376
+#: src/gui/screen_network_setup.cpp:377
 msgid "Delete credentials INI file? (Recommended)"
 msgstr "Zugangsdaten INI-Datei löschen? (Empfohlen)"
 
@@ -1702,11 +1721,11 @@ msgstr "Zugangsdaten INI-Datei löschen? (Empfohlen)"
 msgid "Detecting steel sheet"
 msgstr "Suche Druckblech"
 
-#: src/gui/MItem_tools.hpp:493
+#: src/gui/MItem_tools.hpp:516
 msgid "Device Hash In QR"
 msgstr "Gerätehash im QR"
 
-#: src/gui/MItem_tools.cpp:766
+#: src/gui/MItem_tools.cpp:792
 msgid "Direct"
 msgstr "Direkt"
 
@@ -1714,7 +1733,7 @@ msgstr "Direkt"
 msgid "Direct Mapping"
 msgstr "Direkte Zuodnung"
 
-#: src/gui/MItem_tools.cpp:328
+#: src/gui/MItem_tools.cpp:354
 msgid "Disable Motors"
 msgstr "Motoren abschalten"
 
@@ -1744,7 +1763,15 @@ msgstr "Trennen"
 msgid "Disengaging idler"
 msgstr "Spannrol. auskuppeln"
 
-#: src/gui/MItem_tools.cpp:996
+#: src/gui/MItem_tools.hpp:534
+msgid "Display Brightness"
+msgstr "Display-Helligkeit"
+
+#: src/gui/MItem_tools.hpp:585
+msgid "Display Dimming"
+msgstr "Display Dimmen"
+
+#: src/gui/MItem_tools.cpp:1053
 msgid "Display Refresh Speed"
 msgstr "Aktualisierungsrate Anzeige"
 
@@ -1807,11 +1834,11 @@ msgstr ""
 "Möchten Sie wirklich die Standardkonfiguration des Input Shapers "
 "wiederherstellen?"
 
-#: src/gui/screen_network_setup.cpp:420
+#: src/gui/screen_network_setup.cpp:421
 msgid "Do you want to add your printer to Prusa Connect?"
 msgstr "Möchten Sie Ihren Drucker zu Prusa Connect hinzufügen?"
 
-#: src/gui/screen_network_setup.cpp:384
+#: src/gui/screen_network_setup.cpp:385
 msgid ""
 "Do you want to connect to the Wi-Fi with the Prusa app on your phone using "
 "NFC?"
@@ -1857,8 +1884,8 @@ msgstr ""
 "Standard: %0.3f.\n"
 "Klicken Sie auf NEIN, um den Standardwert zu verwenden (empfohlen)"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:81
 #: src/gui/wizard/selftest_frame_revise_printer_setup.cpp:35
+#: src/gui/wizard/screen_heaters_selftest.cpp:81
 msgid "Do you wish to retry the failed selftest?"
 msgstr "Möchten Sie den fehlgeschlagenen Selbsttest wiederholen?"
 
@@ -1912,13 +1939,13 @@ msgstr "Dock %u"
 msgid "Dock Area Obstruction"
 msgstr "Dockbereich blockiert"
 
-#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:22
 #: src/gui/wizard/selftest_frame_dock.cpp:22
 #: src/gui/selftest_action_helpers.cpp:106
+#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:22
 msgid "Dock Calibration"
 msgstr "Kalibrierung Dock"
 
-#: src/gui/MItem_print.hpp:83
+#: src/gui/MItem_print.hpp:84
 msgid "Dock Fan"
 msgstr "Dock-Lüfter"
 
@@ -1938,11 +1965,11 @@ msgstr "Dock X"
 msgid "Dock Y"
 msgstr "Dock Y"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:68
+#: src/gui/wizard/screen_fan_selftest.cpp:69
 msgid "Dock fan"
 msgstr "Dock-Lüfter"
 
-#: tmp_error_headers/error_list.hpp:1654
+#: tmp_error_headers/error_list.hpp:1661
 msgid "Dock fan is not spinning. Check for debris and inspect the wiring."
 msgstr ""
 "Der Dock-Lüfter dreht sich nicht. Überprüfen Sie, ob Fremdkörper vorhanden "
@@ -1979,8 +2006,8 @@ msgstr "Berühren Sie den Extruder nicht."
 msgid "Done"
 msgstr "Abgeschlossen"
 
-#: src/gui/MItem_hardware.hpp:104 src/gui/selftest_action_helpers.cpp:81
-#: src/gui/MItem_tools.cpp:696
+#: src/gui/selftest_action_helpers.cpp:81 src/gui/MItem_hardware.hpp:104
+#: src/gui/MItem_tools.cpp:722
 msgid "Door Sensor"
 msgstr "Türsensor"
 
@@ -2084,9 +2111,9 @@ msgstr "FEHLER"
 msgid "ESP error"
 msgstr "ESP Fehler"
 
-#: src/gui/screen_menu_network_settings.hpp:24
-msgid "ETHERNET SETTINGS"
-msgstr "ETHERNET EINSTELLUNGEN"
+#: src/gui/screen_menu_network_settings.cpp:9
+msgid "ETHERNET"
+msgstr "ETHERNET"
 
 #: src/gui/screen_menu_statistics.cpp:87
 msgid "EXTRUDED FILAMENT"
@@ -2104,7 +2131,7 @@ msgstr "EXTRUDER MAXTEMP FEHLER"
 msgid "EXTRUDER MINTEMP ERROR"
 msgstr "EXTRUDER MINTEMP FEHLER"
 
-#: tmp_error_headers/error_list.hpp:1233
+#: tmp_error_headers/error_list.hpp:1240
 msgid "EXTRUDER NOT DETECTED"
 msgstr "EXTRUDER NICHT ERKANNT"
 
@@ -2148,15 +2175,15 @@ msgstr "Fil. auswerfend"
 msgid "Emergency stop invoked by G-code (M112)."
 msgstr "Notstopp aus G-Code (M112)."
 
-#: src/gui/MItem_tools.cpp:767
+#: src/gui/MItem_tools.cpp:793
 msgid "Empty"
 msgstr "Leer"
 
-#: src/gui/MItem_tools.hpp:103 tmp_error_headers/error_list.hpp:1674
+#: src/gui/MItem_tools.hpp:105 tmp_error_headers/error_list.hpp:1681
 msgid "Empty Nozzle Cleaner"
 msgstr "Düsenreiniger leeren"
 
-#: tmp_error_headers/error_list.hpp:1675
+#: tmp_error_headers/error_list.hpp:1682
 msgid "Empty the nozzle cleaner, then press Done."
 msgstr "Leeren Sie den Düsenreiniger und drücken Sie auf 'Fertig'."
 
@@ -2168,16 +2195,16 @@ msgstr "Watchdog emulieren"
 msgid "Enable Filaments"
 msgstr "Filamente aktivieren"
 
-#: src/gui/screen_menu_metrics.cpp:60
+#: src/gui/screen_menu_metrics.cpp:61
 msgid "Enable Metrics"
 msgstr "Kennzahlen aktivieren"
 
-#: src/gui/screen_prusa_link.hpp:29 src/gui/screen_menu_connect.hpp:12
+#: src/gui/screen_menu_connect.cpp:24 src/gui/screen_prusa_link.hpp:32
 msgid "Enabled"
 msgstr "Aktiviert"
 
-#: src/feature/chamber_filtration/chamber_filtration.cpp:46
 #: src/gui/MItem_enclosure.hpp:16
+#: src/feature/chamber_filtration/chamber_filtration.cpp:46
 msgid "Enclosure"
 msgstr "Enclosure"
 
@@ -2185,11 +2212,11 @@ msgstr "Enclosure"
 msgid "Enclosure Settings"
 msgstr "Enclosure Einstellungen"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:75
+#: src/gui/wizard/screen_fan_selftest.cpp:76
 msgid "Enclosure fan"
 msgstr "Enclosure Lüfter"
 
-#: tmp_error_headers/error_list.hpp:1507
+#: tmp_error_headers/error_list.hpp:1514
 msgid ""
 "Enclosure fan not spinning. Check it for possible debris, then inspect the "
 "wiring."
@@ -2216,14 +2243,14 @@ msgstr "Testende"
 msgid "Engaging idler"
 msgstr "Spannrol. einkuppeln"
 
-#: tmp_error_headers/error_list.hpp:1577
+#: tmp_error_headers/error_list.hpp:1584
 msgid ""
 "Ensure the top ventilation grille is closed for optimal chamber temperature."
 msgstr ""
 "Stellen Sie sicher, dass das obere Lüftungsgitter geschlossen ist, um eine "
 "optimale Kammertemperatur zu gewährleisten."
 
-#: tmp_error_headers/error_list.hpp:1570
+#: tmp_error_headers/error_list.hpp:1577
 msgid "Ensure the top ventilation grille is open for proper airflow."
 msgstr ""
 "Stellen Sie sicher, dass das obere Lüftungsgitter geöffnet ist, um einen "
@@ -2242,12 +2269,12 @@ msgstr "Der eingegebene Wert ist keine gültige UUID"
 msgid "Erase all data on internal storage?"
 msgstr "Alle Daten auf dem internen Speicher löschen?"
 
-#: src/gui/screen_menu_connect.cpp:50 src/gui/screen_network_setup.cpp:341
-#: src/gui/screen_menu_connect.hpp:33 src/guiapi/src/window_msgbox.cpp:294
+#: src/gui/screen_menu_connect.cpp:64 src/gui/screen_menu_connect.cpp:76
+#: src/gui/screen_network_setup.cpp:342 src/guiapi/src/window_msgbox.cpp:294
 msgid "Error"
 msgstr "Fehlermeldung"
 
-#: tmp_error_headers/error_list.hpp:1157
+#: tmp_error_headers/error_list.hpp:1164
 msgid ""
 "Error erasing\n"
 " flash! Restart\n"
@@ -2263,7 +2290,7 @@ msgstr ""
 msgid "Error invalid selftest state"
 msgstr "Fehler ungültiger Selftest-Status"
 
-#: src/gui/MItem_tools.cpp:360
+#: src/gui/MItem_tools.cpp:386
 msgid ""
 "Error saving crash dump report to the USB drive. Please reinsert the USB "
 "drive and try again."
@@ -2299,7 +2326,7 @@ msgstr "Ausgleichsverbindung  Gen 2"
 msgid "Export Public Key"
 msgstr "Öffentlichen Schlüssel exportieren"
 
-#: src/gui/MItem_tools.cpp:258
+#: src/gui/MItem_tools.cpp:267
 msgid "Extended"
 msgstr "Erweitert"
 
@@ -2311,7 +2338,7 @@ msgstr "Extrudiertes Filament"
 msgid "Extruder"
 msgstr "Extruder"
 
-#: src/gui/screen_menu_sensor_info.hpp:132
+#: src/gui/screen_menu_sensor_info.hpp:157
 msgid "Extruder Filament Sensors"
 msgstr "Extruder Filament-Sensoren"
 
@@ -2358,12 +2385,12 @@ msgstr "FIL. BEREITS GEL."
 msgid "FILAMENT"
 msgstr "FILAMENT"
 
-#: src/gui/screen_menu_filament_changeall.cpp:255
+#: src/gui/screen_menu_filament_changeall.cpp:260
 msgid "FILAMENT CHANGE"
 msgstr "FILAMENT WECHSEL"
 
-#: src/gui/screen_menu_filament_changeall.cpp:148
-#: src/gui/screen/screen_preheat.cpp:431
+#: src/gui/screen/screen_preheat.cpp:434
+#: src/gui/screen_menu_filament_changeall.cpp:149
 msgid "FILAMENT COLOR"
 msgstr "FILAMENT FARBE"
 
@@ -2379,8 +2406,8 @@ msgstr "Filament ausgeworfen"
 msgid "FILAMENT LOADING WARNING"
 msgstr "FILAMENT LADEN WARNUNG"
 
-#: src/gui/screen/filament/screen_filament_management_list.cpp:71
 #: src/gui/screen/filament/screen_filament_management.cpp:4
+#: src/gui/screen/filament/screen_filament_management_list.cpp:71
 msgid "FILAMENT MANAGEMENT"
 msgstr "FILAMENT MANAGEMENT"
 
@@ -2392,8 +2419,8 @@ msgstr "FILAMENT ZUORDNUNG"
 msgid "FILAMENT MMU"
 msgstr "FILAMENT MMU"
 
-#: src/gui/screen/toolhead/screen_toolhead_settings_fs.cpp:74
 #: src/gui/screen_menu_filament_sensors.hpp:77
+#: src/gui/screen/toolhead/screen_toolhead_settings_fs.cpp:74
 msgid "FILAMENT SENSORS"
 msgstr "FILAMENTSENSOREN"
 
@@ -2450,11 +2477,11 @@ msgstr ""
 msgid "FINISHED"
 msgstr "BEENDET"
 
-#: tmp_error_headers/error_list.hpp:1212
+#: tmp_error_headers/error_list.hpp:1219
 msgid "FIRMWARE MISSING"
 msgstr "FIRMWARE FEHLT"
 
-#: tmp_error_headers/error_list.hpp:1184 tmp_error_headers/error_list.hpp:1191
+#: tmp_error_headers/error_list.hpp:1191 tmp_error_headers/error_list.hpp:1198
 msgid "FIRMWARExPRINTER MISMATCH"
 msgstr "FIRMWARExPRINTER MISMATCH"
 
@@ -2462,7 +2489,7 @@ msgstr "FIRMWARExPRINTER MISMATCH"
 msgid "FIRST LAYER CALIBRATION"
 msgstr "ERSTE-SCHICHT-KALIBRIERUNG"
 
-#: tmp_error_headers/error_list.hpp:1156
+#: tmp_error_headers/error_list.hpp:1163
 msgid "FLASH ERASE ERROR"
 msgstr "FLASH LÖSCH FEHLER"
 
@@ -2506,7 +2533,7 @@ msgstr "Seiten-FSensor"
 msgid "FSensors Disabled"
 msgstr "FSensoren deaktiviert"
 
-#: tmp_error_headers/error_list.hpp:1177
+#: tmp_error_headers/error_list.hpp:1184
 msgid "FW IN INTERNAL FLASH CORRUPTED"
 msgstr "FW IN INTERNEM FLASH KORRUMPIERT"
 
@@ -2536,7 +2563,7 @@ msgstr ""
 msgid "Fail Stats"
 msgstr "Fehlerstatistik"
 
-#: src/gui/MItem_tools.cpp:847
+#: src/gui/MItem_tools.cpp:873
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -2556,7 +2583,7 @@ msgstr ""
 "Die Kalibrierung des Homing ist fehlgeschlagen. Wenn Sie fortfahren, kann es "
 "nach dem erneuten Homing zu Verschiebungen der Schicht kommen."
 
-#: src/gui/screen_menu_metrics.cpp:67
+#: src/gui/screen_menu_metrics.cpp:68
 msgid "Failed to enable metrics. Check your settings."
 msgstr ""
 "Metriken konnten nicht aktiviert werden. Überprüfen Sie Ihre Einstellungen."
@@ -2626,7 +2653,7 @@ msgstr ""
 msgid "Failed to home the extruder in Z-axis."
 msgstr "Homing Extruder Z-Achse fehlgeschlagen."
 
-#: src/gui/screen_menu_connect.cpp:103
+#: src/gui/screen_menu_connect.cpp:128
 msgid ""
 "Failed to load config. Make sure the ini file downloaded from Connect is on "
 "the USB drive and try again."
@@ -2640,7 +2667,7 @@ msgstr ""
 msgid "Failed to open file"
 msgstr "Datei konnte nicht geöffnet werden"
 
-#: src/gui/MItem_tools.cpp:1025
+#: src/gui/MItem_tools.cpp:1082
 #, c-format
 msgid "Failed to open file '%s' for writing."
 msgstr "Fehler beim Öffnen der Datei '%s' zum Schreiben."
@@ -2669,7 +2696,7 @@ msgstr "Lüfter 0 des beheizten Bettes arbeitet außerhalb der Spezifikation."
 msgid "Fan 1 of the heated bed is operating outside of specification."
 msgstr "Lüfter 1 des beheizten Bettes arbeitet außerhalb der Spezifikation."
 
-#: src/gui/MItem_tools.hpp:277
+#: src/gui/MItem_tools.hpp:300
 msgid "Fan Check"
 msgstr "Lüfterkontrolle"
 
@@ -2677,7 +2704,7 @@ msgstr "Lüfterkontrolle"
 msgid "Fan Info"
 msgstr "Lüfter Info"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:64
+#: src/gui/wizard/screen_fan_selftest.cpp:65
 msgid "Fan RPM tests"
 msgstr "Lüfter Drehzahltests"
 
@@ -2724,7 +2751,7 @@ msgstr "Zufuhr zur Düse"
 msgid "Fil. Sensor Troubleshooting"
 msgstr "Fil.Sensor Fehlerbehebung"
 
-#: src/common/footer_def.cpp:14 src/gui/screen_home.cpp:138
+#: src/gui/screen_home.cpp:139 src/common/footer_def.cpp:14
 msgid "Filament"
 msgstr "Filament"
 
@@ -2733,7 +2760,7 @@ msgstr "Filament"
 msgid "Filament %d"
 msgstr "Filament %d"
 
-#: src/gui/MItem_tools.hpp:285
+#: src/gui/MItem_tools.hpp:308
 msgid "Filament Autoloading"
 msgstr "Filament automatisch laden"
 
@@ -2746,11 +2773,11 @@ msgid "Filament Change"
 msgstr "Filament Wechsel"
 
 #. If the printer has filament sensors menu, this item is inside it and is supposed to be called differently (BFW-4973)
-#: src/gui/MItem_tools.hpp:43
+#: src/gui/MItem_tools.hpp:45
 msgid "Filament Sensing"
 msgstr "Filament Sensorik"
 
-#: src/gui/MItem_tools.cpp:606 src/gui/MItem_tools.hpp:43
+#: src/gui/MItem_tools.hpp:45 src/gui/MItem_tools.cpp:632
 msgid "Filament Sensor"
 msgstr "Filamentsensor"
 
@@ -2803,7 +2830,7 @@ msgstr ""
 "Unerwartetes Filament erkannt. Stellen Sie sicher, dass kein Filament "
 "geladen ist. Überprüfen Sie die Sensoren und die Verkabelung."
 
-#: tmp_error_headers/error_list.hpp:1325
+#: tmp_error_headers/error_list.hpp:1332
 msgid ""
 "Filament detected. Unload filament now? Select NO to start the print with "
 "the currently loaded filament."
@@ -2843,7 +2870,7 @@ msgstr ""
 msgid "Filament is not customizable"
 msgstr "Filament kann nicht angepasst werden"
 
-#: tmp_error_headers/error_list.hpp:1563
+#: tmp_error_headers/error_list.hpp:1570
 msgid "Filament loading timed out."
 msgstr "Filament laden Zeit überschritten."
 
@@ -2855,7 +2882,7 @@ msgstr "Das Filament muss erhitzt und zurück in die Düse gedrückt werden."
 msgid "Filament not calibrated"
 msgstr "Filament nicht kalibriert"
 
-#: tmp_error_headers/error_list.hpp:1304
+#: tmp_error_headers/error_list.hpp:1311
 msgid ""
 "Filament not detected. Load filament now?\n"
 "Select NO to cancel the print.\n"
@@ -2979,7 +3006,7 @@ msgstr "Datei beschädigt"
 msgid "File doesn't contain any print instructions"
 msgstr "Die Datei enthält keine Druckanweisungen."
 
-#: tmp_error_headers/error_list.hpp:1331 tmp_error_headers/error_list.hpp:1332
+#: tmp_error_headers/error_list.hpp:1338 tmp_error_headers/error_list.hpp:1339
 msgid "File error"
 msgstr "Datei-Fehler"
 
@@ -2991,7 +3018,7 @@ msgstr "Datei-Lesefehler"
 msgid "File removed or transfer aborted"
 msgstr "Datei entfernt oder Übertragung abgebrochen"
 
-#: tmp_error_headers/error_list.hpp:1220
+#: tmp_error_headers/error_list.hpp:1227
 msgid ""
 "File system error!\n"
 "Try a different USB\n"
@@ -3007,7 +3034,7 @@ msgstr ""
 "formatieren (Daten \n"
 "gehen verloren)!"
 
-#: src/transfers/transfer_recovery.cpp:205
+#: src/transfers/transfer_recovery.cpp:211
 msgid "File transfer error"
 msgstr "Datei-Transfer Fehler"
 
@@ -3024,7 +3051,7 @@ msgstr "Filter Verwendung"
 msgid "Filtration Fan"
 msgstr "Filtrationslüfter"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:77
+#: src/gui/wizard/screen_fan_selftest.cpp:78
 msgid "Filtration fan"
 msgstr "Filtrationslüfter"
 
@@ -3061,12 +3088,12 @@ msgstr ""
 msgid "Firmware Update"
 msgstr "Firmware Update"
 
-#: tmp_error_headers/error_list.hpp:1240 tmp_error_headers/error_list.hpp:1247
-#: tmp_error_headers/error_list.hpp:1254
+#: tmp_error_headers/error_list.hpp:1247 tmp_error_headers/error_list.hpp:1254
+#: tmp_error_headers/error_list.hpp:1261
 msgid "Firmware Update Required"
 msgstr "Firmware Update erforderlich"
 
-#: src/common/hw_check.cpp:6 src/gui/version_info_ILI9488.cpp:20
+#: src/gui/version_info_ILI9488.cpp:20 src/common/hw_check.cpp:6
 msgid "Firmware Version"
 msgstr "Firmware Version"
 
@@ -3074,7 +3101,7 @@ msgstr "Firmware Version"
 msgid "Firmware Version\n"
 msgstr "Firmware Version\n"
 
-#: tmp_error_headers/error_list.hpp:1185
+#: tmp_error_headers/error_list.hpp:1192
 msgid ""
 "Firmware and hardware\n"
 "versions do not\n"
@@ -3090,7 +3117,7 @@ msgstr ""
 "richtige Firmware-Datei\n"
 "für Ihren Drucker haben."
 
-#: tmp_error_headers/error_list.hpp:1192
+#: tmp_error_headers/error_list.hpp:1199
 msgid ""
 "Firmware and hardware versions do\n"
 "not match. Make sure you have\n"
@@ -3102,7 +3129,7 @@ msgstr ""
 "die richtige Firmware-Datei für\n"
 "Ihren Drucker haben."
 
-#: tmp_error_headers/error_list.hpp:1150
+#: tmp_error_headers/error_list.hpp:1157
 msgid ""
 "Firmware file\n"
 "missing in the USB\n"
@@ -3112,7 +3139,7 @@ msgstr ""
 "fehlt auf dem USB\n"
 "Stick!"
 
-#: tmp_error_headers/error_list.hpp:1143
+#: tmp_error_headers/error_list.hpp:1150
 msgid ""
 "Firmware file has\n"
 "invalid size!\n"
@@ -3126,7 +3153,7 @@ msgstr ""
 "auf dem USB-Stick\n"
 "und neu versuchen."
 
-#: tmp_error_headers/error_list.hpp:1171
+#: tmp_error_headers/error_list.hpp:1178
 msgid ""
 "Firmware hash\n"
 "verification failed!\n"
@@ -3144,7 +3171,7 @@ msgstr ""
 "wieder auf den\n"
 "USB-Stick kopieren."
 
-#: tmp_error_headers/error_list.hpp:1178
+#: tmp_error_headers/error_list.hpp:1185
 msgid ""
 "Firmware in the\n"
 "internal flash\n"
@@ -3158,7 +3185,7 @@ msgstr ""
 "die Firmware\n"
 "neu flashen."
 
-#: tmp_error_headers/error_list.hpp:1164
+#: tmp_error_headers/error_list.hpp:1171
 msgid ""
 "Firmware signature\n"
 "verification failed!\n"
@@ -3177,7 +3204,7 @@ msgstr ""
 msgid "Firmware update required"
 msgstr "Firmware Update erforderlich"
 
-#: tmp_error_headers/error_list.hpp:1199
+#: tmp_error_headers/error_list.hpp:1206
 msgid ""
 "Firmware/printer\n"
 "types do not match.\n"
@@ -3194,7 +3221,7 @@ msgstr ""
 "Datei für Ihren\n"
 "Drucker haben."
 
-#: tmp_error_headers/error_list.hpp:1206
+#: tmp_error_headers/error_list.hpp:1213
 msgid ""
 "Firmware/printer\n"
 "versions do not\n"
@@ -3212,14 +3239,22 @@ msgstr ""
 "des Buddy-Boards\n"
 "zu flashen."
 
-#: src/gui/screen_menu_steel_sheets.hpp:44
 #: src/gui/selftest_action_helpers.cpp:73
+#: src/gui/screen_menu_steel_sheets.hpp:44
 msgid "First Layer Calibration"
 msgstr "Erste-Schicht-Kalibrierung"
 
 #: src/gui/screen/screen_factory_reset.cpp:27
 msgid "Fix Common Misconfigurations"
 msgstr "Häufige Fehlkonfigurationen beheben"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:39
+msgid "Fixture Not Detected"
+msgstr "Vorrichtung nicht erkannt"
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:40
+msgid "Fixture Still Inserted"
+msgstr "Vorrichtung noch eingesetzt"
 
 #: src/gui/MItem_network.cpp:70
 msgid "Flash ESP"
@@ -3247,7 +3282,7 @@ msgstr "Flashing Fehler"
 msgid "Flow Factor"
 msgstr "Flussfaktor"
 
-#: src/gui/screen_menu_tune.hpp:74
+#: src/gui/MItem_print.hpp:119
 msgid "Flow Factors"
 msgstr "Flussfaktoren"
 
@@ -3255,7 +3290,7 @@ msgstr "Flussfaktoren"
 msgid "Footer"
 msgstr "Fußzeile"
 
-#: src/gui/MItem_tools.cpp:757
+#: src/gui/MItem_tools.cpp:783
 msgid "For Filament Change, Preheat"
 msgstr "Vorheizen zum Filamentwechsel"
 
@@ -3423,7 +3458,7 @@ msgid "G-Code requires some features the printer does not have."
 msgstr ""
 "G-Code erfordert einige Funktionen, über die der Drucker nicht verfügt."
 
-#: tmp_error_headers/error_list.hpp:1647
+#: tmp_error_headers/error_list.hpp:1654
 #, c-format
 msgid ""
 "G-Code signed by an identity not trusted by this printer. Do you want to "
@@ -3443,7 +3478,7 @@ msgstr ""
 msgid "G-Code tool is not mapped."
 msgstr "G-Code Werkzeug ist nicht zugeordnet."
 
-#: tmp_error_headers/error_list.hpp:1465
+#: tmp_error_headers/error_list.hpp:1472
 msgid ""
 "G-Code transfer running too slow. Check your network for issues or use "
 "different USB drive. Press Continue to resume printing."
@@ -3464,7 +3499,7 @@ msgstr ""
 "Der G-Code-Befehl war zu lang und passte nicht in die internen Puffer. "
 "Infolgedessen wurde er möglicherweise falsch ausgeführt."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:114
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:172
 msgid "GANTRY SQUARENESS"
 msgstr "RECHTWINKLIGKEIT PORTAL"
 
@@ -3481,11 +3516,11 @@ msgstr "GETRIEBE AUSRICHTUNG"
 msgid "Gantry Squareness"
 msgstr "Rechtwinkligkeit des Portals"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:18
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:23
 msgid "Gantry Squareness Check"
 msgstr "Rechtwinkligkeit Portal Check"
 
-#: src/gui/screen_menu_network_status.hpp:26 src/gui/MItem_network.hpp:154
+#: src/gui/screen_menu_network_status.hpp:30 src/gui/MItem_network.hpp:136
 msgid "Gateway"
 msgstr "Gateway"
 
@@ -3529,7 +3564,7 @@ msgstr "Getriebeausrichtung wird durchgeführt, bitte warten (ca. 20 Sekunden)"
 msgid "General Fails In Print"
 msgstr "Allgemeine Fehler im Druck"
 
-#: src/gui/screen_prusa_link.hpp:17
+#: src/gui/screen_prusa_link.hpp:20
 msgid "Generate Password"
 msgstr "Kennwort generieren"
 
@@ -3609,11 +3644,11 @@ msgstr ""
 msgid "HARD RESET"
 msgstr "HARD RESET"
 
-#: src/gui/screen_menu_hardware.cpp:11 src/gui/screen_menu_hardware_tune.hpp:25
+#: src/gui/screen_menu_hardware_tune.hpp:25 src/gui/screen_menu_hardware.cpp:11
 msgid "HARDWARE"
 msgstr "HARDWARE"
 
-#: tmp_error_headers/error_list.hpp:1170
+#: tmp_error_headers/error_list.hpp:1177
 msgid "HASH VERIFICATION FAILED"
 msgstr "HASH-ÜBERPRÜFUNG FEHLGESCHLAGEN"
 
@@ -3645,11 +3680,11 @@ msgstr "AUFHEIZEN"
 msgid "HELP"
 msgstr "HILFE"
 
-#: tmp_error_headers/error_list.hpp:1534
+#: tmp_error_headers/error_list.hpp:1541
 msgid "HEPA Filter Expired"
 msgstr "HEPA-Filter ist abgelaufen"
 
-#: tmp_error_headers/error_list.hpp:1520
+#: tmp_error_headers/error_list.hpp:1527
 msgid "HEPA Filter Expiring"
 msgstr "HEPA-Filter läuft ab"
 
@@ -3729,27 +3764,27 @@ msgstr "Hard Reset (USB mit FW nötig)"
 msgid "Hardware"
 msgstr "Hardware"
 
-#: src/gui/screen_menu_sensor_info.cpp:30
+#: src/gui/screen_menu_sensor_info.cpp:35
 msgid "Head Ambient Temperature"
 msgstr "Kopf Umgebungstemperatur"
 
-#: src/gui/screen_menu_sensor_info.cpp:19
+#: src/gui/screen_menu_sensor_info.cpp:24
 msgid "Head MCU Temperature"
 msgstr "Kopf MCU Temperatur"
 
-#: src/gui/screen_menu_sensor_info.cpp:12
+#: src/gui/screen_menu_sensor_info.cpp:17
 msgid "Head PCB Temperature"
 msgstr "Kopf PCB Temperatur"
 
-#: src/gui/screen_menu_modular_bed.cpp:9
+#: src/gui/screen_menu_modular_bed.cpp:17
 msgid "Heat Entire Bed"
 msgstr "Gesamtes Bett heizen"
 
-#: src/gui/MItem_print.hpp:58 src/gui/wizard/selftest_result_heaters.cpp:14
+#: src/gui/wizard/selftest_result_heaters.cpp:14 src/gui/MItem_print.hpp:59
 msgid "Heatbed"
 msgstr "Heizbett"
 
-#: src/gui/MItem_print.hpp:60
+#: src/gui/MItem_print.hpp:61
 msgid "Heatbed Temperature"
 msgstr "Temperatur Heizbett"
 
@@ -3762,8 +3797,8 @@ msgstr ""
 "Heizbett-Anschluss Nr. %d:\n"
 "Hier sollte nichts angeschlossen sein."
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:66
 #: src/gui/wizard/selftest_frame_temp.cpp:62
+#: src/gui/wizard/screen_heaters_selftest.cpp:66
 msgid "Heatbed heater check"
 msgstr "Heizbettheizung prüfen"
 
@@ -3832,11 +3867,11 @@ msgstr ""
 "Heizbett-Kachel Nr. %d: \n"
 "Unerwarteter Temperaturabfall entdeckt."
 
-#: src/common/selftest/selftest_fans.hpp:53 src/common/footer_def.cpp:33
+#: src/common/footer_def.cpp:33 src/common/selftest/selftest_fans.hpp:53
 msgid "Heatbreak"
 msgstr "Heatbreak"
 
-#: src/common/footer_def.cpp:23 src/gui/screen_menu_fan_info.cpp:22
+#: src/gui/screen_menu_fan_info.cpp:22 src/common/footer_def.cpp:23
 msgid "Heatbreak Fan"
 msgstr "Heatbreak-Lüfter"
 
@@ -3849,16 +3884,16 @@ msgstr "Temperatur Heatbreak"
 msgid "Heatbreak Temperature"
 msgstr "Heatbreak Temperatur"
 
-#: src/gui/screen_menu_sensor_info.hpp:106
+#: src/gui/screen_menu_sensor_info.hpp:131
 msgid "Heatbreak Temperatures"
 msgstr "Heatbreak Temperaturen"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:70
 #: src/gui/wizard/selftest_frame_temp.cpp:65
+#: src/gui/wizard/screen_heaters_selftest.cpp:70
 msgid "Heatbreak status"
 msgstr "Heatbreak-Status"
 
-#: tmp_error_headers/error_list.hpp:1451
+#: tmp_error_headers/error_list.hpp:1458
 msgid "Heatbreak thermistor is disconnected. Inspect the wiring."
 msgstr "Heatbreak-Thermistor abgeklemmt. Verkabelung überprüfen."
 
@@ -3866,20 +3901,28 @@ msgstr "Heatbreak-Thermistor abgeklemmt. Verkabelung überprüfen."
 msgid "Heated bed is operating outside of specification."
 msgstr "Das beheizte Bett arbeitet außerhalb der Spezifikationen."
 
-#: src/gui/MItem_tools.cpp:654
+#: src/gui/MItem_tools.cpp:680
 msgid "Heater Current"
 msgstr "Heizelemente Strom"
+
+#: src/gui/screen_menu_sensor_info.cpp:83
+msgid "Heater Outlet Temp."
+msgstr "Heizung Auslasstemp."
+
+#: src/gui/screen_menu_sensor_info.cpp:92
+msgid "Heater Ribs Temp."
+msgstr "Heizung Rippentemp."
 
 #: src/gui/selftest_action_helpers.cpp:55
 msgid "Heater Test"
 msgstr "Heizungs-Test"
 
-#: src/gui/MItem_tools.cpp:649
+#: src/gui/MItem_tools.cpp:675
 msgid "Heater Voltage"
 msgstr "Heizelemente Spannung"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:68
 #: src/gui/wizard/selftest_frame_temp.cpp:64
+#: src/gui/wizard/screen_heaters_selftest.cpp:68
 msgid "Heater testing"
 msgstr "Heizungsprüfung"
 
@@ -3891,16 +3934,16 @@ msgstr "Heizungen Check"
 msgid "Heating"
 msgstr "Aufheizen"
 
-#: tmp_error_headers/error_list.hpp:1402 tmp_error_headers/error_list.hpp:1423
+#: tmp_error_headers/error_list.hpp:1409 tmp_error_headers/error_list.hpp:1430
 msgid "Heating disabled due to 10 minutes of inactivity."
 msgstr "Heizung wurde wegen 10 Minuten Inaktivität deaktiviert."
 
-#: tmp_error_headers/error_list.hpp:1409 tmp_error_headers/error_list.hpp:1430
+#: tmp_error_headers/error_list.hpp:1416 tmp_error_headers/error_list.hpp:1437
 msgid "Heating disabled due to 30 minutes of inactivity."
 msgstr "Heizung wurde wegen 30 Minuten Inaktivität deaktiviert."
 
-#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:35
 #: src/gui/screen_cold_pull.cpp:281
+#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:35
 msgid "Heating up the nozzle"
 msgstr "Aufheizen der Düse"
 
@@ -3925,7 +3968,7 @@ msgstr ""
 "Ich führe Sie gerne durch\n"
 "den Einrichtungsprozess."
 
-#: src/gui/MItem_tools.cpp:992
+#: src/gui/MItem_tools.cpp:1049
 msgid "High"
 msgstr "Hoch"
 
@@ -3938,21 +3981,21 @@ msgid "Home"
 msgstr "Home"
 
 #. //MSG_PROGRESS_RETRACT_FINDA c=20
-#: src/feature/print_status_message/print_status_message_formatter_buddy.cpp:22
-#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:34
 #: src/gui/screen/screen_filament_change.cpp:80
-#: src/gui/screen_phase_stepping_calibration.cpp:42
 #: src/gui/screen_crash_recovery.cpp:94 src/gui/screen_crash_recovery.cpp:262
+#: src/gui/screen_phase_stepping_calibration.cpp:42
+#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:34
+#: src/feature/print_status_message/print_status_message_formatter_buddy.cpp:22
 #: src/mmu2/mmu2_progress_converter.cpp:33
 msgid "Homing"
 msgstr "Referenzfahrt"
 
-#: src/gui/MItem_hardware.cpp:246 src/gui/selftest_action_helpers.cpp:77
+#: src/gui/selftest_action_helpers.cpp:77 src/gui/MItem_hardware.cpp:246
 msgid "Homing Calibration"
 msgstr "Home Kalibrierung"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:27
 #: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:25
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:29
 msgid "Homing XY axes"
 msgstr "Homing XY Achsen"
 
@@ -3966,13 +4009,13 @@ msgstr ""
 msgid "Homing..."
 msgstr "Homing..."
 
-#: src/gui/screen_menu_metrics.cpp:18
+#: src/gui/screen_menu_metrics.cpp:19
 msgid "Host"
 msgstr "Host"
 
 #. Printer's name within network
-#: src/gui/MItem_network.cpp:167 src/gui/MItem_network.hpp:83
-#: src/gui/screen_menu_connect.hpp:42
+#: src/gui/screen_menu_connect.cpp:101 src/gui/MItem_network.cpp:167
+#: src/gui/MItem_network.hpp:75
 msgid "Hostname"
 msgstr "Hostname"
 
@@ -3988,7 +4031,7 @@ msgstr ""
 "- Enthält nur die Zeichen 'a-z A-Z 0-9 -'.\n"
 "- Beginnt nicht mit '-'"
 
-#: src/common/footer_def.cpp:23 src/gui/screen_menu_fan_info.cpp:22
+#: src/gui/screen_menu_fan_info.cpp:22 src/common/footer_def.cpp:23
 msgid "Hotend Fan"
 msgstr "Hotend Lüfter"
 
@@ -4024,11 +4067,11 @@ msgstr ""
 "\n"
 "Ist dies korrekt?"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:65
+#: src/gui/wizard/screen_fan_selftest.cpp:66
 msgid "Hotend fan"
 msgstr "Hotend-Lüfter"
 
-#: tmp_error_headers/error_list.hpp:1493
+#: tmp_error_headers/error_list.hpp:1500
 msgid ""
 "Hotend fan not spinning. Check it for possible debris, then inspect the "
 "wiring."
@@ -4088,7 +4131,7 @@ msgstr "SPANNROL. SITZT FEST"
 msgid "IGNORE"
 msgstr "IGNORIEREN"
 
-#: tmp_error_headers/error_list.hpp:1163
+#: tmp_error_headers/error_list.hpp:1170
 msgid "IMPOSTER! FAKE SIGNATURE"
 msgstr "Hochstapler! Falsche Signatur"
 
@@ -4120,7 +4163,7 @@ msgstr "INTERNAL ERROR"
 msgid "INTERNAL STORAGE"
 msgstr "INTERNER SPEICHER"
 
-#: tmp_error_headers/error_list.hpp:1142
+#: tmp_error_headers/error_list.hpp:1149
 msgid "INVALID FW SIZE ON USB FLASH DRIVE"
 msgstr "Ungültige FW-Größe auf USB"
 
@@ -4128,15 +4171,15 @@ msgstr "Ungültige FW-Größe auf USB"
 msgid "INVALID TOOL"
 msgstr "UNGÜLTIGES WERKZEUG"
 
-#: src/gui/MItem_network.hpp:136
+#: src/gui/MItem_network.hpp:120
 msgid "IPv4 Address"
 msgstr "IPv4 Adresse"
 
-#: src/gui/MItem_network.hpp:154
+#: src/gui/MItem_network.hpp:136
 msgid "IPv4 Gateway"
 msgstr "IPv4 Gateway"
 
-#: src/gui/MItem_network.hpp:145
+#: src/gui/MItem_network.hpp:128
 msgid "IPv4 Netmask"
 msgstr "IPv4 Netzmaske"
 
@@ -4177,7 +4220,7 @@ msgstr ""
 msgid "Inactive"
 msgstr "Inaktiv"
 
-#: tmp_error_headers/error_list.hpp:1681
+#: tmp_error_headers/error_list.hpp:1688
 msgid "Incompatible filament"
 msgstr "Inkompatibles Filament"
 
@@ -4189,7 +4232,7 @@ msgstr "Nicht kompatibles Druckermodell"
 msgid "Increasing distance to bed"
 msgstr "Vergrößere Abstand zum Bett"
 
-#: src/gui/screen_home.cpp:141 src/gui/MItem_menus.hpp:144
+#: src/gui/screen_home.cpp:142 src/gui/MItem_menus.hpp:144
 msgid "Info"
 msgstr "Info"
 
@@ -4201,11 +4244,11 @@ msgstr "Informationen"
 msgid "Initialized"
 msgstr "Initialisiert"
 
-#: src/gui/MItem_tools.cpp:660
+#: src/gui/MItem_tools.cpp:686
 msgid "Input Current"
 msgstr "Eingangs-Strom"
 
-#: src/common/hw_check.cpp:11 src/gui/MItem_menus.hpp:150
+#: src/gui/MItem_menus.hpp:150 src/common/hw_check.cpp:11
 msgid "Input Shaper"
 msgstr "Input Shaper"
 
@@ -4221,7 +4264,7 @@ msgstr "Input Shaper X"
 msgid "Input Shaper Y"
 msgstr "Input Shaper Y"
 
-#: tmp_error_headers/error_list.hpp:1241
+#: tmp_error_headers/error_list.hpp:1248
 msgid ""
 "Insert the bundled USB drive, restart the printer and click the knob once "
 "during the boot. This will install the MK4 firmware."
@@ -4230,7 +4273,7 @@ msgstr ""
 "und klicken Sie beim Booten einmal auf den Knopf. Dadurch wird die MK4-"
 "Firmware installiert."
 
-#: tmp_error_headers/error_list.hpp:1255
+#: tmp_error_headers/error_list.hpp:1262
 msgid ""
 "Insert the bundled USB drive, restart the printer and click the knob once "
 "during the boot. This will install the MK4/MK3.9 firmware."
@@ -4239,7 +4282,7 @@ msgstr ""
 "und klicken Sie beim Booten einmal auf den Knopf. Dadurch wird die MK4/MK3.9-"
 "Firmware installiert."
 
-#: tmp_error_headers/error_list.hpp:1248
+#: tmp_error_headers/error_list.hpp:1255
 msgid ""
 "Insert the bundled USB drive, restart the printer and click the knob once "
 "during the boot. This will install the correct firmware for your hardware."
@@ -4263,6 +4306,19 @@ msgstr "Führen Sie das Filament in den Filamentsensor des Extruders ein."
 #: src/gui/screen/selftest/screen_selftest_fsensors.cpp:204
 msgid "Insert the filament into the filament sensor."
 msgstr "Führen Sie das Filament in den Filamentsensor ein."
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:29
+msgid ""
+"Insert the fixture behind the left end of the gantry as shown in the "
+"picture.\n"
+"\n"
+"Push on its beveled edge to seat it, then press continue."
+msgstr ""
+"Setzen Sie die Vorrichtung wie abgebildet hinter dem linken Ende des Portals "
+"ein.\n"
+"\n"
+"Drücken Sie auf die abgeschrägte Kante, bis sie sitzt, und drücken Sie dann "
+"Weiter."
 
 #: src/gui/screen/screen_filament_change.cpp:40
 msgid "Inserting"
@@ -4294,7 +4350,11 @@ msgstr "Instanz UUID"
 msgid "Instant"
 msgstr "Sofort"
 
-#: src/feature/factory_reset/factory_reset.hpp:63 src/gui/MItem_menus.hpp:140
+#: src/gui/screen/screen_menu_storage_selection.hpp:19
+msgid "Internal"
+msgstr "Intern"
+
+#: src/gui/MItem_menus.hpp:140 src/feature/factory_reset/factory_reset.hpp:63
 msgid "Internal Storage"
 msgstr "Interner Speicher"
 
@@ -4362,7 +4422,7 @@ msgstr "Ist abrasiv"
 msgid "Is Flexible"
 msgstr "Ist flexibel"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:95
+#: src/gui/wizard/screen_fan_selftest.cpp:96
 msgid "Is Hotend fan (left) spinning?"
 msgstr "Dreht sich der Hotend-Lüfter (links)?"
 
@@ -4402,9 +4462,9 @@ msgstr "Element %i"
 msgid "Joining spool"
 msgstr "Spule anfügen"
 
-#: src/feature/factory_reset/factory_reset.cpp:132
-#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:45
 #: src/gui/screen/screen_factory_reset.cpp:53
+#: src/feature/indx_dock_calibration/dialog_dock_select.cpp:45
+#: src/feature/factory_reset/factory_reset.cpp:132
 msgid "Keep"
 msgstr "Behalten"
 
@@ -4500,7 +4560,7 @@ msgstr "Linke Seite"
 msgid "Left Side [um]"
 msgstr "Linke Seite [um]"
 
-#: tmp_error_headers/error_list.hpp:1346
+#: tmp_error_headers/error_list.hpp:1353
 msgid ""
 "Length of an axis is too long.\n"
 "Motor current is too low, probably.\n"
@@ -4510,7 +4570,7 @@ msgstr ""
 "Der Motorstrom ist wahrscheinlich zu niedrig.\n"
 "Erneut prüfen, den Druck anhalten oder fortsetzen?"
 
-#: tmp_error_headers/error_list.hpp:1353
+#: tmp_error_headers/error_list.hpp:1360
 msgid ""
 "Length of an axis is too short.\n"
 "There's an obstacle or bearing issue.\n"
@@ -4528,18 +4588,26 @@ msgstr "Kalibrieren wir Ihre Riemen-Spannung"
 msgid "Lights"
 msgstr "Lichter"
 
+#: src/gui/MItem_tools.hpp:576
+msgid "Lights Dimmed"
+msgstr "Beleuchtung gedimmt"
+
+#: src/gui/MItem_tools.hpp:568
+msgid "Lights Dimming"
+msgstr "Beleuchtung Dimmen"
+
 #: src/gui/MItem_network.cpp:51 src/gui/MItem_network.cpp:80
 msgid "Link down"
 msgstr "Kein Internet"
 
-#: src/gui/screen_prusa_link.cpp:103
+#: src/gui/screen_prusa_link.cpp:102
 msgid ""
 "Link is valid only if you are connected to the same network as the printer."
 msgstr ""
 "Link ist nur gültig, wenn Sie mit demselben Netzwerk wie der Drucker "
 "verbunden sind."
 
-#: src/gui/MItem_tools.hpp:82
+#: src/gui/MItem_tools.hpp:84
 msgid "Live Adjust Z"
 msgstr "Live Z Anpassen"
 
@@ -4573,11 +4641,11 @@ msgstr "Filament laden"
 msgid "Load Filament %i"
 msgstr "Lade Filament %i"
 
-#: src/gui/screen_menu_connect.hpp:51
+#: src/gui/screen_menu_connect.cpp:113
 msgid "Load Settings"
 msgstr "Einstellungen laden"
 
-#: src/gui/MItem_tools.hpp:501
+#: src/gui/MItem_tools.hpp:524
 msgid "Load Settings From File"
 msgstr "Einstellungen aus Datei laden"
 
@@ -4589,7 +4657,7 @@ msgstr "In Düse laden"
 msgid "Load filament"
 msgstr "Filament laden"
 
-#: src/gui/screen/screen_preheat.cpp:344
+#: src/gui/screen/screen_preheat.cpp:347
 msgid "Load from OpenPrintTag?"
 msgstr "Aus OpenPrintTag laden?"
 
@@ -4643,15 +4711,15 @@ msgstr "Geladenes Filament"
 msgid "Loaded Filaments"
 msgstr "Geladene Filamente"
 
-#: src/gui/screen_menu_connect.cpp:98
+#: src/gui/screen_menu_connect.cpp:123
 msgid "Loaded successfully. Connect will activate shortly."
 msgstr "Erfolgreich geladen. Connect in Kürze aktiv."
 
-#: src/gui/screen_menu_connect.cpp:100
+#: src/gui/screen_menu_connect.cpp:125
 msgid "Loaded successfully. Enable Connect to activate."
 msgstr "Erfolgreich geladen. Connect anschalten zum Aktivieren."
 
-#: src/gui/screen/screen_preheat.cpp:392
+#: src/gui/screen/screen_preheat.cpp:395
 msgid "Loading OpenPrintTag..."
 msgstr "Lade OpenPrintTag..."
 
@@ -4659,7 +4727,7 @@ msgstr "Lade OpenPrintTag..."
 msgid "Loading Test"
 msgstr "Lade-Test"
 
-#: tmp_error_headers/error_list.hpp:1562
+#: tmp_error_headers/error_list.hpp:1569
 msgid "Loading Timeout"
 msgstr "Laden Timeout"
 
@@ -4690,7 +4758,7 @@ msgstr "Lade..."
 msgid "Lock the tool"
 msgstr "Werkzeug verriegeln"
 
-#: src/gui/MItem_tools.cpp:1011
+#: src/gui/MItem_tools.cpp:1068
 msgid "Logging has been turned off. You can now safely remove the USB drive."
 msgstr ""
 "Die Protokollierung wurde deaktiviert. Sie können den USB-Stick jetzt sicher "
@@ -4726,11 +4794,11 @@ msgstr ""
 "Lösen Sie die beiden Schrauben auf der rechten Seite der Docksäule (orange "
 "markiert) mit Hilfe des Einheitsschlüssels."
 
-#: src/gui/MItem_tools.cpp:381
+#: src/gui/MItem_tools.cpp:407
 msgid "Loud"
 msgstr "Laut"
 
-#: src/gui/MItem_tools.cpp:992
+#: src/gui/MItem_tools.cpp:1049
 msgid "Low"
 msgstr "Niedrig"
 
@@ -4743,13 +4811,13 @@ msgstr "Zu kalt"
 msgid "Lower belt actual frequency"
 msgstr "Aktuelle Frequenz unterer Riemen"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:28
 #: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:26
 #: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:32
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:30
 msgid "Lowering bed for clearance"
 msgstr "Senken des Bettes für Freiraum"
 
-#: src/gui/MItem_network.hpp:172
+#: src/gui/MItem_network.hpp:153
 msgid "MAC Address"
 msgstr "MAC Adresse"
 
@@ -4778,7 +4846,7 @@ msgstr "MCU MAXTEMP FEHLER"
 msgid "MCU OVERHEAT"
 msgstr "MCU ÜBERHITZUNG"
 
-#: src/gui/MItem_tools.cpp:716
+#: src/gui/MItem_tools.cpp:742
 msgid "MCU Temperature"
 msgstr "MCU Temperatur"
 
@@ -4787,7 +4855,7 @@ msgstr "MCU Temperatur"
 msgid "MCU in %s is overheated."
 msgstr "MCU in %s ist überhitzt."
 
-#: tmp_error_headers/error_list.hpp:1472
+#: tmp_error_headers/error_list.hpp:1479
 msgid ""
 "MCU in Buddy is overheated, likely due to exceeding the printer's operating "
 "temperature. Prevent overheating for optimal performance."
@@ -4796,7 +4864,7 @@ msgstr ""
 "der Betriebstemperatur des Druckers. Verhindern Sie eine Überhitzung für "
 "eine optimale Leistung."
 
-#: tmp_error_headers/error_list.hpp:1479
+#: tmp_error_headers/error_list.hpp:1486
 msgid ""
 "MCU in Dwarf is overheated, likely due to exceeding the printer's operating "
 "temperature. Prevent overheating for optimal performance."
@@ -4805,7 +4873,7 @@ msgstr ""
 "der Betriebstemperatur des Druckers. Verhindern Sie eine Überhitzung für "
 "eine optimale Leistung."
 
-#: tmp_error_headers/error_list.hpp:1486
+#: tmp_error_headers/error_list.hpp:1493
 msgid ""
 "MCU in Modular Bed is overheated, likely due to exceeding the printer's "
 "operating temperature. Prevent overheating for optimal performance."
@@ -4819,7 +4887,7 @@ msgstr ""
 msgid "MESSAGES"
 msgstr "MELDUNGEN"
 
-#: src/gui/screen_menu_metrics.cpp:81
+#: src/gui/screen_menu_metrics.cpp:83
 msgid "METRICS & LOG"
 msgstr "METRICS & LOG"
 
@@ -4836,11 +4904,11 @@ msgstr "MINTEMP FEHLER"
 msgid "MMU BL Status"
 msgstr "MMU BL Status"
 
-#: src/gui/MItem_tools.cpp:665
+#: src/gui/MItem_tools.cpp:691
 msgid "MMU Current"
 msgstr "MMU Strom"
 
-#: tmp_error_headers/error_list.hpp:1387
+#: tmp_error_headers/error_list.hpp:1394
 msgid "MMU Error"
 msgstr "MMU Fehler"
 
@@ -4969,7 +5037,7 @@ msgstr "MEHR"
 msgid "MOVE AXIS"
 msgstr "ACHSEN BEWEGEN"
 
-#: src/gui/screen_menu_filament_changeall.cpp:255
+#: src/gui/screen_menu_filament_changeall.cpp:260
 msgid "MULTITOOL FILAMENT CHANGE"
 msgstr "Multitool Filament-Wechsel"
 
@@ -5039,7 +5107,7 @@ msgstr ""
 "Der Marlin-Client konnte keine Nachricht an den Marlin-Server senden und die "
 "Zeitüberschreitung wurde erreicht."
 
-#: src/gui/MItem_network.hpp:145
+#: src/gui/MItem_network.hpp:128
 msgid "Mask"
 msgstr "Maske"
 
@@ -5065,7 +5133,7 @@ msgstr ""
 "Bitte überprüfen Sie, ob das Portal richtig ausgerichtet ist, und "
 "wiederholen Sie die Kalibrierung."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:54
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:103
 #, c-format
 msgid ""
 "Measured skew: %0.2f mm (limit %0.2f mm)\n"
@@ -5076,7 +5144,19 @@ msgstr ""
 "\n"
 "Das Portal ist nicht rechtwinklig. Fahren Sie mit der Ausrichtung fort."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:53
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:34
+#, c-format
+msgid ""
+"Measured skew: %0.2f mm (limit %0.2f mm)\n"
+"\n"
+"The gantry is not square. Remove the fixture, then continue to align it."
+msgstr ""
+"Gemessene Schräglage: %0.2f mm (Grenzwert %0.2f mm)\n"
+"\n"
+"Das Portal ist nicht rechtwinklig. Entfernen Sie die Vorrichtung und fahren "
+"Sie dann mit der Ausrichtung fort."
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:102
 #, c-format
 msgid ""
 "Measured skew: %0.2f mm (limit %0.2f mm)\n"
@@ -5087,7 +5167,18 @@ msgstr ""
 "\n"
 "Das Portal ist rechtwinklig."
 
-#: tmp_error_headers/error_list.hpp:1416
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:33
+#, c-format
+msgid ""
+"Measured skew: %0.2f mm (limit %0.2f mm)\n"
+"\n"
+"The gantry is square. Remove the fixture."
+msgstr ""
+"Gemessene Schräglage: %0.2f mm (Grenzwert %0.2f mm)\n"
+"\n"
+"Das Portal ist rechtwinklig. Entfernen Sie die Vorrichtung."
+
+#: tmp_error_headers/error_list.hpp:1423
 msgid ""
 "Measured temperature is not matching expected value. Check the thermistor is "
 "in contact with hotend. In case of damage, replace it."
@@ -5101,7 +5192,7 @@ msgid "Measurement failed."
 msgstr "Messung fehlgeschlagen."
 
 #. %c is the axis letter ('X' or 'Y')
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:37
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:39
 #, c-format
 msgid ""
 "Measuring %c position\n"
@@ -5133,7 +5224,7 @@ msgstr ""
 "\n"
 "Berühren Sie den Drucker nicht."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:52
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:107
 msgid "Measuring the gantry squareness, please wait."
 msgstr "Die Rechtwinkligkeit des Portals wird gemessen. Bitte warten Sie."
 
@@ -5141,11 +5232,11 @@ msgstr "Die Rechtwinkligkeit des Portals wird gemessen. Bitte warten Sie."
 msgid "Memory allocation failed for scheduled LED animation"
 msgstr "Speicherzuweisung für geplante LED-Animation fehlgeschlagen."
 
-#: src/gui/MItem_tools.hpp:200
+#: src/gui/MItem_tools.hpp:223
 msgid "Menu Timeout"
 msgstr "Menü Timeout"
 
-#: src/gui/MItem_tools.hpp:172
+#: src/gui/MItem_tools.hpp:195
 msgid "Mesh Bed Leveling"
 msgstr "Bettnivellierung"
 
@@ -5157,11 +5248,11 @@ msgstr "Nachrichtenverlauf"
 msgid "Metrics & Log"
 msgstr "Metrics & Log"
 
-#: src/gui/screen_menu_metrics.cpp:73
+#: src/gui/screen_menu_metrics.cpp:74
 msgid "Metrics List"
 msgstr "Kennzahlen Liste"
 
-#: src/gui/screen_menu_metrics.cpp:36
+#: src/gui/screen_menu_metrics.cpp:37
 msgid "Metrics Port"
 msgstr "Metrics Port"
 
@@ -5187,9 +5278,9 @@ msgstr "Mo."
 msgid "More detail at"
 msgstr "Weitere Details auf"
 
-#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:137
-#: src/gui/screen_error.cpp:32 src/gui/wizard/selftest_frame_loadcell.cpp:57
 #: src/gui/standard_frame/frame_qr_prompt.cpp:16
+#: src/gui/wizard/selftest_frame_loadcell.cpp:57 src/gui/screen_error.cpp:32
+#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:137
 msgid "More details at"
 msgstr "Weitere Details auf"
 
@@ -5199,8 +5290,8 @@ msgid "Motor %c vibration reduced by %2d%%"
 msgstr "Motor %c Vibration verringert um %2d%%"
 
 #. Identical wording to dock_calibration's txt_lock_position; kept verbatim so both share one POT entry.
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:32
 #: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:28
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:34
 msgid ""
 "Motors are now locked.\n"
 "\n"
@@ -5238,7 +5329,7 @@ msgstr "Bewege Y"
 msgid "Move Z"
 msgstr "Bewege Z"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:55
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:108
 msgid ""
 "Move printhead to the back. Check there's no gap between gantry and "
 "tensioner on both ends. If there is, follow the guide."
@@ -5256,7 +5347,20 @@ msgstr ""
 "Enden kein Spalt zwischen dem Portal und der Spannvorrichtung vorhanden ist. "
 "Sollte dies der Fall sein, befolgen Sie die Anleitung."
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:35
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:30
+msgid ""
+"Move the fixture behind the right end of the gantry as shown in the "
+"picture.\n"
+"\n"
+"Push on its beveled edge to seat it, then press continue."
+msgstr ""
+"Setzen Sie die Vorrichtung wie abgebildet hinter das rechte Ende des Portals "
+"um.\n"
+"\n"
+"Drücken Sie auf die abgeschrägte Kante, bis sie sitzt, und drücken Sie dann "
+"Weiter."
+
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:37
 msgid ""
 "Move the nozzle precisely to the Y-axis calibration indent on the side of "
 "the nozzle cleaner bin.\n"
@@ -5294,15 +5398,15 @@ msgstr "NC "
 msgid "NCAL "
 msgstr "NCAL "
 
-#: src/gui/screen_menu_network.hpp:35
+#: src/gui/screen_menu_network.cpp:9
 msgid "NETWORK"
 msgstr "NETZWERK"
 
-#: src/gui/screen_network_setup.cpp:464
+#: src/gui/screen_network_setup.cpp:465
 msgid "NETWORK SETUP"
 msgstr "NETZWERK SETUP"
 
-#: src/gui/screen_menu_network_status.hpp:75
+#: src/gui/screen_menu_network_status.hpp:78
 msgid "NETWORK STATUS"
 msgstr "NETZWERK STATUS"
 
@@ -5326,7 +5430,7 @@ msgstr "NINS / 0"
 msgid "NO"
 msgstr "NEIN"
 
-#: tmp_error_headers/error_list.hpp:1149
+#: tmp_error_headers/error_list.hpp:1156
 msgid "NO FW ON USB FLASH DRIVE"
 msgstr "KEINE FW AUF USB STICK"
 
@@ -5347,12 +5451,12 @@ msgstr "NICHT JETZT"
 msgid "NOW"
 msgstr "JETZT"
 
+#: src/gui/screen_menu_wastebin.hpp:29
 #: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:42
-#: src/gui/screen_menu_wastebin.hpp:22
 msgid "NOZZLE CLEANER"
 msgstr "DÜSENREINIGER"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:137
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:141
 msgid "NOZZLE CLEANER CALIBRATION"
 msgstr "DÜSENREINIGER KALIBRIERUNG"
 
@@ -5365,7 +5469,7 @@ msgid "NOZZLE OFFSET"
 msgstr "DÜSEN OFFSET"
 
 #. Shorthand for "full name". Max ~9 chars.
-#: src/gui/standard_frame/frame_opt_prompt.cpp:36 src/gui/MItem_tools.cpp:417
+#: src/gui/standard_frame/frame_opt_prompt.cpp:36 src/gui/MItem_tools.cpp:443
 msgid "Name"
 msgstr "Name"
 
@@ -5381,11 +5485,11 @@ msgstr "Der Name darf nicht '---' lauten"
 msgid "Name must not be empty"
 msgstr "Name darf nicht leer sein"
 
-#: src/gui/screen_menu_connect.cpp:74
+#: src/gui/screen_menu_connect.cpp:92
 msgid "Net fail"
 msgstr "Netzfehler"
 
-#: src/gui/MItem_tools.cpp:858 src/gui/MItem_menus.hpp:119
+#: src/gui/MItem_menus.hpp:119 src/gui/MItem_tools.cpp:884
 msgid "Network"
 msgstr "Netzwerk"
 
@@ -5397,15 +5501,15 @@ msgstr "Netzwerk Einstellungen"
 msgid "Network Status"
 msgstr "Netzwerk Status"
 
-#: src/gui/MItem_hardware.cpp:240 src/gui/MItem_tools.cpp:921
+#: src/gui/MItem_hardware.cpp:240 src/gui/MItem_tools.cpp:978
 msgid "Never"
 msgstr "Niemals"
 
-#: tmp_error_headers/error_list.hpp:1283
+#: tmp_error_headers/error_list.hpp:1290
 msgid "New FW available"
 msgstr "Neue FW verfügbar"
 
-#: tmp_error_headers/error_list.hpp:1290
+#: tmp_error_headers/error_list.hpp:1297
 msgid "New firmware available"
 msgstr "Neue Firmware verfügbar"
 
@@ -5429,7 +5533,7 @@ msgstr "Nextruder Silikonsocke"
 msgid "No AP"
 msgstr "Kein AP"
 
-#: src/gui/screen_menu_connect.cpp:47
+#: src/gui/screen_menu_connect.cpp:61
 msgid "No Config"
 msgstr "Keine Konfig"
 
@@ -5438,7 +5542,7 @@ msgstr "Keine Konfig"
 msgid "No OpenPrintTag detected for slot %i"
 msgstr "Für den Platz %i wurde kein OpenPrintTag erkannt"
 
-#: src/gui/screen_home.cpp:142
+#: src/gui/screen_home.cpp:143
 msgid "No USB"
 msgstr "Kein USB"
 
@@ -5459,11 +5563,11 @@ msgstr ""
 "Es wurde keine XL-CAN-Brücke gefunden. Als Druckertyp wurde Original Prusa "
 "XL eingestellt. Die Einstellungen wurden aktualisiert."
 
-#: src/gui/MItem_tools.cpp:347
+#: src/gui/MItem_tools.cpp:373
 msgid "No crash dump to save."
 msgstr "Kein Crash Dump zum Speichern"
 
-#: tmp_error_headers/error_list.hpp:1213
+#: tmp_error_headers/error_list.hpp:1220
 msgid ""
 "No firmware found\n"
 "in the internal\n"
@@ -5488,7 +5592,7 @@ msgstr ""
 "Drücken Sie Weiter, um die Kalibrierung abzuschließen, oder Anpassen, um die "
 "Messung zu wiederholen."
 
-#: src/gui/screen_network_setup.cpp:333
+#: src/gui/screen_network_setup.cpp:334
 msgid "No network interface"
 msgstr "Keine Netzwerkschnittstelle"
 
@@ -5508,15 +5612,15 @@ msgstr "Node ID"
 msgid "Nominal Chamber Temperature"
 msgstr "Nominale Kammertemperatur"
 
-#: src/common/footer_def.cpp:11
-#: src/feature/chamber_filtration/chamber_filtration.cpp:42
+#: src/gui/menu_item/menu_item_color.cpp:24
 #: src/gui/screen/filament/screen_filament_detail.cpp:105
 #: src/gui/MItem_hardware.cpp:26 src/gui/numeric_input_config_common.cpp:88
-#: src/gui/menu_item/menu_item_color.cpp:24
+#: src/feature/chamber_filtration/chamber_filtration.cpp:42
+#: src/common/footer_def.cpp:11
 msgid "None"
 msgstr "Aus"
 
-#: src/gui/MItem_tools.cpp:257
+#: src/gui/MItem_tools.cpp:266
 msgid "Normal"
 msgstr "Normal"
 
@@ -5530,8 +5634,8 @@ msgstr "Nicht kalib."
 msgid "Not available while a print or a file transfer is in progress."
 msgstr "Nicht verfügbar, solange ein Druck oder eine Dateiübertragung läuft."
 
-#: src/gui/MItem_mmu.cpp:296
 #: src/gui/menu_item/menu_item_cyphal_node_status.cpp:31
+#: src/gui/MItem_mmu.cpp:296
 msgid "Not detected"
 msgstr "Nicht gefunden"
 
@@ -5579,7 +5683,7 @@ msgid "Now fully open the door and confirm that it is open."
 msgstr ""
 "Öffnen Sie nun die Tür vollständig und bestätigen Sie, dass sie offen ist."
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:34
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:36
 msgid ""
 "Now we will measure the X offset of the nozzle cleaner.\n"
 "\n"
@@ -5599,48 +5703,48 @@ msgstr ""
 "Jetzt kalibrieren wir die Entfernung zwischen der Spitze der Düse und dem "
 "Druckblech."
 
-#: src/common/footer_def.cpp:12 src/common/hw_check.cpp:4
-#: src/gui/MItem_print.cpp:41 src/gui/wizard/selftest_result_heaters.cpp:13
-#: src/gui/MItem_tools.cpp:752
+#: src/gui/wizard/selftest_result_heaters.cpp:13 src/gui/MItem_print.cpp:41
+#: src/gui/MItem_tools.cpp:778 src/common/footer_def.cpp:12
+#: src/common/hw_check.cpp:4
 msgid "Nozzle"
 msgstr "Düse"
 
 #. %c is the axis letter ('X', 'Y' or 'Z')
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:30
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:32
 #, c-format
 msgid "Nozzle %c-Axis Alignment"
 msgstr "Düse %c-Achsen-Ausrichtung"
 
-#: src/common/footer_def.cpp:68 src/gui/MItem_menus.hpp:132
+#: src/gui/MItem_menus.hpp:132 src/common/footer_def.cpp:68
 msgid "Nozzle Cleaner"
 msgstr "Düsenreiniger"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:23
 #: src/gui/selftest_action_helpers.cpp:117
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:23
 msgid "Nozzle Cleaner Calibration"
 msgstr "Düsenreiniger Kalibrierung"
 
-#: src/gui/MItem_tools.hpp:128
+#: src/gui/MItem_tools.hpp:130
 msgid "Nozzle Cleaner Capacity"
 msgstr "Düsenreiniger Kapazität"
 
-#: tmp_error_headers/error_list.hpp:1660
+#: tmp_error_headers/error_list.hpp:1667
 msgid "Nozzle Cleaner Full"
 msgstr "Düsenreiniger voll"
 
-#: tmp_error_headers/error_list.hpp:1667
+#: tmp_error_headers/error_list.hpp:1674
 msgid "Nozzle Cleaner May Overflow"
 msgstr "Düsenreiniger könnte überlaufen"
 
-#: src/gui/MItem_tools.hpp:150
+#: src/gui/MItem_tools.hpp:173
 msgid "Nozzle Cleaner X Offset"
 msgstr "Düsenreiniger X Versatz"
 
-#: src/gui/MItem_tools.hpp:161
+#: src/gui/MItem_tools.hpp:184
 msgid "Nozzle Cleaner Y Offset"
 msgstr "Düsenreiniger Y Versatz"
 
-#: src/gui/MItem_tools.cpp:1039
+#: src/gui/MItem_tools.cpp:1096
 msgid "Nozzle Cleaning Retraction"
 msgstr "Düsenreinigung Einzug"
 
@@ -5668,7 +5772,7 @@ msgstr "Düsen-Offset"
 msgid "Nozzle PWM"
 msgstr "Düse PWM"
 
-#: src/common/footer_def.cpp:73 src/gui/screen_menu_sensor_info.cpp:44
+#: src/gui/screen_menu_sensor_info.cpp:49 src/common/footer_def.cpp:73
 msgid "Nozzle Power"
 msgstr "Düsen Leistung"
 
@@ -5676,7 +5780,7 @@ msgstr "Düsen Leistung"
 msgid "Nozzle Preheat Temperature"
 msgstr "Düse Vorheiz-Temperatur"
 
-#: src/gui/screen_menu_sensor_info.cpp:37
+#: src/gui/screen_menu_sensor_info.cpp:42
 msgid "Nozzle Raw Temperature"
 msgstr "Düsen-Roh-Temperatur"
 
@@ -5691,8 +5795,8 @@ msgid "Nozzle Temperature"
 msgstr "Temperatur Düse"
 
 #. Multi-tool: additional submenu to set target temp for all tools, not just the active one.
-#: src/gui/screen_menu_temperature_and_fans.hpp:30
-#: src/gui/screen_menu_sensor_info.hpp:101
+#: src/gui/screen_menu_sensor_info.hpp:126
+#: src/gui/screen_menu_temperature_and_fans.hpp:34
 msgid "Nozzle Temperatures"
 msgstr "Düsentemperaturen"
 
@@ -5701,7 +5805,7 @@ msgstr "Düsentemperaturen"
 msgid "Nozzle Wiper"
 msgstr "Düsen Abstreifer"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:38
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:40
 msgid "Nozzle cleaner calibrated."
 msgstr "Düsenreiniger wurde kalibriert."
 
@@ -5728,11 +5832,11 @@ msgstr "Düsenreiniger nicht kalibriert"
 msgid "Nozzle cleaning"
 msgstr "Düsenreinigung"
 
-#: tmp_error_headers/error_list.hpp:1632
+#: tmp_error_headers/error_list.hpp:1639
 msgid "Nozzle cleaning failed"
 msgstr "Düsenreinigung fehlgeschlagen."
 
-#: tmp_error_headers/error_list.hpp:1549
+#: tmp_error_headers/error_list.hpp:1556
 msgid "Nozzle cleaning failed."
 msgstr "Düsenreinigung fehlgeschlagen."
 
@@ -5740,7 +5844,7 @@ msgstr "Düsenreinigung fehlgeschlagen."
 msgid "Nozzle diameter"
 msgstr "Düsendurchmesser"
 
-#: tmp_error_headers/error_list.hpp:1458
+#: tmp_error_headers/error_list.hpp:1465
 msgid ""
 "Nozzle doesn't seem to have round cross section. Make sure it is clean and "
 "perpendicular to the bed."
@@ -5760,8 +5864,8 @@ msgstr ""
 "- Reinigen Sie die Parkplatte\n"
 "- Weiter drücken, wenn Sie fertig sind"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:65
 #: src/gui/wizard/selftest_frame_temp.cpp:61
+#: src/gui/wizard/screen_heaters_selftest.cpp:65
 msgid "Nozzle heater check"
 msgstr "Düsenheizung prüfen"
 
@@ -5850,9 +5954,9 @@ msgstr "AUS "
 
 #. clang-format off
 #. 01234567890123456789
-#: src/common/client_response_texts.hpp:64
 #: src/gui/screen/openprinttag/screen_opt_info.cpp:35
 #: src/mmu2/mmu2_progress_converter.cpp:9
+#: src/common/client_response_texts.hpp:64
 msgid "OK"
 msgstr "OK"
 
@@ -5906,7 +6010,7 @@ msgid "Occupied dock"
 msgstr "Belegtes Dock"
 
 #. / Display string of the nullopt value
-#: src/gui/MItem_hardware.cpp:219 src/gui/screen_menu_connect.cpp:46
+#: src/gui/screen_menu_connect.cpp:60 src/gui/MItem_hardware.cpp:219
 #: src/guiapi/include/numeric_input_config.hpp:31
 msgid "Off"
 msgstr "Aus"
@@ -5920,15 +6024,15 @@ msgstr "Offset"
 msgid "Offset %c"
 msgstr "Offset %c"
 
-#: src/gui/MItem_tools.cpp:847
+#: src/gui/MItem_tools.cpp:873
 msgid "Ok"
 msgstr "Ok"
 
-#: src/gui/MItem_tools.cpp:923
+#: src/gui/MItem_tools.cpp:980
 msgid "On Idle"
 msgstr "Im Leerlauf"
 
-#: src/gui/MItem_tools.cpp:380
+#: src/gui/MItem_tools.cpp:406
 msgid "Once"
 msgstr "Einmal"
 
@@ -5948,11 +6052,11 @@ msgstr ""
 "In einem der verwendeten Werkzeuge ist kein Filament eingelegt. Die "
 "Filamentsensoren müssen für das Drucken deaktiviert werden."
 
-#: src/gui/screen_menu_connect.cpp:48
+#: src/gui/screen_menu_connect.cpp:62
 msgid "Online"
 msgstr "Online"
 
-#: tmp_error_headers/error_list.hpp:1569
+#: tmp_error_headers/error_list.hpp:1576
 msgid "Open Chamber Ventilation"
 msgstr "Offene Kammerbelüftung"
 
@@ -6090,8 +6194,8 @@ msgstr "VORHEIZFEHLER"
 msgid "PRELOAD ALL"
 msgstr "ALLES VORLADEN"
 
-#: src/common/client_response_texts.hpp:68
 #: src/gui/screen/screen_print_preview.cpp:47
+#: src/common/client_response_texts.hpp:68
 msgid "PRINT"
 msgstr "DRUCK"
 
@@ -6107,11 +6211,15 @@ msgstr "Druckkopf"
 msgid "PRINTING ..."
 msgstr "DRUCKE ..."
 
-#: src/gui/screen_filebrowser.cpp:27
+#: src/gui/screen_filebrowser.cpp:31
 msgid "PROJECTS"
 msgstr "PROJEKTE"
 
-#: src/gui/screen_prusa_link.cpp:84
+#: src/gui/screen_menu_connect.cpp:150
+msgid "PRUSA CONNECT"
+msgstr "PRUSA CONNECT"
+
+#: src/gui/screen_prusa_link.cpp:81
 msgid "PRUSALINK"
 msgstr "PRUSALINK"
 
@@ -6120,7 +6228,7 @@ msgstr "PRUSALINK"
 msgid "PSU Fan"
 msgstr "Netzteil-Lüfter"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:85
+#: src/gui/wizard/screen_fan_selftest.cpp:86
 msgid "PSU fan"
 msgstr "Netzteil-Lüfter"
 
@@ -6153,7 +6261,7 @@ msgstr "Param Sweep-Bewegung fehlgeschlagen."
 msgid "Park Current Tool"
 msgstr "Akt.Werkzeug parken"
 
-#: src/gui/MItem_tools.cpp:727
+#: src/gui/MItem_tools.cpp:753
 msgid "Park Fails"
 msgstr "Parken fehlgeschlagen"
 
@@ -6167,9 +6275,9 @@ msgstr "Werkzeug parken"
 msgid "Park Tool %i"
 msgstr "Werkzeug %i parken"
 
-#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:31
-#: src/gui/screen/screen_filament_change.cpp:26
 #: src/gui/screen_input_shaper_calibration.cpp:108
+#: src/gui/screen/screen_filament_change.cpp:26
+#: src/feature/wastebin_watcher/screen_wastebin_emptying.cpp:31
 msgid "Parking"
 msgstr "Parke"
 
@@ -6197,12 +6305,13 @@ msgstr ""
 msgid "Parking to dock..."
 msgstr "Parke zum Dock..."
 
-#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:27
 #: src/gui/wizard/selftest_frame_dock.cpp:183
+#: src/feature/indx_dock_calibration/screen_dock_calibration.cpp:27
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:27
 msgid "Parking tool"
 msgstr "Werkzeug parken"
 
-#: src/gui/screen_prusa_link.cpp:55 src/gui/screen_prusa_link.hpp:39
+#: src/gui/screen_prusa_link.hpp:42 src/gui/screen_prusa_link.cpp:51
 msgid "Password"
 msgstr "Kennwort"
 
@@ -6215,7 +6324,7 @@ msgstr "Kennwort für %s"
 msgid "Pause"
 msgstr "Pause"
 
-#: src/gui/MItem_tools.hpp:116
+#: src/gui/MItem_tools.hpp:118
 msgid "Pause On Full Nozzle Cleaner"
 msgstr "Pause bei vollem Düsenreiniger"
 
@@ -6223,7 +6332,7 @@ msgstr "Pause bei vollem Düsenreiniger"
 msgid "Pausing..."
 msgstr "Pausiert..."
 
-#: src/gui/MItem_tools.hpp:139
+#: src/gui/MItem_tools.hpp:141
 msgid "Pellets"
 msgstr "Pellets"
 
@@ -6276,22 +6385,22 @@ msgstr "Werkzeug aufnehmen"
 msgid "Pick Tool %i"
 msgstr "Werkzeug %i aufnehmen"
 
-#: src/gui/MItem_tools.hpp:587
+#: src/gui/MItem_tools.hpp:618
 msgid "Pick/Park Tool"
 msgstr "Aufn./Parken Werkzeug"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:26
-#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:33
-#: src/gui/wizard/screen_heaters_selftest.cpp:73
 #: src/gui/wizard/selftest_frame_temp.cpp:71
+#: src/gui/wizard/screen_heaters_selftest.cpp:73
+#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:33
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:28
 msgid "Picking up tool"
 msgstr "Werkzeug aufnehmen"
 
-#: src/gui/MItem_tools.cpp:723
+#: src/gui/MItem_tools.cpp:749
 msgid "Pickup Fails"
 msgstr "Aufnahme fehlgeschlagen"
 
-#: src/gui/screen_menu_network_status.hpp:17
+#: src/gui/screen_menu_network_status.hpp:21
 msgid "Ping | Loss"
 msgstr "Ping | Verloren"
 
@@ -6299,14 +6408,14 @@ msgstr "Ping | Verloren"
 msgid "Pink"
 msgstr "Pink"
 
-#: src/gui/screen_home.cpp:185
+#: src/gui/screen_home.cpp:186
 msgid ""
 "Please calibrate nozzle cleaner first before loading/unloading filaments."
 msgstr ""
 "Bitte kalibrieren Sie den Düsenreiniger zunächst, bevor Sie Filamente "
 "einlegen oder entnehmen."
 
-#: src/gui/MItem_tools.cpp:974
+#: src/gui/MItem_tools.cpp:1031
 msgid "Please calibrate the docks first."
 msgstr "Bitte kalibrieren Sie zunächst die Docks."
 
@@ -6314,13 +6423,13 @@ msgstr "Bitte kalibrieren Sie zunächst die Docks."
 msgid "Please calibrate the nozzle cleaner first."
 msgstr "Bitte kalibrieren Sie zunächst den Düsenreiniger."
 
-#: tmp_error_headers/error_list.hpp:1276
+#: tmp_error_headers/error_list.hpp:1283
 msgid "Please complete Calibrations & Tests before using the printer."
 msgstr ""
 "Bitte führen Sie die Kalibrierungen und Tests durch, bevor Sie den Drucker "
 "benutzen."
 
-#: src/gui/screen_network_setup.cpp:368
+#: src/gui/screen_network_setup.cpp:369
 msgid ""
 "Please insert a flash drive with a network configuration file.\n"
 "\n"
@@ -6366,7 +6475,7 @@ msgstr "Bitte Leerlaufrad öffnen und das Filament manuell entfernen"
 msgid "Please remove filament from filament sensor."
 msgstr "Bitte entfernen Sie das Filament aus dem Filamentsensor."
 
-#: tmp_error_headers/error_list.hpp:1500
+#: tmp_error_headers/error_list.hpp:1507
 msgid "Please replace filament."
 msgstr "Bitte Filament ersetzen."
 
@@ -6392,7 +6501,7 @@ msgstr ""
 msgid "Please wait"
 msgstr "Bitte warten"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:33
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:35
 msgid ""
 "Position the nozzle in the center of the silicone V-groove as shown.\n"
 "\n"
@@ -6448,7 +6557,7 @@ msgstr "Power-Panic-Situation erkannt."
 msgid "Power supply unit is operating outside of specification."
 msgstr "Netzteil arbeitet außerhalb der Spezifikationen."
 
-#: src/gui/screen_home.cpp:137
+#: src/gui/screen_home.cpp:138
 msgid "Preheat"
 msgstr "Vorheizen"
 
@@ -6460,19 +6569,19 @@ msgstr "Vorheizfehler"
 msgid "Preheat Temp"
 msgstr "Vorheiz-Temp."
 
-#: src/gui/screen/screen_preheat.cpp:464
+#: src/gui/screen/screen_preheat.cpp:467
 msgid "Preheating"
 msgstr "Vorheizen"
 
-#: src/gui/screen/screen_preheat.cpp:469
+#: src/gui/screen/screen_preheat.cpp:472
 msgid "Preheating for load"
 msgstr "Heizen zum Laden"
 
-#: src/gui/screen/screen_preheat.cpp:475
+#: src/gui/screen/screen_preheat.cpp:478
 msgid "Preheating for purge"
 msgstr "Heizen zum Spülen"
 
-#: src/gui/screen/screen_preheat.cpp:472
+#: src/gui/screen/screen_preheat.cpp:475
 msgid "Preheating for unload"
 msgstr "Heizen zum Entladen"
 
@@ -6484,8 +6593,8 @@ msgstr "Alles vorladen"
 msgid "Preload To MMU"
 msgstr "Vorladen zur MMU"
 
-#: src/gui/wizard/screen_heaters_selftest.cpp:67
 #: src/gui/wizard/selftest_frame_temp.cpp:63
+#: src/gui/wizard/screen_heaters_selftest.cpp:67
 msgid "Preparing"
 msgstr "Vorbereiten"
 
@@ -6503,7 +6612,7 @@ msgstr "Vorbereiten zur Kalibrierungsstift-Installation."
 msgid "Preparing for filament sensor calibration"
 msgstr "Bereite Kalibrierung des Filamentsensors vor"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:20
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:24
 msgid "Preparing the printer, please wait."
 msgstr "Vorbereiten des Druckers, bitte warten."
 
@@ -6522,7 +6631,7 @@ msgstr ""
 "Frühere Kalibrierungen und Tests sind noch nicht abgeschlossen. Trotzdem "
 "fortfahren?"
 
-#: src/gui/screen_menu_connect.cpp:113
+#: src/gui/screen_menu_connect.cpp:143
 msgid "Previous registration to Connect will be forgotten. Proceed?"
 msgstr "Die vorherige Registrierung bei Connect wird vergessen. Fortfahren?"
 
@@ -6531,16 +6640,17 @@ msgstr "Die vorherige Registrierung bei Connect wird vergessen. Fortfahren?"
 msgid "Prime tower %dg"
 msgstr "Prime-Turm %dg"
 
-#: src/common/selftest/selftest_fans.hpp:52 src/gui/screen_home.cpp:136
+#: src/gui/screen_home.cpp:137
 #: src/gui/dialogs/resolution_480x320/radio_button_preview.cpp:14
+#: src/common/selftest/selftest_fans.hpp:52
 msgid "Print"
 msgstr "Drucken"
 
-#: src/gui/screen_menu_fan_info.cpp:14 src/gui/MItem_print.hpp:71
+#: src/gui/MItem_print.hpp:72 src/gui/screen_menu_fan_info.cpp:14
 msgid "Print Fan"
 msgstr "Drucklüfter"
 
-#: src/gui/MItem_print.hpp:73
+#: src/gui/MItem_print.hpp:74
 msgid "Print Fan Speed"
 msgstr "Drucklüfter-Geschwindigkeit"
 
@@ -6552,11 +6662,11 @@ msgstr "Drucklüfter Typ"
 msgid "Print Filtration"
 msgstr "Druck Filtrierung"
 
-#: src/gui/MItem_tools.hpp:332
+#: src/gui/MItem_tools.hpp:355
 msgid "Print Progress Screen"
 msgstr "Druckfortschritt Timeout"
 
-#: src/gui/MItem_print.hpp:92
+#: src/gui/MItem_print.hpp:93
 msgid "Print Speed"
 msgstr "Druckgeschwindigkeit"
 
@@ -6565,7 +6675,7 @@ msgid "Print Statistics"
 msgstr "Druckstatistik"
 
 #. First line - Print Time
-#: src/gui/gcode_description.cpp:146 src/gui/screen_menu_statistics.cpp:134
+#: src/gui/screen_menu_statistics.cpp:134 src/gui/gcode_description.cpp:146
 msgid "Print Time"
 msgstr "Druckzeit"
 
@@ -6573,11 +6683,11 @@ msgstr "Druckzeit"
 msgid "Print ended"
 msgstr "Druck beendet"
 
-#: src/common/footer_def.cpp:22 src/gui/wizard/screen_fan_selftest.cpp:66
+#: src/gui/wizard/screen_fan_selftest.cpp:67 src/common/footer_def.cpp:22
 msgid "Print fan"
 msgstr "Drucklüfter"
 
-#: tmp_error_headers/error_list.hpp:1395
+#: tmp_error_headers/error_list.hpp:1402
 msgid ""
 "Print fan not spinning. Check it for possible debris, then inspect the "
 "wiring."
@@ -6643,7 +6753,7 @@ msgstr ""
 "festgestellt. Wir empfehlen, den Extruder zu überprüfen. Besuchen Sie prusa."
 "io/mmu-care."
 
-#: src/gui/MItem_tools.cpp:97
+#: src/gui/MItem_tools.cpp:106
 msgid "Printer is busy. Please try repeating the action later."
 msgstr ""
 "Der Drucker ist beschäftigt. Bitte versuchen Sie, die Aktion später zu "
@@ -6703,11 +6813,7 @@ msgstr ""
 msgid "Probing bed"
 msgstr "Vermesse Bett"
 
-#: src/gui/MItem_network.cpp:229
-msgid "Protocol"
-msgstr "Protokoll"
-
-#: src/gui/screen_menu_connect.cpp:75
+#: src/gui/screen_menu_connect.cpp:93
 msgid "Protocol err"
 msgstr "Protokoll Fehler"
 
@@ -6777,6 +6883,10 @@ msgstr ""
 msgid "Purge Filament"
 msgstr "Filament extrudieren"
 
+#: src/gui/MItem_tools.hpp:150
+msgid "Purges"
+msgstr "Spülungen"
+
 #: src/gui/screen/screen_filament_change.cpp:44
 msgid "Purging"
 msgstr "Reinigen"
@@ -6785,7 +6895,7 @@ msgstr "Reinigen"
 msgid "Purging filament"
 msgstr "Filament spülen"
 
-#: tmp_error_headers/error_list.hpp:1612
+#: tmp_error_headers/error_list.hpp:1619
 msgid ""
 "Purging the filament.\n"
 "\n"
@@ -6851,12 +6961,12 @@ msgstr "Filament schieben"
 msgid "Pushing filament to the nozzle"
 msgstr "Schiebe Filament zur Düse"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:23
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:71
 msgid "Put the nozzles back into docks 1 and 8 (if you have them)."
 msgstr ""
 "Stecken Sie die Düsen wieder in die Docks 1 und 8 (sofern Sie diese haben)."
 
-#: src/gui/screen_prusa_link.hpp:63
+#: src/gui/screen_prusa_link.hpp:66
 msgid "QR Code"
 msgstr "QR-Code"
 
@@ -6872,11 +6982,11 @@ msgstr "VERLASSEN"
 msgid "Question"
 msgstr "Frage"
 
-#: tmp_error_headers/error_list.hpp:1555
+#: tmp_error_headers/error_list.hpp:1562
 msgid "Quick Pause"
 msgstr "Kurze Pause"
 
-#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:34
+#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:32
 msgid "READ OPENPRINTTAG"
 msgstr "OpenPrintTag lesen"
 
@@ -6912,19 +7022,11 @@ msgstr "FORTSETZEN"
 msgid "RETRY"
 msgstr "WDH."
 
-#: src/gui/MItem_tools.hpp:526
+#: src/gui/MItem_tools.hpp:557
 msgid "RGB Side Strip"
 msgstr "RGB Seitenstreifen"
 
-#: src/gui/MItem_tools.hpp:540
-msgid "RGB Side Strip Dimmed"
-msgstr "RGB Seitenstreifen gedimmt"
-
-#: src/gui/MItem_tools.hpp:554
-msgid "RGB Side Strip Dimming"
-msgstr "RGB Seitenstreifen Dimmen"
-
-#: src/gui/MItem_tools.hpp:511
+#: src/gui/MItem_tools.hpp:542
 msgid "RGB Status Bar"
 msgstr "RGB-Statusleiste"
 
@@ -6940,7 +7042,7 @@ msgstr "Hebe Bett an"
 msgid "Ramming"
 msgstr "Ramme"
 
-#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:47
+#: src/gui/screen/openprinttag/screen_opt_tag_list.cpp:45
 msgid "Read OpenPrintTag"
 msgstr "OpenPrintTag lesen"
 
@@ -6973,7 +7075,7 @@ msgstr "Hintere Seite [um]"
 msgid "Recalibrating home. This may take some time."
 msgstr "Neukalibrierung Home. Dies kann einige Zeit dauern."
 
-#: tmp_error_headers/error_list.hpp:1282 tmp_error_headers/error_list.hpp:1289
+#: tmp_error_headers/error_list.hpp:1289 tmp_error_headers/error_list.hpp:1296
 msgid "Recommendation"
 msgstr "Empfehlung"
 
@@ -6987,23 +7089,23 @@ msgstr "Empfohlene Shaper-Frequenz für die %c-Achse: "
 msgid "Red"
 msgstr "Rot"
 
-#: src/gui/screen_menu_connect.cpp:69
+#: src/gui/screen_menu_connect.cpp:87
 msgid "Refused"
 msgstr "Verweigert"
 
-#: src/gui/screen_menu_connect.cpp:52
+#: src/gui/screen_menu_connect.cpp:66
 msgid "Reg. code"
 msgstr "Reg. Code"
 
-#: src/gui/screen_menu_connect.cpp:53
+#: src/gui/screen_menu_connect.cpp:67
 msgid "Reg. done"
 msgstr "Reg. beendet"
 
-#: src/gui/screen_menu_connect.cpp:54
+#: src/gui/screen_menu_connect.cpp:68
 msgid "Reg. error"
 msgstr "Reg. Fehler"
 
-#: src/gui/screen_menu_connect.cpp:51
+#: src/gui/screen_menu_connect.cpp:65
 msgid "Registering"
 msgstr "Registriere"
 
@@ -7019,7 +7121,7 @@ msgstr "Registrierung erfolgreich, weiter bei connect.prusa3d.com"
 msgid "Registration to Prusa Connect failed due to:"
 msgstr "Registrierung bei Prusa Connect fehlgeschlagen aufgrund von:"
 
-#: src/gui/MItem_tools.hpp:598
+#: src/gui/MItem_tools.hpp:629
 msgid "Release Stuck Nozzle"
 msgstr "Verstopfte Düse freigeben"
 
@@ -7062,7 +7164,11 @@ msgstr "Das Filament vom Filamentsensor entfernen."
 msgid "Remove the filament manually"
 msgstr "Das Filament manuell entfernen"
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:21
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:31
+msgid "Remove the fixture."
+msgstr "Entfernen Sie die Vorrichtung."
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:69
 msgid ""
 "Remove the nozzles from docks 1 and 8 (if you have them), then press "
 "continue."
@@ -7070,7 +7176,7 @@ msgstr ""
 "Entfernen Sie die Düsen aus den Docks 1 und 8 (sofern vorhanden) und klicken "
 "Sie anschließend auf Weiter."
 
-#: tmp_error_headers/error_list.hpp:1626
+#: tmp_error_headers/error_list.hpp:1633
 msgid ""
 "Remove the purged filament and ensure the nozzle is clean and ready.\n"
 "\n"
@@ -7089,7 +7195,7 @@ msgstr "Umbenennen"
 msgid "Reorder Filaments"
 msgstr "Neu ordnen Filamente"
 
-#: tmp_error_headers/error_list.hpp:1360
+#: tmp_error_headers/error_list.hpp:1367
 msgid ""
 "Repeated collision has been detected.\n"
 "Do you want to resume or pause the print?"
@@ -7097,7 +7203,7 @@ msgstr ""
 "Wiederholte Kollisionen wurden erkannt.\n"
 "Möchten Sie den Druck fortsetzen oder unterbrechen?"
 
-#: tmp_error_headers/error_list.hpp:1499
+#: tmp_error_headers/error_list.hpp:1506
 msgid "Replace filament"
 msgstr "Filament ersetzen"
 
@@ -7117,12 +7223,16 @@ msgstr ""
 msgid "Requires Filtration"
 msgstr "Erfordert Filtration"
 
-#: src/feature/factory_reset/factory_reset.cpp:133
-#: src/gui/screen/screen_factory_reset.cpp:52
+#: src/gui/MItem_tools.hpp:450 src/gui/screen/screen_factory_reset.cpp:52
+#: src/gui/screen_menu_steel_sheets.hpp:64
 #: src/gui/screen_menu_bed_level_correction.hpp:92
-#: src/gui/screen_menu_steel_sheets.hpp:64 src/gui/MItem_tools.hpp:427
+#: src/feature/factory_reset/factory_reset.cpp:133
 msgid "Reset"
 msgstr "Reset"
+
+#: src/gui/MItem_tools.hpp:158
+msgid "Reset Purge Counter"
+msgstr "Spülzähler zurücksetzen"
 
 #: src/gui/MItem_experimental_tools.cpp:42
 msgid "Reset Z-length"
@@ -7144,6 +7254,12 @@ msgstr "Filter Verwendung zurücksetzen?"
 msgid "Reset steps per unit"
 msgstr "Zurücksetzen Schritte pro Einheit"
 
+#. window_menu
+#: src/gui/MItem_tools.cpp:297
+msgid "Reset the purge counter? Do this after emptying the nozzle cleaner."
+msgstr ""
+"Spülzähler zurücksetzen? Tun Sie dies nach dem Leeren des Düsenreinigers."
+
 #: tmp_error_headers/error_list.hpp:856
 msgid "Residual-current device tripped."
 msgstr "Fehlerstromschutzschalter hat ausgelöst."
@@ -7152,9 +7268,10 @@ msgstr "Fehlerstromschutzschalter hat ausgelöst."
 msgid "Restarting MMU"
 msgstr "Starte MMU neu"
 
-#: src/gui/screen/filament/screen_filaments_reorder.cpp:163
 #: src/gui/screen_menu_filament_sensors.hpp:14
-#: src/gui/MItem_input_shaper.cpp:122 src/gui/screen_menu_phase_stepping.cpp:16
+#: src/gui/screen_menu_phase_stepping.cpp:16
+#: src/gui/screen/filament/screen_filaments_reorder.cpp:163
+#: src/gui/MItem_input_shaper.cpp:122
 msgid "Restore Defaults"
 msgstr "Standardwerte zurücksetzen"
 
@@ -7188,8 +7305,8 @@ msgstr "Einziehen von FINDA"
 msgid "Retracting from FINDA"
 msgstr "Rückziehen von FINDA"
 
-#: src/gui/screen/screen_preheat.cpp:246 src/gui/screen_network_setup.cpp:33
-#: src/gui/screen_network_setup.cpp:51 src/gui/screen_network_setup.cpp:155
+#: src/gui/screen_network_setup.cpp:33 src/gui/screen_network_setup.cpp:51
+#: src/gui/screen_network_setup.cpp:155 src/gui/screen/screen_preheat.cpp:249
 #: src/guiapi/include/WindowMenuItems.hpp:46
 msgid "Return"
 msgstr "Zurück"
@@ -7212,7 +7329,7 @@ msgstr "Rechte Seite"
 msgid "Right Side [um]"
 msgstr "Rechte Seite [um]"
 
-#: src/gui/screen_menu_sensor_info.cpp:51
+#: src/gui/screen_menu_sensor_info.cpp:56
 msgid "Ringdown Decay"
 msgstr "Ringdown Decay"
 
@@ -7253,6 +7370,10 @@ msgstr "DOCKS WÄHLEN"
 msgid "SELECT LANGUAGE"
 msgstr "SPRACHE AUSWÄHLEN"
 
+#: src/gui/screen/screen_menu_storage_selection.hpp:26
+msgid "SELECT STORAGE"
+msgstr "SPEICHER AUSWÄHLEN"
+
 #: tmp_error_headers/error_list_mmu.hpp:66
 msgid "SELECTOR CANNOT HOME"
 msgstr "SELEKTOR KEIN HOMING"
@@ -7261,7 +7382,7 @@ msgstr "SELEKTOR KEIN HOMING"
 msgid "SELECTOR CANNOT MOVE"
 msgstr "SELEKTOR SITZT FEST"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:63 src/gui/ScreenSelftest.hpp:40
+#: src/gui/wizard/screen_fan_selftest.cpp:64 src/gui/ScreenSelftest.hpp:40
 msgid "SELFTEST"
 msgstr "SELBSTTEST"
 
@@ -7269,7 +7390,7 @@ msgstr "SELBSTTEST"
 msgid "SELFTEST NOT PASSED"
 msgstr "SELBSTTEST NICHT BESTANDEN"
 
-#: src/gui/screen_menu_sensor_info.cpp:60
+#: src/gui/screen_menu_sensor_info.cpp:103
 msgid "SENSOR INFO"
 msgstr "SENSOR INFO"
 
@@ -7297,12 +7418,12 @@ msgstr "SPOOL JOIN"
 msgid "SSID"
 msgstr "SSID"
 
-#: src/gui/screen_network_setup.cpp:326
+#: src/gui/screen_network_setup.cpp:327
 #, c-format
 msgid "SSID: %s"
 msgstr "SSID: %s"
 
-#: src/gui/screen_network_setup.cpp:352
+#: src/gui/screen_network_setup.cpp:353
 #, c-format
 msgid ""
 "SSID: %s\n"
@@ -7313,7 +7434,7 @@ msgstr ""
 "\n"
 "Sie können nun alle Netzwerkfunktionen des Druckers in vollem Umfang nutzen."
 
-#: src/gui/screen_network_setup.cpp:319
+#: src/gui/screen_network_setup.cpp:320
 #, c-format
 msgid ""
 "SSID: %s\n"
@@ -7353,7 +7474,7 @@ msgstr "SW Reset"
 msgid "SYSTEM"
 msgstr "SYSTEM"
 
-#: src/gui/MItem_tools.cpp:677
+#: src/gui/MItem_tools.cpp:703
 msgid "Sandwich 5V Current"
 msgstr "Sandwich 5V Strom"
 
@@ -7362,11 +7483,11 @@ msgstr "Sandwich 5V Strom"
 msgid "Sat"
 msgstr "Sa."
 
-#: src/gui/MItem_tools.hpp:190
+#: src/gui/MItem_tools.hpp:213
 msgid "Save Crash Dump"
 msgstr "Crash Dump speichern"
 
-#: src/gui/MItem_tools.cpp:1006
+#: src/gui/MItem_tools.cpp:1063
 msgid "Save Logs To File"
 msgstr "Protokolle in Datei speichern"
 
@@ -7382,8 +7503,8 @@ msgstr "Sichern auf USB"
 msgid "Scan Networks"
 msgstr "Netzwerke scannen"
 
-#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:136
 #: src/gui/screen_error.cpp:33
+#: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:136
 msgid "Scan me"
 msgstr "Scan mich"
 
@@ -7487,11 +7608,11 @@ msgstr "Serieller Druck Bildschirm"
 msgid "Set All To"
 msgstr "Alle setzen auf"
 
-#: src/gui/MItem_tools.hpp:460 src/gui/ScreenPrintingModel.cpp:58
+#: src/gui/MItem_tools.hpp:483 src/gui/ScreenPrintingModel.cpp:58
 msgid "Set Ready"
 msgstr "Bereit setzen"
 
-#: src/gui/screen_network_setup.cpp:420
+#: src/gui/screen_network_setup.cpp:421
 msgid "Set up Prusa Connect?"
 msgstr "Prusa Connect einrichten?"
 
@@ -7510,7 +7631,7 @@ msgstr ""
 "Sofort: Hält abrupt an und kehrt in die Ausgangsposition zurück (um "
 "übersprungene Schritte zu korrigieren)."
 
-#: src/gui/screen_home.cpp:140
+#: src/gui/screen_home.cpp:141
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -7543,8 +7664,8 @@ msgstr "Versand Reset"
 msgid "Short"
 msgstr "Kurz"
 
-#: src/gui/screen/filament/screen_filament_detail.cpp:22
 #: src/gui/screen/openprinttag/screen_opt_info.cpp:314
+#: src/gui/screen/filament/screen_filament_detail.cpp:22
 msgid "Short Name"
 msgstr "Kurzname"
 
@@ -7575,7 +7696,7 @@ msgstr ""
 "Anschlüsse. Wenn das Problem weiterhin besteht, wenden Sie sich an den "
 "Support."
 
-#: src/gui/screen/screen_preheat.cpp:268
+#: src/gui/screen/screen_preheat.cpp:271
 msgid "Show All"
 msgstr "Zeige alle"
 
@@ -7583,8 +7704,8 @@ msgstr "Zeige alle"
 msgid "Side FSensor Remap"
 msgstr "Seitlicher FSensor Umstellen"
 
+#: src/gui/screen_menu_filament_sensors.cpp:21 src/gui/MItem_tools.cpp:656
 #: src/feature/filament_sensor/filament_sensors_handler_remap.cpp:50
-#: src/gui/MItem_tools.cpp:630 src/gui/screen_menu_filament_sensors.cpp:21
 msgid "Side Filament Sensor"
 msgstr "Seiten-Filamentsensor"
 
@@ -7594,8 +7715,8 @@ msgstr "Seiten-Filamentsensor"
 msgid "Side Filament Sensor %i"
 msgstr "Seiten-Filamentsensor %i"
 
+#: src/gui/screen_menu_sensor_info.hpp:163
 #: src/feature/filament_sensor/filament_sensors_handler_remap.cpp:52
-#: src/gui/screen_menu_sensor_info.hpp:138
 msgid "Side Filament Sensors"
 msgstr "Seiten-Filamentsensoren"
 
@@ -7610,12 +7731,12 @@ msgstr ""
 msgid "Signal"
 msgstr "Signal"
 
-#: src/gui/MItem_tools.cpp:382
+#: src/gui/MItem_tools.cpp:408
 msgid "Silent"
 msgstr "Leise"
 
-#: src/common/fanctl/print_fan_type.hpp:27
 #: src/gui/menu_item/menu_item_color.cpp:84
+#: src/common/fanctl/print_fan_type.hpp:27
 msgid "Silver"
 msgstr "Silber"
 
@@ -7639,7 +7760,7 @@ msgstr "Gesliced für MMU"
 msgid "Sliced with old INDX profiles"
 msgstr "Gesliced mit alten INDX Profilen"
 
-#: src/gui/MItem_tools.cpp:765
+#: src/gui/MItem_tools.cpp:791
 msgid "Smart"
 msgstr "Smart"
 
@@ -7647,7 +7768,7 @@ msgstr "Smart"
 msgid "Smart Mapping"
 msgstr "Smartes Zuordnen"
 
-#: src/gui/MItem_tools.cpp:768
+#: src/gui/MItem_tools.cpp:794
 msgid "Smart+Color"
 msgstr "Smart+Farbe"
 
@@ -7668,15 +7789,15 @@ msgstr ""
 "Einige der Parameter im OpenPrintTag fehlten oder waren ungültig. Bitte "
 "korrigieren Sie die hervorgehobenen Felder."
 
-#: src/gui/MItem_tools.cpp:421
+#: src/gui/MItem_tools.cpp:447
 msgid "Sort Files"
 msgstr "Dateien sortieren nach"
 
-#: src/gui/MItem_tools.cpp:391 src/gui/MItem_tools.hpp:213
+#: src/gui/MItem_tools.hpp:236 src/gui/MItem_tools.cpp:417
 msgid "Sound Mode"
 msgstr "Ton Modus"
 
-#: src/gui/MItem_tools.hpp:229
+#: src/gui/MItem_tools.hpp:252
 msgid "Sound Volume"
 msgstr "Lautstärke"
 
@@ -7704,7 +7825,7 @@ msgstr "Spool-Join Sensor nicht bereit"
 msgid "Spool joined"
 msgstr "Spule angefügt"
 
-#: src/gui/screen_menu_connect.cpp:72
+#: src/gui/screen_menu_connect.cpp:90
 msgid "Srv error"
 msgstr "Srv Fehler"
 
@@ -7720,11 +7841,11 @@ msgstr "Status"
 msgid "Statistics"
 msgstr "Statistiken"
 
-#: src/gui/MItem_network.hpp:44 src/gui/screen_menu_connect.hpp:24
+#: src/gui/screen_menu_connect.cpp:50 src/gui/MItem_network.hpp:36
 msgid "Status"
 msgstr "Status"
 
-#: src/gui/MItem_mmu.hpp:176 src/gui/MItem_tools.hpp:72
+#: src/gui/MItem_tools.hpp:74 src/gui/MItem_mmu.hpp:176
 msgid "Stealth Mode"
 msgstr "Stealth Modus"
 
@@ -7740,11 +7861,11 @@ msgstr ""
 "Druckblech wurde nicht erkannt. Bitte legen Sie das Blech auf, um Schäden am "
 "Drucker zu vermeiden."
 
-#: tmp_error_headers/error_list.hpp:1437
+#: tmp_error_headers/error_list.hpp:1444
 msgid "Steppers disabled due to inactivity."
 msgstr "Motoren aufgrund von Inaktivität deaktiviert."
 
-#: src/common/hotend_type.cpp:11 src/gui/MItem_mmu.cpp:228
+#: src/gui/MItem_mmu.cpp:228 src/common/hotend_type.cpp:11
 msgid "Stock"
 msgstr "Standard"
 
@@ -7760,11 +7881,11 @@ msgstr "Stoppe MMU"
 msgid "Strict"
 msgstr "Strikt"
 
-#: src/gui/MItem_tools.hpp:59
+#: src/gui/MItem_tools.hpp:61
 msgid "Stuck Filament Detection"
 msgstr "Erkennung festsitzendes Filament"
 
-#: src/gui/screen_network_setup.cpp:351
+#: src/gui/screen_network_setup.cpp:352
 msgid "Successfully connected"
 msgstr "Erfolgreich verbunden"
 
@@ -7781,15 +7902,15 @@ msgstr ""
 "Der SuperPINDA-Sensor ist wahrscheinlich defekt oder nicht angeschlossen, so "
 "dass die Z-Achse nicht richtig referenziert werden konnte."
 
-#: src/gui/screen_network_setup.cpp:300
+#: src/gui/screen_network_setup.cpp:301
 msgid "Switch to Wi-Fi"
 msgstr "Zu Wi-Fi wechseln"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:71
+#: src/gui/wizard/screen_fan_selftest.cpp:72
 msgid "Switched fans"
 msgstr "Vertauschte Lüfter"
 
-#: src/gui/screen_menu_metrics.cpp:44
+#: src/gui/screen_menu_metrics.cpp:45
 msgid "Syslog Port"
 msgstr "Syslog Port"
 
@@ -7842,7 +7963,7 @@ msgstr "TEST FEHLER"
 msgid "THERMAL RUNAWAY"
 msgstr "THERMISCHE ABWEICHUNG"
 
-#: src/gui/screen_menu_connect.cpp:70
+#: src/gui/screen_menu_connect.cpp:88
 msgid "TLS error"
 msgstr "TLS Fehler"
 
@@ -8022,7 +8143,7 @@ msgstr "Werkzeugkopf"
 msgid "TOOLS SETTINGS"
 msgstr "WERKZEUG-EINSTELLUNGEN"
 
-#: src/gui/screen_menu_tune.hpp:120
+#: src/gui/screen_menu_tune.hpp:119
 msgid "TUNE"
 msgstr "ANPASSEN"
 
@@ -8080,7 +8201,7 @@ msgstr "Test nicht gelaufen"
 msgid "Testing enclosure fan"
 msgstr "Prüfe  Enclosure-Lüfter"
 
-#: src/gui/wizard/screen_fan_selftest.cpp:98
+#: src/gui/wizard/screen_fan_selftest.cpp:99
 #, c-format
 msgid "Testing fan rotation on %d%% power, please wait."
 msgstr "Test der Lüfterrotation bei %d%% Leistung, bitte warten."
@@ -8089,18 +8210,18 @@ msgstr "Test der Lüfterrotation bei %d%% Leistung, bitte warten."
 msgid "Testing filament"
 msgstr "Teste Filament"
 
-#: tmp_error_headers/error_list.hpp:1297
+#: tmp_error_headers/error_list.hpp:1304
 msgid "The G-code isn't fully compatible"
 msgstr "Der G-Code ist nicht vollständig kompatibel"
 
-#: tmp_error_headers/error_list.hpp:1535
+#: tmp_error_headers/error_list.hpp:1542
 msgid ""
 "The HEPA filter has expired. Change the HEPA filter before your next print."
 msgstr ""
 "Der HEPA-Filter ist abgelaufen. Tauschen Sie den HEPA-Filter vor dem "
 "nächsten Druck aus."
 
-#: tmp_error_headers/error_list.hpp:1528
+#: tmp_error_headers/error_list.hpp:1535
 msgid ""
 "The HEPA filter has expired. Change the HEPA filter before your next print. "
 "Visit prusa.io/xl-filter for more information."
@@ -8109,7 +8230,7 @@ msgstr ""
 "nächsten Druck aus. Besuchen Sie prusa.io/xl-filter für weitere "
 "Informationen."
 
-#: tmp_error_headers/error_list.hpp:1514
+#: tmp_error_headers/error_list.hpp:1521
 msgid ""
 "The HEPA filter is nearing the end of its life span (100 hours of printing "
 "time remaining). We recommend purchasing a new one. Visit prusa.io/xl-filter "
@@ -8119,7 +8240,7 @@ msgstr ""
 "verbleibende Druckzeit). Wir empfehlen den Kauf eines neuen Filters. "
 "Besuchen Sie prusa.io/xl-filter für weitere Informationen."
 
-#: tmp_error_headers/error_list.hpp:1521
+#: tmp_error_headers/error_list.hpp:1528
 msgid ""
 "The HEPA filter is nearing the end of its life span. We recommend purchasing "
 "a new one."
@@ -8207,7 +8328,7 @@ msgstr ""
 "Der OpenPrintTag-Leser wird aktualisiert. Er ist verfügbar, sobald die "
 "Aktualisierung abgeschlossen ist."
 
-#: src/gui/wizard/screen_fan_selftest.cpp:100
+#: src/gui/wizard/screen_fan_selftest.cpp:101
 msgid ""
 "The RPM test has failed, check both fans are free to spin and connected "
 "correctly."
@@ -8230,7 +8351,7 @@ msgstr ""
 "Der Selektor kann sich nicht bewegen. Prüfen Sie, ob irgendetwas seine "
 "Bewegung blockiert. Prüfen Sie, ob die Verkabelung korrekt ist."
 
-#: src/gui/screen_network_setup.cpp:333
+#: src/gui/screen_network_setup.cpp:334
 msgid ""
 "The Wi-Fi module is not working properly or is missing.\n"
 "\n"
@@ -8241,7 +8362,13 @@ msgstr ""
 "Setzen Sie das Modul ein, versuchen Sie, den Drucker neu zu starten oder "
 "verwenden Sie das Ethernet-Kabel."
 
-#: tmp_error_headers/error_list.hpp:1633
+#: tmp_error_headers/error_list.hpp:828
+msgid "The accelerometer is not responding. Check the wiring and retry."
+msgstr ""
+"Der Beschleunigungsmesser antwortet nicht. Überprüfen Sie die Verkabelung "
+"und versuchen Sie es erneut."
+
+#: tmp_error_headers/error_list.hpp:1640
 msgid ""
 "The auto-retract feature is disabled, which might have caused the failure.\n"
 "\n"
@@ -8270,6 +8397,12 @@ msgstr ""
 "\n"
 "Lösen und entfernen Sie die Stifte des Docks."
 
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:25
+msgid "The calibration requires a 0.4 mm nozzle, but no tool has one set."
+msgstr ""
+"Die Kalibrierung erfordert eine 0.4 mm Düse, aber bei keinem Werkzeug ist "
+"eine eingestellt."
+
 #. Quick user can
 #. 1:15 - Home and install pin
 #. 2:15 - Calibrate tool
@@ -8280,6 +8413,28 @@ msgstr ""
 #, c-format
 msgid "The calibration should take a little over %d minutes."
 msgstr "Die Kalibrierung sollte etwas mehr als %d Minuten dauern."
+
+#: tmp_error_headers/error_list.hpp:1703
+msgid ""
+"The chamber heater controller detected an unreliable sensor reading. A "
+"temperature sensor may be disconnected or shorted, or the measurement "
+"electronics may be faulty. Chamber heating stays off until the issue is "
+"resolved."
+msgstr ""
+"Der Controller der Kammerheizung hat einen unzuverlässigen Sensorwert "
+"erkannt. Ein Temperatursensor ist möglicherweise nicht angeschlossen oder "
+"kurzgeschlossen, oder die Messelektronik ist defekt. Die Kammerheizung "
+"bleibt ausgeschaltet, bis das Problem behoben ist."
+
+#: tmp_error_headers/error_list.hpp:1129
+msgid ""
+"The chamber heater controller is not responding. Chamber heating will remain "
+"off until communication is restored. Check the controller's cable "
+"connections and power supply."
+msgstr ""
+"Der Controller der Kammerheizung antwortet nicht. Die Kammerheizung bleibt "
+"ausgeschaltet, bis die Kommunikation wiederhergestellt ist. Überprüfen Sie "
+"die Kabelverbindungen und die Stromversorgung des Controllers."
 
 #: tmp_error_headers/error_list.hpp:198
 msgid "The current print will be aborted."
@@ -8298,7 +8453,7 @@ msgstr ""
 "sodass kein Filament eingelegt werden kann. Aktivieren oder kalibrieren Sie "
 "ihn in den Einstellungen für den Filamentsensor."
 
-#: tmp_error_headers/error_list.hpp:1619
+#: tmp_error_headers/error_list.hpp:1626
 msgid ""
 "The filament has been purged.\n"
 "\n"
@@ -8308,7 +8463,7 @@ msgstr ""
 "\n"
 "Die Düse zieht nun das Filament zurück, um ein Auslaufen zu verhindern."
 
-#: tmp_error_headers/error_list.hpp:1682
+#: tmp_error_headers/error_list.hpp:1689
 msgid "The filament is not compatible with the current printer hardware setup."
 msgstr ""
 "Das Filament ist mit der aktuellen Druckerhardwarekonfiguration nicht "
@@ -8328,7 +8483,7 @@ msgstr ""
 msgid "The filament will be unloaded automatically."
 msgstr "Das Filament wird automatisch entladen."
 
-#: src/transfers/transfer_recovery.cpp:194
+#: src/transfers/transfer_recovery.cpp:200
 msgid "The file disappeared"
 msgstr "Die Datei ist verschwunden"
 
@@ -8356,7 +8511,7 @@ msgstr ""
 "Getrieben erforderlich. In allen anderen Fällen können Sie diesen Schritt "
 "auslassen."
 
-#: tmp_error_headers/error_list.hpp:1339
+#: tmp_error_headers/error_list.hpp:1346
 msgid ""
 "The heatbed cooled down during the power outage, printed object might have "
 "detached. Inspect it before continuing."
@@ -8366,8 +8521,8 @@ msgstr ""
 "fortfahren."
 
 #. dialog is for non-toolchanger printers
-#: src/gui/wizard/screen_heaters_selftest.cpp:75
 #: src/gui/wizard/selftest_frame_temp.cpp:67
+#: src/gui/wizard/screen_heaters_selftest.cpp:75
 msgid ""
 "The heater test will be skipped due to the failed hotend fan check. You may "
 "continue, but we strongly recommend resolving this issue before you start "
@@ -8405,14 +8560,20 @@ msgstr ""
 "Die gemessene Sensorposition überschreitet den sicheren Grenzwert. Der "
 "Sensor könnte möglicherweise aus seiner Position verschoben worden sein."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:56
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:101
 msgid ""
 "The measurement failed. Check that the outermost docks are empty, then retry."
 msgstr ""
 "Die Messung ist fehlgeschlagen. Bitte überprüfen Sie, ob die äußersten Docks "
 "leer sind, und versuchen Sie es dann erneut."
 
-#: tmp_error_headers/error_list.hpp:1661
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:32
+msgid "The measurement failed. Press retry to start over."
+msgstr ""
+"Die Messung ist fehlgeschlagen. Drücken Sie Wiederholen, um von vorne zu "
+"beginnen."
+
+#: tmp_error_headers/error_list.hpp:1668
 msgid ""
 "The nozzle cleaner is full. Empty it to prevent overflow. Caution: the "
 "nozzle and print bed may be hot."
@@ -8420,11 +8581,11 @@ msgstr ""
 "Der Düsenreiniger ist voll. Leeren Sie ihn, um ein Überlaufen zu verhindern. "
 "Achtung: Die Düse und das Druckbett können heiß sein."
 
-#: tmp_error_headers/error_list.hpp:1668
+#: tmp_error_headers/error_list.hpp:1675
 msgid "The nozzle cleaner may overflow during this print."
 msgstr "Der Düsenreiniger kann während dieses Drucks überlaufen."
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:39
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:41
 msgid ""
 "The nozzle diameter was measured wider than expected.\n"
 "\n"
@@ -8439,11 +8600,11 @@ msgid "The nozzle is very hot. Close the door to prevent burns."
 msgstr ""
 "Die Düse ist sehr heiß. Schließen Sie die Tür, um Verbrennungen zu vermeiden."
 
-#: src/transfers/transfer_recovery.cpp:166
+#: src/transfers/transfer_recovery.cpp:172
 msgid "The path does not exist"
 msgstr "Der Pfad existiert nicht"
 
-#: src/gui/window_filebrowser.cpp:106
+#: src/gui/window_filebrowser.cpp:107
 msgid "The path is too long."
 msgstr "Der Pfad ist zu lang."
 
@@ -8475,13 +8636,22 @@ msgstr ""
 
 #: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:24
 msgid ""
-"The printer will guide you through calibrating the nozzle cleaner. You will "
-"need to adjust the height screw."
+"The printer will guide you through calibrating the nozzle cleaner. It must "
+"be done with a 0.4 mm nozzle. You will need to adjust the height screw."
 msgstr ""
-"Der Drucker führt Sie durch die Kalibrierung des Düsenreinigers. Sie müssen "
-"die Höhenschraube einstellen."
+"Der Drucker führt Sie durch die Kalibrierung des Düsenreinigers. Sie muss "
+"mit einer 0.4 mm Düse durchgeführt werden. Sie müssen die Höhenschraube "
+"einstellen."
 
-#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:19
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:28
+msgid ""
+"The printer will measure the gantry skew by pushing the gantry against a "
+"fixture behind one of its ends, then the other."
+msgstr ""
+"Der Drucker misst die Schräglage des Portals, indem er das Portal gegen eine "
+"Vorrichtung hinter einem seiner Enden drückt, dann hinter dem anderen."
+
+#: src/feature/indx_gantry_squareness/screen_gantry_squareness.cpp:68
 msgid ""
 "The printer will measure the gantry skew by touching the outermost docks "
 "with the empty printhead."
@@ -8489,7 +8659,7 @@ msgstr ""
 "Der Drucker misst die Schräglage des Portals, indem er mit dem leeren "
 "Druckkopf die äußersten Docks berührt."
 
-#: src/gui/MItem_tools.cpp:1033
+#: src/gui/MItem_tools.cpp:1090
 #, c-format
 msgid ""
 "The printer will now save all logs to file until restart.\n"
@@ -8629,7 +8799,7 @@ msgstr ""
 "Es gab eine Zeitüberschreitung beim Warten auf eine Messprobe. Bitte "
 "wiederholen Sie die Aktion."
 
-#: src/gui/screen_network_setup.cpp:341
+#: src/gui/screen_network_setup.cpp:342
 msgid "There was an error connecting to the Wi-Fi."
 msgstr "Es ist ein Fehler bei der Verbindung mit dem Wi-Fi aufgetreten."
 
@@ -8650,7 +8820,7 @@ msgstr ""
 "hinzufügen, um auf dieses umzuschalten, sobald das Material des "
 "ursprünglichen Werkzeugs aufgebraucht ist?"
 
-#: tmp_error_headers/error_list.hpp:1311
+#: tmp_error_headers/error_list.hpp:1318
 msgid "This G-code was set up for another filament type."
 msgstr "Dieser G-Code ist für einen anderen Filamenttyp."
 
@@ -8659,7 +8829,7 @@ msgid "This change will apply to all toolheads. Do you want to continue?"
 msgstr ""
 "Diese Änderung wird für alle Werkzeugköpfe gelten. Möchten Sie fortfahren?"
 
-#: tmp_error_headers/error_list.hpp:1129
+#: tmp_error_headers/error_list.hpp:1136
 msgid ""
 "This error code is not found\n"
 "in our database.\n"
@@ -8669,7 +8839,7 @@ msgstr ""
 "in unserer Datenbank gefunden.\n"
 "Kontaktieren Sie den Support."
 
-#: src/gui/screen_menu_metrics.cpp:56
+#: src/gui/screen_menu_metrics.cpp:57
 msgid ""
 "This feature allows you to gather diagnostic data to show in Grafana.\n"
 "\n"
@@ -8794,23 +8964,23 @@ msgstr ""
 "\n"
 "Seien Sie beim nächsten Schritt vorsichtig. Der Drucker wird sich bewegen."
 
-#: src/gui/MItem_tools.cpp:416 src/gui/MItem_tools.cpp:493
+#: src/gui/MItem_tools.cpp:442 src/gui/MItem_tools.cpp:519
 msgid "Time"
 msgstr "Zeit"
 
-#: src/gui/MItem_tools.cpp:481
+#: src/gui/MItem_tools.cpp:507
 msgid "Time Format"
 msgstr "Zeitformat"
 
-#: src/gui/MItem_tools.hpp:238
+#: src/gui/MItem_tools.hpp:261
 msgid "Time Zone Hour Offset"
 msgstr "Zeitzonen Stundenversatz"
 
-#: src/gui/MItem_tools.cpp:455
+#: src/gui/MItem_tools.cpp:481
 msgid "Time Zone Minute Offset"
 msgstr "Zeitzonen Minutenversatz"
 
-#: src/gui/MItem_tools.hpp:252
+#: src/gui/MItem_tools.hpp:275
 msgid "Time Zone Summertime"
 msgstr "Zeitzone Sommerzeit"
 
@@ -8851,7 +9021,7 @@ msgid "To learn more including firmware downgrade, please visit:"
 msgstr ""
 "Um mehr zu erfahren, einschließlich Firmware-Downgrade, besuchen Sie bitte:"
 
-#: src/gui/screen_network_setup.cpp:380
+#: src/gui/screen_network_setup.cpp:381
 msgid "To setup or troubleshoot your Wi-Fi, please visit:"
 msgstr ""
 "Um Ihr Wi-Fi einzurichten oder Fehler zu beheben, besuchen Sie bitte unsere "
@@ -8904,11 +9074,11 @@ msgstr "Werkzeug %u von %u"
 msgid "Tool Changes"
 msgstr "Werkzeugwechsel"
 
-#: src/gui/MItem_tools.cpp:604
+#: src/gui/MItem_tools.cpp:630
 msgid "Tool Filament Sensor"
 msgstr "Filamentsensor Werkzeug"
 
-#: src/gui/MItem_tools.hpp:565
+#: src/gui/MItem_tools.hpp:596
 msgid "Tool Light"
 msgstr "Werkzeug Licht"
 
@@ -8924,9 +9094,9 @@ msgstr "Werkzeug-Offset Kalibrierung"
 msgid "Tool Offset Failed"
 msgstr "Werkzeug-Offset fehlgeschlagen"
 
-#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:25
 #: src/gui/wizard/selftest_frame_tool_offsets.cpp:15
 #: src/gui/selftest_action_helpers.cpp:119
+#: src/feature/tool_offset_wizard/screen_tool_offset_wizard.cpp:25
 msgid "Tool Offsets Calibration"
 msgstr "Werkzeug-Offsets Kalibrierung"
 
@@ -8938,7 +9108,7 @@ msgstr "Das Werkzeug ist deaktiviert oder vom anderen Typ."
 msgid "Tool lost"
 msgstr "Werkzeug verloren"
 
-#: tmp_error_headers/error_list.hpp:1380
+#: tmp_error_headers/error_list.hpp:1387
 msgid "Tool mapping"
 msgstr "Werkzeug Zuordnen"
 
@@ -8972,7 +9142,7 @@ msgstr "Werkzeugparken fehlgeschlagen"
 msgid "Tool pickup failed"
 msgstr "Werkzeugafnahme fehlgeschlagen"
 
-#: tmp_error_headers/error_list.hpp:1374
+#: tmp_error_headers/error_list.hpp:1381
 msgid ""
 "Toolchanger problem has been detected.\n"
 "Park all tools to docks\n"
@@ -9021,7 +9191,7 @@ msgstr ""
 "Touch-Treiber konnte nicht initialisiert werden, Touch-Funktionalität "
 "deaktiviert"
 
-#: src/gui/MItem_tools.hpp:575
+#: src/gui/MItem_tools.hpp:606
 msgid "Trigger Power Panic"
 msgstr "Trigger Power Panic"
 
@@ -9101,7 +9271,7 @@ msgstr "Knopf drehen, um das Heizbett zu bewegen"
 msgid "Turn the knob to move Z-axis"
 msgstr "Zum Z-Achse Bewegen Knopf drehen"
 
-#: src/gui/MItem_tools.cpp:1034
+#: src/gui/MItem_tools.cpp:1091
 msgid ""
 "Turn the logging off before disconnecting the USB drive, or you risk "
 "damaging the filesystem!"
@@ -9121,8 +9291,8 @@ msgstr "UI Einstellungen"
 msgid "UNEVEN BED"
 msgstr "UNEBENES BETT"
 
-#: tmp_error_headers/error_list.hpp:1128
 #: tmp_error_headers/error_list_mmu.hpp:318
+#: tmp_error_headers/error_list.hpp:1135
 msgid "UNKNOWN ERROR"
 msgstr "Unbekannter Fehler"
 
@@ -9134,19 +9304,19 @@ msgstr "ENTLADEN"
 msgid "UNLOAD MANUALLY"
 msgstr "ENTLADE MANUELL"
 
-#: tmp_error_headers/error_list.hpp:1205
+#: tmp_error_headers/error_list.hpp:1212
 msgid "UNSUPPORTED BUDDY FW"
 msgstr "NICHT UNTERSTÜTZTE BUDDY FW"
 
-#: tmp_error_headers/error_list.hpp:1226
+#: tmp_error_headers/error_list.hpp:1233
 msgid "UNSUPPORTED FIRMWARE BBF FILE"
 msgstr "NICHT UNTERSTÜTZTE FIRMWARE BBF DATEI"
 
-#: tmp_error_headers/error_list.hpp:1198
+#: tmp_error_headers/error_list.hpp:1205
 msgid "UNSUPPORTED PRINTER MODEL"
 msgstr "NICHT UNTERSTÜTZTES DRUCKERMODELL"
 
-#: tmp_error_headers/error_list.hpp:1646
+#: tmp_error_headers/error_list.hpp:1653
 msgid "UNTRUSTED IDENTITY"
 msgstr "UNTRUSTED IDENTITY"
 
@@ -9154,15 +9324,19 @@ msgstr "UNTRUSTED IDENTITY"
 msgid "UP"
 msgstr "HOCH"
 
+#: src/gui/screen/screen_menu_storage_selection.hpp:13
+msgid "USB"
+msgstr "USB"
+
 #: tmp_error_headers/error_list.hpp:715
 msgid "USB DEVICE OVERCURRENT"
 msgstr "USB-Gerät Überstrom"
 
-#: tmp_error_headers/error_list.hpp:1135
+#: tmp_error_headers/error_list.hpp:1142
 msgid "USB FLASH DRIVE NOT CONNECTED"
 msgstr "USB-STICK NICHT VERBUNDEN"
 
-#: tmp_error_headers/error_list.hpp:1219
+#: tmp_error_headers/error_list.hpp:1226
 msgid "USB FLASH ERROR"
 msgstr "USB FLASH FEHLER"
 
@@ -9170,7 +9344,7 @@ msgstr "USB FLASH FEHLER"
 msgid "USB PORT OVERCURRENT"
 msgstr "Überstrom USB-Port"
 
-#: tmp_error_headers/error_list.hpp:1136
+#: tmp_error_headers/error_list.hpp:1143
 msgid ""
 "USB drive not\n"
 "connected! Please\n"
@@ -9184,13 +9358,13 @@ msgstr ""
 "gültigen Firmware-\n"
 "datei einstecken."
 
-#: tmp_error_headers/error_list.hpp:1444
+#: tmp_error_headers/error_list.hpp:1451
 msgid "USB drive or file error, the print is now paused. Reconnect the drive."
 msgstr ""
 "USB-Stick oder Dateifehler, der Druck ist jetzt unterbrochen. Schließen Sie "
 "das Medium wieder an."
 
-#: tmp_error_headers/error_list.hpp:1227
+#: tmp_error_headers/error_list.hpp:1234
 msgid ""
 "USB flash drive contains\n"
 "unsupported firmware BBF file."
@@ -9200,7 +9374,7 @@ msgstr "Der USB-Stick enthält eine nicht unterstützte BBF-Firmware-Datei."
 msgid "USER INTERFACE"
 msgstr "BENUTZEROBERFLACHE"
 
-#: tmp_error_headers/error_list.hpp:1367
+#: tmp_error_headers/error_list.hpp:1374
 msgid ""
 "Unable to home the printer.\n"
 "Do you want to try again?"
@@ -9212,7 +9386,7 @@ msgstr ""
 msgid "Unable to start puppy application"
 msgstr "Puppy Anwendung kann nicht gestartet werden"
 
-#: tmp_error_headers/error_list.hpp:1234
+#: tmp_error_headers/error_list.hpp:1241
 msgid "Unable to verify the extruder type, check the wiring and connectors."
 msgstr ""
 "Kann den Extrudertyp nicht verifizieren. Überprüfen Sie die Verkabelung und "
@@ -9222,7 +9396,7 @@ msgstr ""
 msgid "Unassigned puppy found"
 msgstr "Nicht zugeordneter Puppy gefunden"
 
-#: src/gui/screen_menu_connect.cpp:71
+#: src/gui/screen_menu_connect.cpp:89
 msgid "Unauthorized"
 msgstr "Nicht authorisiert"
 
@@ -9243,7 +9417,7 @@ msgstr "Unerwarteter ungültiger Strom."
 msgid "Uninitialized"
 msgstr "Nicht initialisiert"
 
-#: src/gui/MItem_network.cpp:83 src/gui/screen_menu_connect.cpp:45
+#: src/gui/screen_menu_connect.cpp:59 src/gui/MItem_network.cpp:83
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -9252,7 +9426,7 @@ msgstr "Unbekannt"
 msgid "Unknown file error"
 msgstr "Unbekannter Dateifehler"
 
-#: tmp_error_headers/error_list.hpp:1268
+#: tmp_error_headers/error_list.hpp:1275
 msgid "Unknown file system"
 msgstr "Unbekanntes Dateisystem"
 
@@ -9369,7 +9543,7 @@ msgstr ""
 "Bereit zur Berechnung der Schraubeneinstellung.\n"
 "Drücken Sie Weiter, um fortzufahren."
 
-#: tmp_error_headers/error_list.hpp:1269
+#: tmp_error_headers/error_list.hpp:1276
 msgid ""
 "Use a different USB drive or reformat this one to the supported FAT32 file "
 "system."
@@ -9383,7 +9557,7 @@ msgid "Used Amount"
 msgstr "Verwendete Menge"
 
 #. Used in filament type context (user-defined preset), for example: "PCCF (User)". Please try to fit the text in 6 characters.
-#: src/common/filament.cpp:139 src/gui/screen_prusa_link.hpp:56
+#: src/gui/screen_prusa_link.hpp:59 src/common/filament.cpp:139
 msgid "User"
 msgstr "Benutzername"
 
@@ -9395,8 +9569,8 @@ msgstr "Benutzeroberfläche"
 msgid "User Presets"
 msgstr "Benutzerdefinierte Voreinstellungen"
 
-#: src/gui/version_info_ILI9488.cpp:60
 #: src/gui/screen_menu_version_info_mini.hpp:17
+#: src/gui/version_info_ILI9488.cpp:60
 msgid "VERSION INFO"
 msgstr "VERSION INFO"
 
@@ -9404,7 +9578,7 @@ msgstr "VERSION INFO"
 msgid "Validity check"
 msgstr "Gültigkeitsprüfung"
 
-#: src/gui/MItem_tools.hpp:485
+#: src/gui/MItem_tools.hpp:508
 msgid "Verify GCode"
 msgstr "GCode überprüfen"
 
@@ -9430,9 +9604,9 @@ msgstr "WARNUNG"
 msgid "WARNING TMC TOO HOT"
 msgstr "WARNUNG TMC ZU HEISS"
 
-#: src/gui/screen_menu_network_settings.hpp:46
-msgid "WI-FI SETTINGS"
-msgstr "WI-FI EINSTELLUNGEN"
+#: src/gui/screen_menu_network_settings.cpp:16
+msgid "WI-FI"
+msgstr "WI-FI"
 
 #: src/gui/ScreenSelftest.hpp:37
 msgid "WIZARD"
@@ -9450,7 +9624,7 @@ msgstr "ASSISTENT - OK"
 msgid "WRONG TAG"
 msgstr "Falsches Tag"
 
-#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:25
+#: src/feature/indx_nozzle_cleaner_calibration/screen_nozzle_cleaner_calibration.cpp:26
 msgid ""
 "Wait!\n"
 "\n"
@@ -9480,7 +9654,7 @@ msgstr "Warte auf Hotend"
 msgid "Waiting for hotends to stabilize at calibration temperature:"
 msgstr "Warte auf die Stabilisierung der Hotends auf Kalibriertemperatur:"
 
-#: tmp_error_headers/error_list.hpp:1605
+#: tmp_error_headers/error_list.hpp:1612
 msgid "Waiting for nozzle temperature..."
 msgstr "Warten auf Düsentemperatur..."
 
@@ -9496,13 +9670,13 @@ msgstr "Warten auf den Start von Puppies Zeit abgelaufen"
 msgid "Waiting for temperature"
 msgstr "Warte auf Temperatur"
 
-#: tmp_error_headers/error_list.hpp:1556
+#: tmp_error_headers/error_list.hpp:1563
 msgid "Waiting for the user. Press \"Resume\" once the printer is ready."
 msgstr ""
 "Wartet auf den Benutzer. Drücken Sie \"Fortsetzen\", sobald der Drucker "
 "bereit ist."
 
-#: tmp_error_headers/error_list.hpp:1388
+#: tmp_error_headers/error_list.hpp:1395
 msgid "Waiting for user input"
 msgstr "Warte auf Benutzer"
 
@@ -9510,21 +9684,21 @@ msgstr "Warte auf Benutzer"
 msgid "Warn"
 msgstr "Warnen"
 
-#: src/guiapi/src/window_msgbox.cpp:310 tmp_error_headers/error_list.hpp:1275
-#: tmp_error_headers/error_list.hpp:1296 tmp_error_headers/error_list.hpp:1303
-#: tmp_error_headers/error_list.hpp:1310 tmp_error_headers/error_list.hpp:1317
-#: tmp_error_headers/error_list.hpp:1324 tmp_error_headers/error_list.hpp:1338
-#: tmp_error_headers/error_list.hpp:1394 tmp_error_headers/error_list.hpp:1401
-#: tmp_error_headers/error_list.hpp:1408 tmp_error_headers/error_list.hpp:1415
-#: tmp_error_headers/error_list.hpp:1422 tmp_error_headers/error_list.hpp:1429
-#: tmp_error_headers/error_list.hpp:1436 tmp_error_headers/error_list.hpp:1443
-#: tmp_error_headers/error_list.hpp:1450 tmp_error_headers/error_list.hpp:1457
-#: tmp_error_headers/error_list.hpp:1464 tmp_error_headers/error_list.hpp:1471
-#: tmp_error_headers/error_list.hpp:1478 tmp_error_headers/error_list.hpp:1485
-#: tmp_error_headers/error_list.hpp:1492 tmp_error_headers/error_list.hpp:1506
-#: tmp_error_headers/error_list.hpp:1513 tmp_error_headers/error_list.hpp:1527
-#: tmp_error_headers/error_list.hpp:1541 tmp_error_headers/error_list.hpp:1548
-#: tmp_error_headers/error_list.hpp:1639 tmp_error_headers/error_list.hpp:1653
+#: src/guiapi/src/window_msgbox.cpp:310 tmp_error_headers/error_list.hpp:1282
+#: tmp_error_headers/error_list.hpp:1303 tmp_error_headers/error_list.hpp:1310
+#: tmp_error_headers/error_list.hpp:1317 tmp_error_headers/error_list.hpp:1324
+#: tmp_error_headers/error_list.hpp:1331 tmp_error_headers/error_list.hpp:1345
+#: tmp_error_headers/error_list.hpp:1401 tmp_error_headers/error_list.hpp:1408
+#: tmp_error_headers/error_list.hpp:1415 tmp_error_headers/error_list.hpp:1422
+#: tmp_error_headers/error_list.hpp:1429 tmp_error_headers/error_list.hpp:1436
+#: tmp_error_headers/error_list.hpp:1443 tmp_error_headers/error_list.hpp:1450
+#: tmp_error_headers/error_list.hpp:1457 tmp_error_headers/error_list.hpp:1464
+#: tmp_error_headers/error_list.hpp:1471 tmp_error_headers/error_list.hpp:1478
+#: tmp_error_headers/error_list.hpp:1485 tmp_error_headers/error_list.hpp:1492
+#: tmp_error_headers/error_list.hpp:1499 tmp_error_headers/error_list.hpp:1513
+#: tmp_error_headers/error_list.hpp:1520 tmp_error_headers/error_list.hpp:1534
+#: tmp_error_headers/error_list.hpp:1548 tmp_error_headers/error_list.hpp:1555
+#: tmp_error_headers/error_list.hpp:1646 tmp_error_headers/error_list.hpp:1660
 msgid "Warning"
 msgstr "Warnung"
 
@@ -9588,7 +9762,7 @@ msgstr "Mi."
 msgid "Weight"
 msgstr "Gewicht"
 
-#: tmp_error_headers/error_list.hpp:1262
+#: tmp_error_headers/error_list.hpp:1269
 msgid ""
 "Welcome to the Cold Pull wizard. Prepare a 30cm piece of PLA filament and "
 "follow the instructions. For more details, visit:"
@@ -9597,7 +9771,7 @@ msgstr ""
 "Filament vor und folgen Sie den Anweisungen. Für weitere Details besuchen "
 "Sie bitte:"
 
-#: src/gui/screen_menu_metrics.cpp:53
+#: src/gui/screen_menu_metrics.cpp:54
 msgid "What is this?"
 msgstr "Was ist das?"
 
@@ -9613,15 +9787,15 @@ msgstr "Weiß"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/gui/MItem_network.hpp:44
+#: src/gui/MItem_network.hpp:36
 msgid "Wi-Fi Status"
 msgstr "Wi-Fi Status"
 
-#: src/gui/MItem_network.hpp:65
+#: src/gui/MItem_network.hpp:57
 msgid "Wi-Fi Wizard"
 msgstr "Wi-Fi Assistent"
 
-#: src/gui/screen_home.cpp:390
+#: src/gui/screen_home.cpp:391
 msgid ""
 "Wi-Fi credentials (SSID and password) discovered on the USB flash drive. "
 "Would you like to connect your printer to Wi-Fi now?"
@@ -9629,7 +9803,7 @@ msgstr ""
 "Wi-Fi Zugangsdaten (SSID und Passwort) wurden auf dem USB-Stick entdeckt. "
 "Möchten Sie Ihren Drucker jetzt mit dem Wi-Fi verbinden?"
 
-#: src/gui/screen_network_setup.cpp:402
+#: src/gui/screen_network_setup.cpp:403
 #, c-format
 msgid ""
 "Wi-Fi credentials loaded via NFC.\n"
@@ -9663,7 +9837,7 @@ msgstr "Mit Socke"
 msgid "Wizard"
 msgstr "Assistent"
 
-#: tmp_error_headers/error_list.hpp:1598
+#: tmp_error_headers/error_list.hpp:1605
 msgid ""
 "Would you like to purge the filament?\n"
 "\n"
@@ -9726,7 +9900,7 @@ msgstr "X-Achse Richtung"
 msgid "X-axis steps per unit"
 msgstr "X-Achse Schritte pro Einheit"
 
-#: src/gui/MItem_tools.cpp:682
+#: src/gui/MItem_tools.cpp:708
 msgid "XL Buddy 5V Current"
 msgstr "XL Buddy 5V Strom"
 
@@ -9848,7 +10022,7 @@ msgstr ""
 "Sie haben nicht auf die Düse getippt, oder Sie haben zu früh getippt. Erneut "
 "versuchen?"
 
-#: src/gui/screen_network_setup.cpp:300
+#: src/gui/screen_network_setup.cpp:301
 msgid ""
 "You're already successfully connected through the ethernet cable.\n"
 "Switch to Wi-Fi and continue?"
@@ -9904,12 +10078,12 @@ msgstr "Z-Achse Länge"
 msgid "Z-axis steps per unit"
 msgstr "Z-Achse Schritte pro Einheit"
 
-#: src/gui/wizard/selftest_frame_axis.cpp:29
-#: src/gui/wizard/selftest_frame_axis.cpp:30
-#: src/gui/wizard/selftest_frame_axis.cpp:31
 #: src/gui/wizard/selftest_result_axis.cpp:14
 #: src/gui/wizard/selftest_result_axis.cpp:15
 #: src/gui/wizard/selftest_result_axis.cpp:16
+#: src/gui/wizard/selftest_frame_axis.cpp:29
+#: src/gui/wizard/selftest_frame_axis.cpp:30
+#: src/gui/wizard/selftest_frame_axis.cpp:31
 msgid "axis"
 msgstr "Achse"
 
@@ -9931,11 +10105,11 @@ msgstr ""
 "Achsenfrequenz ist zu niedrig.\n"
 "Bitte spannen Sie den Riemen."
 
-#: src/gui/MItem_tools.cpp:706
+#: src/gui/MItem_tools.cpp:732
 msgid "closed"
 msgstr "geschlossen"
 
-#: src/gui/MItem_tools.cpp:704
+#: src/gui/MItem_tools.cpp:730
 msgid "detached"
 msgstr "abgetrennt"
 
@@ -9943,7 +10117,7 @@ msgstr "abgetrennt"
 msgid "loosen"
 msgstr "lösen"
 
-#: src/gui/MItem_tools.cpp:705
+#: src/gui/MItem_tools.cpp:731
 msgid "open"
 msgstr "offen"
 
