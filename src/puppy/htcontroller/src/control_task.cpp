@@ -274,8 +274,7 @@ namespace {
         off.set_duty(0);
         off.set_enable(false);
         log_error(HTController, "Fail-safe: %s, resetting", reason);
-        vTaskDelay(pdMS_TO_TICKS(10)); // let the log line out
-        hal::reset();
+        hal::reset_after_log();
     }
 
     /// Compares every pointer this loop was built with, every configuration copy its objects hold, and the heater's
@@ -654,7 +653,7 @@ namespace {
         empty_windows = adc.samples() == 0 ? empty_windows + 1 : 0;
         if (empty_windows >= adc_stall_windows) {
             log_error(HTController, "ADC stalled for %" PRIu32 " windows, resetting", empty_windows);
-            hal::panic();
+            hal::reset_after_log();
         }
         for (Thermistor *t : thermistors) {
             t->update();

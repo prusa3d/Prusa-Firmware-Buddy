@@ -13,6 +13,11 @@ void hal::reset() {
     NVIC_SystemReset();
 }
 
+void hal::reset_after_log() {
+    HAL_Delay(10);
+    hal::reset();
+}
+
 void hal::check(HAL_StatusTypeDef status) {
     if (status != HAL_OK) {
         bsod_system();

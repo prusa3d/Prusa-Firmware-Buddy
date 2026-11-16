@@ -14,6 +14,10 @@ void init();
 [[noreturn]] void panic();
 [[noreturn]] void reset();
 
+/// Resets after 10 ms, so that the log line written before gets out. The HAL tick runs from TIM7, so this works with
+/// and without the scheduler.
+[[noreturn]] void reset_after_log();
+
 /// Dies on a failed HAL call: peripheral setup has no sensible recovery, and at runtime the reset takes the heater
 /// off and leaves the peripheral in a known state.
 void check(HAL_StatusTypeDef status);

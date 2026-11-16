@@ -153,8 +153,7 @@ namespace {
             return;
         }
         log_mismatch(*mismatch, "resetting");
-        HAL_Delay(10); // let the log line out
-        hal::reset();
+        hal::reset_after_log();
     }
 
 } // namespace

@@ -36,8 +36,7 @@ constexpr uint32_t bus_silence_reset_ms = 30'000;
 void check_bus_silence() {
     if (ticks_diff(ticks_ms(), htcontroller::modbus_task::last_request_ms()) > static_cast<int32_t>(bus_silence_reset_ms)) {
         log_error(HTController, "No Modbus request for %" PRIu32 " ms, resetting", bus_silence_reset_ms);
-        freertos::delay(10); // let the log line out
-        hal::reset();
+        hal::reset_after_log();
     }
 }
 
