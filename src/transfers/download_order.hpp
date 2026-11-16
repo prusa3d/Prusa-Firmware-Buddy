@@ -1,0 +1,68 @@
+/// @file
+#pragma once
+
+#include "partial_file.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <variant>
+
+namespace transfers {
+
+/// Action returned by DownloadOrder::step().
+enum class DownloadOrderAction {
+    Continue,
+    RangeJump,
+    Finished,
+};
+
+/// Downloads the beginning and ending of the file first (so it can be scanned by GcodeInfo) and print can be started.
+class PlainGcodeDownloadOrder {
+    // TODO: Use values based on GCodeInfo
+    static constexpr size_t HeadSize = 400 * 1024;
+    static constexpr size_t TailSize = 50000;
+
+    enum class State {
+        DownloadingTail,
+        DownloadingBody,
+    };
+
+    State state = State::DownloadingTail;
+
+public:
+    static constexpr size_t MinimalFileSize = 512 * 1024;
+    static_assert(MinimalFileSize > HeadSize + TailSize + 1);
+
+    PlainGcodeDownloadOrder(const PartialFile &partial_file);
+
+    DownloadOrderAction step(const PartialFile &file);
+
+    /// Returns offset from where to continue downloading the file
+    size_t get_next_offset(const PartialFile &file) const;
+};
+
+class GenericFileDownloadOrder {
+public:
+    DownloadOrderAction step(const PartialFile &);
+
+    /// Returns offset from where to continue downloading the file
+    size_t get_next_offset(const PartialFile &file) const;
+};
+
+using DownloadOrder = std::variant<GenericFileDownloadOrder, PlainGcodeDownloadOrder>;
+
+/// Byte range of the next download request, as sent in an HTTP Range header.
+struct DownloadRange {
+    /// Always at a PartialFile sector boundary.
+    uint32_t start;
+
+    /// Inclusive, as in an HTTP Range header; nullopt means up to the end of the file.
+    std::optional<uint32_t> end;
+};
+
+/// Next range to request in \p order. It ends where a tail already reaching the end of the file
+/// begins, so the download finishes once the gap is filled.
+[[nodiscard]] DownloadRange next_download_range(const DownloadOrder &order, const PartialFile &file);
+
+} // namespace transfers

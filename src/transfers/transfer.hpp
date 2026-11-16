@@ -10,6 +10,7 @@
 #include "monitor.hpp"
 #include "partial_file.hpp"
 #include "download.hpp"
+#include "download_order.hpp"
 #include "transfer_file_check.hpp"
 
 namespace transfers {
@@ -38,53 +39,6 @@ public:
         Finished,
         Failed,
     };
-
-private:
-    //
-    // Download Order Helpers
-    //
-
-    /// Action returned by DownloadOrder::step().
-    enum class Action {
-        Continue,
-        RangeJump,
-        Finished,
-    };
-
-    /// Downloads the beginning and ending of the file first (so it can be scanned by GcodeInfo) and print can be started.
-    class PlainGcodeDownloadOrder {
-        // TODO: Use values based on GCodeInfo
-        static constexpr size_t HeadSize = 400 * 1024;
-        static constexpr size_t TailSize = 50000;
-
-        enum class State {
-            DownloadingTail,
-            DownloadingBody,
-        };
-
-        State state = State::DownloadingTail;
-
-    public:
-        static constexpr size_t MinimalFileSize = 512 * 1024;
-        static_assert(MinimalFileSize > HeadSize + TailSize + 1);
-
-        PlainGcodeDownloadOrder(const PartialFile &partial_file);
-
-        Action step(const PartialFile &file);
-
-        /// Returns offset from where to continue downloading the file
-        size_t get_next_offset(const PartialFile &file) const;
-    };
-
-    class GenericFileDownloadOrder {
-    public:
-        Action step(const PartialFile &);
-
-        /// Returns offset from where to continue downloading the file
-        size_t get_next_offset(const PartialFile &file) const;
-    };
-
-    using DownloadOrder = std::variant<GenericFileDownloadOrder, PlainGcodeDownloadOrder>;
 
 public:
     //

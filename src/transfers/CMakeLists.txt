@@ -2,6 +2,7 @@ target_sources(
   firmware
   PRIVATE changed_path.cpp
           download.cpp
+          download_order.cpp
           files.cpp
           logging.cpp
           monitor.cpp

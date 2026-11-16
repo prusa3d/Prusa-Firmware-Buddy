@@ -160,6 +160,7 @@ function(add_connect_tests target config)
     ${CMAKE_SOURCE_DIR}/src/connect/printer.cpp
     ${CMAKE_SOURCE_DIR}/src/connect/sleep.cpp
     ${CMAKE_SOURCE_DIR}/src/connect/tools.cpp
+    ${CMAKE_SOURCE_DIR}/src/transfers/download_order.cpp
     ${CMAKE_SOURCE_DIR}/src/transfers/transfer.cpp
     command.cpp
     missing_functions.cpp
@@ -212,6 +213,7 @@ add_executable(
   ${CMAKE_SOURCE_DIR}/src/buddy/storage.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/files.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/changed_path.cpp
+  ${CMAKE_SOURCE_DIR}/src/transfers/download_order.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer_file_check.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer_recovery.cpp
@@ -334,6 +336,7 @@ add_executable(
   ${CMAKE_SOURCE_DIR}/src/transfers/files.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/monitor.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/changed_path.cpp
+  ${CMAKE_SOURCE_DIR}/src/transfers/download_order.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer_file_check.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer_recovery.cpp

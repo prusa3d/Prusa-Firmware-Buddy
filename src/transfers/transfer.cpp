@@ -32,63 +32,6 @@ LOG_COMPONENT_REF(transfers);
 
 using namespace transfers;
 using std::is_same_v;
-using std::optional;
-
-Transfer::PlainGcodeDownloadOrder::PlainGcodeDownloadOrder(const PartialFile &file) {
-    if (file.has_valid_tail(TailSize)) {
-        state = State::DownloadingBody;
-    } else {
-        state = State::DownloadingTail;
-    }
-}
-
-Transfer::Action Transfer::PlainGcodeDownloadOrder::step(const PartialFile &file) {
-    switch (state) {
-    case State::DownloadingTail:
-        if (file.has_valid_tail(TailSize)) {
-            state = State::DownloadingBody;
-            return Action::RangeJump;
-        }
-        return Action::Continue;
-    case State::DownloadingBody:
-        if (file.final_size() == file.get_state().get_valid_size()) {
-            return Action::Finished;
-        } else {
-            return Action::Continue;
-        }
-    default:
-        fatal_error("unhandled state", "download");
-    }
-}
-
-size_t Transfer::PlainGcodeDownloadOrder::get_next_offset(const PartialFile &file) const {
-    switch (state) {
-    case State::DownloadingBody: {
-        auto head = file.get_valid_head();
-        return head.has_value() ? head->end : 0;
-    }
-    case State::DownloadingTail: {
-        auto tail = file.get_valid_tail();
-        log_info(transfers, "returning offset for tail: %i, %u, %u", tail.has_value(), tail ? tail->start : 0, tail ? tail->end : 0);
-        return tail.has_value() ? tail->end : file.final_size() - TailSize;
-    }
-    default:
-        fatal_error("unhandled state", "download");
-    }
-}
-
-Transfer::Action Transfer::GenericFileDownloadOrder::step(const PartialFile &file) {
-    if (file.final_size() == file.get_state().get_valid_size()) {
-        return Action::Finished;
-    } else {
-        return Action::Continue;
-    }
-}
-
-size_t Transfer::GenericFileDownloadOrder::get_next_offset(const PartialFile &file) const {
-    auto head = file.get_valid_head();
-    return head ? head->end : 0;
-}
 
 Transfer::BeginResult Transfer::begin(const char *destination_path, Download::Request request) {
     log_info(transfers, "Starting transfer of %s", destination_path);
@@ -206,24 +149,8 @@ bool Transfer::restart_download() {
         return false;
     }
 
-    uint32_t position = std::visit([&](auto &&arg) { return arg.get_next_offset(*partial_file); }, *order);
-    position = position / PartialFile::SECTOR_SIZE * PartialFile::SECTOR_SIZE; // ensure we start at a sector boundary
-
-    optional<uint32_t> end_range;
-    if (auto tail = partial_file->get_valid_tail(); tail.has_value()) {
-        if (tail->end == partial_file->final_size() && position < tail->start) {
-            // We can request not until the end of file, but until the
-            // beginning of the tail - we'll stop there and have the complete
-            // file by then (the tail is already all the way to the end).
-            //
-            // Note: end_range is _inclusive_ in the http (eg. range 0-4 will
-            // return 5 bytes).
-            debug_assert(tail->start % PartialFile::SECTOR_SIZE == 0);
-            end_range = tail->start - 1;
-        }
-    }
-
-    download.emplace(*request, partial_file, position, end_range);
+    const DownloadRange range = next_download_range(*order, *partial_file);
+    download.emplace(*request, partial_file, range.start, range.end);
 
     return true;
 }
@@ -380,18 +307,18 @@ Transfer::State Transfer::step(bool is_printing) {
                 update_backup(/*force=*/true);
             } else {
                 init_download_order_if_needed();
-                Transfer::Action next_step = std::visit([&](auto &&arg) { return arg.step(*partial_file); }, *order);
+                DownloadOrderAction next_step = std::visit([&](auto &&arg) { return arg.step(*partial_file); }, *order);
 
                 switch (next_step) {
-                case Transfer::Action::Continue:
+                case DownloadOrderAction::Continue:
                     break;
-                case Transfer::Action::RangeJump:
+                case DownloadOrderAction::RangeJump:
                     download.reset();
                     // So we don't "lose" part of the already downloaded file, for showing on screen, etc.
                     update_backup(/*force=*/true);
                     restart_requested_by_jump = true;
                     break;
-                case Transfer::Action::Finished:
+                case DownloadOrderAction::Finished:
                     done(State::Finished, Monitor::Outcome::Finished);
                     // With the plain gcodes where we download out of order, it
                     // may happen that we already have the whole file, but the
