@@ -10,7 +10,7 @@
 
 namespace transfers {
 
-/// Action returned by DownloadOrder::step().
+/// Action returned by a download order's step().
 enum class DownloadOrderAction {
     Continue,
     RangeJump,
@@ -28,26 +28,26 @@ class PlainGcodeDownloadOrder {
         DownloadingBody,
     };
 
-    State state = State::DownloadingTail;
+    State state;
 
 public:
     static constexpr size_t MinimalFileSize = 512 * 1024;
     static_assert(MinimalFileSize > HeadSize + TailSize + 1);
 
-    PlainGcodeDownloadOrder(const PartialFile &partial_file);
+    explicit PlainGcodeDownloadOrder(const PartialFile &file);
 
-    DownloadOrderAction step(const PartialFile &file);
+    [[nodiscard]] DownloadOrderAction step(const PartialFile &file);
 
     /// Returns offset from where to continue downloading the file
-    size_t get_next_offset(const PartialFile &file) const;
+    [[nodiscard]] size_t get_next_offset(const PartialFile &file) const;
 };
 
 class GenericFileDownloadOrder {
 public:
-    DownloadOrderAction step(const PartialFile &);
+    [[nodiscard]] DownloadOrderAction step(const PartialFile &file);
 
     /// Returns offset from where to continue downloading the file
-    size_t get_next_offset(const PartialFile &file) const;
+    [[nodiscard]] size_t get_next_offset(const PartialFile &file) const;
 };
 
 using DownloadOrder = std::variant<GenericFileDownloadOrder, PlainGcodeDownloadOrder>;

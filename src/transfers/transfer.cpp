@@ -307,7 +307,7 @@ Transfer::State Transfer::step(bool is_printing) {
                 update_backup(/*force=*/true);
             } else {
                 init_download_order_if_needed();
-                DownloadOrderAction next_step = std::visit([&](auto &&arg) { return arg.step(*partial_file); }, *order);
+                const DownloadOrderAction next_step = std::visit([&](auto &&arg) { return arg.step(*partial_file); }, *order);
 
                 switch (next_step) {
                 case DownloadOrderAction::Continue:
