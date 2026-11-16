@@ -10,12 +10,15 @@ add_executable(
   ${CMAKE_SOURCE_DIR}/src/transfers/changed_path.cpp
   ${CMAKE_SOURCE_DIR}/src/buddy/storage.cpp
   ${CMAKE_SOURCE_DIR}/src/transfers/transfer_recovery.cpp
+  ${CMAKE_SOURCE_DIR}/src/transfers/partial_file.cpp
+  ${CMAKE_SOURCE_DIR}/src/transfers/download_order.cpp
   ${CMAKE_SOURCE_DIR}/tests/stubs/strlcpy.c
   monitor.cpp
   missing_functions.cpp
   changed_path_tests.cpp
   transfer_tests.cpp
-  partial_file_mock.cpp
+  download_order_tests.cpp
+  partial_file_storage_stubs.cpp
   )
 
 if(NOT WEBSOCKET)
