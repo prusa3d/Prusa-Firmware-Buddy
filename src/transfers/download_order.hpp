@@ -3,6 +3,8 @@
 
 #include "partial_file.hpp"
 
+#include <common/gcode/plain_gcode_metadata_limits.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -20,7 +22,6 @@ enum class DownloadOrderAction {
 /// Downloads the beginning and ending of the file first (so it can be scanned by GcodeInfo) and print can be started.
 class PlainGcodeDownloadOrder {
     // TODO: Use values based on GCodeInfo
-    static constexpr size_t HeadSize = 400 * 1024;
     static constexpr size_t TailSize = 50000;
 
     enum class State {
@@ -31,8 +32,9 @@ class PlainGcodeDownloadOrder {
     State state;
 
 public:
-    static constexpr size_t MinimalFileSize = 512 * 1024;
-    static_assert(MinimalFileSize > HeadSize + TailSize + 1);
+    /// Smaller files are downloaded sequentially: the reader needs the whole file before it can
+    /// start them anyway.
+    static constexpr size_t MinimalFileSize = plain_gcode_metadata::head_bytes + plain_gcode_metadata::tail_bytes;
 
     explicit PlainGcodeDownloadOrder(const PartialFile &file);
 
