@@ -121,6 +121,45 @@ namespace {
 } // namespace
 #endif
 
+#if HAS_HTCONTROLLER()
+namespace {
+    /// Keeps the optional HT controller alive from the loop. Refreshes it while it answers, and scans for a lost one
+    /// every few seconds. It never leaves the loop and never resets anything.
+    class HtControllerKeeper final {
+    public:
+        /// One loop cycle. True when the refresh of a running controller succeeded.
+        [[nodiscard]] bool step(PuppyModbus &bus, uint32_t now_ms) {
+            if (htcontroller.is_enabled()) {
+                const CommunicationStatus status = htcontroller.refresh(bus);
+                if (status == CommunicationStatus::ERROR) {
+                    // Optional puppy: the printer keeps running without it
+                    log_error(Puppies, "htcontroller.refresh() ERROR, continuing without it");
+                    htcontroller.mark_lost();
+                    last_retry_ms = now_ms;
+                }
+                return status == CommunicationStatus::OK;
+            }
+            if (htcontroller.get_presence() != HtController::Presence::lost || ticks_diff(now_ms, last_retry_ms) < retry_period_ms) {
+                return false;
+            }
+            // A failed scan holds the bus for a request timeout, so retry sparsely
+            last_retry_ms = now_ms;
+            auto err_supressor = PuppyModbus::ErrorLogSupressor();
+            if (htcontroller.retry_scan(bus) == CommunicationStatus::OK) {
+                log_info(Puppies, "htcontroller answering again");
+                htcontroller.mark_running();
+            }
+            return false;
+        }
+
+    private:
+        static constexpr int32_t retry_period_ms = 3000;
+
+        uint32_t last_retry_ms = ticks_ms();
+    };
+} // namespace
+#endif
+
 static std::atomic<bool> stop_request = false; // when this is set to true, puppy task will gracefully stop its execution
 
 static void puppy_run_timeout() {
@@ -249,8 +288,7 @@ static void puppy_task_loop(PuppyModbus &bus) {
     size_t slow_stage = 0; ///< Switch slow action
 #endif
 #if HAS_HTCONTROLLER()
-    constexpr int32_t htcontroller_retry_period_ms = 3000;
-    uint32_t htcontroller_last_retry_ms = ticks_ms();
+    HtControllerKeeper htcontroller_keeper; // fresh after every bootstrap
 #endif
 
     // periodically update puppies until there is a failure
@@ -353,25 +391,7 @@ static void puppy_task_loop(PuppyModbus &bus) {
             }
 #endif
 #if HAS_HTCONTROLLER()
-            if (htcontroller.is_enabled()) {
-                CommunicationStatus status = htcontroller.refresh(bus);
-                if (status == CommunicationStatus::ERROR) {
-                    // Optional puppy: the printer keeps running without it
-                    log_error(Puppies, "htcontroller.refresh() ERROR, continuing without it");
-                    htcontroller.mark_lost();
-                    htcontroller_last_retry_ms = cycle_ticks;
-                }
-
-                worked |= status == CommunicationStatus::OK;
-            } else if (htcontroller.get_presence() == HtController::Presence::lost && ticks_diff(cycle_ticks, htcontroller_last_retry_ms) >= htcontroller_retry_period_ms) {
-                // A failed scan holds the bus for a request timeout, so retry sparsely
-                htcontroller_last_retry_ms = cycle_ticks;
-                auto err_supressor = PuppyModbus::ErrorLogSupressor();
-                if (htcontroller.retry_scan(bus) == CommunicationStatus::OK) {
-                    log_info(Puppies, "htcontroller answering again");
-                    htcontroller.mark_running();
-                }
-            }
+            worked |= htcontroller_keeper.step(bus, cycle_ticks);
 #endif
 #if HAS_XBUDDY_EXTENSION()
             {
