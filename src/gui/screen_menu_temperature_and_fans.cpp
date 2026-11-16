@@ -5,10 +5,7 @@
 #include <img_resources.hpp>
 #include <printers.h>
 
-#include <option/has_chamber_api.h>
-#if HAS_CHAMBER_API()
-    #include <feature/chamber/chamber.hpp>
-#endif
+#include <option/has_htcontroller.h>
 
 ScreenMenuTemperatureAndFans::ScreenMenuTemperatureAndFans()
     : ScreenMenuTemperatureAndFansBase {
@@ -29,10 +26,10 @@ ScreenMenuTemperatureAndFans::ScreenMenuTemperatureAndFans()
         marlin_client::set_fan_speed(0);
         Item<MI_HEATBED>().set_value(0);
         Item<MI_PRINTFAN>().set_value(0);
-#if HAS_CHAMBER_API()
-        if (buddy::chamber().capabilities().heating) {
-            Item<MI_CHAMBER_TARGET_TEMP>().set_value(0);
-        }
+#if HAS_HTCONTROLLER()
+        // Also while a fault holds the heater or the controller is lost: a controller that is back resumes the target
+        marlin_client::inject(GCodeLiteral("M141 S0"));
+        Item<MI_CHAMBER_TARGET_TEMP>().set_value(0);
 #endif
     };
 }
