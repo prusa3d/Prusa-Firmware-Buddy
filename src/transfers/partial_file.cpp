@@ -49,11 +49,6 @@ bool PartialFile::has_valid_head(size_t bytes) const {
     return s.valid_head && s.valid_head->start == 0 && s.valid_head->end >= bytes;
 }
 
-bool PartialFile::has_valid_tail(size_t bytes) const {
-    auto s = get_state();
-    return s.valid_tail && s.valid_tail->start <= (s.total_size - bytes) && s.valid_tail->end == s.total_size;
-}
-
 void PartialFile::log_progress() {
     const int percent = get_state().get_percent_valid();
     if (percent != last_progress_percent) {
@@ -87,7 +82,7 @@ void PartialFile::extend_valid_part(ValidPart new_part) {
     }
 
     // If the head reached the end of the file, mirror it into the tail so
-    // `has_valid_tail()` returns true for downloads that filled sequentially.
+    // the download order sees a sequentially filled file as having its tail.
     if (state.valid_head && state.valid_head->end == state.total_size) {
         state.valid_tail = state.valid_head;
     }

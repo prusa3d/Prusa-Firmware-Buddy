@@ -22,10 +22,6 @@ bool PartialFile::has_valid_head(size_t bytes) const {
     return true;
 }
 
-bool PartialFile::has_valid_tail(size_t bytes) const {
-    return true;
-}
-
 bool PartialFile::sync() {
     return true;
 }

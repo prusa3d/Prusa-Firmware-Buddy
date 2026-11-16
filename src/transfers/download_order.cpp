@@ -8,13 +8,25 @@ LOG_COMPONENT_REF(transfers);
 
 namespace transfers {
 
+namespace {
+
+    /// USB writes complete in order, so a tail starts where its request did and reaching the end of
+    /// the file means the reader's whole tail is present. Ending the tail phase on any tail that
+    /// reaches the end keeps a shorter one, should it ever occur, from re-requesting the last sector
+    /// forever; that download previews only once complete.
+    bool tail_reaches_end(const PartialFile::State &state) {
+        return state.valid_tail.has_value() && state.valid_tail->end == state.total_size;
+    }
+
+} // namespace
+
 PlainGcodeDownloadOrder::PlainGcodeDownloadOrder(const PartialFile &file)
-    : state(file.has_valid_tail(plain_gcode_metadata::tail_bytes) ? State::DownloadingBody : State::DownloadingTail) {}
+    : state(tail_reaches_end(file.get_state()) ? State::DownloadingBody : State::DownloadingTail) {}
 
 DownloadOrderAction PlainGcodeDownloadOrder::step(const PartialFile &file) {
     switch (state) {
     case State::DownloadingTail:
-        if (file.has_valid_tail(plain_gcode_metadata::tail_bytes)) {
+        if (tail_reaches_end(file.get_state())) {
             state = State::DownloadingBody;
             return DownloadOrderAction::RangeJump;
         }

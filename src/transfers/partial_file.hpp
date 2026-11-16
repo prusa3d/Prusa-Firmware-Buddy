@@ -169,8 +169,6 @@ public:
     std::optional<ValidPart> get_valid_tail() const { return get_state().valid_tail; }
     /// Check if the file has valid data in the [0, bytes) range.
     bool has_valid_head(size_t bytes) const;
-    /// Check if the file has valid data in the [total_size - bytes, total_size) range.
-    bool has_valid_tail(size_t bytes) const;
 
     /// Set a callback invoked whenever a block is written or fails to be
     /// written. Can be set to null.
