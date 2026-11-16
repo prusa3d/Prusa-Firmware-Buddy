@@ -30,16 +30,8 @@ public:
     static std::optional<ThumbnailDetails> thumbnail_details(GcodeBuffer::String comment);
 
 private:
-    // Size of header that have to be valid before we start printing
-    // One big file was observed to have header with size of 740 kB, so this adds some headroom
-    static constexpr const size_t header_metadata_size = 1024 * 1024;
-
     // when reading metadata and we encounter this number of gcodes, skip to end of file to search further
     static constexpr const uint32_t stop_metadata_after_gcodes_num = 1;
-
-    // Search this many last bytes for "metadata" comments.
-    // With increasing size of the comment section, this will have to be increased as well
-    static constexpr const size_t search_last_x_bytes = 75000;
 
     uint32_t gcodes_in_metadata = 0;
     uint32_t file_size = 0;

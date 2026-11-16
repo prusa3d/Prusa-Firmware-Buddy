@@ -1,4 +1,5 @@
 #include "gcode_reader_plaintext.hpp"
+#include "plain_gcode_metadata_limits.hpp"
 
 #include "lang/i18n.h"
 #include <errno.h> // for EAGAIN
@@ -122,7 +123,7 @@ IGcodeReader::Result_t PlainGcodeReader::stream_get_line(GcodeBuffer &buffer, Co
             // if we are reading metadata, read first x gcodes, that signals that metadata ends, and after that is done, seek to the end of file and continue streaming there
             // because that is where next interesting metadata is
             if (gcodes_in_metadata == stop_metadata_after_gcodes_num) {
-                fseek(file.get(), -search_last_x_bytes, SEEK_END);
+                fseek(file.get(), -static_cast<long>(plain_gcode_metadata::tail_bytes), SEEK_END);
                 ++gcodes_in_metadata; // to not seek again next time
             }
             output = is_metadata;
@@ -228,7 +229,5 @@ std::optional<IGcodeReader::ThumbnailDetails> PlainGcodeReader::thumbnail_detail
 }
 
 bool PlainGcodeReader::valid_for_print([[maybe_unused]] bool full_check) {
-    // if entire file valid (for short files), or head and tail valid (for long files)
-    uint32_t tail_start = (file_size > search_last_x_bytes) ? (file_size - search_last_x_bytes) : 0;
-    return range_valid(0, file_size) || (range_valid(0, header_metadata_size) && range_valid(tail_start, file_size));
+    return plain_gcode_metadata::required_parts_present(file_size, [this](size_t start, size_t end) { return range_valid(start, end); });
 }
