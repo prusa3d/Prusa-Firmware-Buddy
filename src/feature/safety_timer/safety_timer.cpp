@@ -186,10 +186,10 @@ void SafetyTimer::trigger() {
 
 #if HAS_CHAMBER_API() && HAS_HTCONTROLLER()
         // The HT controller keeps the chamber target like the bed does, so it times out together with the
-        // bed. The stored target decides, not the heating capability: a fault may hold the capability off
-        // while the target survives and resumes the heating later unattended.
-        // Backends that only cool are left alone: an idle cooling target costs nothing.
-        const bool disable_chamber = disable_all && chamber().backend() == buddy::Chamber::Backend::htcontroller && chamber().target_temperature().has_value();
+        // bed. The stored target decides, not the heating capability or the backend: a fault or a lost
+        // controller keeps the target, and a controller that is back resumes the heating unattended.
+        // With the HT controller, only its backend acts on a chamber target.
+        const bool disable_chamber = disable_all && chamber().target_temperature().has_value();
         has_anything_to_disable |= disable_chamber;
 #endif
 
