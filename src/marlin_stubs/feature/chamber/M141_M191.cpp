@@ -78,16 +78,18 @@ void PrusaGcodeSuite::M141_no_parser(const M141Args &args) {
     // Keep everything heated up while we're waiting
     buddy::SafetyTimerBlocker safety_timer_blocker;
 
+    // Clearing the target is always allowed. A held heater must not resume on a target the user wanted gone.
+    if (args.target_temp == 0) {
+        chamber().set_target_temperature({});
+        return;
+    }
+
     if (!chamber().capabilities().temperature_control_at_this_moment()) {
         SERIAL_ERROR_MSG("Chamber does not allow temperature control");
         return;
     }
 
     auto target = args.target_temp;
-    if (target == 0) {
-        chamber().set_target_temperature({});
-        return;
-    }
 
     // The temperature might have gotten cropped due to chamber limitations - make sure that we're waiting for the one that is actually set
     target = *chamber().set_target_temperature(target);
