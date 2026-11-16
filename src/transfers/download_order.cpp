@@ -9,12 +9,12 @@ LOG_COMPONENT_REF(transfers);
 namespace transfers {
 
 PlainGcodeDownloadOrder::PlainGcodeDownloadOrder(const PartialFile &file)
-    : state(file.has_valid_tail(TailSize) ? State::DownloadingBody : State::DownloadingTail) {}
+    : state(file.has_valid_tail(plain_gcode_metadata::tail_bytes) ? State::DownloadingBody : State::DownloadingTail) {}
 
 DownloadOrderAction PlainGcodeDownloadOrder::step(const PartialFile &file) {
     switch (state) {
     case State::DownloadingTail:
-        if (file.has_valid_tail(TailSize)) {
+        if (file.has_valid_tail(plain_gcode_metadata::tail_bytes)) {
             state = State::DownloadingBody;
             return DownloadOrderAction::RangeJump;
         }
@@ -32,7 +32,7 @@ size_t PlainGcodeDownloadOrder::get_next_offset(const PartialFile &file) const {
         return file_state.valid_head.has_value() ? file_state.valid_head->end : 0;
     case State::DownloadingTail: {
         const auto &tail = file_state.valid_tail;
-        const size_t offset = tail.has_value() ? tail->end : file_state.total_size - TailSize;
+        const size_t offset = tail.has_value() ? tail->end : file_state.total_size - plain_gcode_metadata::tail_bytes;
         log_info(transfers, "returning offset for tail: %i, %zu, %zu -> %zu", tail.has_value(), tail ? tail->start : 0, tail ? tail->end : 0, offset);
         return offset;
     }

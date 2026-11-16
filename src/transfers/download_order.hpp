@@ -19,11 +19,9 @@ enum class DownloadOrderAction {
     Finished,
 };
 
-/// Downloads the beginning and ending of the file first (so it can be scanned by GcodeInfo) and print can be started.
+/// Downloads the metadata tail of the file first, then the rest from the beginning, so the reader
+/// sees the metadata it needs (plain_gcode_metadata) and the print can start before the download ends.
 class PlainGcodeDownloadOrder {
-    // TODO: Use values based on GCodeInfo
-    static constexpr size_t TailSize = 50000;
-
     enum class State {
         DownloadingTail,
         DownloadingBody,
