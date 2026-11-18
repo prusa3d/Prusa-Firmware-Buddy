@@ -5,7 +5,7 @@ constinit const EnumArray<PhaseGantrySquareness, PhaseResponses, PhaseGantrySqua
     { PhaseGantrySquareness::intro, { Response::Continue, Response::Abort } },
         { PhaseGantrySquareness::preparing, {} },
 #if HAS_GANTRY_SQUARENESS_FIXTURE()
-        { PhaseGantrySquareness::insert_fixture_left, { Response::Continue, Response::Abort } },
+        { PhaseGantrySquareness::insert_fixture_left, { Response::Continue, Response::Skip, Response::Abort } },
 #else
         { PhaseGantrySquareness::remove_nozzles, { Response::Continue, Response::Abort } },
 #endif

@@ -183,6 +183,7 @@ namespace {
     /// Stop behind one end of the gantry
     struct SideStop {
         bool aborted = false; ///< The user aborted
+        bool skipped = false; ///< The user has no fixture
         std::optional<float> y_mm = std::nullopt; ///< Machine Y of the stop [mm], nullopt when the measurement failed
     };
 
@@ -236,7 +237,12 @@ WizardResult run_wizard() {
             // Even when the user aborts, the fixture may be in already
             fixture_inserted = true;
             marlin_server::fsm_change(phase, fsm::serialize_data(prompt));
-            if (marlin_server::wait_for_response(phase) != Response::Continue) {
+            const Response response = marlin_server::wait_for_response(phase);
+            if (response == Response::Skip) {
+                fixture_inserted = false;
+                return { .skipped = true };
+            }
+            if (response != Response::Continue) {
                 return { .aborted = true };
             }
 
@@ -265,6 +271,23 @@ WizardResult run_wizard() {
             const SideStop left = measure_side(PhaseGantrySquareness::insert_fixture_left);
             if (left.aborted) {
                 return WizardResult::aborted;
+            }
+            if (left.skipped) {
+                // Release the motors, so the user can check the gantry by hand
+                disable_XY();
+
+                marlin_server::fsm_change(PhaseGantrySquareness::align_gantry);
+                if (marlin_server::wait_for_response(PhaseGantrySquareness::align_gantry) != Response::Continue) {
+                    return WizardResult::aborted;
+                }
+
+                // A measurement that passed tells more than the check by hand
+                auto &stored_result = config_store().selftest_result_gantry_squareness;
+                if (stored_result.get() != TestResult::passed) {
+                    stored_result.set(TestResult::skipped);
+                }
+                abort_guard.disarm();
+                return WizardResult::skipped;
             }
             const std::optional<float> left_y_mm = left.y_mm;
 

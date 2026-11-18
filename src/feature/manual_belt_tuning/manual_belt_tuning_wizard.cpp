@@ -14,6 +14,9 @@
 #include <option/has_gantry_squareness_check.h>
 #if HAS_GANTRY_SQUARENESS_CHECK()
     #include <feature/indx_gantry_squareness/indx_gantry_squareness.hpp>
+    #include <config_store/store_instance.hpp>
+    #include <option/has_gantry_squareness_fixture.h>
+    #include <test_result.hpp>
 #endif
 
 #include <fsm/manual_belt_tuning_phases.hpp>
@@ -33,6 +36,13 @@ using namespace manual_belt_tuning;
 using namespace vibrate_measure;
 
 namespace {
+
+#if HAS_GANTRY_SQUARENESS_CHECK()
+/// The user skipped the gantry squareness measurement for lack of the fixture - do not ask for it again
+bool is_gantry_squareness_skipped() {
+    return config_store().selftest_result_gantry_squareness.get() == TestResult::skipped;
+}
+#endif
 
 class ManualBeltTuningWizard {
 private:
@@ -136,7 +146,7 @@ public:
                 case Response::Retry:
 #if HAS_GANTRY_SQUARENESS_CHECK()
                     microstep_restorer.reset();
-                    if (indx_gantry_squareness::run_wizard() == indx_gantry_squareness::WizardResult::aborted) {
+                    if (!is_gantry_squareness_skipped() && indx_gantry_squareness::run_wizard() == indx_gantry_squareness::WizardResult::aborted) {
                         return Result::abort;
                     }
 #endif
@@ -195,13 +205,18 @@ public:
 
         // The tensioner adjustment can move the belts on the pulleys - verify
         // again, with the squareness wizard FSM popping up over this one
-        switch (indx_gantry_squareness::run_wizard()) {
-        case indx_gantry_squareness::WizardResult::passed:
-            break;
-        case indx_gantry_squareness::WizardResult::realigned:
-            return Result::retry;
-        case indx_gantry_squareness::WizardResult::aborted:
-            return Result::abort;
+        if (!is_gantry_squareness_skipped()) {
+            switch (indx_gantry_squareness::run_wizard()) {
+            case indx_gantry_squareness::WizardResult::passed:
+    #if HAS_GANTRY_SQUARENESS_FIXTURE()
+            case indx_gantry_squareness::WizardResult::skipped:
+    #endif
+                break;
+            case indx_gantry_squareness::WizardResult::realigned:
+                return Result::retry;
+            case indx_gantry_squareness::WizardResult::aborted:
+                return Result::abort;
+            }
         }
 #endif
 

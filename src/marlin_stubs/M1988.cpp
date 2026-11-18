@@ -16,6 +16,7 @@ static_assert(HAS_GANTRY_SQUARENESS_CHECK());
  * Measures the gantry skew and runs the result wizard. The printer either
  * stalls the empty head against the outermost INDX docks, or pushes the gantry
  * back against a fixture the user puts behind one end, then the other.
+ * Without the fixture, the user can skip to checking the gantry by hand.
  *
  *#### Usage
  *

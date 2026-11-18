@@ -26,7 +26,7 @@ enum class PhaseGantrySquareness : PhaseUnderlyingType {
     preparing,
 
 #if HAS_GANTRY_SQUARENESS_FIXTURE()
-    /// Ask the user to put the fixture behind the left end of the gantry
+    /// Ask the user to put the fixture behind the left end of the gantry; without the fixture, the user skips to checking the gantry by hand
     insert_fixture_left,
 #else
     /// Ask the user to empty the outermost docks
