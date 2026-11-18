@@ -6,7 +6,8 @@
 struct ShuntConfig {
     uint32_t uv_per_a; // shunt resistance x amplifier gain
     uint32_t rail_mv; // assumed; this board has no rail voltage sense
-    uint16_t rezero_settle_windows; // after fans_changed(), this many windows pass before a baseline is captured again
+    // after invalidate_baseline(), this many windows pass before a baseline is captured again
+    uint16_t rezero_settle_windows;
 
     bool operator==(const ShuntConfig &) const = default;
 };
@@ -24,9 +25,9 @@ struct ShuntConfig {
 ///
 /// The baseline is the fans' draw at the duty they had when the heater last sat at 0. A fan duty change while the
 /// heater runs makes it wrong by up to the fans' whole draw, in either direction. The caller reports the change with
-/// fans_changed(). The baseline then counts as missing: is_zeroed() is false, the limiter holds its ceiling and the
-/// plausibility checks stand down. A new baseline is captured at the first window at duty 0 once the fans' draw has
-/// settled. The caller has to provide that window.
+/// invalidate_baseline(). The baseline then counts as missing: is_zeroed() is false, the limiter holds its ceiling
+/// and the plausibility checks stand down. A new baseline is captured at the first window at duty 0 once the fans'
+/// draw has settled. The caller has to provide that window.
 ///
 /// The baseline is kept in a redundant store (safety/redundant.hpp). It is subtracted from every heater reading, so a
 /// flipped bit could make the heater read lighter than it is, and the limiter would raise the duty. A baseline whose
@@ -44,8 +45,9 @@ public:
     /// Once per control window, with the heater duty that window ran at.
     void update(uint16_t duty_permille);
 
-    /// The fans' draw is about to change: the baseline is stale until re-captured
-    void fans_changed();
+    /// What flows at zero heater duty is about to change (a fan duty, the rail coming up): the baseline is stale
+    /// until re-captured
+    void invalidate_baseline();
 
     [[nodiscard]] int32_t heater_ma() const { return heater_ma_; }
     [[nodiscard]] int32_t heater_min_ma() const { return min_ma_; }

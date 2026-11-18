@@ -23,7 +23,7 @@ void CurrentSensor::update(uint16_t duty_permille) {
     // class comment
     if (zeroed_ && !zero_uv_.consistent()) {
         ++baseline_resets_;
-        fans_changed();
+        invalidate_baseline();
     }
 
     // Track the baseline while the heater is off, freeze it while it runs. The clamp bounds a flipped count to
@@ -53,7 +53,7 @@ void CurrentSensor::update(uint16_t duty_permille) {
     max_ma_ = uv_to_ma(static_cast<int64_t>(raw_to_uv(*max_source_)) - zero_uv);
 }
 
-void CurrentSensor::fans_changed() {
+void CurrentSensor::invalidate_baseline() {
     zeroed_ = false;
     settle_windows_ = config_.rezero_settle_windows;
 }

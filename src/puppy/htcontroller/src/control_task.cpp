@@ -336,7 +336,7 @@ namespace {
         const bool up = !(faults() & (mb::fault_heater_stuck | mb::fault_self_test));
         if (up && !heater.get_enable()) {
             // The bank charges through the shunt, and the baseline would follow it: capture a new one
-            current.fans_changed();
+            current.invalidate_baseline();
         }
         heater.set_enable(up);
     }
@@ -355,7 +355,7 @@ namespace {
             log_info(HTController, "Fan %u changed to %u permille while heating: heater paused %u windows to re-zero the current baseline",
                 static_cast<unsigned>(i), static_cast<unsigned>(permille), static_cast<unsigned>(current_rezero_settle_windows));
         }
-        current.fans_changed();
+        current.invalidate_baseline();
     }
 
     /// The fan policy from the shared register map: fan_pwm_auto lets us decide (full speed while heating, off
@@ -469,7 +469,7 @@ namespace {
         if (self_test.passed()) {
             log_info(HTController, "Switch test passed, offset %" PRId32 " mA", self_test.offset_ma());
             // The loop's baseline was tracked through the test with the rail down and up: measure it again
-            current.fans_changed();
+            current.invalidate_baseline();
         } else if (self_test.done()) {
             log_error(HTController, "Switch test failed at %s: %" PRId32 " mA", SelfTest::name(self_test.failed_step()), self_test.failed_ma());
             latch_cut(mb::fault_self_test, "power switch test failed");

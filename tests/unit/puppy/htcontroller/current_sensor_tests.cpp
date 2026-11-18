@@ -88,7 +88,7 @@ TEST_CASE("current sensor: a fan change while heating makes the baseline stale u
     s.update(500);
     REQUIRE(s.is_zeroed());
 
-    s.fans_changed();
+    s.invalidate_baseline();
     CHECK_FALSE(s.is_zeroed());
     // The fans now draw less and the heater is paused: the readings keep using the old baseline meanwhile
     ch.set(fans_low_raw);
@@ -109,7 +109,7 @@ TEST_CASE("current sensor: the settle passes while the heater runs, the capture 
     CurrentSensor s(&ch.raw, &ch.min, &ch.max, &ch.vdda_mv, config);
     ch.set(fans_raw);
     s.update(0);
-    s.fans_changed();
+    s.invalidate_baseline();
     ch.set(heating_raw);
     for (int i = 0; i < 2 * config.rezero_settle_windows; ++i) {
         s.update(500);
@@ -126,11 +126,11 @@ TEST_CASE("current sensor: a second fan change restarts the settle") {
     CurrentSensor s(&ch.raw, &ch.min, &ch.max, &ch.vdda_mv, config);
     ch.set(fans_raw);
     s.update(0);
-    s.fans_changed();
+    s.invalidate_baseline();
     for (uint16_t i = 0; i < config.rezero_settle_windows / 2; ++i) {
         s.update(0);
     }
-    s.fans_changed();
+    s.invalidate_baseline();
     for (uint16_t i = 0; i < config.rezero_settle_windows - 1; ++i) {
         s.update(0);
         CHECK_FALSE(s.is_zeroed());
