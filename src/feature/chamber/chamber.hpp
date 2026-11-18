@@ -173,6 +173,8 @@ private:
     bool htc_latched_ = false;
     /// The last status held a latched fault, a self-clearing one, or the retries are exhausted
     bool htc_heater_held_ = false;
+    /// The controller was not the backend since its last status: it has not answered yet, or it was lost
+    bool htc_was_away_ = true;
     /// Since when the controller has reported a heater duty while no target was sent, nullopt while it does not.
     std::optional<uint32_t> htc_unbidden_since_ms_;
     bool htc_unbidden_reported_ = false;
@@ -192,6 +194,8 @@ private:
 
     /// Exchanges the chamber temperature and the heating target with the HT controller
     void step_htcontroller_nolock();
+
+    [[nodiscard]] bool heater_fault_reported_nolock() const;
 #endif
 };
 

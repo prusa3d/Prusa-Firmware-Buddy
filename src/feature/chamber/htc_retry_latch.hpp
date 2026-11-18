@@ -26,6 +26,9 @@ public:
     /// The user changed the target: the count starts again
     void target_changed() { failed_ = 0; }
 
+    /// The controller answers again after it was away: its retries meanwhile are not known, the count starts again
+    void controller_returned() { failed_ = 0; }
+
     /// Rising edges of the retry bits so far, at most max_failed
     [[nodiscard]] uint8_t failed() const { return failed_; }
 

@@ -1,5 +1,6 @@
 /// @file
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <feature/chamber/htc_retry_latch.hpp>
 
@@ -106,4 +107,22 @@ TEST_CASE("htc retry latch: a bit held over the target change counts once it ris
     run(l, false, true, now, 2'000);
     run(l, true, true, now, 1'000);
     CHECK(l.failed() == 1);
+}
+
+TEST_CASE("htc retry latch: a returned controller starts the count again, however long it was away") {
+    const uint32_t away_ms = GENERATE(3'000, config.worked_ms / 2, 2 * config.worked_ms);
+    HtcRetryLatch l(config);
+    uint32_t now = 0;
+    for (int i = 0; i < 3; ++i) {
+        fail_once(l, now);
+    }
+    REQUIRE(l.exhausted());
+    now += away_ms;
+    l.controller_returned();
+    CHECK(l.failed() == 0);
+    fail_once(l, now);
+    fail_once(l, now);
+    CHECK_FALSE(l.exhausted());
+    fail_once(l, now);
+    CHECK(l.exhausted());
 }

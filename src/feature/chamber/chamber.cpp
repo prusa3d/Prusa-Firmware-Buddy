@@ -104,6 +104,7 @@ void Chamber::step() {
         if (!marlin_server::is_printing()) {
             heat_whole_bed_ = false;
         }
+        htc_was_away_ = true;
         // Only the controller's fans blow over the bed. A lost controller must not leave the flag set.
         puppies::modular_bed.set_chamber_airflow_active(false);
 #endif
@@ -154,6 +155,12 @@ void Chamber::step_htcontroller_nolock() {
     puppies::htcontroller.set_heater_pwm_max(htcontroller_heater_pwm_max);
     puppies::htcontroller.set_chamber_target_temperature(heater_target);
 
+    const bool returned = htc_was_away_ && status.has_value();
+    if (returned) {
+        htc_was_away_ = false;
+        // Nothing is known about the retries of a controller that was away
+        htc_retry_latch_.controller_returned();
+    }
     const bool was_exhausted = htc_retry_latch_.exhausted();
     const uint8_t was_failed = htc_retry_latch_.failed();
     htc_retry_latch_.update(heater_fault == HeaterFault::retrying, heater_target.has_value(), now);
@@ -167,6 +174,16 @@ void Chamber::step_htcontroller_nolock() {
     }
     htc_heater_held_ = htc_latched_ || (puppies::htcontroller.fault_flags() & htcontroller::modbus::fault_held_mask) != 0
         || htc_retry_latch_.exhausted();
+    // A fault still there when the controller answers again is shown again, also after the user has closed the
+    // dialog: a power cycle of the heater unit did not help. Once per return of the controller.
+    if (returned) {
+        if (htc_latched_) {
+            marlin_server::set_warning(WarningType::HtControllerHeaterFault);
+        }
+        if ((puppies::htcontroller.fault_flags() & (htcontroller::modbus::fault_sensor | htcontroller::modbus::fault_reference)) != 0) {
+            marlin_server::set_warning(WarningType::HtControllerSensorFault);
+        }
+    }
     puppies::htcontroller.set_bed_target_temperature(static_cast<float>(thermalManager.degTargetBed()));
     puppies::htcontroller.set_bed_temperature(thermalManager.degBed());
     puppies::htcontroller.set_bed_z_position(current_position.z);
@@ -285,6 +302,10 @@ bool Chamber::heater_held() const {
 #if HAS_HTCONTROLLER()
 bool Chamber::heater_fault_reported() const {
     std::lock_guard _lg(mutex_);
+    return heater_fault_reported_nolock();
+}
+
+bool Chamber::heater_fault_reported_nolock() const {
     return htc_latched_ || htc_retry_latch_.exhausted();
 }
 #endif
@@ -381,7 +402,7 @@ std::optional<Temperature> Chamber::set_target_temperature(std::optional<Tempera
         htc_retry_latch_.target_changed();
     }
     // A target on a faulted heater shows the fault again, also after the user has closed the dialog
-    if (target_temperature_.has_value() && backend() == Backend::htcontroller && (htc_latched_ || htc_retry_latch_.exhausted())) {
+    if (target_temperature_.has_value() && backend() == Backend::htcontroller && heater_fault_reported_nolock()) {
         marlin_server::set_warning(WarningType::HtControllerHeaterFault);
     }
 #endif
