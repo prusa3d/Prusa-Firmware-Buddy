@@ -72,16 +72,8 @@ public:
 
     template <typename ACCELERATION>
     static ACCELERATION to_motor_coords(ACCELERATION &sample) {
-#if HAS_INDX_HEAD() || PRINTER_IS_PRUSA_iX() || PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
+#if PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL() || PRINTER_IS_PRUSA_iX() || PRINTER_IS_PRUSA_XL()
         return corexy_motor_coords(to_printer_coords(sample));
-#elif PRINTER_IS_PRUSA_XL()
-        ACCELERATION out;
-        constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
-        constexpr float sin45 = std::numbers::sqrt2_v<float> / 2;
-        out.val[X_AXIS] = static_cast<int16_t>(sample.val[2] * cos45 + sample.val[1] * sin45);
-        out.val[Y_AXIS] = static_cast<int16_t>(sample.val[2] * (-sin45) + sample.val[1] * cos45);
-        out.val[Z_AXIS] = sample.val[0];
-        return out;
 #elif PRINTER_IS_PRUSA_MK4() || PRINTER_IS_PRUSA_MK3_5()
         // In MK printers the world and motors align
         return to_printer_coords(sample);
