@@ -92,6 +92,9 @@ namespace deprecated_ids {
         decltype(DeprecatedStore::wastebin_droppings_v1)::hashed_id,
     };
 #endif
+    inline constexpr uint16_t connect_host[] {
+        decltype(DeprecatedStore::connect_host_v1)::hashed_id,
+    };
 } // namespace deprecated_ids
 
 namespace migrations {
@@ -127,6 +130,7 @@ namespace migrations {
 #if HAS_WASTEBIN_COUNTER()
     void wastebin_droppings(journal::Backend &backend);
 #endif
+    void connect_host(journal::Backend &backend);
 } // namespace migrations
 
 /**
@@ -161,6 +165,7 @@ inline constexpr journal::Backend::MigrationFunction migration_functions[] {
 #if HAS_WASTEBIN_COUNTER()
         { migrations::wastebin_droppings, deprecated_ids::wastebin_droppings_v1 },
 #endif
+        { migrations::connect_host, deprecated_ids::connect_host },
 };
 
 // Span of migration versions to simplify passing it around
