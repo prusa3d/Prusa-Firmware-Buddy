@@ -72,15 +72,8 @@ public:
 
     template <typename ACCELERATION>
     static ACCELERATION to_motor_coords(ACCELERATION &sample) {
-#if HAS_INDX_HEAD() || PRINTER_IS_PRUSA_iX() || PRINTER_IS_PRUSA_COREONE()
+#if HAS_INDX_HEAD() || PRINTER_IS_PRUSA_iX() || PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
         return corexy_motor_coords(to_printer_coords(sample));
-#elif PRINTER_IS_PRUSA_COREONEL()
-        ACCELERATION out;
-        static_assert(X_AXIS == A_AXIS && Y_AXIS == B_AXIS);
-        out.val[A_AXIS] = -sample.val[1];
-        out.val[B_AXIS] = -sample.val[0];
-        out.val[Z_AXIS] = sample.val[2];
-        return out;
 #elif PRINTER_IS_PRUSA_XL()
         ACCELERATION out;
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
@@ -119,16 +112,17 @@ public:
         out.val[Y_AXIS] = static_cast<int16_t>(sample.val[1] * sin45 + sample.val[0] * cos45);
         out.val[Z_AXIS] = sample.val[2];
 #elif PRINTER_IS_PRUSA_COREONEL()
-        // Accelerometer is fixed to the head in a way that is diagonal to the logical axes. Therefore, we need to perform a 45° rotation.
+        // Accelerometer is fixed to the head upside down (its Z points down) and diagonal to the logical axes. Therefore, we need to perform a 45° rotation.
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
         constexpr float sin45 = std::numbers::sqrt2_v<float> / 2;
         out.val[X_AXIS] = static_cast<int16_t>((-sample.val[1]) * cos45 + sample.val[0] * sin45);
-        out.val[Y_AXIS] = static_cast<int16_t>((+sample.val[1]) * sin45 + sample.val[0] * cos45);
-        out.val[Z_AXIS] = sample.val[2];
+        out.val[Y_AXIS] = static_cast<int16_t>((-sample.val[1]) * sin45 - sample.val[0] * cos45);
+        out.val[Z_AXIS] = -sample.val[2];
 #elif PRINTER_IS_PRUSA_XL()
+        // The dwarf carries the accelerometer upright: its X points up, its Y to printer -Y and its Z to printer +X.
         out.val[X_AXIS] = sample.val[2];
         out.val[Y_AXIS] = -sample.val[1];
-        out.val[Z_AXIS] = -sample.val[0];
+        out.val[Z_AXIS] = sample.val[0];
 #elif PRINTER_IS_PRUSA_MK4()
         // Here we have a little conundrum. MK* attaches accelerometer to the head for X axis and then moves it to the bed for Y axis.
         // Though these values are both set here, there is no way we could read them both at the same time.
