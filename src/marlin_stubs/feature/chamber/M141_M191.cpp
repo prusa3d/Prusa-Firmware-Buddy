@@ -111,6 +111,7 @@ void PrusaGcodeSuite::M141_no_parser(const M141Args &args) {
         }
 
         const auto current = chamber().current_temperature();
+        const bool heater_held = chamber().heater_held();
         static const Temperature tolerance = 3;
 
         statusGuard.update<PrintStatusMessage::waiting_for_chamber_temp>({ .current = current.value_or(0), .target = target });
@@ -143,6 +144,10 @@ void PrusaGcodeSuite::M141_no_parser(const M141Args &args) {
             // Skip requested -> exit
             break;
 
+        } else if (!current.has_value() && heater_held) {
+            // No reading and a fault holds the heater, as for a held heater with a reading -> done
+            break;
+
         } else if (!current.has_value()) {
             // We don't know chamber temperature -> wait until we do
 
@@ -150,7 +155,7 @@ void PrusaGcodeSuite::M141_no_parser(const M141Args &args) {
             // We're at the target -> done
             break;
 
-        } else if (*current < target + tolerance && !(args.wait_for_heating && !chamber().heater_held())) {
+        } else if (*current < target + tolerance && !(args.wait_for_heating && !heater_held)) {
             // We're cool and not waiting for heat, or a fault holds the heater -> done
             break;
 

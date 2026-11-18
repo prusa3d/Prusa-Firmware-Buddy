@@ -60,7 +60,8 @@ public: // Common/utilities
     Capabilities capabilities() const;
 
     /// The chamber has a heater, and a fault holds it off right now: a latched fault, a fault that holds it while its
-    /// cause lasts, or a retry fault that keeps coming back. M191 stops waiting for heat then.
+    /// cause lasts, or a retry fault that keeps coming back. M191 stops waiting then, unless it waits for cooling
+    /// and has a reading.
     [[nodiscard]] bool heater_held() const;
 
 #if HAS_HTCONTROLLER()
