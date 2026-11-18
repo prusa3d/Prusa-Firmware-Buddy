@@ -47,9 +47,11 @@ static constexpr auto Zfr_table = std::to_array<float>({ HOMING_FEEDRATE_Z / 60 
 #if HAS_INDX_HEAD()
 static constexpr float x_len_min = X_MAX_LENGTH;
 static constexpr float y_len_min = Y_MAX_LENGTH;
+static constexpr float z_len_min = 334;
 #elif HAS_NEXTRUDER()
 static constexpr float x_len_min = 302;
 static constexpr float y_len_min = 310;
+static constexpr float z_len_min = 333;
 #else
     #error "Fine-tune for the new nozzle option"
 #endif
@@ -88,8 +90,8 @@ static const AxisConfig_t Config_ZAxis = {
     .length = 338,
     .fr_table_fw = Zfr_table.data(),
     .fr_table_bw = Zfr_table.data(),
-    .length_min = 333,
-    .length_max = 338,
+    .length_min = z_len_min,
+    .length_max = z_len_min + 5,
     .axis = Z_AXIS,
     .steps = Zfr_table.size(),
     .movement_dir = 1,
