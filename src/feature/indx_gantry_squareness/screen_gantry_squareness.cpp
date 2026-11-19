@@ -21,17 +21,18 @@
 namespace {
 
 constexpr auto txt_title = N_("Gantry Squareness Check");
-constexpr auto txt_preparing = N_("Preparing the printer, please wait.");
+constexpr auto txt_preparing = N_("Preparing the printer. Please wait.");
 
 #if HAS_GANTRY_SQUARENESS_FIXTURE()
 
-constexpr auto txt_intro = N_("The printer will measure the gantry skew by pushing the gantry against a fixture behind one of its ends, then the other.");
-constexpr auto txt_insert_fixture_left = N_("Insert the fixture behind the left end of the gantry as shown in the picture.\n\nPush on its beveled edge to seat it, then press continue.");
-constexpr auto txt_move_fixture_right = N_("Move the fixture behind the right end of the gantry as shown in the picture.\n\nPush on its beveled edge to seat it, then press continue.");
-constexpr auto txt_remove_fixture = N_("Remove the fixture.");
-constexpr auto txt_result_error = N_("The measurement failed. Press retry to start over.");
-constexpr auto txt_result_ok = N_("Measured skew: %0.2f mm (limit %0.2f mm)\n\nThe gantry is square. Remove the fixture.");
-constexpr auto txt_result_skewed = N_("Measured skew: %0.2f mm (limit %0.2f mm)\n\nThe gantry is not square. Remove the fixture, then continue to align it.");
+constexpr auto txt_intro = N_("The printer will check gantry squareness by moving each end of the gantry against the fixture.");
+constexpr auto txt_insert_fixture_left = N_("Insert the fixture behind the gantry's left end.\nPress the beveled edge until seated, then Continue.\n\nNo fixture? Press Skip to check manually.");
+constexpr auto txt_move_fixture_right = N_("Move the fixture behind the gantry's right end.\nPress the beveled edge until seated, then Continue.");
+constexpr auto txt_remove_fixture = N_("Remove the fixture to complete the check.");
+constexpr auto txt_remove_fixture_still_inserted = N_("Remove the fixture before continuing.");
+constexpr auto txt_result_error = N_("The measurement failed. Press Retry to try again.");
+constexpr auto txt_result_ok = N_("Measured skew: %0.2f mm (limit: %0.2f mm)\n\nThe gantry is square. Remove the fixture to continue.");
+constexpr auto txt_result_skewed = N_("Measured skew: %0.2f mm (limit: %0.2f mm)\n\nThe gantry is not square. Remove the fixture, then follow the instructions to correct the alignment.");
 
 constexpr const img::Resource *img_insert_fixture_left = &img::gantry_squareness_fixture_left;
 constexpr const img::Resource *img_move_fixture_right = &img::gantry_squareness_fixture_right;
@@ -51,7 +52,7 @@ public:
     }
 };
 
-/// Fixture removal prompt, titled differently when asking again after the fixture was still in
+/// Fixture removal prompt, worded differently when asking again after the fixture was still in
 class FrameFixtureRemovePrompt : public FramePrompt {
 public:
     using FramePrompt::FramePrompt;
@@ -59,6 +60,7 @@ public:
     void update(fsm::PhaseData data) {
         if (fsm::deserialize_data<FixturePromptData>(data).still_inserted) {
             title.SetText(_(txt_title_fixture_still_inserted));
+            info.SetText(_(txt_remove_fixture_still_inserted));
         }
     }
 };
@@ -104,8 +106,8 @@ constexpr auto txt_result_skewed = N_("Measured skew: %0.2f mm (limit %0.2f mm)\
 
 #endif
 
-constexpr auto txt_measuring = N_("Measuring the gantry squareness, please wait.");
-constexpr auto txt_align_gantry = N_("Move printhead to the back. Check there's no gap between gantry and tensioner on both ends. If there is, follow the guide.");
+constexpr auto txt_measuring = N_("Measuring gantry squareness. Please wait.");
+constexpr auto txt_align_gantry = N_("Move the print head to the rear of the printer.\nCheck for gaps between the gantry and the tensioners at both ends. If there is a gap, scan the QR code and follow the guide to align the gantry.");
 
 constexpr const char *qr_belt_calibration = "core-belt-calibration";
 
