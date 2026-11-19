@@ -5,16 +5,29 @@
 #include <option/has_door_sensor_calibration.h>
 #include <option/has_loadcell.h>
 #include <option/has_gearbox_alignment.h>
+#include <option/has_htcontroller.h>
 #include <option/has_phase_stepping_selftest.h>
 #include <option/has_indx.h>
 #include <option/has_manual_belt_tuning.h>
 #include <option/has_toolchanger.h>
 #include <bsod.h>
 
+#if HAS_HTCONTROLLER()
+    #include <feature/htcontroller_selftest/htcontroller_selftest.hpp>
+#endif
+
 namespace SelftestSnake {
 
 bool is_action_available(Action action) {
-    return !(is_multitool() ? is_singletool_only_action(action) : is_multitool_only_action(action));
+    if (is_multitool() ? is_singletool_only_action(action) : is_multitool_only_action(action)) {
+        return false;
+    }
+#if HAS_HTCONTROLLER()
+    if (action == Action::ChamberHeater) {
+        return htcontroller_selftest::is_required();
+    }
+#endif
+    return true;
 }
 
 static Action _get_valid_action(Action start_action, int step) {
@@ -123,6 +136,10 @@ const char *get_action_label(Action action) {
         return N_("Bed Heater Test");
     case Action::NozzleHeaters:
         return N_("Nozzle Heaters Test");
+#endif
+#if HAS_HTCONTROLLER()
+    case Action::ChamberHeater:
+        return N_("Chamber Heater Test");
 #endif
     case Action::_count:
         debug_assert(false);

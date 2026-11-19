@@ -253,6 +253,10 @@ namespace {
 
 } // namespace
 
+bool is_required() {
+    return htcontroller.get_presence() != buddy::puppies::HtController::Presence::absent;
+}
+
 void run_wizard() {
     marlin_server::FSM_Holder holder { Phase::fan_check };
 

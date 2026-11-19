@@ -14,6 +14,7 @@
 #include <option/has_selftest_dependencies.h>
 #include <printers.h>
 #include <option/has_heaters_selftest_gcode.h>
+#include <option/has_htcontroller.h>
 #include <bsod/bsod.h>
 #include "selftest/i_selftest.hpp"
 #include <selftest/selftest_invocation.hpp>
@@ -131,6 +132,11 @@ void do_snake(Action action, PhysicalToolIndex tool) {
         case Action::Fans:
             marlin_client::gcode("M1978");
             break;
+#if HAS_HTCONTROLLER()
+        case Action::ChamberHeater:
+            marlin_client::gcode("M1989");
+            break;
+#endif
 #if HAS_HEATERS_SELFTEST_GCODE()
         case Action::Heaters:
             marlin_client::gcode("M1987");

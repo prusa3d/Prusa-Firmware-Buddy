@@ -125,6 +125,10 @@ TestResult get_test_result(Action action, ToolMask tool) {
         return merge_hotends(tool, [&](const PhysicalToolIndex e) {
             return sr.get_gearbox(e);
         });
+#if HAS_HTCONTROLLER()
+    case Action::ChamberHeater:
+        return config_store().selftest_result_htcontroller.get();
+#endif
     case Action::_count:
         break;
     }
@@ -161,6 +165,9 @@ uint64_t get_test_mask(Action action) {
     case Action::FilamentSensorCalibration:
     case Action::Fans:
     case Action::PhaseSteppingCalibration:
+#if HAS_HTCONTROLLER()
+    case Action::ChamberHeater:
+#endif
     case Action::_count:
         // Implemented as a gcode/invalid
         bsod_unreachable();

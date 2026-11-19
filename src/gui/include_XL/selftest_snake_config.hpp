@@ -1,6 +1,7 @@
 #pragma once
 #include <utility_extensions.hpp>
 #include <printer_selftest.hpp>
+#include <option/has_htcontroller.h>
 #include <option/has_precise_homing_corexy.h>
 #include <selftest_types.hpp>
 #include <utils/storage/enum_bitset.hpp>
@@ -27,6 +28,9 @@ enum class Action {
     ToolOffsetsCalibration,
     BedHeaters,
     PhaseSteppingCalibration,
+#if HAS_HTCONTROLLER()
+    ChamberHeater,
+#endif
     _count,
     _last = _count - 1,
     _first = Fans,
@@ -76,6 +80,10 @@ constexpr EnumBitset<Action, Action::_count> get_dependencies(Action action) {
         deps.set(Action::DockCalibration);
         deps.set(Action::ZCheck); // PS calibration may move with bed
         break;
+#if HAS_HTCONTROLLER()
+    case Action::ChamberHeater:
+        break;
+#endif
     case Action::_count:
         debug_assert(false);
         break;

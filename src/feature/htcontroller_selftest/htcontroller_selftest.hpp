@@ -3,6 +3,11 @@
 
 namespace htcontroller_selftest {
 
+/// Whether the printer has a chamber heater to test. A heater that stopped answering still counts: its test is
+/// still required and fails. Without a heater the test is not offered and its stored result is not read.
+/// Any thread.
+[[nodiscard]] bool is_required();
+
 /// Selftest of the XL chamber heater (M1989).
 ///
 /// Runs the heater fan and checks its speed. Lets a chamber that is too warm cool down, with the enclosure fan if
