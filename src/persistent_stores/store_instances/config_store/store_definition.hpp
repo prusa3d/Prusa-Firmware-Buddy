@@ -67,6 +67,7 @@
 #include <option/has_heatbed_screws_during_transport.h>
 #include <option/has_anfc.h>
 #include <option/has_gantry_squareness_check.h>
+#include <option/has_htcontroller.h>
 #include <option/has_indx.h>
 #include <option/has_wastebin_counter.h>
 #include <option/has_wastebin_fill_tracking.h>
@@ -867,6 +868,12 @@ struct CurrentStore
 #if XL_ENCLOSURE_SUPPORT()
     StoreItem<bool, false, ItemFlag::features, journal::hash("XL Enclosure Enabled")> xl_enclosure_enabled;
     StoreItem<TestResult, defaults::test_result_unknown, ItemFlag::calibrations, journal::hash("XL Enclosure Fan Selftest Result")> xl_enclosure_fan_selftest_result;
+#endif
+
+#if HAS_HTCONTROLLER()
+    /// Read only while the chamber heater is present. A heater that was never tested has to pass the test first,
+    /// also on a printer that got the test with a firmware update.
+    StoreItem<TestResult, defaults::test_result_unknown, ItemFlag::calibrations, journal::hash("Selftest Result - Chamber Heater")> selftest_result_htcontroller;
 #endif
 
 #if HAS_CPU_FAN()
