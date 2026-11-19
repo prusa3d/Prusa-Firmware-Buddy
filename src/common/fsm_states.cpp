@@ -9,6 +9,7 @@
 #include <option/has_manual_belt_tuning.h>
 #include <option/has_indx.h>
 #include <option/has_heaters_selftest_gcode.h>
+#include <option/has_htcontroller.h>
 #include <option/has_wastebin_fill_tracking.h>
 #include <logging/log.hpp>
 
@@ -75,6 +76,9 @@ static constexpr uint32_t score(ClientFSM fsm_type) {
 #endif
 #if HAS_TOOL_OFFSET_SENSOR()
     case ClientFSM::ToolOffsetsCalibration:
+#endif
+#if HAS_HTCONTROLLER()
+    case ClientFSM::HtControllerSelftest:
 #endif
         return 2;
 #if HAS_INDX()

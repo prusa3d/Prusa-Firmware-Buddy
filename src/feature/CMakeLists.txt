@@ -25,6 +25,10 @@ if(HAS_TOOL_OFFSET_SENSOR)
   add_subdirectory(tool_offset_wizard)
 endif()
 
+if(HAS_HTCONTROLLER)
+  add_subdirectory(htcontroller_selftest)
+endif()
+
 if(HAS_GANTRY_SQUARENESS_CHECK)
   add_subdirectory(indx_gantry_squareness)
 endif()

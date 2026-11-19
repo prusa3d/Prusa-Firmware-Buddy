@@ -20,6 +20,7 @@
 #include <option/has_loadcell.h>
 #include <option/has_indx.h>
 #include <option/has_heaters_selftest_gcode.h>
+#include <option/has_htcontroller.h>
 #include <option/has_tool_offset_sensor.h>
 #include <option/has_wastebin_fill_tracking.h>
 #include <gui/screen/screen_preheat.hpp>
@@ -36,6 +37,10 @@
 #endif
 #if HAS_GANTRY_SQUARENESS_CHECK()
     #include <feature/indx_gantry_squareness/screen_gantry_squareness.hpp>
+#endif
+
+#if HAS_HTCONTROLLER()
+    #include <feature/htcontroller_selftest/screen_htcontroller_selftest.hpp>
 #endif
 
 #if HAS_WASTEBIN_FILL_TRACKING()
@@ -332,6 +337,9 @@ using FSMDisplayConfig = FSMDisplayConfigDef<
 #endif
 #if HAS_GANTRY_SQUARENESS_CHECK()
     FSMScreenDef<ClientFSM::GantrySquareness, ScreenGantrySquareness>,
+#endif
+#if HAS_HTCONTROLLER()
+    FSMScreenDef<ClientFSM::HtControllerSelftest, ScreenHtControllerSelftest>,
 #endif
 #if HAS_WASTEBIN_FILL_TRACKING()
     FSMScreenDef<ClientFSM::WastebinEmptying, ScreenWastebinEmptying>,

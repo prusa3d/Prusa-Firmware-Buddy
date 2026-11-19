@@ -10,6 +10,7 @@
 #include <option/has_esp.h>
 #include <option/has_gantry_squareness_check.h>
 #include <option/has_gearbox_alignment.h>
+#include <option/has_htcontroller.h>
 #include <option/has_indx.h>
 #include <option/has_input_shaper_calibration.h>
 #include <option/has_loadcell.h>
@@ -74,6 +75,9 @@ enum class ClientFSM : uint8_t {
 #endif
 #if HAS_GANTRY_SQUARENESS_CHECK()
     GantrySquareness,
+#endif
+#if HAS_HTCONTROLLER()
+    HtControllerSelftest,
 #endif
 #if HAS_WASTEBIN_FILL_TRACKING()
     WastebinEmptying,
