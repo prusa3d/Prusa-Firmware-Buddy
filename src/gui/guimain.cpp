@@ -124,7 +124,8 @@ void gui_error_run(void) {
 
 namespace {
 
-void init_screens() {
+/// \returns whether the initial screens and wizards are to be presented
+[[nodiscard]] bool init_screens() {
     Screens::Init(ScreenFactory::Screen<ScreenSplash>);
 
     Screens::Access()->PushBeforeCurrent(ScreenFactory::Screen<screen_home_data_t>);
@@ -132,16 +133,22 @@ void init_screens() {
 #if HAS_POWER_PANIC()
     // don't present any screen or wizard if there is a powerpanic pending
     if (power_panic::state_stored()) {
-        return;
+        return false;
     }
 #endif
 
 #if DEVELOPER_MODE()
     // #error dead code found by automatic analyses (see BFW-5461)
     // don't present any screen or wizard
-    return;
+    return false;
 #endif
 
+    return true;
+}
+
+/// Queues the initial screens under the current one. The screen queued last is shown first.
+/// To be called when the start-up has found the hardware: the print readiness depends on it.
+void queue_initial_screens() {
     if (ScreenPrintReadiness::should_show()) {
         Screens::Access()->PushBeforeCurrent(ScreenFactory::Screen<ScreenPrintReadiness>);
     }
@@ -216,7 +223,7 @@ void gui_run(void) {
     gui::knob::RegisterHeldLeftAction(TakeAScreenshot);
     gui::knob::RegisterLongPressScreenAction([]() { Screens::Access()->Open(ScreenFactory::Screen<ScreenMoveZ>); });
 
-    init_screens();
+    const bool present_initial_screens = init_screens();
 
     // TIMEOUT variable getting value from EEPROM when EEPROM interface is initialized
     if (config_store().menu_timeout.get()) {
@@ -236,6 +243,10 @@ void gui_run(void) {
     }
 
     marlin_client::init();
+
+    if (present_initial_screens) {
+        queue_initial_screens();
+    }
 
     // Close bootstrap screen, open home screen
     Screens::Access()->close_screen();

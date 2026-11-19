@@ -2,6 +2,7 @@
 #include <selftest_result_type.hpp>
 #include <option/has_switched_fan_test.h>
 #include <option/has_gearbox_alignment.h>
+#include <option/has_htcontroller.h>
 #include <option/has_selftest.h>
 #include <option/has_phase_stepping_selftest.h>
 #include <option/filament_sensor.h>
@@ -16,6 +17,10 @@
 #if HAS_SHEET_PROFILES()
     #include <common/SteelSheets.hpp>
 #endif /* HAS_SHEET_PROFILES() */
+
+#if HAS_HTCONTROLLER()
+    #include <feature/htcontroller_selftest/htcontroller_selftest.hpp>
+#endif
 
 #include <config_store/store_instance.hpp>
 
@@ -97,6 +102,12 @@ bool is_selftest_successfully_completed() {
         return false;
     }
 #endif /* HAS_PHASE_STEPPING_SELFTEST() */
+
+#if HAS_HTCONTROLLER()
+    if (htcontroller_selftest::is_required() && !all_passed(config_store().selftest_result_htcontroller.get())) {
+        return false;
+    }
+#endif
 
     return true;
 }
