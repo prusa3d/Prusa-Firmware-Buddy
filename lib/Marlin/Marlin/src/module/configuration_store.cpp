@@ -99,7 +99,7 @@
 // Defaults for reset / fill in on load
 static const uint32_t   _DMA[] PROGMEM = DEFAULT_MAX_ACCELERATION;
 #if ENABLED(USE_PRUSA_EEPROM_AS_SOURCE_OF_DEFAULT_VALUES)
-// Only called by reset_motion() (compiled only when HAS_PLANNER, i.e. master boards - all have the config store)
+// Only called by reset() (compiled only when HAS_PLANNER, i.e. master boards - all have the config store)
 // Storeless boards (puppies) are planner-less, so the caller is compiled out there.
 static float get_steps_per_unit(size_t index) {
     switch (index) {
@@ -181,8 +181,6 @@ void MarlinSettings::reset_motion(const bool no_limits) {
 
     LOOP_XYZE_N(i) {
       s.max_acceleration_mm_per_s2[i] = pgm_read_dword(&_DMA[ALIM(i, _DMA)]);
-      s.axis_steps_per_mm[i]          = get_steps_per_unit(i);
-      s.axis_msteps_per_mm[i]         = get_steps_per_unit(i) * PLANNER_STEPS_MULTIPLIER;
       s.max_feedrate_mm_s[i]          = pgm_read_float(&_DMF[ALIM(i, _DMF)]);
     }
 
@@ -226,6 +224,14 @@ void MarlinSettings::reset_motion(const bool no_limits) {
  */
 void MarlinSettings::reset() {
   #if HAS_PLANNER()
+    {
+      auto s = planner.user_settings;
+      LOOP_XYZE_N(i) {
+        s.axis_steps_per_mm[i]  = get_steps_per_unit(i);
+        s.axis_msteps_per_mm[i] = get_steps_per_unit(i) * PLANNER_STEPS_MULTIPLIER;
+      }
+      planner.apply_settings(s);
+    }
     reset_motion();
   #endif
 
