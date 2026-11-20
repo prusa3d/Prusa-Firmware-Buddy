@@ -18,16 +18,6 @@
 
 #define RS485_BUFFER_SIZE 256 // Modbus specification needs 256 Bytes
 
-#define RS485_BAUDRATE  230400
-#define RS485_STOP_BITS UART_STOPBITS_1
-#define RS485_PARITY    UART_PARITY_NONE
-
-#define RS485_ASSERTION_TIME   16
-#define RS485_DEASSERTION_TIME 16
-
-// Modbus specification requires at least 3.5 char delay between frames, one character uses 11 bits
-#define RS485_RX_TIMEOUT_BITS 33
-
 #define RS485_DE_SIGNAL_GPIO_PORT GPIOD
 #define RS485_DE_SIGNAL_GPIO_PIN  GPIO_PIN_6
 

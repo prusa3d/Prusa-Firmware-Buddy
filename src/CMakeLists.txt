@@ -91,7 +91,10 @@ elseif(BOARD STREQUAL "DWARF")
   add_subdirectory(puppy/dwarf)
   add_subdirectory(puppy/shared)
 
-  target_link_libraries(firmware PRIVATE FreeRTOS::CMSIS accelerometer fifo_encoder)
+  target_link_libraries(
+    firmware PRIVATE FreeRTOS::CMSIS accelerometer fifo_encoder modbus_puppy_rs485
+                     puppy_shared_gpio
+    )
 elseif(BOARD STREQUAL "MODULARBED")
   target_include_directories(firmware PRIVATE .)
 
@@ -105,7 +108,7 @@ elseif(BOARD STREQUAL "MODULARBED")
   add_subdirectory(puppy/modularbed)
   add_subdirectory(puppy/shared)
 
-  target_link_libraries(firmware PRIVATE FreeRTOS::CMSIS)
+  target_link_libraries(firmware PRIVATE FreeRTOS::CMSIS modbus_puppy_rs485 puppy_shared_gpio)
 elseif(BOARD STREQUAL "XBUDDY_EXTENSION")
   add_subdirectory(freertos)
   add_subdirectory(puppy/xbuddy_extension)

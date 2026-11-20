@@ -81,37 +81,35 @@ static_assert(configTIMER_TASK_PRIORITY == 5); // 5 is more than osPriorityRealt
  * Interrupt priorities:
  *************************************************/
 static_assert(configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY == 0);
-    #define IRQ_PRIORITY_DMA1_CHANNEL2_3 0
-    #define ISR_PRIORITY_RS485           0
-    #define ISR_PRIORITY_DMA1_CHANNEL1   0
-    #define ISR_PRIORITY_TICK_TIMER      1
-    #define ISR_PRIORITY_HX717           1
-    #define ISR_PRIORITY_LIS2DH12        1
-    #define ISR_PRIORITY_STEP_TIMER      2
-    #define ISR_PRIORITY_TEMP_TIMER      2
-    #define ISR_PRIORITY_MOVE_TIMER      2
+    #define ISR_PRIORITY_RS485         0
+    #define ISR_PRIORITY_DMA1_CHANNEL1 0
+    #define ISR_PRIORITY_TICK_TIMER    1
+    #define ISR_PRIORITY_HX717         1
+    #define ISR_PRIORITY_LIS2DH12      1
+    #define ISR_PRIORITY_STEP_TIMER    2
+    #define ISR_PRIORITY_TEMP_TIMER    2
+    #define ISR_PRIORITY_MOVE_TIMER    2
 
     /************************************************
      * Task priorities
      *************************************************/
-    #define TASK_PRIORITY_STARTUP        osPriorityHigh
-    #define TASK_PRIORITY_MODBUS         osPriorityAboveNormal
+    #define TASK_PRIORITY_STARTUP      osPriorityHigh
+    #define TASK_PRIORITY_MODBUS       osPriorityAboveNormal
 
 #elif BOARD_IS_MODULARBED()
 /************************************************
  * Interrupt priorities:
  *************************************************/
 static_assert(configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY == 0);
-    #define ISR_PRIORITY_PWM_TIMER       0
-    #define IRQ_PRIORITY_DMA1_CHANNEL2_3 0
-    #define ISR_PRIORITY_RS485           1
-    #define ISR_PRIORITY_TICK_TIMER      3
+    #define ISR_PRIORITY_PWM_TIMER  0
+    #define ISR_PRIORITY_RS485      1
+    #define ISR_PRIORITY_TICK_TIMER 3
 
     /************************************************
      * Task priorities
      *************************************************/
-    #define TASK_PRIORITY_MODBUS         osPriorityAboveNormal
-    #define TASK_PRIORITY_CONTROL        osPriorityNormal
+    #define TASK_PRIORITY_MODBUS    osPriorityAboveNormal
+    #define TASK_PRIORITY_CONTROL   osPriorityNormal
 
 #else
     #error Unknown board

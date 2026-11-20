@@ -1,6 +1,5 @@
 #pragma once
 
-#include "hal/HAL_RS485.hpp"
 #include "ModbusProtocol.hpp"
 #include "PuppyConfig.hpp"
 

@@ -36,10 +36,6 @@ void TIM14_IRQHandler() {
     // traceISR_EXIT();
 }
 
-void DMA1_Channel2_3_IRQHandler() {
-    hal::RS485Driver::DMA_IRQHandler();
-}
-
 void USART1_IRQHandler() {
     hal::RS485Driver::USART_IRQHandler();
 }
