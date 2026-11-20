@@ -1,5 +1,7 @@
 #include "ModbusControl.hpp"
 #include "ModbusRegisters.hpp"
+#include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <algorithm>
 #include <logging/log.hpp>
@@ -322,6 +324,16 @@ static inline int16_t clamp_to_int16(float temperature) {
     return static_cast<int16_t>(std::clamp(temperature, static_cast<float>(INT16_MIN), static_cast<float>(INT16_MAX)));
 }
 
+namespace {
+
+    /// Converts a temperature to tenths of a degree Celsius for a modbus register.
+    /// The uint16_t register carries the value as int16_t.
+    int16_t to_decidegree(float temperature_c) {
+        return clamp_to_int16(std::round(temperature_c * 10.0f));
+    }
+
+} // namespace
+
 static void update_fault_status() {
     const uint32_t gstat = stepperE0.read(0x01);
     if (gstat != 0) {
@@ -341,7 +353,7 @@ static bool should_check_fault_status(bool is_parked, bool is_picked) {
 }
 
 void UpdateRegisters() {
-    ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::hotend_measured_temperature, clamp_to_int16(Temperature::degHotend(0)));
+    ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::hotend_measured_temperature_dc, to_decidegree(Temperature::degHotend(0)));
     ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::hotend_pwm_state, Temperature::getHeaterPower(H_NOZZLE_FIRST));
     ModbusRegisters::SetBitValue(ModbusRegisters::SystemDiscreteInput::is_picked, Cheese::is_picked());
     ModbusRegisters::SetBitValue(ModbusRegisters::SystemDiscreteInput::is_parked, Cheese::is_parked());
@@ -352,7 +364,7 @@ void UpdateRegisters() {
     static int32_t mcu_temp_filter = 0; ///< Buffer for EWMA [1/8 degrees Celsius]
     mcu_temp_filter = ((mcu_temp_filter * 7 / 8) + AdcGet::getMCUTemp()); // Simple EWMA filter (stays 1 degree below stable value)
     ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::mcu_temperature, std::clamp<int32_t>(mcu_temp_filter / 8, INT16_MIN, INT16_MAX));
-    ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::heatbreak_temp, clamp_to_int16(Temperature::degHeatbreak(0)));
+    ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::heatbreak_temperature_dc, to_decidegree(Temperature::degHeatbreak(0)));
 
     ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::fan0_rpm, Fans::print(PhysicalToolIndex::from_raw(0)).get_actual_rpm());
     ModbusRegisters::SetRegValue(ModbusRegisters::SystemInputRegister::fan0_pwm, Fans::print(PhysicalToolIndex::from_raw(0)).get_pwm());

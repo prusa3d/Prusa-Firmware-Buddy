@@ -352,12 +352,12 @@ private:
 
     MODBUS_REGISTER RegisterGeneralStatus_t {
         dwarf_shared::errors::FaultStatusMask FaultStatus {};
-        uint16_t HotendMeasuredTemperature {};
+        int16_t hotend_measured_temperature_dc {};
         uint16_t HotendPWMState {};
         uint16_t ToolFilamentSensor {};
         uint16_t BoardTemperature {};
         uint16_t MCUTemperature {};
-        uint16_t HeatBreakMeasuredTemperature {};
+        int16_t heatbreak_temperature_dc {};
         uint16_t IsPickedRaw {};
         uint16_t IsParkedRaw {};
         FanReadRegisters fan[NUM_FANS] {};
@@ -401,9 +401,9 @@ private:
     // General-status fields, read lock-free from Marlin.
     // HEATER_0_MINTEMP / HEATBREAK_MINTEMP are macros unavailable in this header;
     // the non-zero initial values are set in the constructor instead.
-    std::atomic<int16_t> hotend_temp { 0 };
+    std::atomic<int16_t> hotend_temp_dc { 0 };
     std::atomic<uint16_t> heater_pwm { 0 };
-    std::atomic<int16_t> heatbreak_temp { 0 };
+    std::atomic<int16_t> heatbreak_temp_dc { 0 };
     std::array<std::atomic<uint16_t>, NUM_FANS> fan_pwm {};
     std::array<std::atomic<uint16_t>, NUM_FANS> fan_rpm {};
     std::atomic<uint8_t> fan_rpm_ok { 0 }; // bitmask, one bit per fan

@@ -58,8 +58,8 @@ Dwarf::Dwarf(const uint8_t dwarf_number, uint8_t modbus_address)
     , loadcell_samplerate {} {
 
     // Atomic mirrors initial values — must not trigger min-temp faults.
-    hotend_temp.store(Hotend::for_tool(tool_index()).config().min_nozzle_temp + 1);
-    heatbreak_temp.store(HEATBREAK_MINTEMP + 1);
+    hotend_temp_dc.store((Hotend::for_tool(tool_index()).config().min_nozzle_temp + 1) * 10);
+    heatbreak_temp_dc.store((HEATBREAK_MINTEMP + 1) * 10);
     heatbreak_target_temp_desired.store(DEFAULT_HEATBREAK_TEMPERATURE);
 
     set_cheese_led(); // Set LED by eeprom config
@@ -121,9 +121,9 @@ CommunicationStatus Dwarf::read_general_status(PuppyModbus &bus) {
 
         // Publish atomic mirrors for lock-free access from Marlin.
         tool_filament_sensor.store(block.value.ToolFilamentSensor);
-        hotend_temp.store(static_cast<int16_t>(block.value.HotendMeasuredTemperature));
+        hotend_temp_dc.store(block.value.hotend_measured_temperature_dc);
         heater_pwm.store(block.value.HotendPWMState);
-        heatbreak_temp.store(static_cast<int16_t>(block.value.HeatBreakMeasuredTemperature));
+        heatbreak_temp_dc.store(block.value.heatbreak_temperature_dc);
         for (size_t i = 0; i < NUM_FANS; ++i) {
             fan_pwm[i].store(block.value.fan[i].pwm);
             fan_rpm[i].store(block.value.fan[i].rpm);
@@ -399,8 +399,7 @@ bool Dwarf::is_tmc_enabled() {
 }
 
 float Dwarf::get_hotend_temp() {
-    // Modbus carries the temperature as uint16_t but it encodes a signed int16_t value.
-    return static_cast<float>(static_cast<int16_t>(hotend_temp.load()));
+    return static_cast<float>(hotend_temp_dc.load()) * 0.1f;
 }
 
 CommunicationStatus Dwarf::set_hotend_target_temp(float target) {
@@ -673,8 +672,7 @@ void Dwarf::handle_dwarf_fault(PuppyModbus &bus, dwarf_shared::errors::FaultStat
 }
 
 float Dwarf::get_heatbreak_temp() {
-    // Modbus carries the temperature as uint16_t but it encodes a signed int16_t value.
-    return static_cast<float>(static_cast<int16_t>(heatbreak_temp.load()));
+    return static_cast<float>(heatbreak_temp_dc.load()) * 0.1f;
 }
 
 uint16_t Dwarf::get_heatbreak_fan_pwr() {

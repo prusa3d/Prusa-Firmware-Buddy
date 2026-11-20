@@ -40,12 +40,12 @@ enum class SystemInputRegister : uint16_t {
     tmc_read_response_2 = 0x8012,
 
     fault_status = 0x8060,
-    hotend_measured_temperature = 0x8061,
+    hotend_measured_temperature_dc = 0x8061, // [int16_t 0.1 degree C]
     hotend_pwm_state = 0x8062,
     tool_filament_sensor = 0x8063,
     board_temperature = 0x8064, // [int16_t degree C]
     mcu_temperature = 0x8065, // [int16_t degree C]
-    heatbreak_temp = 0x8066,
+    heatbreak_temperature_dc = 0x8066, // [int16_t 0.1 degree C]
     is_picked_raw = 0x8067,
     is_parked_raw = 0x8068,
     fan0_rpm = 0x8069,
