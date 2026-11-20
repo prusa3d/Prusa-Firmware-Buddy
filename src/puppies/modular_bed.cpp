@@ -36,8 +36,14 @@ METRIC_DEF(metric_regulators, "bedlet_reg", METRIC_VALUE_CUSTOM, 0, METRIC_DISAB
 METRIC_DEF(metric_bedlet_currents, "bedlet_curr", METRIC_VALUE_CUSTOM, 0, METRIC_DISABLED);
 METRIC_DEF(metric_mcu_temperature, "bed_mcu_temp", METRIC_VALUE_FLOAT, 0, METRIC_DISABLED);
 
+namespace {
+    uint16_t chamber_temperature_register(float celsius) {
+        return static_cast<uint16_t>(std::lround(std::max(celsius, 0.0f) * MODBUS_TEMPERATURE_REGISTERS_SCALE));
+    }
+} // namespace
+
 ModularBed::ModularBed(uint8_t modbus_address)
-    : chamber_temperature_desired(static_cast<uint16_t>(DEFAULT_CHAMBER_TEMP * MODBUS_TEMPERATURE_REGISTERS_SCALE))
+    : chamber_temperature_desired(chamber_temperature_register(DEFAULT_CHAMBER_TEMP))
     , unit(modbus_address) {
     chamber_temperature.value = chamber_temperature_desired.load();
 }
@@ -364,10 +370,9 @@ void ModularBed::update_print_fan_active_nolock() {
 }
 
 void ModularBed::set_chamber_temperature(std::optional<float> celsius) {
-    if (!celsius.has_value()) {
-        return; // the air stays warm when the reading is lost, so the puppy keeps the last value
-    }
-    chamber_temperature_desired.store(static_cast<uint16_t>(std::lround(std::max(*celsius, 0.0f) * MODBUS_TEMPERATURE_REGISTERS_SCALE)));
+    // An old reading must not stay: a warm one relaxes the bedlet peak check in a chamber that has cooled down
+    const float celsius_or_default = celsius.value_or(DEFAULT_CHAMBER_TEMP);
+    chamber_temperature_desired.store(chamber_temperature_register(celsius_or_default));
 }
 
 void ModularBed::set_enable_bedlet_connected_check(bool enable) {

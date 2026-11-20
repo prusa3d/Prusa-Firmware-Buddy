@@ -90,7 +90,8 @@ public:
     /// Airflow of the chamber heater fans over the bed. Relaxes the temperature checks like the print fan does.
     void set_chamber_airflow_active(bool active);
 
-    /// Chamber air temperature for the bedlet regulators and checks. nullopt keeps the last value.
+    /// Chamber air temperature for the bedlet regulators and checks. nullopt is an unknown temperature: the bed
+    /// uses its default, which does not relax the bedlet peak check.
     /// The register is written only when the rounded value changes, so this may be called every cycle.
     void set_chamber_temperature(std::optional<float> celsius);
 
