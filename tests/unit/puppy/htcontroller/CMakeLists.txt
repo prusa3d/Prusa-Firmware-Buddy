@@ -125,3 +125,15 @@ target_include_directories(
   )
 
 add_catch_test(self_test_tests)
+
+add_executable(
+  thermistor_tests ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src/control/thermistor.cpp
+                   thermistor_tests.cpp
+  )
+
+target_include_directories(
+  thermistor_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/puppy/htcontroller/src
+                           ${CMAKE_SOURCE_DIR}/src/module/modbus/htcontroller/include
+  )
+
+add_catch_test(thermistor_tests)

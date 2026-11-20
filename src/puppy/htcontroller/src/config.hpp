@@ -16,6 +16,7 @@
 /// Each value carries a provenance tag:
 ///   NETLIST  - read from the KiCad netlist of PCB-FDM-XL-HTController
 ///   NOTE     - the designer's annotation on a schematic sheet
+///   DRAWING  - the part drawing, named by its PN number
 ///   MEASURED - measured on silicon
 ///   ASSUMED  - a guess that nothing has contradicted yet
 ///   DECISION - set by the PD-12024 integration, differs from the reference on purpose
@@ -293,16 +294,18 @@ constexpr int32_t chamber_rise_max_milli_k = 63'000;
 // channels at ~49 C.
 // The two heater sensors are identical parts on swappable connectors. The control loop takes their roles from
 // the order of the readings, not from the channel. The pull-up only sets the resolution.
-constexpr float ntc_r25_ohm = 100000.0f; // MEASURED
-constexpr float ntc_beta_k = 4390.0f; // ASSUMED: room temperature lands right, beta sets the slope
+constexpr float ntc_r25_ohm = 100000.0f; // DRAWING, both parts; MEASURED
+// DRAWING PN000000495: Semitec 104NT-4-R025H42G, B25/85
+constexpr float ntc_chamber_beta_k = 4267.0f;
+constexpr float ntc_heater_beta_k = 4390.0f; // ASSUMED: room temperature lands right, beta sets the slope
 constexpr float ntc_pullup_heater_ribs_ohm = 4700.0f; // PA5, netlist A_NTC_HEATER
 constexpr float ntc_pullup_heater_outlet_ohm = 33000.0f; // PB2, netlist A_NTC_CHAMBER
 constexpr float ntc_pullup_chamber_ohm = 33000.0f; // PA4, netlist A_NTC_AMBIENT
 // One complete config per channel, so the pull-up is never passed loose: the series-protection value in its place
 // reads 90 C in a 25 C room.
-constexpr NtcConfig ntc_heater_ribs { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_heater_ribs_ohm };
-constexpr NtcConfig ntc_heater_outlet { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_heater_outlet_ohm };
-constexpr NtcConfig ntc_chamber { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_chamber_ohm };
+constexpr NtcConfig ntc_heater_ribs { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_heater_beta_k, .pullup_ohm = ntc_pullup_heater_ribs_ohm };
+constexpr NtcConfig ntc_heater_outlet { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_heater_beta_k, .pullup_ohm = ntc_pullup_heater_outlet_ohm };
+constexpr NtcConfig ntc_chamber { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_chamber_beta_k, .pullup_ohm = ntc_pullup_chamber_ohm };
 // 12-bit readings; a node sitting at either rail is a sensor fault, not a temperature.
 constexpr uint16_t adc_full_scale = 4095;
 constexpr uint16_t ntc_open_raw = 4060; // at or above: node at 3V3, sensor open
