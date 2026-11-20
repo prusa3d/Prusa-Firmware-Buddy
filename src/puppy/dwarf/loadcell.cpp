@@ -15,7 +15,7 @@ LOG_COMPONENT_REF(Dwarf);
 namespace dwarf::loadcell {
 
 // number of records in loadcell buffer
-static constexpr size_t LOADCELL_BUFFER_RECORDS_NUM = 16;
+static constexpr size_t LOADCELL_BUFFER_RECORDS_NUM = 64;
 
 // circular buffer that stores loadcell samples
 CircularBuffer<LoadcellRecord, LOADCELL_BUFFER_RECORDS_NUM> sample_buffer;
