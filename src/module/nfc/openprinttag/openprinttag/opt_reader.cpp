@@ -660,6 +660,9 @@ OPTReader::IOResult<WritableBytes> OPTReader::read_span(const TagPayloadSpan &sp
     }
     const auto result = std::span(read_buffer_.begin(), span.span.size);
 
+    // A failed read can leave part of its data in the buffer, so the buffer is not trusted until the read succeeds
+    read_buffer_cache_ = {};
+
     if (auto r = backend_.read(span.tag, span.span.offset, result); !r) {
         return std::unexpected(to_reader_error(r.error()));
     }

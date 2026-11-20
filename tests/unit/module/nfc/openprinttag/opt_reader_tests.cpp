@@ -47,6 +47,15 @@ public:
     std::unordered_map<TagID, ByteString> tag_data;
     std::vector<std::byte> tag_uid { std::byte { 0xBC }, std::byte { 0x6F }, std::byte { 0x2F }, std::byte { 0x66 }, std::byte { 0x08 }, std::byte { 0x01 }, std::byte { 0x04 }, std::byte { 0xE0 } };
 
+    /// Makes a later read fail after it has damaged the start of its buffer, as a radio failure in the middle of a read does
+    struct ReadFailure {
+        /// Reads to let through before the failing one
+        size_t reads_before = 0;
+
+        size_t damaged_bytes = 0;
+    };
+    std::optional<ReadFailure> read_failure;
+
     [[nodiscard]] virtual IOResult<void> read(TagID tag, PayloadPos start, const WritableBytes &buffer) final {
 
         log.reads.push_back(ReadLog {
@@ -55,6 +64,15 @@ public:
             .offset = start,
             .bytes = buffer.size(),
         });
+
+        if (read_failure.has_value()) {
+            if (read_failure->reads_before == 0) {
+                std::fill_n(buffer.begin(), std::min(read_failure->damaged_bytes, buffer.size()), std::byte { 0xFF });
+                read_failure.reset();
+                return std::unexpected(IOError::other);
+            }
+            read_failure->reads_before--;
+        }
 
         if (!tag_data.contains(tag)) {
             return std::unexpected(IOError::other);
@@ -966,5 +984,50 @@ TEST_CASE("OPTReader::malformed_ndef_structure") {
         mock.tag_data[0][5] = std::byte(static_cast<uint8_t>(mock.tag_data[0][5]) - 1); // NDEF TLV length
 
         CHECK(reader.read_metadata(0) == std::unexpected(OPTReader::Error::tag_invalid));
+    }
+}
+
+TEST_CASE("OPTReader::failed_read_drops_read_buffer") {
+    OPTBackend_Mock mock;
+    OPTReader reader(mock);
+
+    namespace td = tag_data::standard_sample_tag_with_aux;
+    mock.tag_data[0] = td::data;
+    mock.tag_data[1] = td::data;
+    const auto material_type = reader.read_field_int32(field(MainField::material_type));
+    REQUIRE(material_type.has_value());
+
+    SECTION("Same tag, other span") {
+        REQUIRE(reader.read_field_int32(field(MetaField::aux_region_offset)) == td::aux_payload_offset);
+
+        mock.read_failure = { .damaged_bytes = 16 };
+        CHECK(reader.read_field_int32(field(MainField::material_type)) == std::unexpected(OPTReader::Error::other));
+
+        mock.log = {};
+        CHECK(reader.read_field_int32(field(MetaField::aux_region_offset)) == td::aux_payload_offset);
+        CHECK(mock.log.reads.size() == 1);
+    }
+
+    SECTION("Other tag") {
+        // Its metadata reads would move the read buffer to tag 1 before the failing read otherwise
+        REQUIRE(reader.read_metadata(1).has_value());
+        REQUIRE(reader.read_field_int32(field(MainField::material_type, 0)) == material_type);
+
+        mock.read_failure = { .damaged_bytes = 16 };
+        CHECK(reader.read_field_int32(field(MainField::material_type, 1)) == std::unexpected(OPTReader::Error::other));
+
+        mock.log = {};
+        CHECK(reader.read_field_int32(field(MainField::material_type, 0)) == material_type);
+        CHECK(mock.log.reads.size() == 1);
+    }
+
+    SECTION("Metadata retry") {
+        // The TLV read goes first, the NDEF header read fails
+        mock.read_failure = { .reads_before = 1, .damaged_bytes = 2 };
+        CHECK(reader.read_metadata(1) == std::unexpected(OPTReader::Error::other));
+
+        const auto metadata = reader.read_metadata(1);
+        REQUIRE(metadata.has_value());
+        CHECK((**metadata).is_valid);
     }
 }
