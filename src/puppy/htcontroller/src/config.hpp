@@ -102,14 +102,15 @@ constexpr int32_t limiter_load_present_mw = 5000;
 // -- Heater cut-offs -----------------------------------------------------------------------------------------------
 // DECISION: over-temperature on any of the three sensors, latched until reset. The outlet hold below has already
 // stopped the heater, so a reading above this means the regulation has failed.
-// MEASURED (Grafana, full duty): the ribs read at most 7 K above the outlet. At the outlet hold the ribs read about
-// 79 C. The trip also checks the higher heater reading, so a loose sensor cannot hide the real outlet air.
+// MEASURED (Grafana, full duty): the ribs read at most 8 K above the outlet. At the outlet hold the ribs read about
+// 80 C. The trip also checks the higher heater reading, so a loose sensor cannot hide the real outlet air.
 constexpr int32_t trip_milli_c = 85'000;
-// DECISION: the heater outlet air limit. The heater is held at 0 from the upper value until the outlet has cooled
-// to the lower one, whatever the regulator asks for; the fans keep their policy meanwhile. A hold, not a latch.
+// DECISION: the heater outlet air limit. 72 C is the physical limit of the outlet air; the regulation stays below it.
+// The heater is held at 0 from the upper value until the outlet has cooled to the lower one, whatever the regulator
+// asks for; the fans keep their policy meanwhile. A hold, not a latch.
 constexpr int32_t outlet_hold_milli_c = 72'000;
 constexpr int32_t outlet_release_milli_c = 67'000;
-constexpr int32_t ribs_over_outlet_max_milli_k = 7'000; // MEASURED, see trip_milli_c
+constexpr int32_t ribs_over_outlet_max_milli_k = 8'000; // MEASURED, see trip_milli_c
 static_assert(trip_milli_c - (outlet_hold_milli_c + ribs_over_outlet_max_milli_k) >= 5'000, "keep 5 K margin to the trip");
 // DECISION: when the regulator stops, each fan keeps the duty it ran at until BOTH the ribs and the outlet air read
 // below this; the airflow that was cooling the ribs must not vanish while they are hot. A fan that was not running
@@ -157,9 +158,9 @@ constexpr uint32_t stuck_hold_ms = 3000;
 // DECISION: judged only at this measured power, ribs sensor against the chamber thermistor. It reads the higher
 // heater sensor, so it fires only with both out of the hot air: the outlet hold and the trip cannot see the element
 // then, so it latches.
-// MEASURED on beta1: the ribs read ~18 K over the chamber while heating, at least 5.6 K per 100 W.
-// ASSUMED 4.7 K per 100 W gives ~9 K at 200 W. With the heater off and a hot bed the ribs read up to 2.6 K
-// below the chamber, so 2 K after 2 min leaves a 2x margin. A window under the power restarts the hold.
+// MEASURED on beta1: the ribs read over 18 K above the chamber while heating, at least 5.6 K per 100 W.
+// ASSUMED 4.7 K per 100 W gives ~9 K at 200 W. With the heater off and a hot bed the ribs read within ~2 K of
+// the chamber at 40 to 60 C, so 2 K after 2 min leaves a margin on both sides. A window under the power restarts the hold.
 constexpr int32_t no_rise_min_power_mw = 200'000;
 constexpr int32_t no_rise_min_milli_k = 2000;
 constexpr uint32_t no_rise_hold_ms = 120'000;
@@ -178,7 +179,7 @@ constexpr uint32_t no_rise_hold_ms = 120'000;
 // no current may flow. 2.2 A average at 250 permille (~2.75 ohm). The capacitor bank behind the shunt draws an
 // inrush (3.9 A peak) when the enable rises. It ends inside the rail's settle time. After the enable falls, only the
 // amplifier's ~2 ms tail follows, and one window covers it.
-// MEASURED (2026-11-18), a restart while heating, the fans stopped by the reset: at ribs 79 C the element
+// MEASURED (2026-11-18), a restart while heating, the fans stopped by the reset: at ribs 86 C the element
 // reads 3.7 A (~1.6 ohm) against 2.3 A cold at 29 C, and the offset is 132 mA. A warm PTC below its Curie region
 // reads more, not less.
 // DECISION: no current may read above 300 mA. That is twelve times the 25 mA measured where none flows, twice the
@@ -253,16 +254,17 @@ constexpr int32_t chamber_target_max_milli_c = 60'000;
 // power. The larger of the two tracks the smaller one, so the limiter takes over the moment the outlet passes its
 // setpoint whatever the chamber asks for.
 //
-// DECISION, from the beta1 logs of 2026-10-19/21: at a 60 C chamber the full budget drives the outlet past 70 C,
+// DECISION, from the beta1 logs of 2026-10-19/21: at a 60 C chamber the full budget drives the outlet past 76 C,
 // so a bare hold cycled the heater off and on every ~3.5 min and the chamber sat 1 K under the setpoint on the
-// average. MEASURED: a 6 K band (53 W/K) rang with a 55 s period and grew, so that is the ultimate gain and period;
-// the band and Ti follow Tyreus-Luyben from there (a third of the ultimate gain, Ti twice the period) for a gain
-// margin near 3. The setpoint sits 3 K under the hold: near the end of a tall print the bed is next to the heater
-// intake and the intake air alone brings the outlet into the mid sixties, so a 66 C setpoint left a quarter of the
-// budget and the chamber 3 K short, while the heater ran an hour at 71.5 C without harm. A hold leaves the limiter
-// preloaded to zero power, so the heater comes back at a fraction of the budget and climbs over Ti, not at once.
+// average. MEASURED: a 7 K band (46 W/K) rang with a 55 s period and grew, so that is the ultimate gain and period.
+// The band is twice the ultimate one, half the gain, for a gain margin of 2; Ti is twice the period, as in
+// Tyreus-Luyben. The setpoint sits 3 K under the hold. Near the end of a tall print the bed is next to the heater
+// intake and the intake air alone brings the outlet to about 70 C. MEASURED: a 71 C setpoint left a quarter of the
+// budget there and the chamber 3 K short, so with this setpoint the chamber does not reach 60 C at that height.
+// A hold leaves the limiter preloaded to zero power, so the heater comes back at a fraction of the budget and
+// climbs over Ti, not at once.
 constexpr int32_t outlet_setpoint_milli_c = 69'000;
-constexpr uint32_t outlet_band_milli_k = 12'000;
+constexpr uint32_t outlet_band_milli_k = 14'000;
 constexpr uint32_t outlet_ti_ms = 120'000;
 static_assert(outlet_hold_milli_c > outlet_setpoint_milli_c);
 
@@ -290,19 +292,20 @@ constexpr int32_t chamber_rise_max_milli_k = 63'000;
 
 // -- Thermistors ---------------------------------------------------------------------------------------------------
 // 100 k NTC to ground, pull-up to 3V3, read at the divider node. The pull-up differs per channel on purpose: 4k7 on
-// the channel laid out for the element ribs peaks the divider's sensitivity at ~103 C, 33k 0.1 % on the two air
-// channels at ~49 C.
+// the channel laid out for the element ribs peaks the divider's sensitivity at ~100 C, 33k 0.1 % on the two air
+// channels at ~43 C (chamber) and ~44 C (outlet).
 // The two heater sensors are identical parts on swappable connectors. The control loop takes their roles from
 // the order of the readings, not from the channel. The pull-up only sets the resolution.
 constexpr float ntc_r25_ohm = 100000.0f; // DRAWING, both parts; MEASURED
 // DRAWING PN000000495: Semitec 104NT-4-R025H42G, B25/85
 constexpr float ntc_chamber_beta_k = 4267.0f;
-constexpr float ntc_heater_beta_k = 4390.0f; // ASSUMED: room temperature lands right, beta sets the slope
+// DRAWING PN000000494: B25/50, rated to 150 C
+constexpr float ntc_heater_beta_k = 3950.0f;
 constexpr float ntc_pullup_heater_ribs_ohm = 4700.0f; // PA5, netlist A_NTC_HEATER
 constexpr float ntc_pullup_heater_outlet_ohm = 33000.0f; // PB2, netlist A_NTC_CHAMBER
 constexpr float ntc_pullup_chamber_ohm = 33000.0f; // PA4, netlist A_NTC_AMBIENT
 // One complete config per channel, so the pull-up is never passed loose: the series-protection value in its place
-// reads 90 C in a 25 C room.
+// reads over 90 C in a 25 C room.
 constexpr NtcConfig ntc_heater_ribs { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_heater_beta_k, .pullup_ohm = ntc_pullup_heater_ribs_ohm };
 constexpr NtcConfig ntc_heater_outlet { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_heater_beta_k, .pullup_ohm = ntc_pullup_heater_outlet_ohm };
 constexpr NtcConfig ntc_chamber { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_chamber_beta_k, .pullup_ohm = ntc_pullup_chamber_ohm };
@@ -313,7 +316,7 @@ constexpr uint16_t ntc_short_raw = 20; // at or below: node at ground, sensor sh
 
 // DECISION: a swap of the heater connectors does not affect the regulation. This latch only reports it.
 // The outlet channel above the ribs channel by the margin, for this long at this power, means a swap.
-// The margin is under the ~2.4 K lead of the ribs at a 60 C chamber (MEASURED on beta1). Judged only at the
+// The margin is under the ~2.8 K lead of the ribs at a 60 C chamber (MEASURED on beta1). Judged only at the
 // no-rise power: with the heater off and the fans in afterrun, the readings can cross.
 constexpr int32_t heater_pair_swap_margin_milli_k = 2000;
 constexpr int32_t heater_pair_swap_min_power_mw = no_rise_min_power_mw;
