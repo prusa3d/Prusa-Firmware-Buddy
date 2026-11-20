@@ -20,6 +20,10 @@ inline bool is_multitool() {
 #endif
 }
 
+/// Whether the action applies to the printer as it is fitted. An unavailable action is not listed, not run and
+/// not waited for.
+[[nodiscard]] bool is_action_available(Action action);
+
 Action get_first_action();
 Action get_last_action();
 Action get_next_action(Action action);

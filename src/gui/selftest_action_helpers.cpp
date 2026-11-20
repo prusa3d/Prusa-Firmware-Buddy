@@ -13,16 +13,14 @@
 
 namespace SelftestSnake {
 
+bool is_action_available(Action action) {
+    return !(is_multitool() ? is_singletool_only_action(action) : is_multitool_only_action(action));
+}
+
 static Action _get_valid_action(Action start_action, int step) {
     debug_assert(step == 1 || step == -1); // other values would cause weird behaviour (endless loop / go beyond array)
-    if (is_multitool()) {
-        while (is_singletool_only_action(start_action)) {
-            start_action = static_cast<Action>(std::to_underlying(start_action) + step);
-        }
-    } else { // singletool
-        while (is_multitool_only_action(start_action)) {
-            start_action = static_cast<Action>(std::to_underlying(start_action) + step);
-        }
+    while (!is_action_available(start_action)) {
+        start_action = static_cast<Action>(std::to_underlying(start_action) + step);
     }
     return start_action;
 }

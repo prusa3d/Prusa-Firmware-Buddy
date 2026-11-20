@@ -284,27 +284,8 @@ void continue_snake() {
     }
 }
 
-constexpr bool requires_toolchanger([[maybe_unused]] Action action) {
-#if PRINTER_IS_PRUSA_XL()
-    return action == Action::DockCalibration || action == Action::ToolOffsetsCalibration;
-#else
-    return false;
-#endif
-}
-
 is_hidden_t get_mainitem_hidden_state(Action action) {
-    if constexpr (!option::has_toolchanger) {
-        if (requires_toolchanger(action)) {
-            return is_hidden_t::yes;
-        }
-    }
-
-    if ((is_multitool() && is_singletool_only_action(action))
-        || (!is_multitool() && is_multitool_only_action(action))) {
-        return is_hidden_t::yes;
-    } else {
-        return is_hidden_t::no;
-    }
+    return is_action_available(action) ? is_hidden_t::no : is_hidden_t::yes;
 }
 
 expands_t get_expands(Action action) {
