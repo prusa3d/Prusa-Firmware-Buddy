@@ -102,11 +102,24 @@ void ChamberFiltration::step() {
     if (!is_enabled()) {
         output_pwm_ = {};
         last_filtration_need_s_ = std::nullopt;
+        filtered_job_id_ = std::nullopt;
         return;
     }
 
+    const bool hot_nozzle_needs_filtration = needs_filtration();
+
+    // No nozzle may be hot for a while mid-print (INDX toolchange, pause) - that is not the end of the print yet
+    const auto job_id = marlin_vars().job_id.get();
+    if (!marlin_server::is_printing() || needs_filtration_override_ == Tristate::no) {
+        filtered_job_id_ = std::nullopt;
+    } else if (hot_nozzle_needs_filtration) {
+        filtered_job_id_ = job_id;
+    } else if (filtered_job_id_ != job_id) {
+        filtered_job_id_ = std::nullopt;
+    }
+
     // Determine output PWM of the fans
-    if (needs_filtration()) {
+    if (hot_nozzle_needs_filtration || filtered_job_id_.has_value()) {
         // Filtration is currently needed
         output_pwm_ = config_store().chamber_print_filtration_enable.get() ? config_store().chamber_mid_print_filtration_pwm.get() : PWM255(0);
         last_filtration_need_s_ = now_s;

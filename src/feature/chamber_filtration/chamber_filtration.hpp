@@ -77,6 +77,9 @@ private:
     /// ticks_s() of the time where we last needed the filtration (were printing)
     std::optional<uint32_t> last_filtration_need_s_ = std::nullopt;
 
+    /// Job ID of the print that needed filtration - the mid-print filtration lasts until that print ends
+    std::optional<uint16_t> filtered_job_id_ = std::nullopt;
+
     /// ticks_s() of the start of filter usage (output_pwm > 0) that has not yet been emitted in the config_store
     uint32_t unaccounted_filter_time_used_start_s_ = 0;
 
