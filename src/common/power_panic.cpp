@@ -373,7 +373,7 @@ void resume_loop() {
 
         // planner settings
         planner.apply_settings(state_buf.planner.settings);
-        planner.refresh_acceleration_rates();
+        planner.refresh_positioning();
 #if !HAS_CLASSIC_JERK
         planner.junction_deviation_mm = state_buf.planner.junction_deviation_mm;
 #endif
