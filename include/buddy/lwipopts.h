@@ -21,6 +21,9 @@ extern "C" {
 #define LWIP_RAW             1
 
 #if MDNS()
+    // We only announce ourselves; nothing calls mdns_search_service(), so the
+    // search and its handling of search results stay out of the firmware.
+    #define LWIP_MDNS_SEARCH     0
     #define MDNS_MAX_STORED_PKTS 1
     // Each interface takes up to 6 timeouts (in addition to the packets).
     // One is the "main" one, the other 5 deal with some delayed answering (and
