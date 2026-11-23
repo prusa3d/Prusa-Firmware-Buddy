@@ -1,11 +1,11 @@
 #include <device/cmsis.h>
 #include <device/hal.h>
-#include "hal/HAL_RS485.hpp"
+#include <modbus/puppy_rs485.hpp>
 
 extern "C" {
 
 void USART1_IRQHandler() {
-    hal::RS485Driver::USART_IRQHandler();
+    ::modbus::puppy_rs485::usart_isr();
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {

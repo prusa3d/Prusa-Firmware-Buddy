@@ -12,14 +12,13 @@
 namespace dwarf {
 
 void modbus_init() {
-    bool ret = hal::RS485Driver::Init(get_assigned_modbus_address());
-    debug_assert(ret);
+    hal::init_rs485();
 
     ModbusRegisters::Init();
 
     modbus::ModbusProtocol::Init(get_assigned_modbus_address());
 
-    ret = ModbusControl::Init();
+    bool ret = ModbusControl::Init();
     debug_assert(ret);
 
     ret = modbus::ModbusTask::Init();

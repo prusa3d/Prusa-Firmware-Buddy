@@ -85,9 +85,7 @@ int main(void) {
         bsod_system();
     }
 
-    if (hal::RS485Driver::Init(get_assigned_modbus_address()) == false) {
-        bsod_system();
-    }
+    hal::init_rs485();
 
     if (hal::PWMDriver::Init() == false) {
         bsod_system();

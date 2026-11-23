@@ -4,12 +4,13 @@
 #include <bsod/bsod.h>
 #include <buddy/priorities_config.h>
 #include <modbus/puppy_rs485.hpp>
+#include <startup/ApplicationStartupArguments.hpp>
 #include <puppy_shared/gpio_pin.hpp>
 #include <stm32g0xx_hal.h>
 
-namespace hal::RS485Driver {
+namespace hal {
 
-bool Init(uint8_t modbusAddress) {
+void init_rs485() {
     GPIO_InitTypeDef GPIO_InitStruct {};
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOD_CLK_ENABLE();
@@ -53,7 +54,7 @@ bool Init(uint8_t modbusAddress) {
     huart.Init.ClockPrescaler = UART_PRESCALER_DIV1;
     huart.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
     if (HAL_UART_Init(&huart) != HAL_OK) {
-        return false;
+        bsod_system();
     }
 
     HAL_NVIC_SetPriority(USART1_IRQn, ISR_PRIORITY_RS485, 0);
@@ -61,13 +62,8 @@ bool Init(uint8_t modbusAddress) {
 
     ::modbus::puppy_rs485::init({
         .de = GPIOPin { RS485_DE_SIGNAL_GPIO_PORT, RS485_DE_SIGNAL_GPIO_PIN },
-        .address = modbusAddress,
+        .address = get_assigned_modbus_address(),
     });
-    return true;
 }
 
-void USART_IRQHandler() {
-    ::modbus::puppy_rs485::usart_isr();
-}
-
-} // namespace hal::RS485Driver
+} // namespace hal
