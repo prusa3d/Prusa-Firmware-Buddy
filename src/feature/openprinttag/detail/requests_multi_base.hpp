@@ -2,6 +2,8 @@
 #pragma once
 #include <feature/openprinttag/detail/requests_base.hpp>
 
+#include <algorithm>
+
 namespace buddy::openprinttag {
 
 class MultiRequestBase {
@@ -14,11 +16,12 @@ public:
     /// Alternative to calling issue()
     void fail();
 
+    /// Requests can finish out of order, for example when one fails before it is sent
     inline bool finished() const {
-        return requests_span_.back()->finished();
+        return std::ranges::all_of(requests_span_, &Request::finished);
     }
 
-    /// @returns list of all requests in the multirequest (excluding the sync request)
+    /// @returns list of all requests in the multirequest
     inline std::span<Request *> requests() {
         return requests_span_;
     }

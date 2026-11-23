@@ -40,7 +40,7 @@ public:
 ///   - The request is enqueued at the moment of creation (issue() needs to be called from the childmost constructor).
 ///   - Then, it gets @p finished() at some undetermined point, either successfully or with an @p error()
 /// - Requests can be created from any thread, the system is thread-safe.
-/// - Requests are enqueued/processed in the same order they were created in.
+/// - Requests are sent in the order they were issued, but can finish in any order.
 /// - If a request returns an error, other enqueued requests are still executed.
 /// - The request needs to be issued by calling @p issue()
 class Request : public Uncopyable {

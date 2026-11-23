@@ -51,7 +51,7 @@ public:
     }
 
 private:
-    /// Tuple of all the requests the multirequest has (except for the sync request which is in the parent)
+    /// Tuple of all the requests the multirequest has
     std::tuple<ReadFieldRequest<fields_>...> requests_tuple;
 
     /// Array with pointers to all requests from the requests_tuple

@@ -123,3 +123,13 @@ TEST_CASE("buddy::openprinttag::MultiRequest report of a disabled radio") {
     CHECK(report.any_significant_error);
     CHECK_FALSE(report.any_unrecoverable_error);
 }
+
+TEST_CASE("buddy::openprinttag::MultiRequest is finished only when all its requests are") {
+    MultiReadFieldRequest<MainField::material_name, MainField::nominal_netto_full_weight> r { tool_tag };
+    r.issue();
+    RequestFinisher::finish(r.request<MainField::nominal_netto_full_weight>(), std::unexpected(Request::Error::other));
+    CHECK_FALSE(r.finished());
+
+    RequestFinisher::finish(r.request<MainField::material_name>(), std::monostate {});
+    CHECK(r.finished());
+}
