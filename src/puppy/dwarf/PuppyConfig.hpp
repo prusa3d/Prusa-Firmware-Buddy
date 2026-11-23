@@ -10,6 +10,8 @@ inline constexpr size_t RS485_BUFFER_SIZE = 256; // Modbus specification needs 2
 
 #define RS485_DE_SIGNAL_GPIO_PORT GPIOA
 #define RS485_DE_SIGNAL_GPIO_PIN  GPIO_PIN_12
+// PA12 is USART1_DE, so the USART raises the pin for exactly the transmission
+inline constexpr bool RS485_USART_DRIVES_DE = true;
 
 //***********************
 //*** Modbus configuration

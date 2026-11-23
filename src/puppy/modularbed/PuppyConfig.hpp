@@ -20,6 +20,8 @@
 
 #define RS485_DE_SIGNAL_GPIO_PORT GPIOD
 #define RS485_DE_SIGNAL_GPIO_PIN  GPIO_PIN_6
+// PD6 has no USART1_DE function, the driver toggles it
+inline constexpr bool RS485_USART_DRIVES_DE = false;
 
 //************************
 //*** Modbus configuration
