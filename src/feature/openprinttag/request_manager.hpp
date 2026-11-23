@@ -1,7 +1,7 @@
 /// @file
 #pragma once
 
-#include <puppies/PuppyModbus.hpp>
+#include <puppies/communication_status.hpp>
 #include <anfc/modbus.hpp>
 #include <anfc/types.hpp>
 #include <array>

@@ -10,6 +10,7 @@
 #include <optional>
 #include <limits>
 #include <modbus/modbus.hpp>
+#include <puppies/communication_status.hpp>
 
 namespace buddy::puppies {
 
@@ -88,15 +89,6 @@ struct RequestTiming {
     uint32_t request_end_us; ///< Last byte of the request frame on the wire
     uint32_t response_end_us; ///< Response received (frame end + ~1 character of idle detection)
 };
-
-enum class CommunicationStatus {
-    OK,
-    ERROR,
-    SKIPPED,
-};
-
-/// Correctly aggregates results from multiple modbus operations
-CommunicationStatus aggregate_communication_status(std::initializer_list<CommunicationStatus> statuses);
 
 class PuppyModbus;
 
