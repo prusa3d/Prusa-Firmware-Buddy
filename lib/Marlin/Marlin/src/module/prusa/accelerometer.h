@@ -92,18 +92,11 @@ public:
         out.val[Y_AXIS] = sample.val[2];
         out.val[Z_AXIS] = -sample.val[1];
 #elif PRINTER_IS_PRUSA_iX()
-        // Accelerometer is fixed to the head in a way that is parallel to the logical axes. Therefore, just need to correctly swap the values.
+        // The accelerometer is parallel to the logical axes: its X points down, its Y to printer -X and its Z to printer +Y.
         out.val[X_AXIS] = -sample.val[1];
         out.val[Y_AXIS] = sample.val[2];
-        out.val[Z_AXIS] = sample.val[0];
-#elif PRINTER_IS_PRUSA_COREONE()
-        // Due to accelerometer being rotated (approx. 45° = in the same way as the motors), no rotation is necessary, apart from switching axes.
-        constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
-        constexpr float sin45 = std::numbers::sqrt2_v<float> / 2;
-        out.val[X_AXIS] = static_cast<int16_t>(sample.val[1] * cos45 - sample.val[0] * sin45);
-        out.val[Y_AXIS] = static_cast<int16_t>(sample.val[1] * sin45 + sample.val[0] * cos45);
-        out.val[Z_AXIS] = sample.val[2];
-#elif PRINTER_IS_PRUSA_COREONEL()
+        out.val[Z_AXIS] = -sample.val[0];
+#elif PRINTER_IS_PRUSA_COREONE() || PRINTER_IS_PRUSA_COREONEL()
         // Accelerometer is fixed to the head upside down (its Z points down) and diagonal to the logical axes. Therefore, we need to perform a 45° rotation.
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
         constexpr float sin45 = std::numbers::sqrt2_v<float> / 2;
