@@ -27,9 +27,9 @@ void Request::fail() {
 }
 
 void Request::set_finished(std::expected<std::monostate, Error> result) {
-    debug_assert(!finished_);
-    finished_ = true;
+    debug_assert(!finished());
     error_ = result.error_or(Error::_cnt);
+    finished_.store(true, std::memory_order_release);
 }
 
 Request::SerializeResult TagRequest::serialize(ManagerNoLockBadge badge, RequestID request_id, anfc::modbus::Request &request) {

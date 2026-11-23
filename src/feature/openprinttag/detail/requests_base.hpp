@@ -14,6 +14,8 @@
 #include <utils/badge.hpp>
 #include <bsod/bsod.h>
 
+#include <atomic>
+
 namespace buddy::openprinttag {
 
 using ManagerNoLockBadge = Badge<class Manager, struct NoLockTag>;
@@ -70,9 +72,9 @@ public:
     /// Called when the request completes with event data
     virtual void complete(Bytes event_data) = 0;
 
-    /// @returns whether the request is still running or not
+    /// @returns whether the request has finished; once true, the calling thread may read the error and the result
     bool finished() const {
-        return finished_;
+        return finished_.load(std::memory_order_acquire);
     }
 
     /// @returns whether the request has @p finished with an error
@@ -122,7 +124,8 @@ private:
     Region region_ : 2 = Region::_cnt;
     static_assert(std::to_underlying(Region::_cnt) < (1 << 2));
 
-    bool finished_ : 1 = false;
+    /// Set last, so that a thread that sees it also sees the error and the result
+    std::atomic<bool> finished_ = false;
 };
 
 /// A Request specialization that is tied to a specific tag

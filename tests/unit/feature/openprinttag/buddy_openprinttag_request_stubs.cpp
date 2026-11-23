@@ -10,9 +10,9 @@ using namespace buddy::openprinttag;
 Request::~Request() {}
 
 void Request::set_finished(std::expected<std::monostate, Error> result) {
-    assert(!finished_);
-    finished_ = true;
+    assert(!finished());
     error_ = result.error_or(Error::_cnt);
+    finished_.store(true, std::memory_order_release);
 }
 
 void ReadEnumArrayRequestBase::complete(Bytes event_data) {}

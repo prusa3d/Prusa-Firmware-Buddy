@@ -364,7 +364,7 @@ void Manager::add_request_nolock(Request &request) {
     pending_requests.push_front(request);
 
     // Reset request.finished in case this is a reissue
-    request.finished_ = false;
+    request.finished_.store(false, std::memory_order_relaxed);
     request.error_ = Request::Error::_cnt;
 }
 
