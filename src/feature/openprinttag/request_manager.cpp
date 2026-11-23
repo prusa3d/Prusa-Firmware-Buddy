@@ -18,8 +18,6 @@
 
 LOG_COMPONENT_REF(OpenPrintTag);
 
-static constexpr int32_t request_timeout_ms = 5000;
-
 static void serialize_forget_tag(uint16_t request_id, buddy::openprinttag::TagID tag_id, anfc::modbus::Request &request) {
     prusa3d_nfc_command_Request_Request_1_0 object;
     memset(&object, 0, sizeof(object));

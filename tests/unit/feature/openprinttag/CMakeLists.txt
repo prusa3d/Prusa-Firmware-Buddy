@@ -85,3 +85,33 @@ target_link_libraries(
   mbedTLS
   )
 add_catch_test(filament_usage_tracker_tests)
+
+# request_manager_tests
+add_executable(
+  request_manager_tests
+  ${OPT_SRC}/request_manager.cpp
+  ${OPT_SRC}/detail/requests_base.cpp
+  ${OPT_SRC}/detail/requests_util.cpp
+  ${OPT_SRC}/detail/requests_write_base.cpp
+  ${OPT_SRC}/tool_tag.cpp
+  ${CMAKE_SOURCE_DIR}/src/puppies/communication_status.cpp
+  request_manager_tests.cpp
+  )
+target_include_directories(request_manager_tests BEFORE PRIVATE stub_include/request_manager)
+target_include_directories(
+  request_manager_tests
+  PRIVATE stub_include/tool_tag ${CMAKE_SOURCE_DIR}/tests/stubs ${CMAKE_SOURCE_DIR}/include
+          ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+  )
+target_link_libraries(
+  request_manager_tests
+  openprinttag_fields
+  buddy_utils
+  anfc
+  modbus
+  dsdl_prusa3d
+  dsdl_uavcan
+  logging-mock
+  uuid
+  )
+add_catch_test(request_manager_tests)

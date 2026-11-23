@@ -10,8 +10,11 @@ namespace buddy::openprinttag {
 
 // Do mind sizeof(Request) greatly.
 // The class will get allocated on the stack many times at the same time, so every byte counts.
+// The sizes hold only for the 32-bit MCU
+#ifndef UNITTESTS
 static_assert(sizeof(Request) == 8);
 static_assert(sizeof(TagRequest) == 12);
+#endif
 
 Request::~Request() {
     manager().remove_request({}, *this);
