@@ -34,8 +34,8 @@ namespace {
 constexpr uint32_t bus_silence_reset_ms = 30'000;
 
 void check_bus_silence() {
-    if (ticks_diff(ticks_ms(), htcontroller::modbus_task::last_request_ms()) > static_cast<int32_t>(bus_silence_reset_ms)) {
-        log_error(HTController, "No Modbus request for %" PRIu32 " ms, resetting", bus_silence_reset_ms);
+    if (ticks_diff(ticks_ms(), htcontroller::modbus_task::last_answer_ms()) > static_cast<int32_t>(bus_silence_reset_ms)) {
+        log_error(HTController, "No Modbus answer sent for %" PRIu32 " ms, resetting", bus_silence_reset_ms);
         hal::reset_after_log();
     }
 }
@@ -45,8 +45,9 @@ void main_task_code(void *) {
         freertos::delay(1000);
         check_bus_silence();
         [[maybe_unused]] const auto bus = htcontroller::modbus_task::stats();
-        log_debug(HTController, "Alive: bus frames %" PRIu32 ", answered %" PRIu32 ", last answer %" PRId32 " ms ago, heater hardware %s",
-            bus.frames_received, bus.responses_sent, ticks_diff(ticks_ms(), htcontroller::modbus_task::last_request_ms()),
+        log_debug(HTController, "Alive: requests %" PRIu32 ", answered %" PRIu32 ", last answer %" PRId32 " ms ago, heater hardware %s",
+            bus.requests_received, bus.responses_sent,
+            ticks_diff(ticks_ms(), htcontroller::modbus_task::last_answer_ms()),
             hal::safety::heater_hardware_configured() ? "holds" : "MISMATCH");
     }
 }

@@ -75,6 +75,7 @@ target_link_libraries(
           safety
           cortex-m0-atomic
           Segger
+          modbus_puppy_rs485
           puppy_shared_watchdog
   )
 
