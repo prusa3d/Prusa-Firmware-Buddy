@@ -97,10 +97,6 @@ namespace {
     constinit hal::AdcScanner adc(adc_buffer, adc_dma_scans, adc_config);
 
     // -- Sensors ---------------------------------------------------------------------------------------------------
-    constexpr NtcConfig ntc_heater_ribs { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_heater_ribs_ohm };
-    constexpr NtcConfig ntc_heater_outlet { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_heater_outlet_ohm };
-    constexpr NtcConfig ntc_chamber { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_chamber_ohm };
-
     constinit Thermistor therm_chamber("CHAMBER", adc.channel_raw_ptr(slot_chamber), ntc_chamber);
     // The two heater channels, named by the layout. The readings decide which sensor sits on each, see heater_pair().
     constinit Thermistor therm_outlet_channel("OUTLET_CH", adc.channel_raw_ptr(slot_heater_outlet), ntc_heater_outlet);

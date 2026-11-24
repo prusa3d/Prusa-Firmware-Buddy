@@ -300,9 +300,9 @@ constexpr float ntc_pullup_heater_outlet_ohm = 33000.0f; // PB2, netlist A_NTC_C
 constexpr float ntc_pullup_chamber_ohm = 33000.0f; // PA4, netlist A_NTC_AMBIENT
 // One complete config per channel, so the pull-up is never passed loose: the series-protection value in its place
 // reads 90 C in a 25 C room.
-constexpr NtcConfig ntc_heater_ribs { ntc_r25_ohm, ntc_beta_k, ntc_pullup_heater_ribs_ohm };
-constexpr NtcConfig ntc_heater_outlet { ntc_r25_ohm, ntc_beta_k, ntc_pullup_heater_outlet_ohm };
-constexpr NtcConfig ntc_chamber { ntc_r25_ohm, ntc_beta_k, ntc_pullup_chamber_ohm };
+constexpr NtcConfig ntc_heater_ribs { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_heater_ribs_ohm };
+constexpr NtcConfig ntc_heater_outlet { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_heater_outlet_ohm };
+constexpr NtcConfig ntc_chamber { .r25_ohm = ntc_r25_ohm, .beta_k = ntc_beta_k, .pullup_ohm = ntc_pullup_chamber_ohm };
 // 12-bit readings; a node sitting at either rail is a sensor fault, not a temperature.
 constexpr uint16_t adc_full_scale = 4095;
 constexpr uint16_t ntc_open_raw = 4060; // at or above: node at 3V3, sensor open
