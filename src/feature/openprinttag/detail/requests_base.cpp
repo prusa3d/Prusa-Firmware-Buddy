@@ -4,6 +4,8 @@
 #include <feature/openprinttag/request_manager.hpp>
 #include <bsod/bsod.h>
 
+#include <utility>
+
 LOG_COMPONENT_DEF(OpenPrintTag, logging::Severity::info);
 
 namespace buddy::openprinttag {
@@ -15,6 +17,15 @@ namespace buddy::openprinttag {
 static_assert(sizeof(Request) == 8);
 static_assert(sizeof(TagRequest) == 12);
 #endif
+
+Request::Error Request::error_from_reader(uint8_t code) {
+    if (code >= std::to_underlying(Error::_cnt)) {
+        log_error(OpenPrintTag, "unknown reader error %u", static_cast<unsigned>(code));
+        return Error::other;
+    }
+
+    return static_cast<Error>(code);
+}
 
 Request::~Request() {
     manager().remove_request({}, *this);

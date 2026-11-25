@@ -13,6 +13,7 @@
 #include <deque>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 using namespace buddy::openprinttag;
@@ -276,4 +277,12 @@ TEST_CASE("openprinttag::Manager tag requests") {
         REQUIRE(request.finished());
         CHECK(request.error() == Error::other);
     }
+}
+
+TEST_CASE("openprinttag::Request error_from_reader") {
+    CHECK(Request::error_from_reader(std::to_underlying(Error::field_collision)) == Error::field_collision);
+
+    INFO("A code from a newer reader is not a valid Error");
+    CHECK(Request::error_from_reader(std::to_underlying(Error::_cnt)) == Error::other);
+    CHECK(Request::error_from_reader(254) == Error::other);
 }

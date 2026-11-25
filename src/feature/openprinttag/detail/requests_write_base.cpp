@@ -47,7 +47,7 @@ static std::expected<std::monostate, Error> deserialize_write_field_result(Bytes
     }
     const auto &error = result.write_field;
     if (error._error != prusa3d_nfc_util_ReaderError_1_0_NO_ERROR) {
-        return std::unexpected(static_cast<Error>(error._error));
+        return std::unexpected(Request::error_from_reader(error._error));
     }
     return {};
 }

@@ -15,6 +15,7 @@
 #include <bsod/bsod.h>
 
 #include <atomic>
+#include <cstdint>
 
 namespace buddy::openprinttag {
 
@@ -50,6 +51,9 @@ class Request : public Uncopyable {
 public:
     using Error = ::openprinttag::OPTReader::Error;
     static constexpr auto no_associated_region = std::nullopt;
+
+    /// Converts a ReaderError code from the reader; a code this firmware doesn't know becomes Error::other
+    [[nodiscard]] static Error error_from_reader(uint8_t code);
 
 public:
     /// Issues the request.

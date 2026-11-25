@@ -46,7 +46,7 @@ static std::expected<const prusa3d_nfc_util_Value_1_0 *, Error> deserialize_read
     }
     const auto &value_or_error = result.read_field;
     if (prusa3d_nfc_util_ValueOrError_1_0_is_error_(&value_or_error)) {
-        return std::unexpected(static_cast<Error>(value_or_error._error._error));
+        return std::unexpected(Request::error_from_reader(value_or_error._error._error));
     }
     if (!func(&value_or_error.value)) {
         return std::unexpected(Error::other);
