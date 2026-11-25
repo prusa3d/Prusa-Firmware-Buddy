@@ -476,10 +476,10 @@ Errors:
   - code: "XX150"
     printers: [COREONE_INDX, COREONEL_INDX]
     title: "Tool Change Failed"
-    text: "The tool could not be changed. Make sure all tools are in their docks, then insert the filament again."
+    text: "The tool could not be changed. Make sure all tools are in their docks, then try again."
     id: "TOOL_CHANGE_FAILED"
     gui_layout: "warning_dialog"
-    approved: false
+    approved: true
 
   # TEMPERATURE    xx2xx
 
@@ -1185,6 +1185,22 @@ Errors:
     id: "OPENPRINTTAG_USAGE_WRITE_FAILED"
     gui_layout: "warning_dialog"
     approved: true
+
+  - code: "XX407"
+    printers: [iX]
+    title: "OPENPRINTTAG READ FAILED"
+    text: "Failed to read filament data from the OpenPrintTag. The tag or its data may be damaged. Select the filament type manually."
+    id: "OPENPRINTTAG_READ_FAILED"
+    gui_layout: "warning_dialog"
+    approved: false
+
+  - code: "XX408"
+    printers: [iX]
+    title: "OPENPRINTTAG FILAMENT INCOMPATIBLE"
+    text: "The filament from the OpenPrintTag can't be loaded automatically on this printer. Select the filament type manually or remove the filament."
+    id: "OPENPRINTTAG_FILAMENT_INCOMPATIBLE"
+    gui_layout: "warning_dialog"
+    approved: false
 
   - code: "XX501"
     printers: [iX, XL]
