@@ -138,6 +138,7 @@ elseif(BOARD STREQUAL "HTCONTROLLER")
   add_subdirectory(freertos)
   add_subdirectory(puppy/htcontroller)
   add_subdirectory(puppy/shared/watchdog)
+  add_subdirectory(puppy/shared/gpio)
 
 elseif(BOARD STREQUAL "XL_DEV_KIT_XLB")
   target_include_directories(firmware PRIVATE .)

@@ -68,6 +68,7 @@ target_link_libraries(
           printf::printf
           buddy_utils
           freertos
+          puppy_shared_gpio
           BuddyHeaders
           htcontroller
           modbus

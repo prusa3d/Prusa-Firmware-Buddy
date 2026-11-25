@@ -1,7 +1,7 @@
 #pragma once
 
-#include "hal_gpio.hpp"
 #include "hal_pwm.hpp"
+#include <puppy_shared/gpio_pin.hpp>
 
 #include <control/tachometer.hpp>
 #include <cstddef>
