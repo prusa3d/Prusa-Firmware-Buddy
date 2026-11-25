@@ -107,7 +107,7 @@ constexpr auto txt_result_skewed = N_("Measured skew: %0.2f mm (limit %0.2f mm)\
 #endif
 
 constexpr auto txt_measuring = N_("Measuring gantry squareness. Please wait.");
-constexpr auto txt_align_gantry = N_("Move the print head to the rear of the printer.\nCheck for gaps between the gantry and the tensioners at both ends. If there is a gap, scan the QR code and follow the guide to align the gantry.");
+constexpr auto txt_align_gantry = N_("Move the print head to the rear.\nCheck for gaps between the gantry and motor mounts at both ends.\nIf present, scan the QR code and follow the guide to align the gantry.");
 
 constexpr const char *qr_belt_calibration = "core-belt-calibration";
 
