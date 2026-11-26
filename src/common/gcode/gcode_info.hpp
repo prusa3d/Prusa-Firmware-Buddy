@@ -46,7 +46,10 @@ inline constexpr const char *m862_6_input_shaper = "Input Shaper";
 inline constexpr const char *m862_6_mmu = "MMU3";
 #endif
 #if HAS_INDX()
-inline constexpr const char *m862_6_indx_lock = "INDX lock";
+// The INDX head lock sequence the slicer sized the toolchange extrusion for.
+// v1 G-code is still accepted, so it gets the reslice warning instead of an unsupported-feature one.
+inline constexpr const char *m862_6_indx_lock_v1 = "INDX lock";
+inline constexpr const char *m862_6_indx_lock_v2 = "INDX lock v2";
 #endif
 #if HAS_HT_HOTEND()
 inline constexpr const char *m862_6_ht_hotend = "HT Hotend";
@@ -129,7 +132,7 @@ private:
 #endif
         bool sliced_with_input_shaper_ = false; ///< True if gcode was sliced with input shaper
 #if HAS_INDX()
-        bool sliced_with_indx_lock_ = false; ///< True if gcode was sliced with INDX lock support
+        bool sliced_with_indx_lock_ = false; ///< True if gcode was sliced for the INDX lock sequence this firmware runs
 #endif
 #if HAS_HT_HOTEND()
         bool sliced_for_ht_hotend_ = false; ///< True if gcode declares it needs the high-temperature hotend

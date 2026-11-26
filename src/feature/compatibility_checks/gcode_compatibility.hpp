@@ -58,7 +58,8 @@ enum class GeneralCheck : uint8_t {
     input_shaper,
 
 #if HAS_INDX()
-    /// Fails if the gcode was not sliced with INDX lock support
+    /// Fails if the gcode was not sliced for the INDX lock sequence this firmware runs
+    /// Checked by M862.6
     indx_lock,
 #endif
 

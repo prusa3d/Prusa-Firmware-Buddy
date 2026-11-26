@@ -62,7 +62,8 @@ void PrusaGcodeSuite::M862_6() {
     #endif
 
     #if HAS_INDX()
-    report(gcode_info::m862_6_indx_lock);
+    report(gcode_info::m862_6_indx_lock_v1);
+    report(gcode_info::m862_6_indx_lock_v2);
     #endif
 
     #if HAS_HT_HOTEND()
