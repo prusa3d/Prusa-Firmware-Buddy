@@ -76,7 +76,7 @@ enum class ClientFSM : uint8_t {
 #if HAS_GANTRY_SQUARENESS_CHECK()
     GantrySquareness,
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
     HtControllerSelftest,
 #endif
 #if HAS_WASTEBIN_FILL_TRACKING()

@@ -870,7 +870,7 @@ struct CurrentStore
     StoreItem<TestResult, defaults::test_result_unknown, ItemFlag::calibrations, journal::hash("XL Enclosure Fan Selftest Result")> xl_enclosure_fan_selftest_result;
 #endif
 
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
     /// Read only while the chamber heater is present. A heater that was never tested has to pass the test first,
     /// also on a printer that got the test with a firmware update.
     StoreItem<TestResult, defaults::test_result_unknown, ItemFlag::calibrations, journal::hash("Selftest Result - Chamber Heater")> selftest_result_htcontroller;

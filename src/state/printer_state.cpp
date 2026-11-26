@@ -300,7 +300,7 @@ DeviceState get_state(bool ready) {
 #if HAS_GANTRY_SQUARENESS_CHECK()
     case ClientFSM::GantrySquareness:
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
     case ClientFSM::HtControllerSelftest:
 #endif
 #if HAS_SERIAL_PRINT()
@@ -577,7 +577,7 @@ StateWithDialog get_state_with_dialog(bool ready) {
 #if HAS_GANTRY_SQUARENESS_CHECK()
     case ClientFSM::GantrySquareness:
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
     case ClientFSM::HtControllerSelftest:
 #endif
     case ClientFSM::Preheat:

@@ -8,6 +8,7 @@
 #include <option/has_gantry_squareness_check.h>
 #include <option/has_heaters_selftest_gcode.h>
 #include <option/has_htcontroller.h>
+#include <option/has_selftest.h>
 #include <option/has_esp.h>
 #include <option/has_toolchanger.h>
 #include <option/has_tool_mapping.h>
@@ -192,7 +193,7 @@ void M1986(); //< Empty the wastebin / reset its counter
 #if HAS_HEATERS_SELFTEST_GCODE()
 void M1987(); //< Heater selftest
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
 void M1989(); //< Chamber heater selftest
 #endif
 

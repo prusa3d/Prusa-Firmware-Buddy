@@ -1,6 +1,7 @@
 #include "client_response.hpp"
 #include <option/has_crash_detection.h>
 #include <option/has_htcontroller.h>
+#include <option/has_selftest.h>
 #include <option/has_serial_print.h>
 #include <option/has_manual_belt_tuning.h>
 #include <option/has_tool_offset_sensor.h>
@@ -24,7 +25,7 @@
     #include <fsm/gantry_squareness_phases.hpp>
 #endif
 
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
     #include <fsm/htcontroller_selftest_phases.hpp>
 #endif
 
@@ -99,7 +100,7 @@ constinit const EnumArray<ClientFSM, std::span<const PhaseResponses>, ClientFSM:
 #if HAS_GANTRY_SQUARENESS_CHECK()
         { ClientFSM::GantrySquareness, gantry_squareness_responses },
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
         { ClientFSM::HtControllerSelftest, htcontroller_selftest_responses },
 #endif
 #if HAS_WASTEBIN_FILL_TRACKING()

@@ -113,7 +113,7 @@ if(HAS_GANTRY_SQUARENESS_CHECK)
   target_sources(firmware PRIVATE M1988.cpp)
 endif()
 
-if(HAS_HTCONTROLLER)
+if(HAS_HTCONTROLLER AND HAS_SELFTEST)
   target_sources(firmware PRIVATE M1989.cpp)
 endif()
 

@@ -10,6 +10,7 @@
 #include <option/has_indx.h>
 #include <option/has_heaters_selftest_gcode.h>
 #include <option/has_htcontroller.h>
+#include <option/has_selftest.h>
 #include <option/has_wastebin_fill_tracking.h>
 #include <logging/log.hpp>
 
@@ -77,7 +78,7 @@ static constexpr uint32_t score(ClientFSM fsm_type) {
 #if HAS_TOOL_OFFSET_SENSOR()
     case ClientFSM::ToolOffsetsCalibration:
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
     case ClientFSM::HtControllerSelftest:
 #endif
         return 2;

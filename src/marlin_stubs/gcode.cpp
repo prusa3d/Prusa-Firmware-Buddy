@@ -24,6 +24,7 @@
 #include <option/has_nozzle_cleaner.h>
 #include <option/has_heaters_selftest_gcode.h>
 #include <option/has_htcontroller.h>
+#include <option/has_selftest.h>
 #include <option/has_wastebin_counter.h>
 
 #if HAS_LOADCELL()
@@ -347,7 +348,7 @@ bool GcodeSuite::process_parsed_command_custom(bool no_ok) {
             PrusaGcodeSuite::M1988();
             break;
 #endif
-#if HAS_HTCONTROLLER()
+#if HAS_HTCONTROLLER() && HAS_SELFTEST()
         case 1989:
             PrusaGcodeSuite::M1989();
             break;

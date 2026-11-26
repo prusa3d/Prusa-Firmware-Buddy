@@ -8,7 +8,7 @@ if(HAS_GANTRY_SQUARENESS_CHECK)
   target_sources(marlin_server_types PUBLIC gantry_squareness_phases.cpp)
 endif()
 
-if(HAS_HTCONTROLLER)
+if(HAS_HTCONTROLLER AND HAS_SELFTEST)
   target_sources(marlin_server_types PUBLIC htcontroller_selftest_phases.cpp)
 endif()
 

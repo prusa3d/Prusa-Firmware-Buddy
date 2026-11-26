@@ -25,7 +25,7 @@ if(HAS_TOOL_OFFSET_SENSOR)
   add_subdirectory(tool_offset_wizard)
 endif()
 
-if(HAS_HTCONTROLLER)
+if(HAS_HTCONTROLLER AND HAS_SELFTEST)
   add_subdirectory(htcontroller_selftest)
 endif()
 
