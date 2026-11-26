@@ -36,7 +36,8 @@ void PrusaGcodeSuite::M340() {
 
     // If metrics_host_size changes, we gotta change the scan format
     static_assert(config_store_ns::metrics_host_size == 20);
-    const auto read = sscanf(parser.string_arg, "%20s %i", host.data(), &port);
+    // The parser leaves no string argument when every parameter has a number
+    const auto read = sscanf(parser.string_arg ? parser.string_arg : "", "%20s %i", host.data(), &port);
 
     if (read != 2) {
         SERIAL_ECHO_START();
