@@ -2572,6 +2572,11 @@ static void _server_print_loop(void) {
         break;
 
     case State::Pausing_WaitIdle:
+        if (idle_running) {
+            // The emergency stop waits in idle() with movement planning forbidden; the lift and park
+            // below are planned from the outer loop once it lets go
+            break;
+        }
         if (!is_processing()) {
             server.resume.pos = current_position;
             retract_and_lift();
@@ -2875,6 +2880,10 @@ static void _server_print_loop(void) {
         break;
 
     case State::Finishing_WaitIdle:
+        if (idle_running) {
+            // Same as Pausing_WaitIdle: the final lift and park must not be planned from a nested idle()
+            break;
+        }
         if (!is_processing()) {
 #if HAS_CRASH_DETECTION()
             // TODO: the following should be moved to State::Finishing_ParkHead once the "stopping"
