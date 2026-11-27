@@ -2200,7 +2200,7 @@ bool Planner::buffer_segment(const MachinePosXYZE &xyze, const feedRate_t fr_mm_
     [[maybe_unused]] const float delta_e_mm = (xyze.e - position_float.e) * get_move_e_factor(tools, hints.move);
 
 #if HAS_INDX()
-    buddy::indx_tool_lock_hack().track_extruder_move(*tools.physical_tool, delta_e_mm, Badge<Planner>{});
+    buddy::indx_tool_lock_hack().track_extruder_move(delta_e_mm, Badge<Planner>{});
 #endif
 
 #if HAS_FILAMENT_TRACKER()
