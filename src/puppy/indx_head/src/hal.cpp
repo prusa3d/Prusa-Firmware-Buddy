@@ -3,6 +3,7 @@
 #include "hal_crc.hpp"
 #include "hal_spi.hpp"
 #include "heater.hpp"
+#include "print_fan.hpp"
 #include "spi_task.hpp"
 
 #include <puppy_shared/critical_section.hpp>
@@ -16,15 +17,22 @@
 #include <freertos/binary_semaphore.hpp>
 #include <indx_head/errors.hpp>
 
+#include <atomic>
+
 freertos::BinarySemaphore hal::peripherals::adc_semaphore;
 
 extern "C" {
-#include <FreeRTOSConfig.h>
+#include <FreeRTOS.h>
 }
 static_assert(configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY == 2);
 static constexpr uint32_t system_clock = 48'000'000;
 
 using indx_head::errors::FaultStatusMask;
+
+namespace {
+// The print fan PWM runs from the tick hook and would override the safe state
+std::atomic<bool> panicked = false;
+} // namespace
 
 FaultStatusMask hal::get_fault_status() {
     return static_cast<FaultStatusMask>(PWR->BKP0R);
@@ -56,6 +64,7 @@ static void clear_reset_flags() {
 
 void hal::panic(FaultStatusMask fault) {
     set_fault_status(fault);
+    panicked = true;
     set_safe_state();
     while (1) {
     }
@@ -64,7 +73,7 @@ void hal::panic(FaultStatusMask fault) {
 
 void hal::set_safe_state() {
     set_ind_heater_pwr(false); // Disable induction heater for safety
-    tim::set_printfan_pwm(255);
+    print_fan::instance().safe_state();
     tim::set_heatbreak_fan_pwm(255);
 }
 
@@ -153,6 +162,7 @@ void hal::init_clock() {
 
 void hal::init_gpio() {
     __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
 
     // Induction heater power control pin
     {
@@ -164,6 +174,31 @@ void hal::init_gpio() {
             .Alternate = 0,
         };
         HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+    }
+
+    // Print fan power, driven by software PWM
+    {
+        static constexpr GPIO_InitTypeDef GPIO_InitStruct {
+            .Pin = GPIO_PIN_9,
+            .Mode = GPIO_MODE_OUTPUT_PP,
+            .Pull = GPIO_NOPULL,
+            .Speed = GPIO_SPEED_FREQ_LOW,
+            .Alternate = 0,
+        };
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+        HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+    }
+
+    // Print fan tacho, sampled together with the software PWM
+    {
+        static constexpr GPIO_InitTypeDef GPIO_InitStruct {
+            .Pin = GPIO_PIN_6,
+            .Mode = GPIO_MODE_INPUT,
+            .Pull = GPIO_NOPULL,
+            .Speed = GPIO_SPEED_FREQ_LOW,
+            .Alternate = 0,
+        };
+        HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
     }
 }
 
@@ -725,10 +760,9 @@ void hal::init_tim1() {
     __HAL_RCC_GPIOA_CLK_ENABLE();
     /**TIM1 GPIO Configuration
     PA8     ------> TIM1_CH1 - Heatbreak Fan PWM
-    PA9     ------> TIM1_CH2 - Print Fan PWM
     */
     static constexpr GPIO_InitTypeDef GPIO_InitStruct {
-        .Pin = GPIO_PIN_8 | GPIO_PIN_9,
+        .Pin = GPIO_PIN_8,
         .Mode = GPIO_MODE_AF_PP,
         .Pull = GPIO_PULLDOWN,
         .Speed = GPIO_SPEED_FREQ_HIGH,
@@ -773,10 +807,6 @@ void hal::init_tim1() {
         bsod_system();
     }
 
-    if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_2) != HAL_OK) {
-        bsod_system();
-    }
-
     // TODO: Configure break on Cortex Lock and set everything high
     static constexpr TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig {
         .OffStateRunMode = TIM_OSSR_DISABLE,
@@ -801,10 +831,6 @@ void hal::init_tim1() {
     if (HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1) != HAL_OK) {
         bsod_system();
     }
-
-    if (HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2) != HAL_OK) {
-        bsod_system();
-    }
 }
 
 void hal::init_tim3() {
@@ -814,19 +840,7 @@ void hal::init_tim3() {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     /**TIM3 GPIO Configuration
     PB5     ------> TIM3_CH2 - Heatsink tacho
-    PB6     ------> TIM3_CH1 - Print fan tacho
     */
-    {
-        static constexpr GPIO_InitTypeDef GPIO_InitStruct {
-            .Pin = GPIO_PIN_6,
-            .Mode = GPIO_MODE_AF_PP,
-            .Pull = GPIO_NOPULL,
-            .Speed = GPIO_SPEED_FREQ_LOW,
-            .Alternate = GPIO_AF12_TIM3,
-        };
-        HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-    }
-
     {
         static constexpr GPIO_InitTypeDef GPIO_InitStruct {
             .Pin = GPIO_PIN_5,
@@ -866,10 +880,6 @@ void hal::init_tim3() {
         .ICPrescaler = TIM_ICPSC_DIV2,
         .ICFilter = 15, // Maximum filtering to reject noise during PWM off periods
     };
-    if (HAL_TIM_IC_ConfigChannel(&htim3, &sConfigIC, TIM_CHANNEL_1) != HAL_OK) {
-        bsod_system();
-    }
-
     if (HAL_TIM_IC_ConfigChannel(&htim3, &sConfigIC, TIM_CHANNEL_2) != HAL_OK) {
         bsod_system();
     }
@@ -879,9 +889,6 @@ void hal::init_tim3() {
     HAL_NVIC_EnableIRQ(TIM3_IRQn);
 
     // Start input capture with interrupts for fan RPM measurement
-    if (HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_1) != HAL_OK) {
-        bsod_system();
-    }
     if (HAL_TIM_IC_Start_IT(&htim3, TIM_CHANNEL_2) != HAL_OK) {
         bsod_system();
     }
@@ -979,6 +986,11 @@ extern "C" void UsageFault_Handler() {
 extern "C" void vApplicationTickHook(void) {
     HAL_IncTick();
     watchdog::manager().tick();
+
+    static_assert(configTICK_RATE_HZ == 1000, "Fan control runs at 1 kHz");
+    if (!panicked) {
+        print_fan::instance().tick();
+    }
 }
 
 extern "C" void EXTI0_1_IRQHandler(void) {

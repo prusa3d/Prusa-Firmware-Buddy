@@ -48,10 +48,8 @@ void set_nozzle_target_temp(uint16_t temp);
 void set_led_config(const indx_head::leds::LedConfig cfg);
 
 void set_printfan_pwm(uint8_t pwm);
-uint8_t get_printfan_pwm();
 uint8_t get_heatbreak_fan_pwm();
 
-bool is_printfan_rpm_ok();
 bool is_heatbreak_fan_rpm_ok();
 
 void set_selftest_mode(bool enabled);

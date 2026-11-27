@@ -4,6 +4,7 @@
 #include "hal.hpp"
 #include "heater.hpp"
 #include "hotend_temp_compensation.hpp"
+#include "print_fan.hpp"
 #include <tpis/tpis.hpp>
 #include "timing.hpp"
 #include "rtt.hpp"
@@ -59,7 +60,6 @@ constexpr uint32_t fan_update_delay_us = 1'000'000 / fan_update_frequency;
 std::atomic<uint8_t> printfan_pwm = 0;
 std::atomic<uint8_t> heatbreak_fan_pwm = 0;
 
-std::atomic<uint32_t> printfan_start_ms = 0;
 std::atomic<uint32_t> heatbreak_fan_start_ms = 0;
 
 std::atomic<uint8_t> hotend_pwm_averaged { 0 };
@@ -343,6 +343,14 @@ void update_leds() {
     }
 }
 
+void apply_printfan_pwm() {
+    CFanCtlCommon &fan = print_fan::instance();
+    const uint8_t pwm = printfan_pwm.load();
+    if (!fan.set_pwm(pwm)) {
+        fan.selftest_set_pwm(pwm);
+    }
+}
+
 } // namespace
 
 namespace app {
@@ -404,9 +412,6 @@ void run() {
         // Fans and leds control loop
         if (now_us - last_fan_update_us >= fan_update_delay_us) {
             last_fan_update_us = now_us;
-
-            // Print fan - direct PWM control
-            hal::tim::set_printfan_pwm(printfan_pwm.load());
 
             // Heatbreak fan
             heatbreak_ctl.update_loop(now_ms);
@@ -523,22 +528,8 @@ void set_led_config(const indx_head::leds::LedConfig cfg) {
 }
 
 void set_printfan_pwm(uint8_t pwm) {
-    // INDX_TODO: The RPM measuring doesn't work for PWM below ~90%. We do want
-    // to check the RPM at least when PWM is close to 100%, but at the point of
-    // a new, higher PWM being set the RPM may have not caught up, hence we use
-    // this timer any time we're increasing PWM as a grace period before
-    // starting to check the RPM.
-    // The original condition was:
-    // if (printfan_pwm == 0) {
-    if (pwm > printfan_pwm) {
-        // MUST be before setting the PWM to avoid race conditions
-        printfan_start_ms = freertos::millis();
-    }
     printfan_pwm = pwm;
-}
-
-uint8_t get_printfan_pwm() {
-    return printfan_pwm.load();
+    apply_printfan_pwm();
 }
 
 uint8_t get_heatbreak_fan_pwm() {
@@ -547,19 +538,18 @@ uint8_t get_heatbreak_fan_pwm() {
 
 static constexpr uint32_t fan_startup_duration_ms = 2000;
 
-bool is_printfan_rpm_ok() {
-    // TODO Workaround: RPM measurement doesn't work when PWM is off (need to
-    // measure in the periods when PWM is high). Until this is fixed, consider
-    // the fan always OK if PWM is not high enough. After RPM measurement is
-    // fixed, the printfan_pwm check below should be printfan_pwm == 0.
-    return printfan_pwm < 250 || hal::tim::get_printfan_rpm_counter() > 0 || freertos::millis() - printfan_start_ms < fan_startup_duration_ms;
-}
-
 bool is_heatbreak_fan_rpm_ok() {
     return heatbreak_fan_pwm == 0 || hal::tim::get_heatbreak_fan_rpm_counter() > 0 || freertos::millis() - heatbreak_fan_start_ms < fan_startup_duration_ms;
 }
 
 void set_selftest_mode(bool enabled) {
     selftest_mode.store(enabled);
+    if (enabled) {
+        print_fan::instance().enter_selftest_mode();
+    } else {
+        print_fan::instance().exit_selftest_mode();
+    }
+    // Exiting the selftest restores the PWM from before it, not the requested one
+    apply_printfan_pwm();
 }
 } // namespace app

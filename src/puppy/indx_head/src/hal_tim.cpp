@@ -48,7 +48,6 @@ namespace {
         return period >= min_period && period <= max_period;
     }
 
-    ChannelState printfan_state;
     ChannelState heatbreak_fan_state;
 
     uint16_t period_to_rpm(uint16_t period, uint8_t timeout) {
@@ -58,20 +57,6 @@ namespace {
         return static_cast<uint16_t>(rpm_conversion_factor / period);
     }
 } // namespace
-
-void set_printfan_pwm(uint8_t pwm) {
-    using namespace peripherals;
-    __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, pwm);
-}
-
-void reset_printfan_rpm_counter() {
-    printfan_state.period.store(0);
-    printfan_state.timeout_counter.store(timeout_periods);
-}
-
-uint16_t get_printfan_rpm_counter() {
-    return period_to_rpm(printfan_state.period.load(), printfan_state.timeout_counter.load());
-}
 
 void set_heatbreak_fan_pwm(uint8_t pwm) {
     using namespace peripherals;
@@ -89,12 +74,7 @@ uint16_t get_heatbreak_fan_rpm_counter() {
 
 // Called from TIM3 update interrupt (timer overflow) to detect fan stopped
 void handle_timer_overflow() {
-    // Increment timeout counters (saturate at timeout_periods)
-    uint8_t pf_timeout = printfan_state.timeout_counter.load();
-    if (pf_timeout < timeout_periods) {
-        printfan_state.timeout_counter.store(pf_timeout + 1);
-    }
-
+    // Increment timeout counter (saturate at timeout_periods)
     uint8_t hbf_timeout = heatbreak_fan_state.timeout_counter.load();
     if (hbf_timeout < timeout_periods) {
         heatbreak_fan_state.timeout_counter.store(hbf_timeout + 1);
@@ -106,10 +86,7 @@ void handle_input_capture(uint32_t channel) {
     uint16_t current_capture;
     ChannelState *state;
 
-    if (channel == HAL_TIM_ACTIVE_CHANNEL_1) {
-        current_capture = HAL_TIM_ReadCapturedValue(&peripherals::htim3, TIM_CHANNEL_1);
-        state = &printfan_state;
-    } else if (channel == HAL_TIM_ACTIVE_CHANNEL_2) {
+    if (channel == HAL_TIM_ACTIVE_CHANNEL_2) {
         current_capture = HAL_TIM_ReadCapturedValue(&peripherals::htim3, TIM_CHANNEL_2);
         state = &heatbreak_fan_state;
     } else {
@@ -141,6 +118,22 @@ void handle_input_capture(uint32_t channel) {
 }
 
 } // namespace hal::tim
+
+namespace hal::print_fan_gpio {
+
+void set_power(bool on) {
+    if (on) {
+        GPIOA->BSRR = GPIO_PIN_9;
+    } else {
+        GPIOA->BRR = GPIO_PIN_9;
+    }
+}
+
+bool read_tacho() {
+    return GPIOB->IDR & GPIO_PIN_6;
+}
+
+} // namespace hal::print_fan_gpio
 
 // HAL callback for input capture events
 extern "C" void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {

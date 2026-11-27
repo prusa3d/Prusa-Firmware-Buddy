@@ -64,6 +64,7 @@ target_sources(
           src/hotend_temp_compensation.cpp
           src/main.cpp
           src/modbus.cpp
+          src/print_fan.cpp
           src/rtt.cpp
           src/spi_task.cpp
           src/startup.s
@@ -91,6 +92,7 @@ target_link_libraries(
           tpis
           coroutines
           puppy_shared_watchdog
+          fanctl
   )
 
 target_include_directories(firmware PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

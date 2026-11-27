@@ -53,11 +53,13 @@ namespace i2c {
     void trigger_delayed_request();
 } // namespace i2c
 
-namespace tim {
-    void set_printfan_pwm(uint8_t pwm);
-    void reset_printfan_rpm_counter();
-    uint16_t get_printfan_rpm_counter();
+namespace print_fan_gpio {
+    /// Switches the print fan power (its ground), ISR safe
+    void set_power(bool on);
+    bool read_tacho();
+} // namespace print_fan_gpio
 
+namespace tim {
     void set_heatbreak_fan_pwm(uint8_t pwm);
     void reset_heatbreak_fan_rpm_counter();
     uint16_t get_heatbreak_fan_rpm_counter();
