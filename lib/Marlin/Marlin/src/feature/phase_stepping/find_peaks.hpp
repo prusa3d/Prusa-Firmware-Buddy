@@ -78,17 +78,17 @@ stdext::inplace_vector<SignalPeak, max_peaks_per_harmonic> find_peaks(It begin, 
             continue;
         }
 
+        if (peaks.size() == max_peaks_per_harmonic) {
+            if (prominence <= peaks.back().prominence) {
+                continue;
+            }
+            peaks.pop_back();
+        }
+
         // Insert into bounded container, maintaining descending prominence order
         auto ins_pos = std::upper_bound(peaks.begin(), peaks.end(), prominence,
             [](float p, const SignalPeak &peak) { return p > peak.prominence; });
-        if (peaks.size() < max_peaks_per_harmonic) {
-            peaks.insert(ins_pos, SignalPeak { i, prominence });
-        } else if (ins_pos != peaks.begin()) {
-            // Better than the worst peak; drop the worst and insert
-            peaks.pop_back();
-            peaks.insert(ins_pos, SignalPeak { i, prominence });
-        }
-        // else: worse than all kept peaks, skip
+        peaks.insert(ins_pos, SignalPeak { i, prominence });
     }
 
     if (peaks.empty()) {
