@@ -95,7 +95,7 @@ constinit const ChecksTraits<GeneralCheck>::Metadata ChecksTraits<GeneralCheck>:
             CheckMetadata {
                 .severity = HWCheckSeverity::Warning,
                 .title = N_("Sliced with old INDX profiles"),
-                .description = N_("The G-Code was sliced using outdated INDX profiles, which may affect print quality. Reslice the model using the latest profiles."),
+                .description = N_("G-Code is not sliced with newest INDX profiles. There will be some issues with the print."),
             },
         },
 #endif
