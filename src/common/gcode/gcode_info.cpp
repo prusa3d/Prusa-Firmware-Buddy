@@ -360,11 +360,8 @@ void GCodeInfo::parse_m862(GcodeBuffer::String cmd) {
                     break;
                 }
 #if HAS_INDX()
-                if (compare(feature, gcode_info::m862_6_indx_lock_v2)) {
+                if (compare(feature, gcode_info::m862_6_indx_lock)) {
                     info_.sliced_with_indx_lock_ = true;
-                    break;
-                }
-                if (compare(feature, gcode_info::m862_6_indx_lock_v1)) {
                     break;
                 }
 #endif
