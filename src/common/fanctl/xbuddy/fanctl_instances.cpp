@@ -3,7 +3,7 @@
 #include "hwio_pindef.h"
 #include <fanctl/CFanCtl3Wire.hpp>
 #include <CFanCtlCommonConsts.hpp>
-#include "CFanCtl3WireDynamic.hpp"
+#include <fanctl/CFanCtl3WireDynamic.hpp>
 #include <option/has_love_board.h>
 #include <hw_configuration.hpp>
 #include <option/has_indx.h>
@@ -18,6 +18,28 @@
     #error "Dynamic PWM is only for MK4/COREONE/COREONEL, fix your CMakeLists.txt!"
 #endif
 
+static auto write_print_pwm = [](bool value) {
+    buddy::hw::fanPrintPwm.writeb(value);
+};
+
+static auto read_tacho = []() {
+    return buddy::hw::fanTach.readb();
+};
+
+static CFanCtl3Wire::FanParams print_fan_params(skip_tacho_t skip_tacho) {
+    return {
+        .min_pwm = FANCTLPRINT_PWM_MIN,
+        .max_pwm = FANCTLPRINT_PWM_MAX,
+        .min_rpm = FANCTLPRINT_RPM_MIN,
+        .max_rpm = FANCTLPRINT_RPM_MAX,
+        .thr_pwm = FANCTLPRINT_PWM_THR,
+        .autofan = is_autofan_t::no,
+        .skip_tacho = skip_tacho,
+        .min_pwm_to_measure_rpm = FANCTLPRINT_MIN_PWM_TO_MEASURE_RPM,
+        .has_inverted_pwm = buddy::hw::Configuration::Instance().has_inverted_fans(),
+    };
+}
+
 CFanCtlCommon &Fans::print(PhysicalToolIndex) {
 #if HAS_INDX()
     static auto instance = CFanCtlPuppy(PhysicalToolIndex::from_raw(0), 0, false, FANCTLPRINT_RPM_MAX);
@@ -25,15 +47,7 @@ CFanCtlCommon &Fans::print(PhysicalToolIndex) {
     // All physical tools share the same fan
     // static_assert(PhysicalToolIndex::count == 1);
 #else
-    static auto instance = CFanCtl3WireDynamic(
-        buddy::hw::fanPrintPwm,
-        buddy::hw::fanTach,
-        FANCTLPRINT_PWM_MIN, FANCTLPRINT_PWM_MAX,
-        FANCTLPRINT_RPM_MIN, FANCTLPRINT_RPM_MAX,
-        FANCTLPRINT_PWM_THR,
-        is_autofan_t::no,
-        skip_tacho_t::yes,
-        FANCTLPRINT_MIN_PWM_TO_MEASURE_RPM);
+    static auto instance = CFanCtl3WireDynamic(write_print_pwm, read_tacho, print_fan_params(skip_tacho_t::yes));
 
     static_assert(PhysicalToolIndex::count == 1);
 #endif
@@ -44,10 +58,6 @@ CFanCtlCommon &Fans::print(PhysicalToolIndex) {
 #if !HAS_INDX_HEAD()
 static auto write_heat_pwm = [](bool value) {
     buddy::hw::fanHeatBreakPwm.writeb(value);
-};
-
-static auto read_heat_tacho = []() {
-    return buddy::hw::fanTach.readb();
 };
 #endif
 
@@ -60,7 +70,7 @@ CFanCtlCommon &Fans::heat_break(PhysicalToolIndex) {
 #else
     static CFanCtl3Wire instance = CFanCtl3Wire(
         write_heat_pwm,
-        read_heat_tacho,
+        read_tacho,
         {
             .min_pwm = FANCTLHEATBREAK_PWM_MIN,
             .max_pwm = FANCTLHEATBREAK_PWM_MAX,
@@ -88,15 +98,7 @@ CFanCtlCommon &Fans::dock_fan() {
     //
     // The dock fan is the only consumer of the xBuddy print-fan tach line on
     // INDX; init_hw() parks the tach mux on that input.
-    static CFanCtl3WireDynamic instance(
-        buddy::hw::fanPrintPwm,
-        buddy::hw::fanTach,
-        FANCTLPRINT_PWM_MIN, FANCTLPRINT_PWM_MAX,
-        FANCTLPRINT_RPM_MIN, FANCTLPRINT_RPM_MAX,
-        FANCTLPRINT_PWM_THR,
-        is_autofan_t::no,
-        skip_tacho_t::no,
-        FANCTLPRINT_MIN_PWM_TO_MEASURE_RPM);
+    static CFanCtl3WireDynamic instance(write_print_pwm, read_tacho, print_fan_params(skip_tacho_t::no));
     return instance;
 }
 #endif

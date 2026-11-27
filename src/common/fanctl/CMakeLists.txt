@@ -10,9 +10,7 @@ elseif(BOARD STREQUAL "XBUDDY")
   if(HAS_INDX)
     target_sources(firmware PRIVATE xlbuddy/CFanCtlPuppy.cpp)
   endif()
-  target_sources(
-    firmware PRIVATE CFanCtlCommon.cpp xbuddy/CFanCtl3WireDynamic.cpp xbuddy/fanctl_instances.cpp
-    )
+  target_sources(firmware PRIVATE CFanCtlCommon.cpp xbuddy/fanctl_instances.cpp)
 elseif(BOARD IN_LIST BUDDY_BOARDS)
   target_sources(firmware PRIVATE buddy/fanctl_instances.cpp CFanCtlCommon.cpp)
 elseif(BOARD STREQUAL "DWARF")
