@@ -8,7 +8,16 @@
 #include <vector>
 #include <string>
 
+// The same check as in mutable_path.hpp: no declaration for glibc 2.38 or newer.
+#if defined(__GLIBC__)
+    #if __GLIBC_PREREQ(2, 38)
+        #define MOCK_PRINTER_LIBC_DECLARES_STRLCPY
+    #endif
+#endif
+#ifndef MOCK_PRINTER_LIBC_DECLARES_STRLCPY
 extern "C" size_t strlcpy(char *, const char *, size_t);
+#endif
+#undef MOCK_PRINTER_LIBC_DECLARES_STRLCPY
 
 namespace connect_client {
 

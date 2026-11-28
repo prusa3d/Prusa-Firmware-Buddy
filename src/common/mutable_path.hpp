@@ -5,8 +5,20 @@
 #include <bsod/bsod.h>
 #include <buddy/filename_defs.hpp>
 
+// glibc 2.38 or newer declares strlcpy and strlcat in <string.h> with throw(), and clang refuses a
+// second declaration without it in the same file. Thus declare them here for all other C libraries
+// only: newlib, macOS, MinGW, musl and an older glibc. __GLIBC_PREREQ exists only in glibc, so the
+// check has two steps.
+#if defined(__GLIBC__)
+    #if __GLIBC_PREREQ(2, 38)
+        #define MUTABLE_PATH_LIBC_DECLARES_STRLCPY
+    #endif
+#endif
+#ifndef MUTABLE_PATH_LIBC_DECLARES_STRLCPY
 extern "C" size_t strlcat(char *, const char *, size_t);
 extern "C" size_t strlcpy(char *dst, const char *src, size_t dsize);
+#endif
+#undef MUTABLE_PATH_LIBC_DECLARES_STRLCPY
 
 class MutablePath {
 private:
