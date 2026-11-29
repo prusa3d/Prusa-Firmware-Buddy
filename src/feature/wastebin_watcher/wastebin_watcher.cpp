@@ -2,6 +2,7 @@
 #include <feature/wastebin_watcher/wastebin_watcher.hpp>
 
 #include <algorithm>
+#include <cmath>
 
 #include <odometer.hpp>
 #include <config_store/store_instance.hpp>
@@ -46,6 +47,20 @@ void WastebinWatcher::account_ejected_pellet() {
         // the bin mid-print, so this variant has just a dismiss button, no Done/Ignore actions).
         marlin_server::set_warning(WarningType::NozzleCleanerFullInfo);
     }
+}
+
+void WastebinWatcher::account_extruded_filament(float length) {
+    // [mm] A slicer purges 5 to 15 mm of filament into the blob of a tool change
+    static constexpr float pellet_filament_length = 10;
+
+    if (length <= 0) {
+        return;
+    }
+    const auto pellets = static_cast<uint32_t>(std::ceil(length / pellet_filament_length));
+    const uint32_t fill = fill_level();
+    const uint32_t cap = capacity();
+    const uint32_t room = fill + 1 < cap ? cap - 1 - fill : 0;
+    Odometer_s::instance().add_nozzle_cleaner_pellets(std::min(pellets, room));
 }
 
 void WastebinWatcher::pause_to_empty(bool full) {

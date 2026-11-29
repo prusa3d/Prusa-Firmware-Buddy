@@ -63,6 +63,7 @@ using ScreenMenuSettingsBase = BasicScreenMenu<
 #endif
 #if HAS_PRESSURE_ADVANCE_CALIBRATION()
     MI_PRESSURE_ADVANCE_CALIBRATION,
+    MI_CALIBRATED_PRESSURE_ADVANCES,
 #endif
 #if HAS_ANFC()
     buddy::openprinttag::MI_OPT_SETTINGS,

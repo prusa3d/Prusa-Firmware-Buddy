@@ -31,13 +31,20 @@
 #include <utils/atomic_circular_queue.hpp>
 #include <utils/string_builder.hpp>
 
+#include <option/has_indx.h>
 #include <option/has_pressure_advance_calibration.h>
+#include <option/has_wastebin_fill_tracking.h>
+
+#if HAS_WASTEBIN_FILL_TRACKING()
+    #include <feature/wastebin_watcher/wastebin_watcher.hpp>
+#endif
 
 static_assert(HAS_PRESSURE_ADVANCE_CALIBRATION());
 
 LOG_COMPONENT_DEF(PressureAdvanceCalib, logging::Severity::info);
 
-// Step response measured with one pressure advance value
+// Step response measured with one pressure advance value. Its waveform error is a point of its own,
+// as the two do not fit into one.
 METRIC_DEF(metric_step_response, "pa_calib_step", METRIC_VALUE_CUSTOM, 0, METRIC_ENABLED);
 // Calibrated pressure advance of a tool
 METRIC_DEF(metric_result, "pa_calib", METRIC_VALUE_CUSTOM, 0, METRIC_ENABLED);
@@ -92,6 +99,14 @@ namespace {
     /// [g] The force has to change at least this much between the two feedrates
     constexpr float min_force_step = 10.0f;
 
+    /// [s] How old the force in a load cell sample is by its timestamp, which the head takes when its
+    /// ADC has a conversion ready. That conversion is an average over the 3.4 ms before: at the
+    /// oversampling ratio the head runs it with, the ADC filters with a sinc3 over 1024 periods of
+    /// its 3 MHz modulator and then averages 8 of the results. Half of that span is the delay.
+    /// What the load cell and its amplifier add to it is not known and not in here.
+    constexpr float load_cell_delay = 0.0017f;
+    static_assert(HAS_INDX(), "The load cell delay is the one of the INDX head");
+
     /// [s] How long to wait for the samples of a finished pattern to get here from the load cell
     constexpr int32_t sample_delivery_timeout_us = 300'000;
 
@@ -106,7 +121,25 @@ namespace {
     constexpr int32_t log_line_spacing_ms = 30;
 
     std::array<std::optional<Request>, PhysicalToolIndex::count> requests;
-    std::array<std::optional<float>, PhysicalToolIndex::count> results;
+
+    /// Calibrated pressure advance of a tool. The marlin task sets it, any task may read it.
+    class Result {
+    public:
+        std::optional<float> get() const {
+            const float value = value_.load();
+            return std::isnan(value) ? std::nullopt : std::optional(value);
+        }
+
+        void set(std::optional<float> value) {
+            value_.store(value.value_or(NAN));
+        }
+
+    private:
+        /// [s] Not a number if there is none
+        std::atomic<float> value_ { NAN };
+    };
+
+    std::array<Result, PhysicalToolIndex::count> results;
 
     /// Hands the samples over from where the load cell is read to the marlin task
     class SampleQueue {
@@ -148,7 +181,7 @@ namespace {
 
     SampleQueue sample_queue;
 
-    /// How the force follows the flow in the step being measured, if that is to be logged
+    /// How the force follows the flow in the step being measured
     ResponseCurve response_curve;
 
     /// @returns the slowest the extruder might accelerate during the pattern [mm/s^2]
@@ -271,15 +304,14 @@ namespace {
         pressure_advance::set_axis_e_config({ .pressure_advance = pressure_advance, .smooth_time = smooth_time });
 
         const float e_start = planner.get_axis_position_mm(E_AXIS);
-        if (log_curve) {
-            response_curve.clear();
-        }
+        response_curve.clear();
         StepResponseAnalyzer analyzer({
             .pattern = pattern,
             .e_start = e_start,
             .pressure_advance = pressure_advance,
             .min_force_step = min_force_step,
-            .curve = log_curve ? &response_curve : nullptr,
+            .force_delay = load_cell_delay,
+            .curve = &response_curve,
         });
         const auto analyze_sample = [&](const Sample &sample) {
             analyzer.process(sample);
@@ -367,6 +399,13 @@ namespace {
         metric_record_custom(&metric_step_response, " k=%.4f,lag=%.4f,dev=%.3f,f=%.0f,n=%ui",
             static_cast<double>(pressure_advance), static_cast<double>(response->lag), static_cast<double>(response->lag_deviation),
             static_cast<double>(response->force_step), response->transitions);
+
+        // The calibration goes by the lag. The waveform error judges the same pressure advance by another
+        // measure, to tell whether the two agree on where the best one is.
+        if (const auto waveform_error = response_curve.waveform_error()) {
+            log_info(PressureAdvanceCalib, "K=%.4f: waveform error %.3f", static_cast<double>(pressure_advance), static_cast<double>(*waveform_error));
+            metric_record_custom(&metric_step_response, " k=%.4f,err=%.3f", static_cast<double>(pressure_advance), static_cast<double>(*waveform_error));
+        }
         return *response;
     }
 
@@ -429,6 +468,14 @@ namespace {
         if (planner.draining()) {
             return std::unexpected(Failure::aborted);
         }
+
+#if HAS_WASTEBIN_FILL_TRACKING()
+        // All that gets extruded from here on ends up in the wastebin, as a strand and not as the blob the bin counts
+        const float e_before = planner.get_axis_position_mm(E_AXIS);
+        ScopeGuard account_extruded = [&] {
+            WastebinWatcher::instance().account_extruded_filament(planner.get_axis_position_mm(E_AXIS) - e_before);
+        };
+#endif
 
         // The first extrusion also takes back the retraction the tool has been parked with
         mapi::extruder_move(prime_length, fast_feedrate);
@@ -493,7 +540,7 @@ namespace {
         PrintStatusMessageGuard status;
 
         const auto result = calibrate(tool, request, status);
-        results[tool.to_raw()] = result ? std::optional(*result) : std::nullopt;
+        results[tool.to_raw()].set(result ? std::optional(*result) : std::nullopt);
 
         if (result) {
             log_info(PressureAdvanceCalib, "T%u: pressure advance %.4f", tool.to_raw(), static_cast<double>(*result));
@@ -593,7 +640,7 @@ std::expected<float, Failure> run_now(const Request &request) {
 }
 
 std::optional<float> result(PhysicalToolIndex tool) {
-    return results[tool.to_raw()];
+    return results[tool.to_raw()].get();
 }
 
 bool apply() {
@@ -619,7 +666,9 @@ bool apply() {
 
 void reset() {
     requests.fill(std::nullopt);
-    results.fill(std::nullopt);
+    for (Result &result : results) {
+        result.set(std::nullopt);
+    }
 }
 
 void process_sample(uint32_t time_us, float force, float e_position) {

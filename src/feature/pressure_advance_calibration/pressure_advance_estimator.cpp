@@ -103,6 +103,25 @@ std::optional<float> ResponseCurve::at(Direction direction, size_t index) const 
     return point.sum / point.count;
 }
 
+std::optional<float> ResponseCurve::waveform_error() const {
+    static constexpr auto first = static_cast<size_t>((waveform_error_begin - begin) / resolution + 0.5f);
+    static_assert(first + waveform_error_points <= size);
+
+    float result = 0;
+    for (const auto direction : { Direction::rising, Direction::falling }) {
+        float squares = 0;
+        for (size_t i = first; i < first + waveform_error_points; i++) {
+            const auto value = at(direction, i);
+            if (!value) {
+                return std::nullopt;
+            }
+            squares += (*value - 1) * (*value - 1);
+        }
+        result = std::max(result, std::sqrt(squares / waveform_error_points));
+    }
+    return result;
+}
+
 StepResponseAnalyzer::StepResponseAnalyzer(const Config &config)
     : config_(config)
     , leg_end_(config.pattern.leg_length(0)) {}

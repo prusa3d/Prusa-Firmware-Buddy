@@ -28,6 +28,12 @@ public:
     /// fills mid-print, either pauses to have it emptied or just warns, per the auto-pause setting.
     void account_ejected_pellet();
 
+    /// [Marlin thread only] Account for filament extruded into the bin other than as an ejected
+    /// blob, as the pellets it would have made. This stops one short of a full bin: reporting it
+    /// full is left to the next ejected blob, where the print can be paused for it.
+    /// \param length [mm of filament]
+    void account_extruded_filament(float length);
+
     /// [Marlin thread only] Park clear of the cleaner, block the gcode stream until the user
     /// confirms the bin is empty, then (mid-print) reheat over the cleaner and return.
     /// \p full also offers Ignore on the prompt (stop checking the bin for the rest of this print).

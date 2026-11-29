@@ -524,6 +524,95 @@ TEST_CASE("pressure_advance_calibration::ResponseCurve", "[pressure_advance_cali
     }
 }
 
+TEST_CASE("pressure_advance_calibration::ResponseCurve waveform error", "[pressure_advance_calibration]") {
+    using Direction = ResponseCurve::Direction;
+
+    // A sample every 2 ms, none of them on the border of two points of the curve
+    const auto add_samples = [](ResponseCurve &curve, uint32_t from_ms, uint32_t to_ms, const auto &force_at) {
+        for (uint32_t time_ms = from_ms + 1; time_ms < to_ms; time_ms += 2) {
+            curve.add_sample(time_ms * 1000, force_at(time_ms));
+        }
+    };
+
+    SECTION("The least around the pressure advance that makes up for the delay") {
+        Simulation simulation;
+        simulation.force_noise = 0;
+        const auto error_with = [&](double pressure_advance) {
+            ResponseCurve curve;
+            auto config = simulation.analyzer_config(pressure_advance);
+            config.curve = &curve;
+            REQUIRE(simulation.measure(config).has_value());
+            const auto error = curve.waveform_error();
+            REQUIRE(error.has_value());
+            return *error;
+        };
+
+        const float without = error_with(0);
+        const float half = error_with(simulation.time_constant / 2);
+        const float right = error_with(simulation.time_constant);
+        const float twice = error_with(simulation.time_constant * 2);
+        CAPTURE(without, half, right, twice);
+
+        CHECK(without > 0.4f);
+        CHECK(half < without);
+        CHECK(right < half);
+        CHECK(right < 0.1f);
+        CHECK(twice > right);
+    }
+
+    SECTION("Of the direction that is further from settled") {
+        static constexpr double time_constant_ms = 50;
+        static constexpr float force = 800;
+        ResponseCurve curve;
+
+        // Up at once
+        add_samples(curve, 0, 300, [](uint32_t time_ms) { return time_ms < 100 ? 0 : force; });
+        curve.add_flow_change(Direction::rising, 100'000, 0, force);
+
+        // Down with a delay
+        const auto falling_force = [](uint32_t time_ms) {
+            return time_ms < 600 ? force : force * static_cast<float>(std::exp(-(time_ms - 600.0) / time_constant_ms));
+        };
+        add_samples(curve, 400, 800, falling_force);
+        curve.add_flow_change(Direction::falling, 600'000, force, -force);
+
+        double squares = 0;
+        for (uint32_t point_ms = 610; point_ms < 650; point_ms += 10) {
+            double distance = 0;
+            for (uint32_t time_ms = point_ms + 1; time_ms < point_ms + 10; time_ms += 2) {
+                distance += static_cast<double>(falling_force(time_ms) / force) / 5;
+            }
+            squares += distance * distance;
+        }
+
+        const auto error = curve.waveform_error();
+        REQUIRE(error.has_value());
+        CHECK_THAT(*error, WithinAbs(std::sqrt(squares / 4), 0.001));
+        CHECK(*error > 0.5f);
+    }
+
+    SECTION("Nothing while a direction is missing") {
+        ResponseCurve curve;
+        CHECK_FALSE(curve.waveform_error().has_value());
+
+        add_samples(curve, 0, 300, [](uint32_t time_ms) { return time_ms < 100 ? 0.0f : 800.0f; });
+        curve.add_flow_change(Direction::rising, 100'000, 0, 800);
+        CHECK_FALSE(curve.waveform_error().has_value());
+    }
+
+    SECTION("Nothing with a point of the span missing") {
+        ResponseCurve curve;
+        const auto step = [](uint32_t time_ms) { return time_ms < 100 ? 0.0f : 800.0f; };
+
+        // No sample between 20 and 30 ms after the flow change
+        add_samples(curve, 0, 120, step);
+        add_samples(curve, 130, 300, step);
+        curve.add_flow_change(Direction::rising, 100'000, 0, 800);
+        curve.add_flow_change(Direction::falling, 100'000, 0, 800);
+        CHECK_FALSE(curve.waveform_error().has_value());
+    }
+}
+
 TEST_CASE("pressure_advance_calibration::PressureAdvanceSearch fit", "[pressure_advance_calibration]") {
     PressureAdvanceSearch search({});
     CHECK_FALSE(search.fit().has_value());

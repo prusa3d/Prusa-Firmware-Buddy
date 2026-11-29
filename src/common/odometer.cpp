@@ -139,6 +139,10 @@ void Odometer_s::add_nozzle_cleaner_pellet() {
     nozzle_cleaner_pellets++;
 }
 
+void Odometer_s::add_nozzle_cleaner_pellets(uint32_t count) {
+    nozzle_cleaner_pellets += count;
+}
+
 uint32_t Odometer_s::get_nozzle_cleaner_pellets() {
     return config_store().nozzle_cleaner_pellets.get() + nozzle_cleaner_pellets;
 }

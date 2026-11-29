@@ -115,6 +115,9 @@ public:
     /// Register one pellet ejected into the nozzle-cleaner wastebin.
     void add_nozzle_cleaner_pellet();
 
+    /// Register what amounts to this many pellets, put into the wastebin some other way.
+    void add_nozzle_cleaner_pellets(uint32_t count);
+
     /// Get the number of pellets in the wastebin since it was last emptied.
     uint32_t get_nozzle_cleaner_pellets();
 

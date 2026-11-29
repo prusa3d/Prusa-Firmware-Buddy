@@ -172,6 +172,18 @@ public:
     /// flow change (0) to the settled one (1). Nothing if no sample has fallen there.
     std::optional<float> at(Direction direction, size_t index) const;
 
+    /// [s] Where the span the waveform error looks at begins, relative to the commanded flow change
+    static constexpr float waveform_error_begin = 0.01f;
+
+    /// Number of points in that span
+    static constexpr size_t waveform_error_points = 4;
+
+    /// @returns how far the force is from having settled right after a flow change: the RMS distance
+    /// of the points of that span from the settled force, in the direction where it is larger.
+    /// It judges a pressure advance by the shape of the response, where the lag goes by its timing.
+    /// Nothing if a point of the span is missing in either direction.
+    std::optional<float> waveform_error() const;
+
 private:
     struct StoredSample {
         uint32_t time_us;

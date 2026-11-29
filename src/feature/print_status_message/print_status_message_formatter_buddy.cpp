@@ -70,7 +70,8 @@ static constexpr EnumArray<Message::Type, const char *, Message::Type::_cnt> mes
 #if HAS_PRESSURE_ADVANCE_CALIBRATION()
         { Message::Type::pressure_advance_calibrating, N_("Calibrating pressure advance") },
         { Message::Type::pressure_advance_calibrated, N_("Pressure advance calibrated") },
-        { Message::Type::pressure_advance_calibration_failed, N_("Pressure advance calibration failed") },
+        // One row of the print screen, to leave the other two to the reason
+        { Message::Type::pressure_advance_calibration_failed, N_("PA calibration failed") },
 #endif
 };
 
