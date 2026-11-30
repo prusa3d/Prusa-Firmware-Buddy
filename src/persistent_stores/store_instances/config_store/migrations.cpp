@@ -205,7 +205,7 @@ namespace migrations {
 
         using OldEnabled = decltype(DeprecatedStore::xl_enclosure_flags);
         using NewEnabled = decltype(CurrentStore::xl_enclosure_enabled);
-        using NewPrintFiltrationEnabled = decltype(CurrentStore::chamber_post_print_filtration_enable);
+        using NewPrintFiltrationEnabled = decltype(CurrentStore::chamber_print_filtration_enable);
         using NewPostPrintFiltrationEnabled = decltype(CurrentStore::chamber_post_print_filtration_enable);
         using NewWarningShown = decltype(CurrentStore::chamber_filter_early_expiration_warning_shown);
         using NewExpirationTimestamp = decltype(CurrentStore::chamber_filter_expiration_postpone_timestamp_1024);
@@ -223,7 +223,7 @@ namespace migrations {
         struct old_variables {
             OldEnabled::value_type saved_flags = OldEnabled::default_val;
             OldFilterTimer::value_type saved_filter_timer = OldFilterTimer::default_val;
-            OldFanRPM::value_type saved_fan_manual = OldFilterTimer::default_val;
+            OldFanRPM::value_type saved_fan_manual = OldFanRPM::default_val;
             OldPostPrintDuration::value_type saved_post_print_dur = OldPostPrintDuration::default_val;
         };
 
