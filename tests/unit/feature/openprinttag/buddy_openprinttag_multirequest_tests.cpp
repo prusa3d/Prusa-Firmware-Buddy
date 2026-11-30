@@ -95,3 +95,31 @@ TEST_CASE("buddy::openprinttag::MultiRequestRef") {
     CHECK(&ref.request<MainField::nominal_netto_full_weight>() == &r.request<MainField::nominal_netto_full_weight>());
     CHECK(&ref.request<AuxField::consumed_weight>() == &r.request<AuxField::consumed_weight>());
 }
+
+namespace {
+
+/// Finishes any request, which only the request manager can do otherwise
+struct RequestFinisher : Request {
+    static void finish(Request &request, std::expected<std::monostate, Error> result) {
+        (request.*(&RequestFinisher::set_finished))(result);
+    }
+};
+
+/// The report of a multirequest whose second request failed with @p error
+MultiRequestBase::Report report_with_error(Request::Error error) {
+    MultiReadFieldRequest<MainField::material_name, MainField::nominal_netto_full_weight> r { tool_tag };
+    r.issue();
+    RequestFinisher::finish(r.request<MainField::material_name>(), std::monostate {});
+    RequestFinisher::finish(r.request<MainField::nominal_netto_full_weight>(), std::unexpected(error));
+    REQUIRE(r.finished());
+    return r.report();
+}
+
+} // namespace
+
+TEST_CASE("buddy::openprinttag::MultiRequest report of a disabled radio") {
+    const auto report = report_with_error(Request::Error::radio_disabled);
+    CHECK(report.any_recoverable_error);
+    CHECK(report.any_significant_error);
+    CHECK_FALSE(report.any_unrecoverable_error);
+}

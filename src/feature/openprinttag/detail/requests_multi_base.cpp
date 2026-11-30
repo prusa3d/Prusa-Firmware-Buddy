@@ -34,7 +34,8 @@ MultiRequestBase::Report MultiRequestBase::report() const {
             break;
 
         case Error::other:
-        case Error::field_collision: {
+        case Error::field_collision:
+        case Error::radio_disabled: {
             result.any_recoverable_error = true;
             result.any_significant_error = true;
             break;
@@ -55,7 +56,6 @@ MultiRequestBase::Report MultiRequestBase::report() const {
             break;
 
         case Error::not_implemented:
-        case Error::radio_disabled:
         case Error::_cnt:
             bsod_unreachable();
         }

@@ -221,6 +221,10 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::tool_init_asy
             // Something kinda failed, retrying might help
             return retry_finish_cb;
 
+        case Error::radio_disabled:
+            // The radio may be turned on again soon, retrying might help
+            return retry_finish_cb;
+
         case Error::region_corrupt:
         case Error::tag_invalid:
             // Unrecoverable problem, report that we won't be able to track filament usage
@@ -228,7 +232,6 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::tool_init_asy
 
         case Error::not_implemented:
         case Error::write_protected:
-        case Error::radio_disabled:
         case Error::_cnt:
             bsod_unreachable();
         }
@@ -295,6 +298,10 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::write_consump
                 // Something kinda failed, retrying might help
                 return retry_finish_cb;
 
+            case Error::radio_disabled:
+                // The radio may be turned on again soon, retrying might help
+                return retry_finish_cb;
+
             case Error::data_too_big:
             case Error::region_corrupt:
             case Error::tag_invalid:
@@ -303,7 +310,6 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::write_consump
 
             case Error::write_protected:
             case Error::not_implemented:
-            case Error::radio_disabled:
             case Error::_cnt:
                 // These do not make sense for the request
                 bsod_unreachable();
@@ -336,6 +342,10 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::write_consump
                 // Something kinda failed, retrying might help
                 return retry_finish_cb;
 
+            case Error::radio_disabled:
+                // The radio may be turned on again soon, retrying might help
+                return retry_finish_cb;
+
             case Error::data_too_big:
             case Error::region_corrupt:
             case Error::tag_invalid:
@@ -345,7 +355,6 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::write_consump
             case Error::not_implemented:
             case Error::wrong_field_type:
             case Error::field_not_present:
-            case Error::radio_disabled:
             case Error::_cnt:
                 // These do not make sense for the request
                 bsod_unreachable();

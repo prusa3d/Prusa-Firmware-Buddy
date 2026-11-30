@@ -185,3 +185,24 @@ TEST_CASE("buddy::openprinttag::filament_usage_tracker") {
         }
     }
 }
+
+TEST_CASE("buddy::openprinttag::filament_usage_tracker disabled radio") {
+    auto &tracker = filament_usage_tracker();
+
+    const ToolTag new_tag { tool(1), ToolTag::UIDHash(100) };
+    assigned_tags.insert_or_assign(1, new_tag);
+    stub_data[new_tag.field(MainField::actual_netto_full_weight)] = 500.0f;
+    stub_data[new_tag.field(MainField::nominal_full_length)] = Request::Error::radio_disabled;
+    step_tracker();
+    CHECK_FALSE(tracker.is_tracking(tool(1)));
+
+    INFO("The init is still pending and succeeds once the read does");
+    stub_data[new_tag.field(MainField::nominal_full_length)] = 1000.0f;
+    step_tracker();
+    CHECK(tracker.is_tracking(tool(1)));
+
+    assigned_tags.erase(1);
+    step_tracker();
+    stub_data.clear();
+    write_count = 0;
+}
