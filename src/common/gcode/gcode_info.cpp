@@ -371,6 +371,12 @@ void GCodeInfo::parse_m862(GcodeBuffer::String cmd) {
                     break;
                 }
 #endif
+#if HAS_HTCONTROLLER()
+                if (compare(feature, gcode_info::m862_6_chamber_heater)) {
+                    info_.sliced_for_chamber_heater_ = true;
+                    break;
+                }
+#endif
 
                 log_error(Buddy, "Unsupported feature: %s", feature.c_str());
                 info_.failed_gcode_checks.set(Check::unsupported_features);

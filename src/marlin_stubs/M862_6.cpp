@@ -16,6 +16,10 @@
     #include <hotend_type.hpp>
     #include <tool_index.hpp>
 #endif
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <feature/chamber/chamber.hpp>
+#endif
 
 #ifdef PRINT_CHECKING_Q_CMDS
 
@@ -33,7 +37,8 @@
  *#### Parameters
  *
  * - `Q` - Print currently supported features. Features tied to hardware that can come and
- *         go (the MMU, the HT hotend) are reported only while that hardware is present.
+ *         go (the MMU, the HT hotend, the chamber heater) are reported only while that
+ *         hardware is present.
  * - `P "<string>"` - Check for feature
  */
 void PrusaGcodeSuite::M862_6() {
@@ -69,6 +74,12 @@ void PrusaGcodeSuite::M862_6() {
     static_assert(PhysicalToolIndex::count == 1, "HT hotend is a single-tool printer feature");
     if (config_store().hotend_type.get(0) == HotendType::high_temp) {
         report(gcode_info::m862_6_ht_hotend);
+    }
+    #endif
+
+    #if HAS_HTCONTROLLER()
+    if (buddy::chamber().capabilities().heating) {
+        report(gcode_info::m862_6_chamber_heater);
     }
     #endif
 }

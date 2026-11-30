@@ -13,6 +13,7 @@
 #include <option/has_anfc.h>
 #include <option/has_toolchanger.h>
 #include <option/has_ht_hotend.h>
+#include <option/has_htcontroller.h>
 
 #include "compatibility_checks_common.hpp"
 #include "filament_compatibility.hpp"
@@ -71,6 +72,12 @@ enum class GeneralCheck : uint8_t {
     /// Fails if the gcode declares it needs the high-temperature hotend and one is not installed
     /// Checked by M862.6
     ht_hotend,
+#endif
+
+#if HAS_HTCONTROLLER()
+    /// Fails if the gcode declares it needs the chamber heater and the chamber heater is not available
+    /// Checked by M862.6
+    chamber_heater,
 #endif
 
     /// The GCode requests some features the printer doesn't have

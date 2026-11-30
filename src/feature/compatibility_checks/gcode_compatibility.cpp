@@ -32,6 +32,11 @@
     #include <hotend_type.hpp>
 #endif
 
+#include <option/has_htcontroller.h>
+#if HAS_HTCONTROLLER()
+    #include <feature/chamber/chamber.hpp>
+#endif
+
 #include <option/has_anfc.h>
 #if HAS_ANFC()
     #include <feature/openprinttag/filament_usage_tracker/filament_usage_tracker.hpp>
@@ -119,6 +124,16 @@ constinit const ChecksTraits<GeneralCheck>::Metadata ChecksTraits<GeneralCheck>:
                 .severity = HWCheckType::firmware,
                 .title = N_("Sliced for HT hotend"),
                 .description = N_("G-Code is sliced for the high-temperature hotend, which is not installed."),
+            },
+        },
+#endif
+#if HAS_HTCONTROLLER()
+        {
+            GeneralCheck::chamber_heater,
+            CheckMetadata {
+                .severity = HWCheckType::firmware,
+                .title = N_("Sliced for chamber heater"),
+                .description = N_("G-Code is sliced for the chamber heater, which is not available."),
             },
         },
 #endif
@@ -382,6 +397,12 @@ void CompatibilityReport::generate_without_toolmapping(const GCodeInfo &gcode_in
     static_assert(PhysicalToolIndex::count == 1, "HT hotend is a single-tool printer feature");
     if (gcode_info.info().sliced_for_ht_hotend_ && config_store().hotend_type.get(0) != HotendType::high_temp) {
         failed_general_checks.set(GeneralCheck::ht_hotend);
+    }
+#endif
+
+#if HAS_HTCONTROLLER()
+    if (gcode_info.info().sliced_for_chamber_heater_ && !buddy::chamber().capabilities().heating) {
+        failed_general_checks.set(GeneralCheck::chamber_heater);
     }
 #endif
 
