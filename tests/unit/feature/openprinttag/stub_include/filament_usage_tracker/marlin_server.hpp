@@ -13,7 +13,10 @@ inline void set_warning(WarningType warning) {
     shown_warnings.push_back(warning);
 }
 
-inline void clear_warning(WarningType) {
+inline std::vector<WarningType> cleared_warnings;
+
+inline void clear_warning(WarningType warning) {
+    cleared_warnings.push_back(warning);
 }
 
 } // namespace marlin_server

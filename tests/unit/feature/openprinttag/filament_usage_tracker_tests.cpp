@@ -115,6 +115,7 @@ void reset_test_state() {
     stub_write_errors.clear();
     write_count = 0;
     marlin_server::shown_warnings.clear();
+    marlin_server::cleared_warnings.clear();
     for (VirtualToolIndex tool : VirtualToolIndex::all()) {
         filament_tracker().extruded_distances[tool] = 0;
     }
@@ -315,4 +316,27 @@ TEST_CASE("buddy::openprinttag::filament_usage_tracker consumed weight read erro
     CHECK_FALSE(tracker.is_tracking(tool(0)));
     CHECK(marlin_server::shown_warnings == Warnings { WarningType::OpenPrintTagCannotTrack });
     CHECK(write_count == 0);
+}
+
+TEST_CASE("buddy::openprinttag::filament_usage_tracker failed write retries") {
+    reset_test_state();
+    auto &tracker = filament_usage_tracker();
+    const ToolTag tag = assign_tracked_tag(130);
+    const auto consumed_field = tag.field(AuxField::consumed_weight);
+
+    stub_write_errors[consumed_field] = Request::Error::other;
+    filament_tracker().extruded_distances[tool(0)] += 30;
+    tracker.flush({ .tools = AllTools {}, .warn_on_failure = true });
+    step_tracker();
+    CHECK(tracker.is_tracking(tool(0)));
+    CHECK(marlin_server::shown_warnings == Warnings { WarningType::OpenPrintTagUsageWriteFailed });
+    CHECK_FALSE(stub_data.contains(consumed_field));
+
+    // Retried on the next step without a flush; the interim extrusion is included and the success clears the warning
+    stub_write_errors.erase(consumed_field);
+    filament_tracker().extruded_distances[tool(0)] += 20;
+    step_tracker();
+    REQUIRE(stub_data.contains(consumed_field));
+    CHECK(std::any_cast<float>(stub_data[consumed_field]) == Catch::Approx((30 + 20) * full_weight_g / full_length_mm));
+    CHECK(marlin_server::cleared_warnings == Warnings { WarningType::OpenPrintTagUsageWriteFailed });
 }
