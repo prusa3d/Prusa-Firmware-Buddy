@@ -47,7 +47,7 @@ enum class WarningType : uint32_t {
     NozzleTimeout,
     FilamentLoadingTimeout,
 #if HAS_INDX()
-    /// A filament load outside a print could not pick up its tool
+    /// A filament load or a cold pull, outside a print, could not pick up its tool
     ToolNotPicked,
 #endif
 #if HAS_SIDE_FSENSOR()

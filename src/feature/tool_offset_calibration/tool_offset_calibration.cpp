@@ -2,6 +2,7 @@
 /// @brief Tool offset calibration (Z-offset via probing + XY-offset with tool_offset board)
 
 #include "tool_offset_calibration.hpp"
+#include "nozzle_cleaner_temperatures.hpp"
 
 #include <array>
 #include <algorithm>
@@ -106,6 +107,7 @@ constexpr int16_t DEFAULT_XY_PROBING_TEMP = 150;
 
 struct ToolTemperatures {
     int16_t cleaning; // nozzle temp for purge/clean
+    int16_t deep_clean; // nozzle temp for the wipe after the purge
     int16_t z_probing; // cooled-down temp for Z probing
     int16_t xy_probing; // cooled-down temp for XY probing
 };
@@ -141,19 +143,36 @@ ToolTemperatures get_tool_temperatures(PhysicalToolIndex physical_tool) {
     if (filament != FilamentType::none) {
         const auto params = filament.parameters();
 #if HAS_NOZZLE_CLEANER()
-        return { params.nozzle_temperature, std::min<int16_t>(params.nozzle_preheat_temperature, DEFAULT_Z_PROBING_TEMP), DEFAULT_XY_PROBING_TEMP };
+        const auto cleaner_temps = tool_offset_calibration::nozzle_cleaner_temperatures(params.nozzle_temperature, params.nozzle_preheat_temperature, DEFAULT_Z_PROBING_TEMP);
+        return {
+            .cleaning = params.nozzle_temperature,
+            .deep_clean = cleaner_temps.deep_clean,
+            .z_probing = cleaner_temps.z_probing,
+            .xy_probing = DEFAULT_XY_PROBING_TEMP,
+        };
 #elif HAS_NOZZLE_CLEANER_LITE()
         // The lite cleaner cleans at the preheat temperature and rests on the
         // touchpoint until the cool-down temperature; Z probing then runs at
         // that temperature (as hot as possible without ooze, so the nozzle
         // thermal expansion stays close to printing conditions).
         const int16_t cleaning_temp = params.nozzle_preheat_temperature;
-        return { cleaning_temp, static_cast<int16_t>(cleaning_temp - nozzle_cleaner_lite::cooldown_temp_diff), DEFAULT_XY_PROBING_TEMP };
+        const int16_t z_probing_temp = static_cast<int16_t>(cleaning_temp - nozzle_cleaner_lite::cooldown_temp_diff);
+        return {
+            .cleaning = cleaning_temp,
+            .deep_clean = z_probing_temp,
+            .z_probing = z_probing_temp,
+            .xy_probing = DEFAULT_XY_PROBING_TEMP,
+        };
 #else
     #error "No nozzle cleaner available, no cleaning temperature defined for this printer"
 #endif
     } else {
-        return { DEFAULT_CLEANING_TEMP, DEFAULT_Z_PROBING_TEMP, DEFAULT_XY_PROBING_TEMP };
+        return {
+            .cleaning = DEFAULT_CLEANING_TEMP,
+            .deep_clean = DEFAULT_Z_PROBING_TEMP,
+            .z_probing = DEFAULT_Z_PROBING_TEMP,
+            .xy_probing = DEFAULT_XY_PROBING_TEMP,
+        };
     }
 }
 
@@ -223,19 +242,26 @@ std::expected<void, tool_offset::FailureReason> prepare_tool(PhysicalToolIndex t
             return std::unexpected(tool_offset::FailureReason::cleaning_failed);
         }
 
-        // Cool down to probing temperature with print fan on to speed it up
-        thermalManager.setTargetHotend(temps.z_probing, tool);
+        // Cool down to the wipe temperature with print fan on to speed it up
+        thermalManager.setTargetHotend(temps.deep_clean, tool);
         const uint8_t saved_fan_speed = thermalManager.get_print_fan_speed();
         thermalManager.set_print_fan_speed(255);
         ScopeGuard restore_fan([&] {
             thermalManager.set_print_fan_speed(saved_fan_speed);
         });
 
-        // Deep clean at probing temperature
+        // Deep clean while what the purge left on the nozzle is still soft
         thermalManager.wait_for_hotend(tool, { .no_wait_for_cooling = false });
-        if (!nozzle_cleaner::load_and_execute(nozzle_cleaner::Sequence::deep_clean)) {
+        const bool deep_cleaned = nozzle_cleaner::load_and_execute(nozzle_cleaner::Sequence::deep_clean);
+
+        // Also after a failed wipe: the nozzle then waits for the user, and not at the wipe temperature
+        thermalManager.setTargetHotend(temps.z_probing, tool);
+        if (!deep_cleaned) {
             return std::unexpected(tool_offset::FailureReason::cleaning_failed);
         }
+
+        // Z probing does not wait for its temperature, so reach it before leaving the cleaner
+        thermalManager.wait_for_hotend(tool, { .no_wait_for_cooling = false });
 
         // park out of cleaner area
         mapi::park(mapi::get_parking_position(mapi::ParkPosition::nozzle_cleaner_exit));

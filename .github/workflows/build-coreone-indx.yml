@@ -32,6 +32,11 @@ on:
     tags:
       - "v*"
 
+env:
+  # Prusa's release the fork is merged up to, which the release notes name and
+  # link to. version.txt does not tell a beta from the final release.
+  UPSTREAM_VERSION: 8.0.2
+
 permissions:
   contents: write
 
@@ -55,6 +60,10 @@ jobs:
         run: |
           set -euo pipefail
           base="$(tr -d '[:space:]' < version.txt)"
+          if [ "${UPSTREAM_VERSION}" != "${base}" ] && [ "${UPSTREAM_VERSION#"${base}-"}" = "${UPSTREAM_VERSION}" ]; then
+            echo "::error::UPSTREAM_VERSION ${UPSTREAM_VERSION} is not a release of version ${base} in version.txt"
+            exit 1
+          fi
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
             prerelease="${tag#"v${base}-"}"
@@ -187,25 +196,27 @@ jobs:
           fi
           # envsubst takes the names of the variables it substitutes, unexpanded
           # shellcheck disable=SC2016
-          envsubst '${BASE_VERSION} ${VERSION} ${GITHUB_SHA}' > notes.md <<'EOF'
+          envsubst '${BASE_VERSION} ${UPSTREAM_VERSION} ${VERSION} ${GITHUB_SHA}' > notes.md <<'EOF'
           Unsigned custom firmware for the **Prusa Core One INDX only**, built from `${GITHUB_SHA}`.
 
-          It is Prusa's official [${BASE_VERSION}](https://github.com/prusa3d/Prusa-Firmware-Buddy/releases/tag/v${BASE_VERSION}) with these additions:
+          It is Prusa's official [${UPSTREAM_VERSION}](https://github.com/prusa3d/Prusa-Firmware-Buddy/releases/tag/v${UPSTREAM_VERSION}) with these additions:
 
           - **Filament slots**: each tool records the vendor and color of its filament, picked while loading the way an AMS does it. PrusaSlicer Filament Edition reads them over PrusaLink.
           - **Autoload into any tool**: pushing filament into the sensor of an empty tool loads that tool, picking it up from its dock. Not yet verified on hardware.
+          - **Cold pull**: Control > Cold Pull guides a cold pull on one tool, to clear a partly clogged nozzle. Not yet tried on a printer with this version.
           - **Prusa Connect**: the printer reports the plain version to Connect, so uploads work.
-          - **Nozzle temperature**: INDX tools take targets up to 300 °C, where stock ${BASE_VERSION} stops at 290 °C. Not yet verified on hardware.
+          - **Nozzle temperature**: INDX tools take targets up to 300 °C, where stock ${UPSTREAM_VERSION} stops at 290 °C. Not yet verified on hardware.
+          - **Nozzle wipe temperature**: before the tool offset calibration, the nozzle is wiped at the preheat temperature of its filament and cooled down for the probing afterwards. Stock ${UPSTREAM_VERSION} wipes at 150 °C, where PC and PA can be too rigid to come off. Not yet verified on hardware.
           - **Automatic pressure advance, Core One INDX only**: the printer can measure the pressure advance of each tool with the load cell at the start of a print and use it in place of the one from the filament profile. Off by default. Tried on one printer with three filaments so far, where it came out within about 30 % of what printed line tests of the same speed looked best with.
           - **Formatting the USB drive**: Settings > System > Format USB Drive erases the drive in the printer and makes it FAT32, the file system the printer reads. Not yet tried on a printer.
           - **Aux chamber light**: Settings > Lights has a switch for an LED strip wired to the GPIO board's first open-drain output. Not yet verified on hardware.
-          - **Per-tool G-code metadata**: the printer reads the filament lengths, weights and colors of all eight tools from a G-code file. Stock ${BASE_VERSION} lost those of the last tools.
+          - **Per-tool G-code metadata**: the printer reads the filament lengths, weights and colors of all eight tools from a G-code file. Stock ${UPSTREAM_VERSION} lost those of the last tools.
 
           The printer shows its version as `${VERSION}`, so it can be told apart from Prusa's build. Prusa Connect is the exception, see below.
 
           ### Filament slots
 
-          Loading filament from the Filament menu asks for the vendor and the color right after the type: Load, Change and autoload into a single tool show a vendor list and then a color palette with a swatch for each color. This takes the place of the color prompt of stock ${BASE_VERSION}, and follows its Ask Color On Load setting, which by default asks on a printer with more than one tool. The picked color becomes the color of the loaded filament, as the stock prompt's does, so the "Was filament successfully extruded?" step, the print's tool mapping screen and Prusa Connect show it. A Custom filament keeps the color set up with it, so only the vendor is asked for. After an unload, the tool keeps the vendor and color as its previous spool, so the next load starts at the same vendor and color.
+          Loading filament from the Filament menu asks for the vendor and the color right after the type: Load, Change and autoload into a single tool show a vendor list and then a color palette with a swatch for each color. This takes the place of the color prompt of stock ${UPSTREAM_VERSION}, and follows its Ask Color On Load setting, which by default asks on a printer with more than one tool. The picked color becomes the color of the loaded filament, as the stock prompt's does, so the "Was filament successfully extruded?" step, the print's tool mapping screen and Prusa Connect show it. A Custom filament keeps the color set up with it, so only the vendor is asked for. After an unload, the tool keeps the vendor and color as its previous spool, so the next load starts at the same vendor and color.
 
           During a print, Filament Change in the Tune menu asks for the vendor and color of the new spool after "Change filament now?", starting at the tool's current ones, under the same setting. A filament runout keeps the vendor and color, as the same filament goes back in. M600 in the G-code, which is how the slicer changes colors, keeps the vendor but not the color: the tool shows the color the G-code names, or none. An M600 that switches to another material keeps neither.
 
@@ -219,11 +230,29 @@ jobs:
 
           ### Autoload into any tool
 
-          Stock ${BASE_VERSION} autoloads filament only into the tool on the head, and the INDX docks its tool after every print and every load, so autoload hardly ever happened. In this build, pushing filament into the side filament sensor of a tool loads that tool when the printer has it as empty, that is with no filament type, as after an unload. The printer first asks for the filament type, and, as Ask Color On Load says, its vendor and color as described under Filament slots, before anything moves. Return there, or pulling the filament back out, leaves everything as it was. It then picks up the tool, docking the one on the head first if there is one, loads it the same way as Filament > Load, and docks it again. Filament pushed into another empty tool meanwhile loads next, so several tools can be filled one after another. If the printer can't pick up the tool, it shows a Tool Not Picked warning. It now also shows this warning when Load All, Change All, Unload All, `M701` or `M702` can't pick up a tool outside a print, where stock ${BASE_VERSION} stops without a message.
+          Stock ${UPSTREAM_VERSION} autoloads filament only into the tool on the head, and the INDX docks its tool after every print and every load, so autoload hardly ever happened. In this build, pushing filament into the side filament sensor of a tool loads that tool when the printer has it as empty, that is with no filament type, as after an unload. The printer first asks for the filament type, and, as Ask Color On Load says, its vendor and color as described under Filament slots, before anything moves. Return there, or pulling the filament back out, leaves everything as it was. It then picks up the tool, docking the one on the head first if there is one, loads it the same way as Filament > Load, and docks it again. Filament pushed into another empty tool meanwhile loads next, so several tools can be filled one after another. If the printer can't pick up the tool, it shows a Tool Not Picked warning. It now also shows this warning when Load All, Change All, Unload All, `M701` or `M702` can't pick up a tool outside a print, where stock ${UPSTREAM_VERSION} stops without a message.
 
           Settings > Hardware > Filament Autoloading turns it on and off together with the stock autoload, and it is on by default. Filament pushed in does nothing while a print runs or its preview is open, while the tool list of Filament > Load, Unload, Change or Purge, the Load All, Change All or Unload All screen, Sensor Info or Cold Pull is open, or for a tool that the printer has as loaded. Pushed in while another command runs, such as another load or unload, it loads once that command is done. A tool whose filament was pulled out by hand without an unload still counts as loaded, so unload it from the Filament menu first. Filament pushed into the sensor of the tool on the head starts the stock autoload, as before.
 
           This has not been tested on a printer yet.
+
+          ### Cold pull
+
+          Control > Cold Pull runs a guided cold pull on one tool, to clear a partly clogged nozzle. Stock ${UPSTREAM_VERSION} leaves the cold pull out on the INDX. This one follows the [INDX Cold Pull](https://hyiger.github.io/indx-cold-pull/) procedure, with its prompts on the printer's screen:
+
+          1. Unload the tool's filament first, as the first screen asks, then pick the tool. It moves to the middle of the bed.
+          2. Remove the tool's PTFE tube and push light-colored PLA into the top port until it stops at the drive gears.
+          3. The nozzle heats to 290 °C. Once you confirm, it flushes 60 mm of PLA: watch the tip for melted PLA.
+          4. If nothing came out, abort. The clog is above the melt zone, where a cold pull can't reach it.
+          5. It pushes 16 mm more while the nozzle cools toward 180 °C, cools to 60 °C with the fan at full speed, and waits 2 more minutes.
+          6. It heats to 80 °C in two steps. Once you confirm, the motor pulls the plug out, 80 mm at a raised current.
+          7. Pull the strand out of the top port. The nozzle is warmed to 170 °C, wiped in the wastebin and docked.
+
+          Inspect the tip: thin strands with dark debris mean a good pull. Repeat until it comes out clean, then refit the PTFE tube.
+
+          Unlike the G-code version, nothing has to be set beforehand or put back afterwards. The filament sensor is ignored during the cold pull, and the tool's filament type stays as it is, because auto retract never runs. After the pull the tool counts as empty, and its next load starts at the previous vendor and color. If the printer can't pick up the tool, it shows a Tool Not Picked warning and the cold pull ends.
+
+          This is the cold pull of 6.9.2-hy.5, carried over to ${UPSTREAM_VERSION}. It has not been run on a printer with this version yet.
 
           ### Prusa Connect
 
@@ -233,15 +262,25 @@ jobs:
 
           ### Nozzle temperature
 
-          Stock ${BASE_VERSION} caps an INDX tool's target at 290 °C, below the 300 °C the INDX head itself accepts. This build raises the printer's limit to match the head, so the menus, filament presets and `M104`/`M109` can set up to 300 °C. A higher target is still lowered to 300 °C without a message. The printer stops with a MAXTEMP error if a nozzle reads above 315 °C instead of 305 °C, and the INDX head still shuts its heater off on its own above 330 °C.
+          Stock ${UPSTREAM_VERSION} caps an INDX tool's target at 290 °C, below the 300 °C the INDX head itself accepts. This build raises the printer's limit to match the head, so the menus, filament presets and `M104`/`M109` can set up to 300 °C. A higher target is still lowered to 300 °C without a message. The printer stops with a MAXTEMP error if a nozzle reads above 315 °C instead of 305 °C, and the INDX head still shuts its heater off on its own above 330 °C.
 
           This has not been tested on a printer. Nobody has yet confirmed that a nozzle settles at 300 °C without overshooting into the MAXTEMP error, or checked the head's infrared temperature reading against a thermometer that high. Check this on your own printer before printing at 300 °C.
+
+          ### Nozzle wipe temperature
+
+          At the start of a print, the tool offset calibration purges each tool in the nozzle cleaner, wipes its nozzle and then probes the bed with it. Stock ${UPSTREAM_VERSION} cools the nozzle down to the temperature it probes at before the wipe: 150 °C, or the preheat temperature of the filament where that is lower. With a high-temperature filament such as PC or PA, what the purge leaves on the nozzle is rigid at 150 °C, and an owner has reported that the wipe does not take it off.
+
+          This build wipes at the preheat temperature of the filament instead: 170 °C for PLA, PETG, ASA and most others, 230 °C for PC, 260 °C for PA, 160 °C for PVA and BVOH, and whatever a filament of your own has as its preheat temperature. The nozzle then cools down to the same temperature as before, with the fan at full speed and still in the cleaner, so the bed is probed as cold as with stock. The wipe is never hotter than the filament prints at, and never colder than with stock. A tool without a filament type is wiped at 150 °C as before.
+
+          Each tool takes a little longer for it, as its nozzle settles at two temperatures instead of one. A `macros/nozzle_cleaner/deep_clean.gcode` of your own on the USB drive still takes the place of the wipe. The nozzle goes to the probing temperature after it, whatever temperature it has set.
+
+          This has not been tested on a printer. Whether PC and PA nozzles come out cleaner, how much time it adds, and whether a nozzle that cools down after the wipe grows a new skin is not known yet.
 
           ### Automatic pressure advance
 
           This is for the Core One INDX only. It measures in the wastebin and relies on the nozzle cleaner, so there is nothing of it in the firmware of printers with a Nextruder, and it is not turned on for the Core One L INDX, where it has not been tried.
 
-          PrusaSlicer's Core One INDX profiles send two commands that stock ${BASE_VERSION} ignores: an `M574` for each tool before the tool offset calibration, and `M573 R` after the `M572` of each filament. This build acts on them once Settings > Auto Pressure Advance is turned on. It is off by default, and the commands are ignored as before while it is off.
+          PrusaSlicer's Core One INDX profiles send two commands that stock ${UPSTREAM_VERSION} ignores: an `M574` for each tool before the tool offset calibration, and `M573 R` after the `M572` of each filament. This build acts on them once Settings > Auto Pressure Advance is turned on. It is off by default, and the commands are ignored as before while it is off.
 
           With it on, the tool offset calibration at the start of a print measures every tool the print uses while it has the tool in the nozzle cleaner. The tool heats up to the temperature of its filament, moves a centimeter along the cleaner from the purge position, to where the silicone does not touch the nozzle, and extrudes for 15 to 30 seconds, alternating between a slow and a fast flow, while the load cell reads the force on the nozzle. The printer looks for the pressure advance with which that force changes exactly when the flow does, and the print uses it for that tool in place of the one from the filament profile. The screen shows "Calibrating pressure advance" with the tool and the step meanwhile, and then the value it has found for the tool, or that the calibration has failed. This takes 15 to 60 mm of filament per tool, depending on how fast the print goes. A tool whose measurement fails prints with the pressure advance from the profile, and so does a tool with flexible filament, which the slicer does not ask to be measured. The measured values are forgotten when the next print starts. Until then Measured Pressure Advance, in the Tune menu and below the switch in Settings, lists the value of each tool. What a measurement extrudes counts toward the fill of the wastebin, at one pellet for every 10 mm of filament, which is an estimate.
 
@@ -280,7 +319,7 @@ jobs:
 
           ### Per-tool G-code metadata
 
-          The slicer writes the filament lengths of all tools on one line of the G-code file, their weights on another and their colors on a third. Stock ${BASE_VERSION} reads only the first 80 characters of a line. With eight tools the colors are always longer than that, the lengths once the tools use more than about a meter each, and the weights once they use about 100 g each. The last tools then had no value, or one cut in the middle that read as a different number, and a tool left without its weight counted as unused on the tool mapping screen and in the filament checks. This build reads the whole line.
+          The slicer writes the filament lengths of all tools on one line of the G-code file, their weights on another and their colors on a third. Stock ${UPSTREAM_VERSION} reads only the first 80 characters of a line. With eight tools the colors are always longer than that, the lengths once the tools use more than about a meter each, and the weights once they use about 100 g each. The last tools then had no value, or one cut in the middle that read as a different number, and a tool left without its weight counted as unused on the tool mapping screen and in the filament checks. This build reads the whole line.
 
           ### Flashing
 

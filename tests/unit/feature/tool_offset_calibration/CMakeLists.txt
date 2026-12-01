@@ -1,0 +1,3 @@
+add_executable(nozzle_cleaner_temperatures_tests nozzle_cleaner_temperatures_tests.cpp)
+target_include_directories(nozzle_cleaner_temperatures_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
+add_catch_test(nozzle_cleaner_temperatures_tests)
