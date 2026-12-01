@@ -3,6 +3,16 @@
 #include <lwip/tcp.h>
 #include <lwip/priv/tcp_priv.h>
 
+// The byte cap must admit INBOUND_PCB_SEGS full-size segments; below one, no
+// SACK is ever sent.
+static_assert(ooseq_limit::INBOUND_PCB_BYTES >= ooseq_limit::INBOUND_PCB_SEGS * TCP_MSS);
+
+// Anyone on the network can open inbound connections; together they must
+// leave room for at least one full-size segment of the outbound (Connect)
+// connection.
+static_assert(ooseq_limit::GLOBAL_BYTES >= ooseq_limit::INBOUND_SHARE_BYTES + TCP_MSS);
+static_assert(ooseq_limit::GLOBAL_SEGS > ooseq_limit::INBOUND_SHARE_SEGS);
+
 // Intention behind the limits.
 //
 // We don't want to get into the situation where all our receive buffers are
@@ -24,7 +34,9 @@
 // * Inbound connections (PrusaLink, multiple connection, possibly created by
 //   an attacker).
 //
-// We give significantly more room to the Connect case.
+// We give more room to the Connect case. Inbound connections still get room
+// for a few full-size segments: a PrusaLink upload over lossy Wi-Fi then keeps
+// SACK and recovers without a retransmission timeout per lost segment.
 //
 // Note that nothing from here is run or consulted for in-sequence packets at
 // all.

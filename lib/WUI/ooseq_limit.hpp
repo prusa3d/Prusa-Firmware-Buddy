@@ -13,14 +13,15 @@ namespace ooseq_limit {
 // pinned ring ~= GLOBAL_BYTES + GLOBAL_SEGS * per-frame overhead; keep it well
 // under the ring size in pbuf_rx.cpp.
 inline constexpr uint32_t GLOBAL_BYTES = 4096;
-inline constexpr uint32_t INBOUND_SHARE_BYTES = 1024;
-inline constexpr uint32_t INBOUND_PCB_BYTES = 512;
+// Per-pcb inbound = inbound share: one upload may use the whole inbound budget.
+inline constexpr uint32_t INBOUND_SHARE_BYTES = 3072;
+inline constexpr uint32_t INBOUND_PCB_BYTES = 3072;
 inline constexpr uint32_t OUTBOUND_PCB_BYTES = 4096;
 
 // tcp_seg count budget (protects the shared MEMP_NUM_TCP_SEG pool).
 inline constexpr uint16_t GLOBAL_SEGS = 5;
-inline constexpr uint16_t INBOUND_SHARE_SEGS = 2;
-inline constexpr uint16_t INBOUND_PCB_SEGS = 1;
+inline constexpr uint16_t INBOUND_SHARE_SEGS = 3;
+inline constexpr uint16_t INBOUND_PCB_SEGS = 3;
 inline constexpr uint16_t OUTBOUND_PCB_SEGS = 4;
 
 namespace detail {
