@@ -19,6 +19,25 @@ python3.12 utils/bootstrap.py               # -> .dependencies/ (toolchain, cmak
 - **If a host is blocked** (proxy 403), report which host and stop. Do **not** substitute a distro `arm-none-eabi-gcc`. Ubuntu 24.04's 13.2 build fails on `PRId64` in `src/common/metric_handlers.cpp` with its newlib-nano, and code size differs too. Only the pinned toolchain is supported.
 - **When it's done:** `.dependencies/gcc-arm-none-eabi-13.3.1/` exists, and `build.py` re-execs itself inside `.venv` automatically.
 
+### Building on an Apple Silicon Mac
+
+Prusa's documentation says nothing about macOS on Apple Silicon. Everything here was found on one machine (an Apple Silicon Mac mini with the python.org Python 3.10 and Homebrew under `/opt/homebrew`), one failure at a time, until `--preset coreone_indx --build-type release --bootloader yes` produced its `.bbf`.
+
+- **Rosetta 2 is required:** `softwareupdate --install-rosetta --agree-to-license`. The ESP8266 toolchain (`xtensa-lx106-elf`) exists for macOS only as an Intel binary, and the Intel shell below needs Rosetta too.
+
+| Symptom | Cause / fix |
+|---|---|
+| `ERROR: Platform Darwin-arm64 appears to be unsupported` | The ESP8266 SDK accepts a Mac only when Python's `platform.machine()` is `x86_64`. Bootstrap runs its `install.sh`, and every build runs its `export.sh`. Run bootstrap and all builds from an Intel shell, `arch -x86_64 zsh`, where a universal Python reports `x86_64` (check with `python3 -c "import platform; print(platform.machine())"`). A `.venv` created earlier from an arm64 shell holds arm64-only wheels: `rm -rf .venv`, and bootstrap recreates it. |
+| `SSL: CERTIFICATE_VERIFY_FAILED ... unable to get local issuer certificate` while the ESP8266 SDK installs its toolchain | The SDK installer downloads with Python's built-in `urllib`, for which the python.org Python has no root certificates. Bootstrap's own downloads use `requests` and are fine. Run `/Applications/Python 3.x/Install Certificates.command` if it exists (it did not on that machine), or rerun the build with `SSL_CERT_FILE="$(.venv/bin/python -c 'import certifi; print(certifi.where())')"` in front; the failed run has already created `.venv`. Only the one-time SDK installation needs it. |
+| `dyld: Library not loaded: /usr/local/opt/zstd/lib/libzstd.1.dylib` when `cc1` starts | The ARM compiler that `utils/bootstrap.py` pins for macOS is Arm's Intel build, which expects zstd from an Intel Homebrew. Replace the contents of `.dependencies/gcc-arm-none-eabi-13.3.1` with Arm's Apple Silicon build of the same release (commands below), then delete the build dir of the failed build, e.g. `build/coreone_indx_release_boot`. Bootstrap only checks that the directory exists, so the replacement stays until `.dependencies` is deleted. Not tried: an Intel Homebrew under `/usr/local` with `brew install zstd`. |
+| `zipfile.BadZipFile: File is not a zip file` while extracting `ninja-mac.zip` | The download returned an HTML page instead of the archive. It went away on a retry. |
+
+```bash
+curl -LO https://developer.arm.com/-/media/Files/downloads/gnu/13.3.rel1/binrel/arm-gnu-toolchain-13.3.rel1-darwin-arm64-arm-none-eabi.tar.xz
+rm -rf .dependencies/gcc-arm-none-eabi-13.3.1 && mkdir .dependencies/gcc-arm-none-eabi-13.3.1
+tar -xf arm-gnu-toolchain-13.3.rel1-darwin-arm64-arm-none-eabi.tar.xz -C .dependencies/gcc-arm-none-eabi-13.3.1 --strip-components=1
+```
+
 ## 2. Build
 
 ```bash

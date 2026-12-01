@@ -45,6 +45,8 @@ ctest --test-dir build/tests -LE slow --output-on-failure
 
 It also creates `.venv/` from `requirements.txt` and installs the prek git hooks. Run it with Python 3.12 and with `requests` installed.
 
+On an Apple Silicon Mac, bootstrap and the build need workarounds (Rosetta 2, an Intel shell, a replaced ARM compiler): see "Building on an Apple Silicon Mac" in the `build-firmware` skill.
+
 ```bash
 python3 utils/build.py --preset mk4 --build-type debug --bootloader no     # -> build/mk4_debug_noboot/
 python3 utils/build.py --preset mini,xl --build-type release               # default --bootloader yes,no builds both
