@@ -2786,7 +2786,7 @@ static void _server_print_loop(void) {
 
         server.print_state = State::Aborting_WaitIdle;
         break;
-    case State::Aborting_WaitIdle:
+    case State::Aborting_WaitIdle: {
         if (is_processing()) {
             break;
         }
@@ -2804,6 +2804,8 @@ static void _server_print_loop(void) {
         // Note technically Z position is also wrong after the quick_stop(),
         // but Z is not moved often and moves slower, so the position should be
         // quite accurate
+        // The stop might have skipped a few steps, but a previously homed position is still close
+        [[maybe_unused]] const bool xy_was_homed = axes_home_level.is_homed({ X_AXIS, Y_AXIS }, AxisHomeLevel::imprecise);
         set_axis_is_not_at_home(X_AXIS);
         set_axis_is_not_at_home(Y_AXIS);
 
@@ -2817,6 +2819,11 @@ static void _server_print_loop(void) {
             // and pre_finalize_print's tool_change(NoTool) is a no-op in that case.
             if (std::holds_alternative<PhysicalToolIndex>(PhysicalToolIndex::currently_selected())) {
 #if HAS_NOZZLE_CLEANER()
+                // XY homing goes straight, it would drag the nozzle through the cleaner and the wastebin
+                if (xy_was_homed) {
+                    mapi::move_out_of_nozzle_cleaner_area();
+                }
+
                 // With nozzle cleaner, home so that the head position is known for parking and nozzle cleaning.
                 // On INDX, home precisely so that finalize_print's tool_change(NoTool) docking can skip its own homing.
                 GcodeSuite::G28_no_parser(true, true, false, { .z_raise = 0, .can_calibrate = false, .precise = HAS_INDX() });
@@ -2830,6 +2837,7 @@ static void _server_print_loop(void) {
         thermalManager.set_print_fan_speed(0);
         server.print_state = State::Aborting_UnloadFilament;
         break;
+    }
 
     case State::Aborting_UnloadFilament:
         if (is_processing()) {
