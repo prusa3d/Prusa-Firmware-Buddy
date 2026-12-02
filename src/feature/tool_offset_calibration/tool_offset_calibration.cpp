@@ -222,9 +222,14 @@ std::expected<void, tool_offset::FailureReason> prepare_tool(PhysicalToolIndex t
             thermalManager.set_print_fan_speed(saved_fan_speed);
         });
 
-        // Deep clean at probing temperature
-        thermalManager.wait_for_hotend(tool, { .no_wait_for_cooling = false });
+        // Deep clean while still hot, the residue is softer than at the probing temperature
         if (!nozzle_cleaner::load_and_execute(nozzle_cleaner::Sequence::deep_clean)) {
+            return std::unexpected(tool_offset::FailureReason::cleaning_failed);
+        }
+
+        // Wipe off what oozed out while cooling down
+        thermalManager.wait_for_hotend(tool, { .no_wait_for_cooling = false });
+        if (!nozzle_cleaner::load_and_execute(nozzle_cleaner::Sequence::quick_clean)) {
             return std::unexpected(tool_offset::FailureReason::cleaning_failed);
         }
 
