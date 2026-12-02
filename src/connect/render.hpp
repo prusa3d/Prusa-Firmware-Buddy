@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <cstdint>
 #include <optional>
 
 #include "changes.hpp"
@@ -20,6 +22,7 @@ class PreviewRenderer final : public json::ChunkRenderer {
 private:
     IGcodeReader *gcode;
     AbstractByteReader *thumbnail_reader;
+    bool thumbnail_end_pending = false;
 
 public:
     PreviewRenderer(IGcodeReader *gcode)
@@ -35,7 +38,25 @@ private:
     GcodeBuffer gcode_line_buffer;
     bool first_run = true;
     bool str_continuation = false;
+    // The final continuation chunk was rendered, but its trailing comma did not fit.
+    // Keep the source chunk so the value and separator are retried together.
+    bool str_final_chunk_pending = false;
+    bool line_loaded = false;
+    bool in_thumbnail = false;
+    IGcodeReader::ImgType thumbnail_type = IGcodeReader::ImgType::Unknown;
+    uint64_t thumbnail_base64_chars_expected = 0;
+    uint64_t thumbnail_base64_chars_seen = 0;
+    uint64_t thumbnail_base64_chars_on_line = 0;
+    bool thumbnail_payload_valid = true;
+    bool thumbnail_payload_line_prefix_pending = true;
+    bool thumbnail_payload_padding_seen = false;
+    size_t thumbnail_payload_padding_count = 0;
+    std::array<char, 82> thumbnail_marker_candidate = {};
+    size_t thumbnail_marker_len = 0;
+    bool thumbnail_marker_active = false;
     void reset_buffer();
+    void update_thumbnail_marker_candidate();
+    void reset_thumbnail_marker_candidate();
     // Will (try to) output part of string "body" (escaped per JSON as needed).
     //
     // Puts a terminating " on the last segment.

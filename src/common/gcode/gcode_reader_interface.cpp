@@ -10,6 +10,10 @@
 void IGcodeReader::generate_index(Index &, bool) {}
 
 IGcodeReader::Result_t GcodeReaderCommon::stream_get_line_common(GcodeBuffer &b, Continuations line_continuations) {
+    b.line_starts_physical_line = b.next_line_starts_physical_line;
+    b.next_line_starts_physical_line = false;
+    b.line_has_only_whitespace_prefix = false;
+    b.metadata_boundary_before_line = false;
     b.line.begin = begin(b.buffer);
     b.line.end = begin(b.buffer);
 
@@ -41,6 +45,10 @@ IGcodeReader::Result_t GcodeReaderCommon::stream_get_line_common(GcodeBuffer &b,
             // (we do not advance the end, it's not part of the string)
             *b.line.end = '\0';
             if (b.line.is_empty() && b.line_complete) {
+                // The separator belongs to the previous physical line. The
+                // next character read by this call starts a new one.
+                b.line_starts_physical_line = true;
+                b.next_line_starts_physical_line = false;
                 if (result == Result_t::RESULT_EOF) {
                     return Result_t::RESULT_EOF;
                 } else {
@@ -51,6 +59,7 @@ IGcodeReader::Result_t GcodeReaderCommon::stream_get_line_common(GcodeBuffer &b,
                 // We either have some actual data in the line or we have a
                 // last empty chunk of line that continues from previous calls.
                 b.line_complete = true;
+                b.next_line_starts_physical_line = true;
                 return Result_t::RESULT_OK;
             }
         }
@@ -65,6 +74,7 @@ IGcodeReader::Result_t GcodeReaderCommon::stream_get_line_common(GcodeBuffer &b,
     case IGcodeReader::Continuations::Discard:
         // In this mode, we need to really have the final \0, so kill the final char instead.
         *--b.line.end = '\0';
+        b.next_line_starts_physical_line = true;
 
         for (;;) {
             char c;
@@ -82,6 +92,7 @@ IGcodeReader::Result_t GcodeReaderCommon::stream_get_line_common(GcodeBuffer &b,
             case Result_t::RESULT_CORRUPT:
                 // But corruption is more "global" and can't be hidden by the
                 // one part of the line.
+                b.next_line_starts_physical_line = true;
                 return Result_t::RESULT_CORRUPT;
             case Result_t::RESULT_OK:
                 if (c == '\r' || c == '\n') {

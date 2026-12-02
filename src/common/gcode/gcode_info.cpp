@@ -104,10 +104,6 @@ void GCodeInfo::load(IGcodeReader &reader) {
     info_.has_progress_thumbnail_ = IGcodeReader::Index::present(index.thumbnails[1].position) || IGcodeReader::Index::present(index.thumbnails[2].position);
 #endif
 
-    // If we didn't get any thumbnails in the index, it means they are mixed into the metadata.
-    // This is a workaround way how to check that the reader is PlainGCodeReader (we don't have RTTI)
-    const bool plaintext_gcodes = std::find_if(index.thumbnails.begin(), index.thumbnails.end(), [](const auto &t) { return t.position == IGcodeReader::Index::not_indexed; }) != index.thumbnails.end();
-
     GcodeBuffer buffer;
 
     // parse metadata
@@ -121,12 +117,25 @@ void GCodeInfo::load(IGcodeReader &reader) {
                 break;
             }
 
-            parse_comment(buffer.line, plaintext_gcodes);
+            parse_comment(buffer.line);
         }
 
     } else {
         log_warning(Buddy, "Metadata in gcode not found");
     }
+
+#if HAS_GUI()
+    if (reader.is_plaintext()) {
+        const auto mark_thumbnail = [&](uint16_t width, uint16_t height, bool &present) {
+            if (reader.stream_thumbnail_start(width, height, IGcodeReader::ImgType::QOI, false) != nullptr) {
+                present = true;
+            }
+        };
+        mark_thumbnail(thumbnail_sizes::preview_thumbnail_width, thumbnail_sizes::preview_thumbnail_height, info_.has_preview_thumbnail_);
+        mark_thumbnail(thumbnail_sizes::progress_thumbnail_width, thumbnail_sizes::progress_thumbnail_height, info_.has_progress_thumbnail_);
+        mark_thumbnail(thumbnail_sizes::old_progress_thumbnail_width, thumbnail_sizes::progress_thumbnail_height, info_.has_progress_thumbnail_);
+    }
+#endif
 
     // parse first few gcodes
     const uint32_t offset = 0;
@@ -492,29 +501,8 @@ void GCodeInfo::parse_gcode(GcodeBuffer::String cmd, uint32_t &gcode_counter) {
     }
 }
 
-void GCodeInfo::parse_comment(GcodeBuffer::String comment, bool plaintext_gcodes) {
+void GCodeInfo::parse_comment(GcodeBuffer::String comment) {
     comment.skip_ws();
-
-#if HAS_GUI()
-    if (plaintext_gcodes) {
-        if (const auto details = PlainGcodeReader::thumbnail_details(comment); details != std::nullopt) {
-            auto check = [&](uint16_t w_exp, uint16_t h_exp, bool &has_thumbnail) {
-                if (details->matches(w_exp, h_exp, IGcodeReader::ImgType::QOI, false)) {
-                    has_thumbnail = true;
-                }
-            };
-            check(thumbnail_sizes::preview_thumbnail_width, thumbnail_sizes::preview_thumbnail_height, info_.has_preview_thumbnail_);
-            check(thumbnail_sizes::progress_thumbnail_width, thumbnail_sizes::progress_thumbnail_height, info_.has_progress_thumbnail_);
-            check(thumbnail_sizes::old_progress_thumbnail_width, thumbnail_sizes::progress_thumbnail_height, info_.has_progress_thumbnail_);
-
-            return;
-        }
-    }
-#else
-    // #error dead code found by automatic analyses (see BFW-5461)
-    (void)plaintext_gcodes;
-#endif
-
     auto [name, val] = comment.parse_metadata();
     if (name.begin == nullptr || val.begin == nullptr) {
         // not a metadatum
