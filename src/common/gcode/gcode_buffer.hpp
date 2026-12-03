@@ -20,6 +20,15 @@ public:
 
     Container buffer;
     bool line_complete = true;
+    // True when the current chunk starts a physical line rather than
+    // continuing a line split by Continuations::Split.
+    bool line_starts_physical_line = true;
+    bool next_line_starts_physical_line = true;
+    // True when the returned chunk follows only horizontal whitespace chunks
+    // from the same physical line.
+    bool line_has_only_whitespace_prefix = false;
+    // True when a plaintext metadata stream skipped G-code before this line.
+    bool metadata_boundary_before_line = false;
 
     class String {
     public:

@@ -5,6 +5,8 @@
 #include <base64/base64.hpp>
 #include <utils/byte_utils.hpp>
 
+#include <string_view>
+
 /**
  * @brief Implementation of IGcodeReader for plaintext gcodes
  */
@@ -18,6 +20,7 @@ public:
     virtual Result_t stream_gcode_start(uint32_t offset = 0, bool ignore_crc = false, const Index *index = nullptr) override;
     virtual AbstractByteReader *stream_thumbnail_start(uint16_t expected_width, uint16_t expected_height, ImgType expected_type, bool allow_larger = false) override;
     virtual Result_t stream_get_line(GcodeBuffer &buffer, Continuations) override;
+    virtual bool is_plaintext() const override { return true; }
     virtual uint32_t get_gcode_stream_size_estimate() override;
     virtual uint32_t get_gcode_stream_size() override;
     virtual bool valid_for_print(bool) override;
@@ -28,6 +31,7 @@ public:
     //
     // If successful, provides the details.
     static std::optional<ThumbnailDetails> thumbnail_details(GcodeBuffer::String comment);
+    static std::optional<ThumbnailDetails> thumbnail_details(std::string_view comment);
 
 private:
     // Size of header that have to be valid before we start printing

@@ -305,6 +305,6 @@ private:
     void parse_m555(GcodeBuffer::String cmd);
     void parse_m862(GcodeBuffer::String cmd);
     void parse_gcode(GcodeBuffer::String cmd, uint32_t &gcode_counter);
-    void parse_comment(GcodeBuffer::String cmd, bool plaintext_gcodes);
+    void parse_comment(GcodeBuffer::String cmd);
     bool is_up_to_date(const char *new_version);
 };

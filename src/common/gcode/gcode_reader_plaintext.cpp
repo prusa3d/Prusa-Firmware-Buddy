@@ -4,9 +4,40 @@
 #include <errno.h> // for EAGAIN
 #include <filename_type.hpp>
 #include <sys/stat.h>
+#include <array>
 #include <cinttypes>
+#include <limits>
 #include <bsod/bsod.h>
 #include <utils/byte_utils.hpp>
+
+namespace {
+
+void append_thumbnail_candidate(const GcodeBuffer::String &line, std::array<char, 82> &candidate, size_t &length, bool &active, bool line_start) {
+    if (line_start) {
+        length = 0;
+        active = true;
+    }
+    if (!active) {
+        return;
+    }
+
+    for (auto it = line.begin; it != line.end; ++it) {
+        const char c = *it;
+        if (c == ' ' || c == '\t') {
+            if (length == 0 || candidate[length - 1] == ' ') {
+                continue;
+            }
+        }
+        if (length >= candidate.size() - 1) {
+            active = false;
+            break;
+        }
+        candidate[length++] = c == '\t' ? ' ' : c;
+    }
+    candidate[length] = '\0';
+}
+
+} // namespace
 
 PlainGcodeReader::PlainGcodeReader(unique_file_ptr &&f, const struct stat &stat_info)
     : GcodeReaderCommon(std::move(f), stat_info.st_size) {
@@ -40,10 +71,26 @@ AbstractByteReader *PlainGcodeReader::stream_thumbnail_start(uint16_t expected_w
     }
 
     GcodeBuffer buffer;
+    std::array<char, 82> candidate = {};
+    size_t candidate_len = 0;
+    bool candidate_active = false;
     unsigned int lines_searched = 0;
-    while (stream_get_line_common(buffer, Continuations::Discard) == Result_t::RESULT_OK && (lines_searched++) <= MAX_SEARCH_LINES) {
-        buffer.line.skip_ws();
-        const auto details = thumbnail_details(buffer.line);
+    while (lines_searched <= MAX_SEARCH_LINES) {
+        if (stream_get_line_common(buffer, Continuations::Split) != Result_t::RESULT_OK) {
+            break;
+        }
+
+        append_thumbnail_candidate(buffer.line, candidate, candidate_len, candidate_active, buffer.line_starts_physical_line);
+        if (!buffer.line_complete) {
+            continue;
+        }
+        ++lines_searched;
+
+        const auto details = candidate_active
+            ? thumbnail_details(std::string_view { candidate.data(), candidate_len })
+            : std::nullopt;
+        candidate_len = 0;
+        candidate_active = false;
         if (!details.has_value()) {
             continue;
         }
@@ -61,7 +108,70 @@ AbstractByteReader *PlainGcodeReader::stream_thumbnail_start(uint16_t expected_w
             // not there, then continue with next full line.
             //
             // On malformed file it may overshoot too. Cry me a river.
-            fseek(file.get(), details->num_bytes, SEEK_CUR);
+            const long current_position = ftell(file.get());
+            bool skip_ok = current_position >= 0;
+            uint64_t target_value = 0;
+            if (skip_ok) {
+                const uint64_t current_value = static_cast<uint64_t>(current_position);
+                skip_ok = current_value <= static_cast<uint64_t>(file_size);
+                if (skip_ok) {
+                    target_value = current_value + details->num_bytes;
+                    const uint64_t range_end = target_value < file_size ? target_value + 1 : target_value;
+                    skip_ok = target_value <= file_size
+                        && target_value <= static_cast<uint64_t>(std::numeric_limits<long>::max())
+                        && range_valid(static_cast<size_t>(current_value), static_cast<size_t>(range_end));
+                }
+            }
+
+            if (skip_ok) {
+                const long target = static_cast<long>(target_value);
+                skip_ok = fseek(file.get(), target, SEEK_SET) == 0;
+                bool line_start_known = target == 0;
+                if (skip_ok && target > 0) {
+                    skip_ok = fseek(file.get(), target - 1, SEEK_SET) == 0;
+                    if (skip_ok) {
+                        char previous = '\0';
+                        const auto previous_result = stream_getc_impl(previous);
+                        skip_ok = previous_result == Result_t::RESULT_OK
+                            && fseek(file.get(), target, SEEK_SET) == 0;
+                        if (skip_ok) {
+                            line_start_known = previous == '\n' || previous == '\r';
+                            if (!line_start_known) {
+                                for (;;) {
+                                    char c = '\0';
+                                    const auto result = stream_getc_impl(c);
+                                    if (result == Result_t::RESULT_OK) {
+                                        if (c == '\n' || c == '\r') {
+                                            line_start_known = true;
+                                            break;
+                                        }
+                                    } else if (result == Result_t::RESULT_EOF) {
+                                        line_start_known = true;
+                                        break;
+                                    } else {
+                                        skip_ok = false;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (skip_ok) {
+                    buffer.next_line_starts_physical_line = line_start_known;
+                }
+            }
+
+            if (!skip_ok) {
+                // Skipping is only an optimization. If the declared payload
+                // is unavailable or the seek cannot be aligned, continue at
+                // the first byte after the opener instead.
+                if (current_position < 0 || fseek(file.get(), current_position, SEEK_SET) != 0) {
+                    stream_mode_ = StreamMode::none;
+                    return nullptr;
+                }
+                buffer.next_line_starts_physical_line = true;
+            }
         }
     }
 
@@ -91,6 +201,8 @@ IGcodeReader::Result_t PlainGcodeReader::stream_get_line(GcodeBuffer &buffer, Co
     // Note: We assume, at least for now, that an incomplete line can happen
     // only in metadata, not in actual gcode.
     const bool previous_incomplete = !buffer.line_complete;
+    bool whitespace_prefix = false;
+    bool metadata_boundary = false;
 
     while (true) {
         // get raw line, then decide if to output it or not
@@ -106,23 +218,87 @@ IGcodeReader::Result_t PlainGcodeReader::stream_get_line(GcodeBuffer &buffer, Co
         }
 
         // detect if line is metadata (it starts with ;)
-        buffer.line.skip_ws();
-        if (buffer.line.is_empty()) {
+        bool horizontal_whitespace = true;
+        for (auto it = buffer.line.begin; it != buffer.line.end; ++it) {
+            if (*it != ' ' && *it != '\t') {
+                horizontal_whitespace = false;
+                break;
+            }
+        }
+        auto classification_line = buffer.line;
+        classification_line.skip_ws();
+        if (classification_line.is_empty()) {
+            if (buffer.line_complete || !horizontal_whitespace) {
+                whitespace_prefix = false;
+            } else if (buffer.line_starts_physical_line) {
+                whitespace_prefix = true;
+            }
             continue;
         }
-        const bool is_metadata = (buffer.line.front() == ';'); // metadata are encoded as comment, this will also pass actual comments that are not medatata, but there is no other way to differentiate between those
+        buffer.line_has_only_whitespace_prefix = whitespace_prefix;
+        whitespace_prefix = false;
+        const bool is_metadata = (classification_line.front() == ';'); // metadata are encoded as comment, this will also pass actual comments that are not medatata, but there is no other way to differentiate between those
         const bool is_gcode = !is_metadata;
 
         bool output = true;
         if (stream_mode_ == StreamMode::metadata) {
             if (is_gcode) {
+                metadata_boundary = true;
                 ++gcodes_in_metadata;
             }
 
             // if we are reading metadata, read first x gcodes, that signals that metadata ends, and after that is done, seek to the end of file and continue streaming there
             // because that is where next interesting metadata is
             if (gcodes_in_metadata == stop_metadata_after_gcodes_num) {
-                fseek(file.get(), -search_last_x_bytes, SEEK_END);
+                const long tail_start = static_cast<long>(file_size > search_last_x_bytes ? file_size - search_last_x_bytes : 0);
+                const long current_position = ftell(file.get());
+                if (current_position < 0) {
+                    return Result_t::RESULT_ERROR;
+                }
+
+                if (tail_start > current_position) {
+                    if (fseek(file.get(), tail_start, SEEK_SET) != 0) {
+                        return Result_t::RESULT_ERROR;
+                    }
+
+                    bool line_start_known = true;
+                    if (tail_start > 0) {
+                        if (fseek(file.get(), tail_start - 1, SEEK_SET) != 0) {
+                            return Result_t::RESULT_ERROR;
+                        }
+                        char previous = '\0';
+                        const auto previous_result = stream_getc_impl(previous);
+                        if (fseek(file.get(), tail_start, SEEK_SET) != 0) {
+                            return Result_t::RESULT_ERROR;
+                        }
+
+                        if (previous_result == Result_t::RESULT_OK) {
+                            if (previous != '\n' && previous != '\r') {
+                                for (;;) {
+                                    char c = '\0';
+                                    const auto result = stream_getc_impl(c);
+                                    if (result == Result_t::RESULT_OK) {
+                                        if (c == '\n' || c == '\r') {
+                                            break;
+                                        }
+                                    } else if (result == Result_t::RESULT_EOF) {
+                                        break;
+                                    } else {
+                                        return result;
+                                    }
+                                }
+                            }
+                        } else {
+                            // The predecessor may be outside the downloaded
+                            // range. Do not guess that the tail is a new line.
+                            line_start_known = false;
+                        }
+                    }
+
+                    // The seek above starts a fresh physical line only when
+                    // its predecessor was checked successfully.
+                    buffer.next_line_starts_physical_line = line_start_known;
+                }
                 ++gcodes_in_metadata; // to not seek again next time
             }
             output = is_metadata;
@@ -134,6 +310,7 @@ IGcodeReader::Result_t PlainGcodeReader::stream_get_line(GcodeBuffer &buffer, Co
             return Result_t::RESULT_ERROR;
         }
         if (output) {
+            buffer.metadata_boundary_before_line = metadata_boundary;
             return Result_t::RESULT_OK;
         }
     }
@@ -206,24 +383,72 @@ uint32_t PlainGcodeReader::get_gcode_stream_size() {
 }
 
 std::optional<IGcodeReader::ThumbnailDetails> PlainGcodeReader::thumbnail_details(GcodeBuffer::String comment) {
-    // The trailing space is present on purpose
-    constexpr const char thumbnailBegin_png[] = "; thumbnail begin ";
-    constexpr const char thumbnailBegin_qoi[] = "; thumbnail_QOI begin ";
+    return thumbnail_details(std::string_view { comment.begin, comment.len() });
+}
+
+std::optional<IGcodeReader::ThumbnailDetails> PlainGcodeReader::thumbnail_details(std::string_view comment) {
+    constexpr std::string_view thumbnail_begin_png = "; thumbnail begin ";
+    constexpr std::string_view thumbnail_begin_qoi = "; thumbnail_QOI begin ";
     ThumbnailDetails result;
-    if (comment.skip_prefix(thumbnailBegin_png)) {
+    if (comment.starts_with(thumbnail_begin_png)) {
         result.type = ImgType::PNG;
-    } else if (comment.skip_prefix(thumbnailBegin_qoi)) {
+        comment.remove_prefix(thumbnail_begin_png.size());
+    } else if (comment.starts_with(thumbnail_begin_qoi)) {
         result.type = ImgType::QOI;
+        comment.remove_prefix(thumbnail_begin_qoi.size());
     } else {
         return std::nullopt;
     }
 
-    int ss = sscanf(comment.c_str(), "%" SCNu16 "x%" SCNu16 "%lu", &result.width, &result.height, &result.num_bytes);
+    while (!comment.empty() && (comment.front() == ' ' || comment.front() == '\t')) {
+        comment.remove_prefix(1);
+    }
+    const char *it = comment.data();
+    const char *end = comment.data() + comment.size();
+    const auto parse_unsigned = [&](unsigned long long maximum, unsigned long long &value) {
+        if (it == end || *it < '0' || *it > '9') {
+            return false;
+        }
 
-    if (ss != 3) {
+        value = 0;
+        do {
+            const unsigned digit = static_cast<unsigned>(*it - '0');
+            if (value > (maximum - digit) / 10) {
+                return false;
+            }
+            value = value * 10 + digit;
+            ++it;
+        } while (it != end && *it >= '0' && *it <= '9');
+        return true;
+    };
+
+    unsigned long long width = 0;
+    unsigned long long height = 0;
+    unsigned long long num_bytes = 0;
+    if (!parse_unsigned(std::numeric_limits<uint16_t>::max(), width)
+        || it == end || *it++ != 'x'
+        || !parse_unsigned(std::numeric_limits<uint16_t>::max(), height)
+        || it == end || (*it != ' ' && *it != '\t')) {
         return std::nullopt;
     }
 
+    do {
+        ++it;
+    } while (it != end && (*it == ' ' || *it == '\t'));
+
+    if (!parse_unsigned(std::numeric_limits<uint32_t>::max(), num_bytes)) {
+        return std::nullopt;
+    }
+    while (it != end && (*it == ' ' || *it == '\t')) {
+        ++it;
+    }
+    if (it != end) {
+        return std::nullopt;
+    }
+
+    result.width = static_cast<uint16_t>(width);
+    result.height = static_cast<uint16_t>(height);
+    result.num_bytes = static_cast<unsigned long>(num_bytes);
     return result;
 }
 

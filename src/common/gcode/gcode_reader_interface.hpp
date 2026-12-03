@@ -172,6 +172,9 @@ public:
      */
     virtual Result_t stream_get_line(GcodeBuffer &buffer, Continuations) = 0;
 
+    /// Whether metadata lines use plaintext G-code thumbnail markers.
+    virtual bool is_plaintext() const { return false; }
+
     /**
      * @brief Get total size of gcode stream, but this will just return estimate, as with PrusaPack its expensive to get real size
      * @note Estimate is extrapolating compression ratio of first few block to entire file - so it  might be bad and used with that in mind.

@@ -941,6 +941,59 @@ namespace {
 
         return MetaFilter::String;
     }
+
+    std::string_view trim_marker_whitespace(std::string_view line) {
+        while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
+            line.remove_prefix(1);
+        }
+        while (!line.empty() && (line.back() == ' ' || line.back() == '\t')) {
+            line.remove_suffix(1);
+        }
+        return line;
+    }
+
+    bool is_base64_char(char c) {
+        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/' || c == '=';
+    }
+
+    std::optional<size_t> count_base64_chars(std::string_view line, bool &prefix_pending, bool &padding_seen, size_t &padding_count) {
+        while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
+            line.remove_prefix(1);
+        }
+        if (prefix_pending) {
+            prefix_pending = false;
+            if (line.empty() || line.front() != ';') {
+                return std::nullopt;
+            }
+            line.remove_prefix(1);
+            while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) {
+                line.remove_prefix(1);
+            }
+        }
+        while (!line.empty() && (line.back() == ' ' || line.back() == '\t')) {
+            line.remove_suffix(1);
+        }
+        if (line.empty()) {
+            return 0;
+        }
+
+        size_t count = 0;
+        for (const char c : line) {
+            if (c == ' ' || c == '\t') {
+                continue;
+            }
+            if (c == '=') {
+                padding_seen = true;
+                if (++padding_count > 2) {
+                    return std::nullopt;
+                }
+            } else if (!is_base64_char(c) || padding_seen) {
+                return std::nullopt;
+            }
+            ++count;
+        }
+        return count;
+    }
 } // namespace
 
 tuple<JsonResult, size_t> PreviewRenderer::render(uint8_t *buffer, size_t buffer_size) {
@@ -976,26 +1029,40 @@ tuple<JsonResult, size_t> PreviewRenderer::render(uint8_t *buffer, size_t buffer
         buffer += intro_len;
     }
 
-    bool write_end = false;
+    if (thumbnail_end_pending) {
+        if ((buffer_size - written) >= outro_len) {
+            memcpy(buffer, outro, outro_len);
+            written += outro_len;
+            return make_tuple(JsonResult::Complete, written);
+        }
+        return make_tuple(JsonResult::Incomplete, written);
+    }
+
     while ((buffer_size - written) >= (encoded_chunk_size + 1)) { // if there is space for another chunk (and ending \0)
         // read chunk of decoded data
         uint8_t dec_chunk[decoded_chunk_size] = { 0 };
         size_t decoded_len = thumbnail_reader->read({ reinterpret_cast<std::byte *>(dec_chunk), decoded_chunk_size }).size();
         if (decoded_len != decoded_chunk_size) {
-            // probably end of data, or error. Either way stop reading and send whatever was read till now.
-            // if error happens while sending thumbnail, there is not much that can be done to signal that anyway.
-            write_end = true;
+            // Probably end of data, or error. Either way stop reading and send
+            // whatever was read till now. If an error happens while sending the
+            // thumbnail, there is not much that can be done to signal that.
+            thumbnail_end_pending = true;
+            if (decoded_len == 0) {
+                break;
+            }
+        }
+        size_t encoded_len;
+        // Note that mbedtls_base64_encode also writes ending zero, but we want to skip that.
+        auto res = mbedtls_base64_encode(buffer, encoded_chunk_size + 1, &encoded_len, dec_chunk, decoded_len);
+        debug_assert(res == 0 && encoded_len == encoded_chunk_size); // should not fail, buffer should always be big enough
+        written += encoded_len;
+        buffer += encoded_len;
+        if (thumbnail_end_pending) {
             break;
         }
-        [[maybe_unused]] size_t encoded_len;
-        // note that mbedtls_base64_encode also writes ending zero, but we want to skip that
-        [[maybe_unused]] auto res = mbedtls_base64_encode(buffer, encoded_chunk_size + 1, &encoded_len, dec_chunk, decoded_len);
-        debug_assert(res == 0 && encoded_len == encoded_chunk_size); // should not fail, buffer should always be big enough
-        written += encoded_chunk_size;
-        buffer += encoded_chunk_size;
     }
 
-    if (write_end && (buffer_size - written) >= outro_len) {
+    if (thumbnail_end_pending && (buffer_size - written) >= outro_len) {
         // This is the end!
         memcpy(buffer, outro, outro_len);
         written += outro_len;
@@ -1008,6 +1075,42 @@ tuple<JsonResult, size_t> PreviewRenderer::render(uint8_t *buffer, size_t buffer
 void GcodeMetaRenderer::reset_buffer() {
     gcode_line_buffer.line = GcodeBuffer::String();
     parsed.reset();
+    str_final_chunk_pending = false;
+    line_loaded = false;
+}
+
+void GcodeMetaRenderer::update_thumbnail_marker_candidate() {
+    const bool marker_line_start = gcode_line_buffer.line_starts_physical_line
+        || gcode_line_buffer.line_has_only_whitespace_prefix;
+    if (marker_line_start) {
+        thumbnail_marker_len = 0;
+        thumbnail_marker_active = true;
+    }
+    if (!thumbnail_marker_active) {
+        return;
+    }
+
+    for (auto it = gcode_line_buffer.line.begin; it != gcode_line_buffer.line.end; ++it) {
+        const char c = *it;
+        if (c == ' ' || c == '\t') {
+            if (thumbnail_marker_len == 0 || thumbnail_marker_candidate[thumbnail_marker_len - 1] == ' ') {
+                continue;
+            }
+        }
+
+        if (thumbnail_marker_len >= thumbnail_marker_candidate.size() - 1) {
+            thumbnail_marker_active = false;
+            break;
+        }
+        thumbnail_marker_candidate[thumbnail_marker_len++] = c == '\t' ? ' ' : c;
+    }
+    thumbnail_marker_candidate[thumbnail_marker_len] = '\0';
+}
+
+void GcodeMetaRenderer::reset_thumbnail_marker_candidate() {
+    thumbnail_marker_len = 0;
+    thumbnail_marker_active = false;
+    thumbnail_marker_candidate[0] = '\0';
 }
 
 JsonResult GcodeMetaRenderer::out_str_chunk(JsonOutput &output, const GcodeBuffer::String &str) {
@@ -1048,17 +1151,113 @@ tuple<JsonResult, size_t> GcodeMetaRenderer::render(uint8_t *buffer, size_t buff
     // This code iterates though metadata, and only if entire  key:value, fits to output buffer, send it.
     // If just part of the string fits, skip it and try to place it into next packed.
     while (true) {
-        if (gcode_line_buffer.line.is_empty()) {
-            // line is empty, that indicates that last line was already processed and we need to fetch another one
+        if (!line_loaded) {
             if (gcode->stream_get_line(gcode_line_buffer, IGcodeReader::Continuations::Split) != IGcodeReader::Result_t::RESULT_OK) {
                 break;
             }
+            line_loaded = true;
+            update_thumbnail_marker_candidate();
+        }
+
+        if (gcode_line_buffer.metadata_boundary_before_line) {
+            in_thumbnail = false;
+            thumbnail_type = IGcodeReader::ImgType::Unknown;
+            thumbnail_base64_chars_expected = 0;
+            thumbnail_base64_chars_seen = 0;
+            thumbnail_base64_chars_on_line = 0;
+            thumbnail_payload_valid = true;
+            thumbnail_payload_line_prefix_pending = true;
+            thumbnail_payload_padding_seen = false;
+            thumbnail_payload_padding_count = 0;
+        }
+
+        const bool retry_string_chunk = str_continuation || str_final_chunk_pending;
+
+        if (in_thumbnail) {
+            // Plain G-code metadata streams include thumbnail headers and their
+            // Base64 payload. Payload lines contain '=' and would otherwise be
+            // mistaken for metadata fields.
+            bool thumbnail_ended = false;
+            if (gcode_line_buffer.line_complete && thumbnail_marker_active) {
+                const std::string_view line_view = trim_marker_whitespace(
+                    std::string_view { thumbnail_marker_candidate.data(), thumbnail_marker_len });
+                const char *end_marker = thumbnail_type == IGcodeReader::ImgType::QOI
+                    ? "; thumbnail_QOI end"
+                    : "; thumbnail end";
+                thumbnail_ended = line_view == end_marker;
+            }
+            if (!thumbnail_ended) {
+                const auto payload_chars = count_base64_chars(
+                    std::string_view { gcode_line_buffer.line.begin, gcode_line_buffer.line.len() },
+                    thumbnail_payload_line_prefix_pending,
+                    thumbnail_payload_padding_seen,
+                    thumbnail_payload_padding_count);
+                if (payload_chars.has_value()) {
+                    thumbnail_base64_chars_on_line += *payload_chars;
+                } else {
+                    thumbnail_payload_valid = false;
+                }
+            }
+            if (gcode_line_buffer.line_complete) {
+                thumbnail_base64_chars_seen += thumbnail_base64_chars_on_line;
+                const bool valid_padding = !thumbnail_payload_padding_seen
+                    || (thumbnail_payload_padding_count <= 2 && thumbnail_base64_chars_seen % 4 == 0);
+                if (!thumbnail_ended && thumbnail_payload_valid && valid_padding
+                    && thumbnail_base64_chars_seen == thumbnail_base64_chars_expected) {
+                    thumbnail_ended = true;
+                }
+                thumbnail_base64_chars_on_line = 0;
+                thumbnail_payload_line_prefix_pending = true;
+                if (thumbnail_ended) {
+                    in_thumbnail = false;
+                    thumbnail_type = IGcodeReader::ImgType::Unknown;
+                    thumbnail_base64_chars_expected = 0;
+                    thumbnail_base64_chars_seen = 0;
+                    thumbnail_payload_valid = true;
+                    thumbnail_payload_padding_seen = false;
+                    thumbnail_payload_padding_count = 0;
+                }
+                reset_thumbnail_marker_candidate();
+            }
+            reset_buffer();
+            continue;
+        }
+
+        if (gcode_line_buffer.line_complete) {
+            if (gcode->is_plaintext() && !retry_string_chunk && thumbnail_marker_active) {
+                GcodeBuffer::String line {
+                    thumbnail_marker_candidate.begin(),
+                    thumbnail_marker_candidate.begin() + thumbnail_marker_len,
+                };
+                line.skip([](char c) { return c == ' ' || c == '\t'; });
+                if (const auto details = PlainGcodeReader::thumbnail_details(line); details.has_value()) {
+                    in_thumbnail = true;
+                    thumbnail_type = details->type;
+                    thumbnail_base64_chars_expected = details->num_bytes;
+                    thumbnail_base64_chars_seen = 0;
+                    thumbnail_base64_chars_on_line = 0;
+                    thumbnail_payload_valid = true;
+                    thumbnail_payload_line_prefix_pending = true;
+                    thumbnail_payload_padding_seen = false;
+                    thumbnail_payload_padding_count = 0;
+                    if (thumbnail_base64_chars_expected == 0) {
+                        in_thumbnail = false;
+                        thumbnail_type = IGcodeReader::ImgType::Unknown;
+                    }
+                    reset_thumbnail_marker_candidate();
+                    reset_buffer();
+                    continue;
+                }
+            }
+            reset_thumbnail_marker_candidate();
         }
 
         // Either result of putting something to the buffer, or nullopt if this line should be skipped.
         std::optional<JsonResult> result = nullopt;
 
-        if (str_continuation) {
+        // If the final chunk of a continued string was followed by a comma that
+        // did not fit, retry the chunk before attempting to parse another line.
+        if (retry_string_chunk) {
             // Will adjust str_continuation as needed
             result = out_str_chunk(output, gcode_line_buffer.line);
         } else {
@@ -1151,6 +1350,11 @@ tuple<JsonResult, size_t> GcodeMetaRenderer::render(uint8_t *buffer, size_t buff
         if (result.value() == JsonResult::Complete && !str_continuation) {
             // Line successfully put to buffer - now put ending ","
             result = output.output(0, ",");
+            if (result != JsonResult::Complete && retry_string_chunk) {
+                // The final chunk and its quote are not included in `pos` until
+                // the comma also fits. Keep the chunk for the next render call.
+                str_final_chunk_pending = true;
+            }
         }
 
         switch (result.value()) {
