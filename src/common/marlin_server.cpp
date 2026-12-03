@@ -1120,6 +1120,8 @@ static bool pre_finalize_print([[maybe_unused]] bool finished) {
 /// To be called when completely exiting/resetting the server state - when user exits print preview or printing screen
 static void cleanup_print(ResetToolMapping reset_tool_mapping = ResetToolMapping::yes) {
     gcode.compatibility = {};
+    oProgressData.mInit();
+    print_job_timer.reset();
 
     if (bool(reset_tool_mapping)) {
 #if HAS_TOOL_MAPPING()
@@ -3625,7 +3627,7 @@ static void _server_update_vars() {
     marlin_vars().sd_percent_done = [&]() -> uint8_t {
         if (progress_data.percent_done.mIsActual(marlin_vars().print_duration)) {
             return static_cast<uint8_t>(progress_data.percent_done.mGetValue());
-        } else if (prefetch_metrics.stream_size_estimate > 0) {
+        } else if (!server.print_is_serial && prefetch_metrics.stream_size_estimate > 0) {
             return std::min<uint8_t>(static_cast<uint8_t>(std::round(100.0f * queue.last_executed_sdpos / prefetch_metrics.stream_size_estimate)), 99);
         } else {
             return 0;
@@ -3639,7 +3641,7 @@ static void _server_update_vars() {
 
     const auto update_time_to = [&](const ClValidityValueSec &progress_data_value, MarlinVariable<uint32_t> &marlin_var) {
         uint32_t v = TIME_TO_END_INVALID;
-        if (progress_data.percent_done.mIsActual(duration) && progress_data_value.mIsActual(duration)) {
+        if (progress_data_value.mIsActual(duration)) {
             v = progress_data_value.mGetValue();
         }
 
