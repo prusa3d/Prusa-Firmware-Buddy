@@ -451,17 +451,24 @@ namespace {
         bool m_postponeFullPrintFan = false;
     };
 
+    /// When an MCU temperature raises the warning and the redscreen
+    struct MCUTempLimits {
+        int32_t warning_c = 85; ///< When to show warning and pause the print
+        int32_t redscreen_c = 95; ///< When to show redscreen error
+        int32_t hysteresis_c = 2; ///< Hysteresis to reset warning
+    };
+
     /// Check MCU temperature and trigger warning and redscreen
     class MCUTempErrorChecker : public ErrorChecker {
-        static constexpr const int32_t mcu_temp_warning = 85; ///< When to show warning and pause the print
-        static constexpr const int32_t mcu_temp_hysteresis = 2; ///< Hysteresis to reset warning
-        static constexpr const int32_t mcu_temp_redscreen = 95; ///< When to show redscreen error
-
+        MCUTempLimits limits;
         int32_t ewma_buffer = 0; ///< Buffer for EWMA [1/8 degrees Celsius]
         bool warning = false; ///< True during warning state, enables hysteresis
 
     public:
         constexpr MCUTempErrorChecker() {};
+
+        constexpr explicit MCUTempErrorChecker(MCUTempLimits custom_limits)
+            : limits { custom_limits } {}
 
         /**
          * @brief Check one MCU temperature.
@@ -472,17 +479,17 @@ namespace {
             const auto filtered_temperature = ewma_buffer / 8;
 
             // Trigger reset immediately
-            if (filtered_temperature >= mcu_temp_redscreen) {
+            if (filtered_temperature >= limits.redscreen_c) {
                 fatal_error(ErrCode::ERR_TEMPERATURE_MCU_MAXTEMP_ERR, error_arg);
             }
 
             // Trigger and reset warning
             if (warning) {
-                if (filtered_temperature < mcu_temp_warning - mcu_temp_hysteresis) {
+                if (filtered_temperature < limits.warning_c - limits.hysteresis_c) {
                     warning = false;
                 }
             } else {
-                if (filtered_temperature >= mcu_temp_warning) {
+                if (filtered_temperature >= limits.warning_c) {
                     warning = true;
                 }
             }
@@ -521,6 +528,20 @@ namespace {
 #endif /*HAS_DWARF()*/
 #if HAS_REMOTE_BED()
     constinit MCUTempErrorChecker modbedMaxTempErrorChecker; ///< Check ModularBed MCU temperature
+    #if HAS_XL_CAN()
+    // The XL+ modular bed sits inside the heated chamber, so its MCU runs hotter than the other boards.
+    // The electro team approved these limits.
+    constinit MCUTempErrorChecker xl_plus_bed_mcu_temp_checker { MCUTempLimits { .warning_c = 95, .redscreen_c = 100 } };
+    #endif
+
+    MCUTempErrorChecker &bed_mcu_temp_checker() {
+    #if HAS_XL_CAN()
+        if (buddy::puppies::xl_can.is_enabled()) {
+            return xl_plus_bed_mcu_temp_checker;
+        }
+    #endif
+        return modbedMaxTempErrorChecker;
+    }
 #endif
 
     void process_pausing_begin_state(Pause_Type type) {
@@ -3365,7 +3386,7 @@ static void _server_print_loop(void) {
     }
 #endif /*HAS_DWARF()*/
 #if HAS_REMOTE_BED()
-    modbedMaxTempErrorChecker.check(remote_bed::get_mcu_temperature(), WarningType::BedMCUMaxTemp, "Bed");
+    bed_mcu_temp_checker().check(remote_bed::get_mcu_temperature(), WarningType::BedMCUMaxTemp, "Bed");
 #endif
 }
 
@@ -3388,7 +3409,7 @@ void resuming_begin(void) {
     }
 #endif /*HAS_DWARF()*/
 #if HAS_REMOTE_BED()
-    modbedMaxTempErrorChecker.reset();
+    bed_mcu_temp_checker().reset();
 #endif /*HAS_REMOTE_BED()*/
 
 #if HAS_INDX()
