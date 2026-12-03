@@ -302,6 +302,7 @@ std::optional<uint16_t> Manager::DeviceState::handle_event(const anfc::modbus::E
     }
 
     // dispatch event to correct handler
+    static_assert(prusa3d_nfc_event_EventData_1_0_UNION_OPTION_COUNT_ == 3, "Add a handler for the new event kind");
     auto on_event = [&](const prusa3d_nfc_event_EventData_1_0 &event_data) {
         if (prusa3d_nfc_event_EventData_1_0_is_request_done_(&event_data)) {
             const auto &request_done = event_data.request_done;
@@ -336,9 +337,8 @@ std::optional<uint16_t> Manager::DeviceState::handle_event(const anfc::modbus::E
             return on_tag_lost(tag_id);
         }
 
-        // If this ever happens, it means either serious memory corruption
-        // occured or somebody hijacked the bus. Just crash here, it is not
-        // safe to proceed anyway.
+        // The decoder rejects unknown event kinds and the static_assert covers the known ones,
+        // so only memory corruption gets here. It is not safe to proceed.
         bsod_unreachable();
     };
 
