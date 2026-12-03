@@ -82,7 +82,7 @@ public:
     }
 
     /// @returns whether the request has @p finished with an error
-    /// The error can be obtained by @p error()
+    /// The error can be obtained by @p error(), and is never Error::_cnt
     bool has_error() const {
         debug_assert(finished());
         return error_ != Error::_cnt;

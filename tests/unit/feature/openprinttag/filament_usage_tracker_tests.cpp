@@ -1,10 +1,13 @@
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <test_utils/formatters.hpp>
 #include <feature/openprinttag/filament_usage_tracker/filament_usage_tracker.hpp>
 #include <feature/openprinttag/detail/requests_base.hpp>
 #include <feature/openprinttag/requests_read.hpp>
 #include <feature/filament_tracker/filament_tracker.hpp>
+#include <marlin_server.hpp>
 #include <freertos/timing.hpp>
 #include <set>
 #include <utils/byte_utils.hpp>
@@ -105,7 +108,22 @@ void step_tracker() {
     CHECK(steps == VirtualToolIndex::count + (executed_job_count - old_jobs));
 }
 
+/// Clears the global stub state and lets the tracker forget all tags, so that the test cases do not depend on their order
+void reset_test_state() {
+    assigned_tags.clear();
+    stub_data.clear();
+    stub_write_errors.clear();
+    write_count = 0;
+    marlin_server::shown_warnings.clear();
+    for (VirtualToolIndex tool : VirtualToolIndex::all()) {
+        filament_tracker().extruded_distances[tool] = 0;
+    }
+
+    step_tracker();
+}
+
 TEST_CASE("buddy::openprinttag::filament_usage_tracker") {
+    reset_test_state();
     auto &tracker = filament_usage_tracker();
 
     // Test that this does nothing
@@ -187,6 +205,7 @@ TEST_CASE("buddy::openprinttag::filament_usage_tracker") {
 }
 
 TEST_CASE("buddy::openprinttag::filament_usage_tracker disabled radio") {
+    reset_test_state();
     auto &tracker = filament_usage_tracker();
 
     const ToolTag new_tag { tool(1), ToolTag::UIDHash(100) };
@@ -205,4 +224,95 @@ TEST_CASE("buddy::openprinttag::filament_usage_tracker disabled radio") {
     step_tracker();
     stub_data.clear();
     write_count = 0;
+}
+
+namespace {
+
+constexpr float full_length_mm = 1000;
+constexpr float full_weight_g = 500;
+
+ToolTag assign_tracked_tag(uint8_t uid_hash) {
+    const ToolTag tag { tool(0), ToolTag::UIDHash(uid_hash) };
+    assigned_tags.insert_or_assign(0, tag);
+    stub_data[tag.field(MainField::nominal_full_length)] = full_length_mm;
+    stub_data[tag.field(MainField::actual_netto_full_weight)] = full_weight_g;
+    step_tracker();
+    REQUIRE(filament_usage_tracker().is_tracking(tool(0)));
+    return tag;
+}
+
+void extrude_and_flush(uint32_t distance_mm) {
+    filament_tracker().extruded_distances[tool(0)] += distance_mm;
+    filament_usage_tracker().flush({ .tools = AllTools {} });
+}
+
+using Warnings = std::vector<WarningType>;
+
+} // namespace
+
+TEST_CASE("buddy::openprinttag::filament_usage_tracker init read with an unrecoverable error") {
+    reset_test_state();
+    auto &tracker = filament_usage_tracker();
+
+    const ToolTag tag { tool(1), ToolTag::UIDHash(100) };
+    assigned_tags.insert_or_assign(1, tag);
+    stub_data[tag.field(MainField::actual_netto_full_weight)] = full_weight_g;
+
+    const auto error = GENERATE(Request::Error::not_implemented, Request::Error::write_protected);
+    CAPTURE(std::to_underlying(error));
+    stub_data[tag.field(MainField::nominal_full_length)] = error;
+    step_tracker();
+    CHECK_FALSE(tracker.is_tracking(tool(1)));
+    CHECK(marlin_server::shown_warnings == Warnings { WarningType::OpenPrintTagCannotTrack });
+
+    INFO("The tag is not read again");
+    stub_data[tag.field(MainField::nominal_full_length)] = full_length_mm;
+    step_tracker();
+    CHECK_FALSE(tracker.is_tracking(tool(1)));
+}
+
+TEST_CASE("buddy::openprinttag::filament_usage_tracker write errors that stop tracking") {
+    reset_test_state();
+    auto &tracker = filament_usage_tracker();
+    const ToolTag tag = assign_tracked_tag(101);
+
+    // field_not_present is the reader's answer for a tag without an aux region; the others are unexpected for this write
+    const auto error = GENERATE(Request::Error::field_not_present, Request::Error::wrong_field_type, Request::Error::not_implemented);
+    CAPTURE(std::to_underlying(error));
+    stub_write_errors[tag.field(AuxField::consumed_weight)] = error;
+
+    extrude_and_flush(30);
+    step_tracker();
+    CHECK(write_count == 1);
+    CHECK_FALSE(tracker.is_tracking(tool(0)));
+    CHECK(marlin_server::shown_warnings == Warnings { WarningType::OpenPrintTagCannotTrack });
+
+    // Cannot track is sticky for the tag
+    extrude_and_flush(20);
+    step_tracker();
+    CHECK(write_count == 1);
+    CHECK(marlin_server::shown_warnings.size() == 1);
+
+    // The report keeps offering the data read at init, minus the extrusion since, even though it is not stored on the tag.
+    // Deliberate: Connect and the G-code compatibility check still get an estimate for the spool.
+    const auto report = tracker.filament_report(tool(0));
+    REQUIRE(report.has_value());
+    CHECK(report->full_weight_g == full_weight_g);
+    CHECK(report->remaining_weight_g == Catch::Approx(full_weight_g - (30 + 20) * full_weight_g / full_length_mm));
+}
+
+TEST_CASE("buddy::openprinttag::filament_usage_tracker consumed weight read errors") {
+    reset_test_state();
+    auto &tracker = filament_usage_tracker();
+    const ToolTag tag = assign_tracked_tag(103);
+
+    const auto error = GENERATE(Request::Error::not_implemented, Request::Error::write_protected);
+    CAPTURE(std::to_underlying(error));
+    stub_data[tag.field(AuxField::consumed_weight)] = error;
+
+    extrude_and_flush(30);
+    step_tracker();
+    CHECK_FALSE(tracker.is_tracking(tool(0)));
+    CHECK(marlin_server::shown_warnings == Warnings { WarningType::OpenPrintTagCannotTrack });
+    CHECK(write_count == 0);
 }

@@ -19,8 +19,13 @@ public:
     explicit inline WriteFieldRequest(ToolTag tag, const Value &value)
         : BaseWriteFieldRequest(tag.field(field), value) {
 
-        stub_data[tag.field(field)] = value;
         write_count++;
+        if (const auto it = stub_write_errors.find(tag.field(field)); it != stub_write_errors.end()) {
+            this->set_finished(std::unexpected(it->second));
+            return;
+        }
+
+        stub_data[tag.field(field)] = value;
         this->set_finished(std::monostate {});
     }
 };

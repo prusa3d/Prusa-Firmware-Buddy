@@ -227,11 +227,11 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::tool_init_asy
 
         case Error::region_corrupt:
         case Error::tag_invalid:
+        case Error::not_implemented: // Unexpected for a read
+        case Error::write_protected: // Unexpected for a read
             // Unrecoverable problem, report that we won't be able to track filament usage
             return cannot_track_finish_cb;
 
-        case Error::not_implemented:
-        case Error::write_protected:
         case Error::_cnt:
             bsod_unreachable();
         }
@@ -306,12 +306,11 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::write_consump
             case Error::region_corrupt:
             case Error::tag_invalid:
             case Error::wrong_field_type:
+            case Error::write_protected: // Unexpected for a read
+            case Error::not_implemented: // Unexpected for a read
                 return cannot_track_finish_cb;
 
-            case Error::write_protected:
-            case Error::not_implemented:
             case Error::_cnt:
-                // These do not make sense for the request
                 bsod_unreachable();
             }
         }
@@ -346,17 +345,16 @@ FilamentUsageTracker::AsyncJobFinishCallback FilamentUsageTracker::write_consump
                 // The radio may be turned on again soon, retrying might help
                 return retry_finish_cb;
 
+            case Error::field_not_present: // No aux region (optional in the spec): nowhere to store the consumption
             case Error::data_too_big:
             case Error::region_corrupt:
             case Error::tag_invalid:
             case Error::write_protected:
+            case Error::not_implemented: // Unexpected for this write
+            case Error::wrong_field_type: // Unexpected for this write
                 return cannot_track_finish_cb;
 
-            case Error::not_implemented:
-            case Error::wrong_field_type:
-            case Error::field_not_present:
             case Error::_cnt:
-                // These do not make sense for the request
                 bsod_unreachable();
             }
         }

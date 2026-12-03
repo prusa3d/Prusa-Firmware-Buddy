@@ -117,6 +117,14 @@ MultiRequestBase::Report report_with_error(Request::Error error) {
 
 } // namespace
 
+TEST_CASE("buddy::openprinttag::MultiRequest report of an unimplemented request") {
+    // Not expected from the reader, but the code comes from it - must degrade, not crash
+    const auto report = report_with_error(Request::Error::not_implemented);
+    CHECK(report.any_unrecoverable_error);
+    CHECK(report.any_significant_error);
+    CHECK_FALSE(report.any_recoverable_error);
+}
+
 TEST_CASE("buddy::openprinttag::MultiRequest report of a disabled radio") {
     const auto report = report_with_error(Request::Error::radio_disabled);
     CHECK(report.any_recoverable_error);
