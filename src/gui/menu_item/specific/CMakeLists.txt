@@ -17,3 +17,11 @@ endif()
 if(HAS_SWITCHABLE_AUTO_RETRACT)
   target_sources(firmware PRIVATE menu_items_auto_retract.cpp)
 endif()
+
+if(HAS_PRESSURE_ADVANCE_CALIBRATION)
+  target_sources(firmware PRIVATE menu_items_pressure_advance_calibration.cpp)
+endif()
+
+if(HAS_AUX_CHAMBER_LIGHT)
+  target_sources(firmware PRIVATE menu_items_aux_chamber_light.cpp)
+endif()

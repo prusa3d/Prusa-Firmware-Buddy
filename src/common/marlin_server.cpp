@@ -80,8 +80,17 @@
     #include <feature/cancel_object/cancel_object.hpp>
 #endif
 
+#include <option/has_pressure_advance_calibration.h>
+#if HAS_PRESSURE_ADVANCE_CALIBRATION()
+    #include <feature/pressure_advance_calibration/pressure_advance_calibration.hpp>
+#endif
+
 #include <option/has_power_panic.h>
 #include <option/has_spool_join.h>
+#include <option/has_usb_drive_format.h>
+#if HAS_USB_DRIVE_FORMAT()
+    #include <usb_host.h>
+#endif
 #if HAS_SPOOL_JOIN()
     #include "module/prusa/spool_join.hpp"
 #endif
@@ -299,6 +308,11 @@ static_assert(std::to_underlying(RequestFlag::_cnt) <= 32, "There are more flags
 static MutexAtomic<EncodedFSMResponse, freertos::Mutex> fsm_response = empty_encoded_fsm_response;
 
 namespace {
+
+#if HAS_USB_DRIVE_FORMAT()
+    /// Print starts that hold off formatting of the USB drive until the variables show their print state
+    uint8_t unpublished_print_starts = 0;
+#endif
 
     struct server_t {
         State print_state; // printing state (printing, paused, ...)
@@ -1529,6 +1543,15 @@ void print_start(const char *filename, const GCodeReaderPosition &resume_pos, Pr
         return;
     }
 
+#if HAS_USB_DRIVE_FORMAT()
+    if (!usb_host::begin_print_start()) {
+        log_warning(MarlinServer, "Not starting the print: the USB drive is being formatted");
+        return;
+    }
+    // Formatting reads the print state of the variables, so the start holds it off until they show it
+    ScopeGuard publish_print_start = [] { ++unpublished_print_starts; };
+#endif
+
     // Clear warnings before print, like heaters disabled after 30 minutes.
     clear_warning(WarningType::HeatersTimeout);
 
@@ -1653,39 +1676,8 @@ void serial_print_finalize(void) {
 #endif
 
 void print_abort(void) {
-
-    switch (server.print_state) {
-
-#if HAS_POWER_PANIC()
-    case State::PowerPanic_Resume:
-    case State::PowerPanic_AwaitingResume:
-#endif
-    case State::Printing:
-    case State::Paused:
-    case State::MediaErrorRecovery_BufferData:
-    case State::Resuming_BufferData:
-    case State::Resuming_Reheating:
-    case State::Finishing_WaitIdle:
-#if HAS_TOOL_CRASH_RECOVERY()
-    case State::CrashRecovery_Tool_Pickup:
-#endif
-        server.print_state = State::Aborting_Begin;
-        break;
-
-    case State::PrintInit:
-    case State::SerialPrintInit:
-    case State::PrintPreviewInit:
-    case State::PrintPreviewImage:
-    case State::PrintPreviewConfirmed:
-    case State::PrintPreviewQuestions:
-#if HAS_TOOL_MAPPING()
-    case State::PrintPreviewToolsMapping:
-#endif
-        server.print_state = State::Aborting_Preview;
-        break;
-
-    default:
-        break;
+    if (const auto target = print_abort_target(server.print_state)) {
+        server.print_state = *target;
     }
 }
 
@@ -2421,6 +2413,11 @@ static void _server_print_loop(void) {
         }
 #endif
 
+#if HAS_PRESSURE_ADVANCE_CALIBRATION()
+        // What has been calibrated for the previous print might not suit the filament of this one
+        pressure_advance_calibration::reset();
+#endif
+
 #if HAS_LOADCELL()
         if (!server.print_is_serial) {
             // Reset Live-Adjust-Z value before every print
@@ -2454,6 +2451,7 @@ static void _server_print_loop(void) {
 
 #if HAS_SERIAL_PRINT()
         if (server.print_is_serial) {
+            SerialPrinting::print_started();
             fsm_create(PhasesSerialPrinting::active);
         } else
 #endif
@@ -3005,6 +3003,9 @@ static void _server_print_loop(void) {
         // NOTE: endstops.enable_globally(false) above remains in effect through
         // resuming_begin(); a fallback tool_change() that needs G28 would silently fail to home.
         (void)prusa_toolchanger.recover_pp_toolchange(rd, active_tool, tc.phase);
+        if (server.print_state != State::PowerPanic_FinishIndxToolchange) {
+            break; // Aborted during the pickup
+        }
         server.print_state = State::Resuming_Begin;
         break;
     }
@@ -3309,7 +3310,12 @@ void resuming_begin(void) {
     //
     // And waiting after they've heat up wouldn't work, for obivous reasons.
     if (server.resume.active_tool != PrusaToolChanger::MARLIN_NO_TOOL_PICKED) {
-        tool_change(PhysicalToolIndex::from_raw(server.resume.active_tool), tool_return_t::no_return);
+        const bool picked = tool_change(PhysicalToolIndex::from_raw(server.resume.active_tool), tool_return_t::no_return);
+        server.print_state = state_after_resume_pickup(server.print_state, picked);
+        if (server.print_state != State::Resuming_Begin) {
+            log_warning(MarlinServer, "Resume tool pickup %s, not resuming", picked ? "interrupted" : "failed");
+            return;
+        }
         // Crash recovery must resume in place, without the park detour
         if (!crash_s.did_trigger()) {
             // Park for the reheat and the long Z return; on INDX the park position is over the wastebin
@@ -3695,6 +3701,11 @@ static void _server_update_vars() {
 
     // print state is updated last, to make sure other related variables (like job_id, filenames) are already set when we start print
     marlin_vars().print_state = static_cast<State>(server.print_state);
+#if HAS_USB_DRIVE_FORMAT()
+    for (; unpublished_print_starts > 0; --unpublished_print_starts) {
+        usb_host::end_print_start();
+    }
+#endif
 
     marlin_vars().media_position = media_position();
 

@@ -565,6 +565,9 @@ set_feature_for_printers(
 
 set_feature_for_printers(HAS_EMBEDDED_ESP32 "XL")
 set_feature_for_printers_master_board(HAS_INTERNAL_STORAGE_FLASH "iX")
+
+# Formatting of the USB drive from the menu. Not on the other printers yet - untried there.
+set_feature_for_printers_master_board(HAS_USB_DRIVE_FORMAT "COREONE_INDX")
 set(PRINTERS_WITH_SIDE_LEDS "XL" "COREONE" "COREONE_INDX" "COREONEL" "COREONEL_INDX")
 set(PRINTERS_WITH_TRANSLATIONS
     "COREONE"
@@ -736,7 +739,15 @@ set_feature_for_printers(HAS_REMOTE_ACCELEROMETER "XL" "XL_DEV_KIT" "COREONE_IND
 # Some printers require manual mounting of accelerometer to the board, nozzle or bed
 set_feature_for_printers(HAS_ATTACHABLE_ACCELEROMETER "MK3.5" "MK4" "COREONE")
 
-set_feature_for_printers(HAS_COLDPULL "MK3.5" "MK4" "XL" "COREONE" "COREONEL")
+set_feature_for_printers(
+  HAS_COLDPULL
+  "MK3.5"
+  "MK4"
+  "XL"
+  "COREONE"
+  "COREONE_INDX"
+  "COREONEL"
+  )
 
 set_feature_for_printers(HAS_BED_LEVEL_CORRECTION "MK3.5" "MINI")
 
@@ -859,6 +870,21 @@ endif()
 # Gantry squareness check measured by bumping the empty head into the outermost INDX docks. Not on
 # COREONEL_INDX yet - untested there.
 set_feature_for_printers(HAS_GANTRY_SQUARENESS_CHECK "COREONE_INDX")
+
+# Per-tool filament vendor and color, picked from preset and user-defined vendor and color
+# libraries. Only on the printer it is tested on.
+set_feature_for_printers(HAS_FILAMENT_SLOTS "COREONE_INDX")
+
+# Pressure advance measured with the load cell while a tool extrudes into the wastebin (M573, M574).
+# Needs the load cell and the nozzle cleaner. Not on COREONEL_INDX yet - untested there.
+set_feature_for_printers_master_board(HAS_PRESSURE_ADVANCE_CALIBRATION "COREONE_INDX")
+
+# On/off switch for an LED strip on the GPIO board's first open-drain output (IO expander pin 0).
+# Only on the printer it was written for.
+set_feature_for_printers_master_board(HAS_AUX_CHAMBER_LIGHT "COREONE_INDX")
+if(HAS_AUX_CHAMBER_LIGHT AND NOT HAS_I2C_EXPANDER)
+  message(FATAL_ERROR "HAS_AUX_CHAMBER_LIGHT needs HAS_I2C_EXPANDER")
+endif()
 
 if(HAS_TOOLCHANGER OR HAS_MMU2)
   define_boolean_option(HAS_TOOL_MAPPING yes)

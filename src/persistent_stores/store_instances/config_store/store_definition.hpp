@@ -66,10 +66,15 @@
 #include <option/has_anfc.h>
 #include <option/has_gantry_squareness_check.h>
 #include <option/has_indx.h>
+#include <option/has_filament_slots.h>
+#if HAS_FILAMENT_SLOTS()
+    #include <filament_library.hpp>
+#endif
 #include <option/has_wastebin_fill_tracking.h>
 #include <option/has_side_fsensor.h>
 #include <option/has_side_fsensor_invertible.h>
 #include <option/has_nozzle_cleaner_lite.h>
+#include <option/has_pressure_advance_calibration.h>
 #include <option/has_extra_experimental_settings.h>
 #include <common/extended_printer_type.hpp>
 #include <guiconfig/guiconfig.h>
@@ -551,6 +556,19 @@ struct CurrentStore
 
     StoreItem<EncodedBitset<max_user_filament_type_count>, defaults::visible_user_filament_types, ItemFlag::user_presets, journal::hash("Visible User Filament Types")> visible_user_filament_types;
 
+#if HAS_FILAMENT_SLOTS()
+    /// Vendor and color of the filament in each tool, kept after an unload as the previous spool.
+    /// Use FilamentSpool::for_tool and FilamentSpool::previous_for_tool.
+    StoreItemArray<FilamentSpool, FilamentSpool {}, ItemFlag::printer_state, journal::hash("Loaded Filament Spool"), 16, VirtualToolIndex::count> loaded_filament_spool;
+
+    StoreItemArray<FilamentLibraryName, defaults::user_filament_vendors, ItemFlag::user_presets, journal::hash("User Filament Vendors"), 16, user_filament_vendor_count> user_filament_vendors;
+    StoreItemArray<UserFilamentColor_EEPROM, defaults::user_filament_colors, ItemFlag::user_presets, journal::hash("User Filament Colors"), 16, user_filament_color_count> user_filament_colors;
+
+    /// Layout described by FilamentLibraryItem::user_visibility_bit_offset
+    StoreItem<EncodedBitset<32>, defaults::visible_filament_vendors, ItemFlag::user_presets, journal::hash("Visible Filament Vendors")> visible_filament_vendors;
+    StoreItem<EncodedBitset<32>, defaults::visible_filament_colors, ItemFlag::user_presets, journal::hash("Visible Filament Colors")> visible_filament_colors;
+#endif
+
     [[deprecated("Use the overload with VirtualToolIndex")]]
     FilamentType get_filament_type(uint8_t index);
 
@@ -810,6 +828,11 @@ struct CurrentStore
     StoreItem<int16_t, defaults::homing_sens_y, ItemFlag::calibrations | ItemFlag::common_misconfigurations, journal::hash("Homing Sens Y")> homing_sens_y; // Y axis homing sensitivity
 
     StoreItem<bool, !HAS_INDX(), ItemFlag::features, journal::hash("Stuck filament detection V2")> stuck_filament_detection;
+
+#if HAS_PRESSURE_ADVANCE_CALIBRATION()
+    /// Whether the pressure advance gets calibrated when a print asks for it, and the result used
+    StoreItem<bool, false, ItemFlag::features, journal::hash("Pressure Advance Calibration")> pressure_advance_calibration;
+#endif
 
     StoreItem<bool, false, ItemFlag::features, journal::hash("Stealth mode")> stealth_mode;
 
