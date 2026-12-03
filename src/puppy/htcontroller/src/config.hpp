@@ -277,16 +277,18 @@ static_assert(outlet_hold_milli_c > outlet_setpoint_milli_c);
 //     thermistor + chamber_z_gain(bed Z) * clamp(bed - thermistor, 0, chamber_rise_max)
 // with the gain in per-mille, interpolated linearly between the knots (Z in mm) and held beyond the ends. A bed no
 // warmer than the thermistor adds nothing, so with the bed off the chamber is the thermistor.
-// MEASURED. The gain is not monotonic in Z.
+// MEASURED (2026-11-20/21, four prints on two printers): the knots from Z 40 up, against air probes on the X carriage
+// during prints with the bed at 110 C, the thermistor read with a beta of 4267 K. The estimate follows the carriage
+// air within 1 K from Z 8 up. The gain is not monotonic in Z.
+// DECISION: the Z 0 knot. No gain fits below Z 8: the carriage air equals the thermistor during the heat-up and is
+// 15 K over it during the first layer. The gain there lies between the two.
 constexpr auto chamber_z_gain_knots = std::to_array<Knot>({
-    { 0, 171 },
-    { 8, 171 },
-    { 40, 165 },
-    { 110, 81 },
-    { 205, 117 },
-    { 245, 104 },
-    { 300, 94 },
-    { 360, 85 },
+    { 0, 160 },
+    { 40, 160 },
+    { 110, 85 },
+    { 205, 5 },
+    { 300, 15 },
+    { 360, 50 },
 });
 static_assert(knots_sorted(chamber_z_gain_knots) && chamber_z_gain_knots.front().x == 0);
 // DECISION: the correction stops growing at this rise
