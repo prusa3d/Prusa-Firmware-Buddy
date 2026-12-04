@@ -50,6 +50,7 @@
 #include <raii/auto_restore.hpp>
 #include <cinttypes>
 #include <time.h>
+#include <unistd.h>
 #include <footer_items_heaters.hpp>
 #include <footer_line.hpp>
 #include <freertos/critical_section.hpp>
@@ -1057,6 +1058,38 @@ void MI_DISPLAY_BAUDRATE::OnChange(size_t) {
 #endif
 
 /*****************************************************************************/
+namespace {
+
+constexpr const char *log_location = "/usb/";
+
+/// Appends the name of a new log file: the local time if known, else the first unused number
+void append_log_filename(StringBuilder &filename) {
+    struct tm now;
+    // The local time already includes the timezone offset
+    if (const time_t t = time_tools::get_local_time(); t != time_tools::invalid_time && gmtime_r(&t, &now)) {
+        filename.append_printf("log_%04d%02d%02d_%02d%02d%02d.txt", now.tm_year + 1900, now.tm_mon + 1, now.tm_mday, now.tm_hour, now.tm_min, now.tm_sec);
+        return;
+    }
+
+    // Only NTP sets the time, so a printer without network (e.g. in production) numbers its logs
+    static constexpr unsigned max_log_number = 999;
+    const auto append_numbered = [](StringBuilder &builder, unsigned number) {
+        builder.append_printf("log_%03u.txt", number);
+    };
+    for (unsigned number = 1; number <= max_log_number; number++) {
+        ArrayStringBuilder<filename_defs::hybrid_path_buffer_size> filepath;
+        append_numbered(filepath.append_string(log_location), number);
+        if (filepath.is_ok() && access(filepath.str(), F_OK) != 0) {
+            append_numbered(filename, number);
+            return;
+        }
+    }
+
+    filename.append_string("log.txt");
+}
+
+} // namespace
+
 MI_LOG_TO_TXT::MI_LOG_TO_TXT()
     : WI_ICON_SWITCH_OFF_ON_t(logging::file_log_is_enabled(), _("Save Logs To File")) {}
 
@@ -1067,17 +1100,16 @@ void MI_LOG_TO_TXT::OnChange(size_t) {
         return;
     }
 
-    static constexpr const char *location = "/usb/";
-    static constexpr const char *filename = "log.txt";
+    ArrayStringBuilder<filename_defs::filename_buffer_size> filename;
+    append_log_filename(filename);
 
-    ArrayStringBuilder<filename_defs::path_buffer_size> filepath;
-    filepath.append_string(location);
-    filepath.append_string(filename);
+    ArrayStringBuilder<filename_defs::hybrid_path_buffer_size> filepath;
+    filepath.append_string(log_location).append_string(filename.str());
 
     StringViewUtf8Parameters<filename_defs::filename_buffer_size> fmt_buf;
 
-    if (!logging::file_log_enable(filepath.str())) {
-        MsgBoxError(_("Failed to open file '%s' for writing.").formatted(fmt_buf, filename), Responses_Ok);
+    if (!filename.is_ok() || !filepath.is_ok() || !logging::file_log_enable(filepath.str())) {
+        MsgBoxError(_("Failed to open file '%s' for writing.").formatted(fmt_buf, filename.str()), Responses_Ok);
         set_value(false);
         return;
     }
@@ -1085,7 +1117,7 @@ void MI_LOG_TO_TXT::OnChange(size_t) {
     log_info(Marlin, "Printer: %s", PrinterModelInfo::current().id_str);
     log_info(Marlin, "Version: %s", version::project_version_full);
 
-    MsgBoxInfo(_("The printer will now save all logs to file until restart.\n\nLog file: %s").formatted(fmt_buf, filename), Responses_Ok);
+    MsgBoxInfo(_("The printer will now save all logs to file until restart.\n\nLog file: %s").formatted(fmt_buf, filename.str()), Responses_Ok);
     MsgBoxWarning(_("Turn the logging off before disconnecting the USB drive, or you risk damaging the filesystem!"), Responses_Ok);
 }
 
