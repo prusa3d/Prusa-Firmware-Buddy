@@ -2,6 +2,8 @@
  * @file
  */
 #include "PrusaGcodeSuite.hpp"
+#include "M862_common.hpp"
+#include "M862_parse.hpp"
 #include "Marlin/src/gcode/parser.h"
 #include "gcode/gcode.h"
 #include "common/printer_model.hpp"
@@ -19,6 +21,29 @@
 #ifdef PRINT_CHECKING_Q_CMDS
 
 using namespace buddy;
+
+static bool check_printer_model(const PrinterModelInfo *gcode_printer) {
+    using Check = buddy::gcode_compatibility::GeneralCheck;
+    buddy::gcode_compatibility::CompatibilityReport report;
+
+    if (!gcode_printer) {
+        report.failed_general_checks.set(Check::printer_model);
+    } else {
+        const PrinterGCodeCompatibilityReport compatibility = PrinterModelInfo::current().gcode_compatibility_report(*gcode_printer);
+        if (compatibility != PrinterGCodeCompatibilityReport { .is_compatible = true }) {
+    #if HAS_GCODE_COMPATIBILITY()
+            if (compatibility.is_compatible) {
+                report.failed_general_checks.set(Check::gcode_compatibility_mode);
+            } else
+    #endif
+            {
+                report.failed_general_checks.set(Check::printer_model);
+            }
+        }
+    }
+
+    return m862::enforce_gcode_compatibility(report);
+}
 
 static void setup_gcode_compatibility(const PrinterModelInfo *gcode_printer) {
     // Failed to identify the printer -> do nothing
@@ -111,8 +136,6 @@ static void setup_gcode_compatibility(const PrinterModelInfo *gcode_printer) {
  *   - `160` - iX
  */
 void PrusaGcodeSuite::M862_2() {
-    // Handle only Q
-    // P is ignored when printing (it is handled before printing by GCodeInfo.*)
     if (parser.boolval('Q')) {
         SERIAL_ECHO_START();
         char temp_buf[sizeof("  M862.2 P0123456789")];
@@ -121,8 +144,12 @@ void PrusaGcodeSuite::M862_2() {
         SERIAL_EOL();
     }
 
-    if (parser.boolval('P')) {
-        setup_gcode_compatibility(PrinterModelInfo::from_gcode_check_code(parser.value_int()));
+    if (parser.seenval('P')) {
+        const PrinterModelInfo *gcode_printer = PrinterModelInfo::from_gcode_check_code(parser.value_int());
+        if (m862::should_enforce_runtime_check() && !check_printer_model(gcode_printer)) {
+            return;
+        }
+        setup_gcode_compatibility(gcode_printer);
     }
 }
 
@@ -154,9 +181,9 @@ void PrusaGcodeSuite::M862_2() {
  *   - `iX`
  */
 void PrusaGcodeSuite::M862_3() {
-    // Handle only Q
-    // P is ignored when printing (it is handled before printing by GCodeInfo.*)
-    if (parser.boolval('Q')) {
+    const auto parsed = m862_parse::parse_string_p_command(parser.command_ptr);
+
+    if (parsed.has_q) {
         SERIAL_ECHO_START();
         SERIAL_ECHO("  M862.3 P \"");
         SERIAL_ECHO(PrinterModelInfo::current().id_str);
@@ -164,19 +191,13 @@ void PrusaGcodeSuite::M862_3() {
         SERIAL_EOL();
     }
 
-    // `P1` sets P without leaving a string argument
-    if (parser.boolval('P') && parser.string_arg) {
-        const char *arg = parser.string_arg;
-        while (*arg == ' ' || *arg == '\"') {
-            arg++;
+    if (parsed.p_str.has_value()) {
+        const std::string_view model_str = m862_parse::trim(*parsed.p_str);
+        const PrinterModelInfo *gcode_printer = PrinterModelInfo::from_id_str(model_str);
+        if (m862::should_enforce_runtime_check() && !check_printer_model(gcode_printer)) {
+            return;
         }
-
-        const char *arg_end = arg;
-        while (isalnum(*arg_end) || *arg_end == '.') {
-            arg_end++;
-        }
-
-        setup_gcode_compatibility(PrinterModelInfo::from_id_str(std::string_view(arg, arg_end)));
+        setup_gcode_compatibility(gcode_printer);
     }
 }
 

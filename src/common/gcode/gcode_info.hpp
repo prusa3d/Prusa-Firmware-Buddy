@@ -289,6 +289,8 @@ public:
      */
     void load(IGcodeReader &reader);
 
+    static bool is_up_to_date(const char *new_version);
+
 private:
     /** Iterate over items separated by some delimeter character */
     std::optional<std::string_view> iterate_items(std::span<char> &buffer, char separator);
@@ -313,5 +315,4 @@ private:
     void parse_m862(GcodeBuffer::String cmd);
     void parse_gcode(GcodeBuffer::String cmd, uint32_t &gcode_counter);
     void parse_comment(GcodeBuffer::String cmd, bool plaintext_gcodes);
-    bool is_up_to_date(const char *new_version);
 };

@@ -117,15 +117,14 @@ void G750(); ///< Move to absolute X,Y position with nozzle cleaner origin offse
 /// - `Q` - get machine value
 ///       - query is done during gcode execution (printing)
 /// - `P` - check if supplied value matches machine value
-///       - This check is done before starting the print from file
-///       - This parameter is ignored during print or if supplied via USB CDC
+///       - This check is done before starting the print from file, and at runtime for serial prints
 /// @{
 void M862_1(); //< Check nozzle diameter
 void M862_2(); //< Check model code
 void M862_3(); //< Check model name
 void M862_4(); //< Check firmware version
 void M862_5(); //< Check gcode level
-void M862_6(); //< Check gcode level
+void M862_6(); //< Check firmware features
 /// @}
 #endif
 

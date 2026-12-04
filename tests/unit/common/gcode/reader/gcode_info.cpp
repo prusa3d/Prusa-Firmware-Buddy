@@ -86,6 +86,12 @@ TEST_CASE("GCodeInfo::total_toolchanges") {
     CHECK(load(NEW_PLAIN) == std::nullopt);
 }
 
+TEST_CASE("GCodeInfo::is_up_to_date") {
+    CHECK(GCodeInfo::is_up_to_date("0.0.1"));
+    CHECK(!GCodeInfo::is_up_to_date("99.0.0"));
+    CHECK(GCodeInfo::is_up_to_date("invalid"));
+}
+
 TEST_CASE("GCodeInfo::is_valid_for_print", "[slow]") {
     struct stat st;
     REQUIRE(stat(NEW_ENCRYPTED, &st) == 0);

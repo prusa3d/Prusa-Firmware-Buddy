@@ -3,6 +3,7 @@
  */
 #include "../common/sound.hpp"
 #include "PrusaGcodeSuite.hpp"
+#include "M862_common.hpp"
 #include "../../lib/Marlin/Marlin/src/gcode/parser.h"
 #include "gcode_info.hpp"
 
@@ -28,14 +29,21 @@
  * - `P` - Gcode level
  */
 void PrusaGcodeSuite::M862_5() {
-    // Handle only Q
-    // P is ignored when printing (it is handled before printing by GCodeInfo.*)
     if (parser.boolval('Q')) {
         SERIAL_ECHO_START();
         char temp_buf[sizeof("  M862.5 P0123456789")];
         snprintf(temp_buf, sizeof(temp_buf), PSTR("  M862.5 P%lu"), GCodeInfo::gcode_level);
         SERIAL_ECHO(temp_buf);
         SERIAL_EOL();
+        return;
+    }
+
+    if (parser.seenval('P') && m862::should_enforce_runtime_check()) {
+        if (parser.value_ulong() > GCodeInfo::gcode_level) {
+            buddy::gcode_compatibility::CompatibilityReport report;
+            report.failed_general_checks.set(buddy::gcode_compatibility::GeneralCheck::gcode_level);
+            (void)m862::enforce_gcode_compatibility(report);
+        }
     }
 }
 

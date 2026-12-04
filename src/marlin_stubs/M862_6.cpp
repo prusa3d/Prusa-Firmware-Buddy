@@ -3,6 +3,8 @@
  */
 #include "../common/sound.hpp"
 #include "PrusaGcodeSuite.hpp"
+#include "M862_common.hpp"
+#include "M862_parse.hpp"
 #include "../../lib/Marlin/Marlin/src/gcode/parser.h"
 #include "gcode_info.hpp"
 #include <option/has_indx.h>
@@ -32,7 +34,7 @@
  *
  *#### Usage
  *
- *    M [ Q | P "<string>" ]
+ *    M862.6 [ Q | P "<string>" ]
  *
  *#### Parameters
  *
@@ -42,46 +44,98 @@
  * - `P "<string>"` - Check for feature
  */
 void PrusaGcodeSuite::M862_6() {
-    // Handle only Q
-    // P is ignored when printing (it is handled before printing by GCodeInfo.*)
-    if (!parser.boolval('Q')) {
-        return;
-    }
+    const auto parsed = m862_parse::parse_string_p_command(parser.command_ptr);
 
-    // Pure string composition, nothing to format: emitting the pieces straight to the serial
-    // keeps the feature names where they already live and costs no stack buffer.
-    const auto report = [](const char *feature) {
-        SERIAL_ECHO_START();
-        SERIAL_ECHOPGM("  M862.6 P\"");
-        SERIAL_ECHO(feature);
-        SERIAL_CHAR('"');
-        SERIAL_EOL();
-    };
+    if (parsed.has_q) {
+        // Pure string composition, nothing to format: emitting the pieces straight to the serial
+        // keeps the feature names where they already live and costs no stack buffer.
+        const auto report = [](const char *feature) {
+            SERIAL_ECHO_START();
+            SERIAL_ECHOPGM("  M862.6 P\"");
+            SERIAL_ECHO(feature);
+            SERIAL_CHAR('"');
+            SERIAL_EOL();
+        };
 
-    report(gcode_info::m862_6_input_shaper);
+        report(gcode_info::m862_6_input_shaper);
 
     #if HAS_MMU2()
-    if (MMU2::mmu2.Enabled()) {
-        report(gcode_info::m862_6_mmu);
-    }
+        if (MMU2::mmu2.Enabled()) {
+            report(gcode_info::m862_6_mmu);
+        }
     #endif
 
     #if HAS_INDX()
-    report(gcode_info::m862_6_indx_lock);
+        report(gcode_info::m862_6_indx_lock);
     #endif
 
     #if HAS_HT_HOTEND()
-    static_assert(PhysicalToolIndex::count == 1, "HT hotend is a single-tool printer feature");
-    if (config_store().hotend_type.get(0) == HotendType::high_temp) {
-        report(gcode_info::m862_6_ht_hotend);
-    }
+        static_assert(PhysicalToolIndex::count == 1, "HT hotend is a single-tool printer feature");
+        if (config_store().hotend_type.get(0) == HotendType::high_temp) {
+            report(gcode_info::m862_6_ht_hotend);
+        }
     #endif
-
     #if HAS_HTCONTROLLER()
-    if (buddy::chamber().capabilities().heating) {
-        report(gcode_info::m862_6_chamber_heater);
-    }
+        if (buddy::chamber().capabilities().heating) {
+            report(gcode_info::m862_6_chamber_heater);
+        }
     #endif
+        return;
+    }
+
+    if (!parsed.p_str.has_value() || !m862::should_enforce_runtime_check()) {
+        return;
+    }
+
+    const std::string_view feature = m862_parse::trim(*parsed.p_str);
+    if (feature.empty()) {
+        return;
+    }
+
+    using Check = buddy::gcode_compatibility::GeneralCheck;
+    buddy::gcode_compatibility::CompatibilityReport report;
+
+    if (m862_parse::iequals(feature, gcode_info::m862_6_input_shaper)) {
+        return;
+    }
+    #if HAS_MMU2()
+    if (m862_parse::iequals(feature, gcode_info::m862_6_mmu)) {
+        if (!MMU2::mmu2.Enabled()) {
+            report.failed_general_checks.set(Check::mmu);
+        } else {
+            return;
+        }
+    } else
+    #endif
+    #if HAS_INDX()
+        if (m862_parse::iequals(feature, gcode_info::m862_6_indx_lock)) {
+        return;
+    } else
+    #endif
+    #if HAS_HT_HOTEND()
+        if (m862_parse::iequals(feature, gcode_info::m862_6_ht_hotend)) {
+        static_assert(PhysicalToolIndex::count == 1, "HT hotend is a single-tool printer feature");
+        if (config_store().hotend_type.get(0) != HotendType::high_temp) {
+            report.failed_general_checks.set(Check::ht_hotend);
+        } else {
+            return;
+        }
+    } else
+    #endif
+    #if HAS_HTCONTROLLER()
+        if (m862_parse::iequals(feature, gcode_info::m862_6_chamber_heater)) {
+        if (!buddy::chamber().capabilities().heating) {
+            report.failed_general_checks.set(Check::chamber_heater);
+        } else {
+            return;
+        }
+    } else
+    #endif
+    {
+        report.failed_general_checks.set(Check::unsupported_features);
+    }
+
+    (void)m862::enforce_gcode_compatibility(report);
 }
 
 /** @}*/
