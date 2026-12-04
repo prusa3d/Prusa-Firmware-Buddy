@@ -129,6 +129,9 @@ bool printer_idle();
 // returns true if printer is printing, else false;
 bool is_printing();
 
+/// \returns true if a serial print is active or initializing
+bool is_serial_printing();
+
 /// \returns whether the server is currently processing or has queued any gcodes, motion and such
 bool is_processing();
 

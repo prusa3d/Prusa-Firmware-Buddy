@@ -31,15 +31,34 @@ void WindowMenuCompatibilityChecks::setup(Mode mode) {
 
     match(
         mode, //
-        [&](GCodeMode) {
+        [&](GCodeMode m) {
             gcode_compatibility::CompatibilityReport report;
-            if (tools_mapping::is_tool_mapping_possible()) {
+            if (m.explicit_checks.general_checks_mask != 0 || m.explicit_checks.virtual_tool_checks_mask != 0) {
+                // Runtime M862.* checks over serial pass only their failed check bitmasks via FSM data
+                // rather than populating GCodeInfo, so rebuild a targeted report from those masks.
+                static_assert(std::to_underlying(gcode_compatibility::GeneralCheck::_cnt) <= 16);
+                static_assert(std::to_underlying(gcode_compatibility::VirtualToolCheck::_cnt) <= 16);
+
+                for (uint8_t i = 0; i < std::to_underlying(gcode_compatibility::GeneralCheck::_cnt); ++i) {
+                    if (m.explicit_checks.general_checks_mask & (1U << i)) {
+                        report.failed_general_checks.set(i);
+                    }
+                }
+                // AggregateTools::yes below collapses tool-specific failures across all tools,
+                // so storing them on tool 0 displays their metadata without needing a tool index.
+                const auto tool0 = VirtualToolIndex::from_raw(0);
+                for (uint8_t i = 0; i < std::to_underlying(gcode_compatibility::VirtualToolCheck::_cnt); ++i) {
+                    if (m.explicit_checks.virtual_tool_checks_mask & (1U << i)) {
+                        report.failed_virtual_tool_checks[tool0].set(i);
+                    }
+                }
+            } else if (tools_mapping::is_tool_mapping_possible()) {
                 // Only report non-tool related problems
                 // Tool checks will be handled on the tool mapping screen
                 report.generate_without_toolmapping();
 
             } else {
-                // There will be no separate tooomapping screen,
+                // There will be no separate toolmapping screen,
                 // so show all problems, with the naive 1:1 toolmapping
                 report.generate_full({});
             }
@@ -172,7 +191,11 @@ void FrameCompatibilityChecks::update(const fsm::PhaseData &data) {
 
     case PhasesPrintPreview::gcode_incompatible_fatal:
     case PhasesPrintPreview::gcode_incompatible_warning:
-        setup(GCodeMode {});
+        // Media print previews pass zeroed phase data (falls back to GCodeInfo);
+        // runtime serial M862.* checks pass explicit failed-check bitmasks.
+        setup(GCodeMode {
+            .explicit_checks = fsm::deserialize_data<fsm_print_preview::GCodeIncompatibleData>(data),
+        });
         break;
 
     default:

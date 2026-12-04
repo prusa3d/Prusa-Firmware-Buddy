@@ -87,6 +87,12 @@ public:
   static void clear();
 
   /**
+   * Drop any queued commands behind the currently executing command while
+   * keeping the current slot intact so ok_to_send() still acknowledges it.
+   */
+  static void clear_pending();
+
+  /**
    * Enqueue one or many commands to run from program memory.
    * Note: process_injected_command() will process them.
    */
