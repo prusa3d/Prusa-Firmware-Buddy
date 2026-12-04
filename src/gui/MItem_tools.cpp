@@ -2,6 +2,7 @@
 #include "img_resources.hpp"
 #include "marlin_client.hpp"
 #include <common/marlin_vars.hpp>
+#include <common/otp.hpp>
 #include "marlin_server.hpp"
 #include "gui.hpp"
 #include "time_helper.hpp"
@@ -1115,6 +1116,9 @@ void MI_LOG_TO_TXT::OnChange(size_t) {
     }
 
     log_info(Marlin, "Printer: %s", PrinterModelInfo::current().id_str);
+    if (serial_nr_t serial_nr; otp_get_serial_nr(serial_nr) != 0) {
+        log_info(Marlin, "SN: %s", serial_nr.data());
+    }
     log_info(Marlin, "Version: %s", version::project_version_full);
 
     MsgBoxInfo(_("The printer will now save all logs to file until restart.\n\nLog file: %s").formatted(fmt_buf, filename.str()), Responses_Ok);
