@@ -174,6 +174,45 @@ pipeline {
                         }
                     }
                 }
+                stage('Recheck Release PRs') {
+                    agent {
+                        dockerfile {
+                            label 'docker-v2'
+                            filename 'utils/holly/Dockerfile'
+                            additionalBuildArgs '-t prusa-firmware-buddy'
+                        }
+                    }
+                    when {
+                        expression {
+                            return env.GIT_URL == 'git@github.com:prusa3d/Prusa-Firmware-Buddy-Private.git' &&
+                                env.BRANCH_NAME == 'private';
+                        }
+                    }
+                    steps {
+                        // A failure of the check itself must not fail the build.
+                        catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                            withCredentials([usernamePassword(credentialsId: '95fef0bf-6898-4833-8b37-178c18e3267e',
+                                                              usernameVariable: 'GITHUB_USER',
+                                                              passwordVariable: 'GITHUB_TOKEN')]) {
+                                sshagent(credentials: ['prusa_holly']) {
+                                    sh """
+                                        export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no"
+                                        git fetch origin +refs/heads/private:refs/remotes/origin/private
+                                        python3 utils/check_cherry_pick.py \
+                                            --source remotes/origin/private \
+                                            --repo prusa3d/Prusa-Firmware-Buddy-Private \
+                                            --recheck-from origin
+                                    """
+                                }
+                            }
+                        }
+                    }
+                    post {
+                        cleanup {
+                            deleteDir()
+                        }
+                    }
+                }
                 stage('Check Fixup Commits (Early Warning)') {
                     agent any
                     when {

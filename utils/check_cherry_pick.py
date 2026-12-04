@@ -9,6 +9,9 @@ both commits have to be the same; context and line numbers may differ.
 When every commit matches, the pull request gets an approving review.
 Otherwise a comment lists the commits that do not match and how they differ,
 and an earlier approval of this check is dismissed.
+
+With --recheck-from, the release pull requests with such a comment are checked
+again, so that they get approved once their originals land in the source.
 """
 
 import argparse
@@ -25,6 +28,7 @@ MARKER = '<!-- check-cherry-pick -->'
 CHERRY_PICK_RE = re.compile(r'^\(cherry picked from commit ([0-9a-f]{40})\)$',
                             re.MULTILINE)
 GITHUB_API = 'https://api.github.com'
+RELEASE_PREFIX = 'RELEASE-'
 MAX_DIFF_LINES = 200
 
 
@@ -161,9 +165,9 @@ def report(results: list[Result], source: str) -> str:
     return '\n'.join(out)
 
 
-class PullRequest:
+class GitHub:
 
-    def __init__(self, repo: str, number: int, token: str):
+    def __init__(self, repo: str, token: str):
         self.session = requests.Session()
         self.session.headers.update({
             'Authorization': f'Bearer {token}',
@@ -171,75 +175,131 @@ class PullRequest:
             'X-GitHub-Api-Version': '2022-11-28',
         })
         self.repo_url = f'{GITHUB_API}/repos/{repo}'
-        self.pr_url = f'{self.repo_url}/pulls/{number}'
-        self.issue_url = f'{self.repo_url}/issues/{number}'
 
     def request(self, method: str, url: str, **kwargs):
         response = self.session.request(method, url, timeout=30, **kwargs)
         response.raise_for_status()
         return response.json() if response.content else None
 
-    def paginated(self, url: str) -> list:
+    def paginated(self, url: str, **params) -> list:
         items = []
+        params['per_page'] = 100
         while url:
-            response = self.session.get(url,
-                                        params={'per_page': 100},
-                                        timeout=30)
+            response = self.session.get(url, params=params, timeout=30)
             response.raise_for_status()
             items += response.json()
             url = response.links.get('next', {}).get('url')
+            # The next link already carries the parameters.
+            params = {}
         return items
 
+    def open_release_prs(self) -> list[dict]:
+        return [
+            pr for pr in self.paginated(f'{self.repo_url}/pulls', state='open')
+            if pr['base']['ref'].startswith(RELEASE_PREFIX)
+        ]
+
+
+class PullRequest:
+
+    def __init__(self, github: GitHub, number: int):
+        self.github = github
+        self.pr_url = f'{github.repo_url}/pulls/{number}'
+        self.issue_url = f'{github.repo_url}/issues/{number}'
+
     def head(self) -> str:
-        return self.request('GET', self.pr_url)['head']['sha']
+        return self.github.request('GET', self.pr_url)['head']['sha']
 
     def own_reviews(self) -> list:
         return [
-            r for r in self.paginated(f'{self.pr_url}/reviews')
+            r for r in self.github.paginated(f'{self.pr_url}/reviews')
             if MARKER in (r['body'] or '') and r['state'] == 'APPROVED'
+        ]
+
+    def own_comments(self) -> list:
+        return [
+            c for c in self.github.paginated(f'{self.issue_url}/comments')
+            if MARKER in (c['body'] or '')
         ]
 
     def approve(self, head: str, body: str):
         if any(r['commit_id'] == head for r in self.own_reviews()):
             return
-        self.request('POST',
-                     f'{self.pr_url}/reviews',
-                     json={
-                         'commit_id': head,
-                         'event': 'APPROVE',
-                         'body': f'{MARKER}\n{body}',
-                     })
+        self.github.request('POST',
+                            f'{self.pr_url}/reviews',
+                            json={
+                                'commit_id': head,
+                                'event': 'APPROVE',
+                                'body': f'{MARKER}\n{body}',
+                            })
 
     def dismiss_approvals(self, message: str):
         for review in self.own_reviews():
-            self.request('PUT',
-                         f'{self.pr_url}/reviews/{review["id"]}/dismissals',
-                         json={'message': message})
+            self.github.request(
+                'PUT',
+                f'{self.pr_url}/reviews/{review["id"]}/dismissals',
+                json={'message': message})
 
     def set_comment(self, body: str | None):
         """Creates, updates or (with None) deletes the comment of this check."""
-        own = [
-            c for c in self.paginated(f'{self.issue_url}/comments')
-            if MARKER in (c['body'] or '')
-        ]
+        own = self.own_comments()
         if body is None:
             for comment in own:
-                self.request('DELETE', comment['url'])
+                self.github.request('DELETE', comment['url'])
             return
         body = f'{MARKER}\n{body}'
         if own:
-            self.request('PATCH', own[0]['url'], json={'body': body})
+            self.github.request('PATCH', own[0]['url'], json={'body': body})
         else:
-            self.request('POST',
-                         f'{self.issue_url}/comments',
-                         json={'body': body})
+            self.github.request('POST',
+                                f'{self.issue_url}/comments',
+                                json={'body': body})
+
+
+def check(base: str, source: str, head: str, pr: PullRequest | None):
+    commits = git('rev-list', '--reverse', f'{base}..{head}').split()
+    if not commits:
+        print('No commits to check.')
+        return
+
+    candidates = subjects(base, source)
+    results = [check_commit(c, source, candidates) for c in commits]
+    text = report(results, source)
+    print(text)
+    if not pr:
+        return
+
+    if all(not r.problem for r in results):
+        pr.set_comment(None)
+        pr.approve(head, text)
+    else:
+        pr.dismiss_approvals(
+            'The cherry-picks no longer match, see the comment.')
+        pr.set_comment(text)
+
+
+def recheck(github: GitHub, remote: str, source: str, dry_run: bool):
+    """Checks again the release PRs with a comment of this check.
+
+    Their originals may have landed in the source since.
+    """
+    for data in github.open_release_prs():
+        number = data['number']
+        base_ref = data['base']['ref']
+        pr = PullRequest(github, number)
+        if not pr.own_comments():
+            continue
+        print(f'PR #{number} into {base_ref}:')
+        git('fetch', '--quiet', remote,
+            f'+refs/heads/{base_ref}:refs/remotes/{remote}/{base_ref}',
+            f'+refs/pull/{number}/head:refs/remotes/{remote}/pr/{number}')
+        check(f'refs/remotes/{remote}/{base_ref}', source, data['head']['sha'],
+              None if dry_run else pr)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--base',
-                        required=True,
-                        help='release branch the PR targets')
+    parser.add_argument('--base', help='release branch the PR targets')
     parser.add_argument('--source',
                         required=True,
                         help='branch the commits are picked from')
@@ -248,35 +308,33 @@ def main() -> int:
     parser.add_argument('--pr',
                         type=int,
                         help='PR number, to review on GitHub')
+    parser.add_argument(
+        '--recheck-from',
+        metavar='REMOTE',
+        help='check again all open release PRs that did not match, '
+        'fetching them from REMOTE (needs --repo)')
+    parser.add_argument('--dry-run',
+                        action='store_true',
+                        help='only print the result, change nothing on GitHub')
     args = parser.parse_args()
 
-    pr = None
-    if args.repo and args.pr:
-        pr = PullRequest(args.repo, args.pr, os.environ['GITHUB_TOKEN'])
+    github = None
+    if args.repo:
+        github = GitHub(args.repo, os.environ['GITHUB_TOKEN'])
+
+    if args.recheck_from:
+        if not github:
+            parser.error('--recheck-from needs --repo')
+        recheck(github, args.recheck_from, args.source, args.dry_run)
+        return 0
+
+    if not args.base:
+        parser.error('give --base, or --recheck-from')
+    pr = PullRequest(github, args.pr) if github and args.pr else None
     head = args.head or (pr.head() if pr else None)
     if not head:
         parser.error('give --head, or --repo and --pr')
-
-    commits = git('rev-list', '--reverse', f'{args.base}..{head}').split()
-    if not commits:
-        print('No commits to check.')
-        return 0
-
-    candidates = subjects(args.base, args.source)
-    results = [check_commit(c, args.source, candidates) for c in commits]
-    text = report(results, args.source)
-    print(text)
-    ok = all(not r.problem for r in results)
-
-    if pr:
-        if ok:
-            pr.set_comment(None)
-            pr.approve(head, text)
-        else:
-            pr.dismiss_approvals(
-                'The cherry-picks no longer match, see the comment.')
-            pr.set_comment(text)
-
+    check(args.base, args.source, head, None if args.dry_run else pr)
     # Not matching is a normal outcome that wants a human review, not a failure.
     return 0
 
