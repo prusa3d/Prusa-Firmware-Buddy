@@ -103,13 +103,15 @@ constexpr int32_t limiter_load_present_mw = 5000;
 // DECISION: over-temperature on any of the three sensors, latched until reset. The outlet hold below has already
 // stopped the heater, so a reading above this means the regulation has failed.
 // MEASURED (Grafana, full duty): the ribs read at most 8 K above the outlet. At the outlet hold the ribs read about
-// 80 C. The trip also checks the higher heater reading, so a loose sensor cannot hide the real outlet air.
-constexpr int32_t trip_milli_c = 85'000;
-// DECISION: the heater outlet air limit. 72 C is the physical limit of the outlet air; the regulation stays below it.
+// 84 C. The trip also checks the higher heater reading, so a loose sensor cannot hide the real outlet air.
+constexpr int32_t trip_milli_c = 90'000;
+// DECISION: the heater outlet air limit. The limit is the ribs cover, which may reach 70 C at most. MEASURED with an
+// external sensor at full fan duty: at a 70 C outlet the air at the cover is 65 C. The regulation keeps the outlet
+// at its setpoint below; the hold is only a safety backstop that normal operation does not reach.
 // The heater is held at 0 from the upper value until the outlet has cooled to the lower one, whatever the regulator
 // asks for; the fans keep their policy meanwhile. A hold, not a latch.
-constexpr int32_t outlet_hold_milli_c = 72'000;
-constexpr int32_t outlet_release_milli_c = 67'000;
+constexpr int32_t outlet_hold_milli_c = 76'000;
+constexpr int32_t outlet_release_milli_c = 72'000;
 constexpr int32_t ribs_over_outlet_max_milli_k = 8'000; // MEASURED, see trip_milli_c
 static_assert(trip_milli_c - (outlet_hold_milli_c + ribs_over_outlet_max_milli_k) >= 5'000, "keep 5 K margin to the trip");
 // DECISION: when the regulator stops, each fan keeps the duty it ran at until BOTH the ribs and the outlet air read
@@ -258,12 +260,12 @@ constexpr int32_t chamber_target_max_milli_c = 60'000;
 // so a bare hold cycled the heater off and on every ~3.5 min and the chamber sat 1 K under the setpoint on the
 // average. MEASURED: a 7 K band (46 W/K) rang with a 55 s period and grew, so that is the ultimate gain and period.
 // The band is twice the ultimate one, half the gain, for a gain margin of 2; Ti is twice the period, as in
-// Tyreus-Luyben. The setpoint sits 3 K under the hold. Near the end of a tall print the bed is next to the heater
-// intake and the intake air alone brings the outlet to about 70 C. MEASURED: a 71 C setpoint left a quarter of the
-// budget there and the chamber 3 K short, so with this setpoint the chamber does not reach 60 C at that height.
+// Tyreus-Luyben. The setpoint sits 3 K under the hold and keeps the ribs cover at about 68 C (see the hold above).
+// A lower setpoint leaves the chamber short of 60 C: near the end of a tall print the bed is next to the heater
+// intake and the intake air alone brings the outlet close to the setpoint.
 // A hold leaves the limiter preloaded to zero power, so the heater comes back at a fraction of the budget and
 // climbs over Ti, not at once.
-constexpr int32_t outlet_setpoint_milli_c = 69'000;
+constexpr int32_t outlet_setpoint_milli_c = 73'000;
 constexpr uint32_t outlet_band_milli_k = 14'000;
 constexpr uint32_t outlet_ti_ms = 120'000;
 static_assert(outlet_hold_milli_c > outlet_setpoint_milli_c);
