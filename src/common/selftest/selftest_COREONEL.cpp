@@ -47,14 +47,13 @@ static constexpr auto Zfr_table = std::to_array<float>({ HOMING_FEEDRATE_Z / 60 
 #if HAS_INDX_HEAD()
 static constexpr float x_len_min = X_MAX_LENGTH;
 static constexpr float y_len_min = Y_MAX_LENGTH;
-static constexpr float z_len_min = 335;
 #elif HAS_NEXTRUDER()
 static constexpr float x_len_min = 302;
 static constexpr float y_len_min = 310;
-static constexpr float z_len_min = 333;
 #else
     #error "Fine-tune for the new nozzle option"
 #endif
+static constexpr float z_len_min = DEFAULT_Z_MAX_POS - Z_TRAVEL_SHORTFALL_MAX_MM;
 
 // reads data from eeprom, cannot be constexpr
 const AxisConfig_t selftest::Config_XAxis = {

@@ -802,6 +802,9 @@
     #define Z_MAX_POS Z_SIZE
 #endif
 
+/// The most the physical Z travel may fall short of Z_MAX_POS; the Z axis selftest fails a shorter one
+#define Z_TRAVEL_SHORTFALL_MAX_MM 3
+
 /// How much space there is between the bed and the ceiling for Z = 0 on CoreXY printers
 /// If defined, the printer will check max_printed_z and if a move would result in the model getting above this clearance,
 /// it will prompt the user
@@ -1022,7 +1025,7 @@
  *
  *    P0  (Default) If Z is below park Z raise the nozzle.
  *    P1  Raise the nozzle always to Z-park height.
- *    P2  Raise the nozzle by Z-park amount, limited to Z_MAX_POS.
+ *    P2  Raise the nozzle by Z-park amount, limited to Z_MAX_POS - Z_TRAVEL_SHORTFALL_MAX_MM (never lowered).
  */
     #define Y_AXIS_PURGE_POS -7.0f ///< Position where slicer purges extruders on XL
     static_assert(Y_AXIS_PURGE_POS > Y_MIN_POS, "Invalid purge position");

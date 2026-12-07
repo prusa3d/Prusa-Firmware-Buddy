@@ -3468,7 +3468,7 @@ static void lift_head() {
     }
 #endif
 
-    const float distance = std::min(target_z, Z_MAX_POS) - current_position.z;
+    const float distance = std::min(target_z, mapi::max_park_z(current_position.z)) - current_position.z;
 
     static_assert(Z_NOZZLE_PARK_POINT > 0);
 

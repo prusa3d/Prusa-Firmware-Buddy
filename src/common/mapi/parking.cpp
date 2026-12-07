@@ -1,5 +1,7 @@
 #include "parking.hpp"
 
+#include <algorithm>
+
 #include <Marlin/src/gcode/gcode.h>
 #include <Marlin/src/module/motion.h>
 #include <config_store/store_instance.hpp>
@@ -189,13 +191,17 @@ xyz_pos_t ParkingPosition::to_xyz_pos(const xyz_pos_t &pos) const {
     return result;
 }
 
+float max_park_z(float reference_z) {
+    return std::max({ static_cast<float>(Z_MAX_POS) - Z_TRAVEL_SHORTFALL_MAX_MM, reference_z, planner.max_printed_z });
+}
+
 float ParkingPosition::resolve_z(float reference_z) const {
     return match(
         z, //
         [&](Unchanged) { return reference_z; }, //
         [](float val) { return val; }, //
         [&](Relative arg) {
-            return std::clamp<float>(reference_z + arg.delta, Z_MIN_POS, Z_MAX_POS);
+            return std::clamp<float>(reference_z + arg.delta, Z_MIN_POS, max_park_z(reference_z));
         }, //
         [&](AtLeast arg) {
             float min_z = arg.absolute;
@@ -204,8 +210,8 @@ float ParkingPosition::resolve_z(float reference_z) const {
                 min_z = std::max(min_z, planner.max_printed_z + arg.above_print);
             }
 
-            // Don't let Z go down
-            return std::clamp<float>(reference_z, min_z, Z_MAX_POS);
+            // Don't let Z go down; min_z may lie above the cap, which wins
+            return std::min(std::max(reference_z, min_z), max_park_z(reference_z));
         } //
     );
 }

@@ -61,6 +61,12 @@ enum class ParkPosition : uint8_t {
     _cnt,
 };
 
+/// Highest Z a park from reference_z (the current Z) may move to.
+/// The physical Z travel may end up to Z_TRAVEL_SHORTFALL_MAX_MM short of Z_MAX_POS (the selftest accepts that),
+/// and a move into the end of the travel loses steps, so the nozzle returns lower than it left.
+/// Never below reference_z or the print, so that a park never moves down.
+[[nodiscard]] float max_park_z(float reference_z);
+
 /// Describes a position, or rather behavior for parking
 /// The behavior might also be for example a relative Z lift, or some axes might not be moved at all
 struct ParkingPosition {
@@ -69,7 +75,7 @@ struct ParkingPosition {
         constexpr bool operator==(const Unchanged &) const = default;
     };
 
-    /// Moves relatively to the current position, clamped to the machine limits
+    /// Moves relatively to the current position, clamped to Z_MIN_POS and max_park_z()
     struct Relative {
         float delta;
 
@@ -109,7 +115,7 @@ struct ParkingPosition {
 
     /// Resolves the Z component against reference_z (the current Z): Unchanged yields
     /// reference_z, an absolute value yields itself, Relative offsets reference_z and
-    /// AtLeast raises it to a floor; Relative/AtLeast are clamped to Z_MAX_POS.
+    /// AtLeast raises it to a floor; Relative/AtLeast are capped by max_park_z().
     float resolve_z(float reference_z) const;
 
     // Synchronizes this provided position and provides appropriate xyz_pos_t

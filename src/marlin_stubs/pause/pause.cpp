@@ -1603,7 +1603,7 @@ void Pause::park_nozzle_and_notify() {
     setPhase(is_unstoppable() ? PhasesLoadUnload::Parking_unstoppable : PhasesLoadUnload::Parking_stoppable);
 
     const mapi::ParkingPosition &park = settings.park_point;
-    // Resolve Z against the live position; resolve_z already clamps to Z_MAX_POS.
+    // Resolve Z against the live position; resolve_z already caps it by max_park_z().
     const float target_Z = park.resolve_z(current_position.z);
 
     // Initial retract before move to filament change position

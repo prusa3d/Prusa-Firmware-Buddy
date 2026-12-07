@@ -28,6 +28,8 @@
 #include <option/has_precise_homing_corexy.h>
 #include <option/has_precise_homing.h>
 #include <option/has_indx.h>
+#include <option/has_indx_head.h>
+#include <option/has_nextruder.h>
 #include <option/has_print_sheet_detection.h>
 
 // clang-format off
@@ -879,6 +881,15 @@ static constexpr float EXTRUDER_SERVICE_MOVE_E_FACTOR = static_cast<float>(CALIB
     #define Z_MAX_POS Z_SIZE
 #endif
 
+/// The most the physical Z travel may fall short of Z_MAX_POS; the Z axis selftest fails a shorter one
+#if HAS_INDX_HEAD()
+    #define Z_TRAVEL_SHORTFALL_MAX_MM 3
+#elif HAS_NEXTRUDER()
+    #define Z_TRAVEL_SHORTFALL_MAX_MM 5
+#else
+    #error "Set the Z travel shortfall for the new head"
+#endif
+
 /// How much space there is between the bed and the ceiling for Z = 0 on CoreXY printers
 /// If defined, the printer will check max_printed_z and if a move would result in the model getting above this clearance,
 /// it will prompt the user
@@ -1119,7 +1130,7 @@ static constexpr float EXTRUDER_SERVICE_MOVE_E_FACTOR = static_cast<float>(CALIB
  *
  *    P0  (Default) If Z is below park Z raise the nozzle.
  *    P1  Raise the nozzle always to Z-park height.
- *    P2  Raise the nozzle by Z-park amount, limited to Z_MAX_POS.
+ *    P2  Raise the nozzle by Z-park amount, limited to Z_MAX_POS - Z_TRAVEL_SHORTFALL_MAX_MM (never lowered).
  */
     // Specify a park position as { X, Y, Z }
 #if HAS_INDX()
