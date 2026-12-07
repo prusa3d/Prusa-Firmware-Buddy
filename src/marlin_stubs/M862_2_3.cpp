@@ -164,7 +164,8 @@ void PrusaGcodeSuite::M862_3() {
         SERIAL_EOL();
     }
 
-    if (parser.boolval('P')) {
+    // `P1` sets P without leaving a string argument
+    if (parser.boolval('P') && parser.string_arg) {
         const char *arg = parser.string_arg;
         while (*arg == ' ' || *arg == '\"') {
             arg++;
