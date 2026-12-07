@@ -76,11 +76,9 @@ public:
         };
     }
 
+    /// The sweep completed with the accelerometer following the excited axis.
     bool is_valid() const {
-        // Not sure about the physical interpretation of this heuristic but it seems to work...
-        return std::all_of(samples.begin(), samples.end(), [](float sample) {
-            return sample > 0.001f;
-        });
+        return valid;
     }
 
     void dump(char axis) const {
@@ -112,6 +110,7 @@ public:
     }
 
     std::array<float, sample_count(frequency_range)> samples;
+    bool valid = false;
 };
 
 struct Context {
@@ -296,6 +295,8 @@ static PhasesInputShaperCalibration measuring_axis(
     }
 
     float frequency = frequency_range.start;
+    float max_axis_gain = 0.f;
+    spectrum.valid = false;
 
     struct {
         float prev_progress = -1;
@@ -344,11 +345,16 @@ static PhasesInputShaperCalibration measuring_axis(
             bsod_unreachable();
         }
 
+        max_axis_gain = std::max(max_axis_gain, result->gain[logicalAxis]);
         result->gain[logicalAxis] = max(result->gain[logicalAxis] - 1.f, 0.f);
         spectrum.samples[i] = result->gain_square();
         frequency += frequency_range.increment;
     }
     spectrum.dump(logicalAxis == X_AXIS ? 'x' : 'y');
+
+    // Below the resonance, an accelerometer moving with the axis measures gain ~1; a detached or misoriented one stays near 0.
+    constexpr float min_axis_gain = 0.5f;
+    spectrum.valid = max_axis_gain >= min_axis_gain && spectrum.max() > 0.f;
     if (spectrum.is_valid()) {
         return next_phase;
     } else {
