@@ -36,6 +36,64 @@ def get_version_info() {
     ]
 }
 
+def get_build_url() {
+    def base_url = "https://holly.prusa3d.com/job/Prusa-Firmware-Buddy-Private/job/Multibranch/job"
+    if (env.CHANGE_ID) {
+        return "${base_url}/PR-${env.CHANGE_ID}/${env.BUILD_NUMBER}/"
+    } else {
+        return "${base_url}/${env.BRANCH_NAME}/${env.BUILD_NUMBER}/"
+    }
+}
+
+// Why the steps of this build failed, for the comment on the PR
+failure_reports = []
+
+def report_failure(String stage, String item, String kind, String text) {
+    failure_reports << [stage: stage, item: item, kind: kind, text: text]
+}
+
+def is_reported(String stage, String item) {
+    for (report in failure_reports) {
+        if (report.stage == stage && report.item == item) {
+            return true
+        }
+    }
+    return false
+}
+
+// Reports an exception of body that no step has reported yet, such as a
+// failed stash.
+def reported(String stage, String item, Closure body) {
+    try {
+        body()
+    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+        throw e
+    } catch (e) {
+        if (!is_reported(stage, item)) {
+            report_failure(stage, item, 'text', e.message ?: e.toString())
+        }
+        throw e
+    }
+}
+
+// Runs a shell script and, if it fails, reports why, from its output.
+// kind tells utils/build_failure_report.py what to look for.
+def sh_reported(String stage, String item, String kind, String script) {
+    def status = sh(returnStatus: true, script: """#!/bin/bash
+        set -o pipefail
+        (
+        set -ex +o pipefail
+        ${script}
+        ) 2>&1 | tee holly-step.log
+    """)
+    if (status != 0) {
+        def summary = sh(returnStdout: true,
+                         script: "python3 utils/build_failure_report.py summarize ${kind} holly-step.log || true")
+        report_failure(stage, item, 'markdown', summary.trim())
+        error("${stage} ${item} failed")
+    }
+}
+
 def should_run_integration_tests() {
     // Prevent running integration tests outside of our private fork.
     if (env.GIT_URL != 'git@github.com:prusa3d/Prusa-Firmware-Buddy-Private.git') {
@@ -76,13 +134,7 @@ pipeline {
                         script {
                             version = get_version_info()
                             tag_name = "build/${version.full}"
-                            base_url = "https://holly.prusa3d.com/job/Prusa-Firmware-Buddy-Private/job/Multibranch/job"
-                            if (env.CHANGE_ID) {
-                                url = "${base_url}/PR-${env.CHANGE_ID}/${env.BUILD_NUMBER}/"
-                            } else {
-                                url = "${base_url}/${env.BRANCH_NAME}/${env.BUILD_NUMBER}/"
-                            }
-                            message = "${tag_name}\n\nBuilt by Holly at ${url}"
+                            message = "${tag_name}\n\nBuilt by Holly at ${get_build_url()}"
                             sshagent(credentials: ['prusa_holly']) {
                                 sh """
                                     export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no"
@@ -112,19 +164,19 @@ pipeline {
                     }
                     steps {
                         catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-                        sh """
-                        ln -fs /work/.dependencies
-                        ln -fs /work/.venv
-                        . .venv/bin/activate
+                            sh_reported('Check Formatting', '', 'format', """
+                                ln -fs /work/.dependencies
+                                ln -fs /work/.venv
+                                . .venv/bin/activate
 
-                        export XDG_CACHE_HOME=\$PWD/.cache
-                        prek run -c .pre-commit-config.yaml \
-                            --source remotes/origin/${env.CHANGE_TARGET} \
-                            --origin HEAD \
-                            --show-diff-on-failure \
-                            --hook-stage manual
-                        """
-                    }
+                                export XDG_CACHE_HOME=\$PWD/.cache
+                                prek run -c .pre-commit-config.yaml \
+                                    --source remotes/origin/${env.CHANGE_TARGET} \
+                                    --origin HEAD \
+                                    --show-diff-on-failure \
+                                    --hook-stage manual
+                            """)
+                        }
                     }
                     post {
                         cleanup {
@@ -325,31 +377,33 @@ pipeline {
 
                                 // create the build stages
                                 catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-                                    sshagent(credentials: ['prusa_holly']) {
-                                        sh """
-                                            export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no"
-                                            ln -fs /work/.dependencies
-                                            ln -fs /work/.venv
-                                            . .venv/bin/activate
-                                            rm -rf build
-                                            python3 utils/build.py \
-                                                --preset ${config.preset} \
-                                                --build-type ${config.build_type} \
-                                                --bootloader ${config.bootloader} \
-                                                --no-store-output \
-                                                --skip-bootstrap \
-                                                --version-suffix=${version.suffix_full} \
-                                                --version-suffix-short=${version.suffix_short} \
-                                                -DCUSTOM_COMPILE_OPTIONS:STRING="-Werror" \
-                                            -DDEVELOPMENT_ITEMS_ENABLED:BOOL=${dev_items}
-                                        """
+                                    reported('Build', config.preset) {
+                                        sshagent(credentials: ['prusa_holly']) {
+                                            sh_reported('Build', config.preset, 'build', """
+                                                export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no"
+                                                ln -fs /work/.dependencies
+                                                ln -fs /work/.venv
+                                                . .venv/bin/activate
+                                                rm -rf build
+                                                python3 utils/build.py \
+                                                    --preset ${config.preset} \
+                                                    --build-type ${config.build_type} \
+                                                    --bootloader ${config.bootloader} \
+                                                    --no-store-output \
+                                                    --skip-bootstrap \
+                                                    --version-suffix=${version.suffix_full} \
+                                                    --version-suffix-short=${version.suffix_short} \
+                                                    -DCUSTOM_COMPILE_OPTIONS:STRING="-Werror" \
+                                                -DDEVELOPMENT_ITEMS_ENABLED:BOOL=${dev_items}
+                                            """)
+                                        }
+                                        // stash the build artifacts for use by the integration tests
+                                        stash(name: stash_name, includes: "build/*boot/firmware*")
+                                        // archive build products
+                                        archiveArtifacts artifacts: 'build/products/*', fingerprint: true
+                                        // cleanup
+                                        sh """rm -rf build*"""
                                     }
-                                    // stash the build artifacts for use by the integration tests
-                                    stash(name: stash_name, includes: "build/*boot/firmware*")
-                                    // archive build products
-                                    archiveArtifacts artifacts: 'build/products/*', fingerprint: true
-                                    // cleanup
-                                    sh """rm -rf build*"""
                                 }
                             }
                         }
@@ -374,14 +428,16 @@ pipeline {
                         }
                     }
                     steps {
-                        sh """
-                        ln -fs /work/.dependencies
-                        ln -fs /work/.venv
-                        . .venv/bin/activate
+                        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                            sh_reported('Unit Tests', '', 'tests', """
+                                ln -fs /work/.dependencies
+                                ln -fs /work/.venv
+                                . .venv/bin/activate
 
-                        # Build tests using the test build script
-                        python3 utils/build_tests.py --run -- --output-on-failure
-                        """
+                                # Build tests using the test build script
+                                python3 utils/build_tests.py --run -- --output-on-failure
+                            """)
+                        }
                     }
                     post {
                         failure {
@@ -477,14 +533,16 @@ pipeline {
                         }
                     }
                     steps {
-                        sh """
-                        ln -fs /work/.dependencies
-                        ln -fs /work/.venv
-                        . .venv/bin/activate
-                        utils/generate-error-codes-report.py | tee error-codes-report.txt
-                        utils/translations_and_fonts/generate-translations-report.sh | tee translations-report.txt
-                        utils/generate-icon-parity-report.py | tee icon-parity-report.txt
-                        """
+                        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                            sh_reported('Pre-release checks', '', 'log', """
+                                ln -fs /work/.dependencies
+                                ln -fs /work/.venv
+                                . .venv/bin/activate
+                                utils/generate-error-codes-report.py | tee error-codes-report.txt
+                                utils/translations_and_fonts/generate-translations-report.sh | tee translations-report.txt
+                                utils/generate-icon-parity-report.py | tee icon-parity-report.txt
+                            """)
+                        }
                     }
                     post {
                         always {
@@ -499,16 +557,19 @@ pipeline {
                         expression { env.CHANGE_TARGET }
                     }
                     steps {
-                        script {
-                            def fixupCommits = sh(
-                                script: "git log --pretty=format:'%s' remotes/origin/${env.CHANGE_TARGET}..HEAD --grep='^fixup!'",
-                                returnStdout: true
-                            ).trim()
+                        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                            script {
+                                def fixupCommits = sh(
+                                    script: "git log --pretty=format:'%s' remotes/origin/${env.CHANGE_TARGET}..HEAD --grep='^fixup!'",
+                                    returnStdout: true
+                                ).trim()
 
-                            if (fixupCommits) {
-                                error("Found fixup! commits in the PR branch. Please squash them before merging:\n${fixupCommits}")
-                            } else {
-                                echo "No fixup! commits found."
+                                if (fixupCommits) {
+                                    report_failure('Check Fixup Commits', '', 'text', fixupCommits)
+                                    error("Found fixup! commits in the PR branch. Please squash them before merging:\n${fixupCommits}")
+                                } else {
+                                    echo "No fixup! commits found."
+                                }
                             }
                         }
                     }
@@ -517,6 +578,53 @@ pipeline {
                             deleteDir()
                         }
                     }
+                }
+            }
+        }
+
+        // Every stage before this one has to catch its errors, or this one
+        // does not run.
+        stage('Report Failures') {
+            agent {
+                dockerfile {
+                    label 'docker-v2'
+                    filename 'utils/holly/Dockerfile'
+                    additionalBuildArgs '-t prusa-firmware-buddy'
+                }
+            }
+            when {
+                expression {
+                    return env.GIT_URL == 'git@github.com:prusa3d/Prusa-Firmware-Buddy-Private.git' &&
+                        env.CHANGE_ID;
+                }
+            }
+            steps {
+                // A failure of the report itself must not fail the build.
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    script {
+                        sh 'rm -rf failure-reports && mkdir failure-reports'
+                        for (int i = 0; i < failure_reports.size(); i++) {
+                            def report = failure_reports[i]
+                            writeFile(file: "failure-reports/${i}",
+                                      text: "${report.stage}\n${report.item}\n${report.kind}\n${report.text}\n")
+                        }
+                    }
+                    withCredentials([usernamePassword(credentialsId: '95fef0bf-6898-4833-8b37-178c18e3267e',
+                                                      usernameVariable: 'GITHUB_USER',
+                                                      passwordVariable: 'GITHUB_TOKEN')]) {
+                        sh """
+                            python3 utils/build_failure_report.py post failure-reports \
+                                --repo prusa3d/Prusa-Firmware-Buddy-Private \
+                                --pr ${env.CHANGE_ID} \
+                                --result ${currentBuild.currentResult} \
+                                --build-url ${get_build_url()}
+                        """
+                    }
+                }
+            }
+            post {
+                cleanup {
+                    deleteDir()
                 }
             }
         }
