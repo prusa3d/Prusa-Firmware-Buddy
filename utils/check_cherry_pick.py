@@ -22,12 +22,11 @@ import subprocess
 import sys
 from dataclasses import dataclass
 
-import requests
+from github_pr import GitHub, PullRequest
 
 MARKER = '<!-- check-cherry-pick -->'
 CHERRY_PICK_RE = re.compile(r'^\(cherry picked from commit ([0-9a-f]{40})\)$',
                             re.MULTILINE)
-GITHUB_API = 'https://api.github.com'
 RELEASE_PREFIX = 'RELEASE-'
 MAX_DIFF_LINES = 200
 
@@ -165,95 +164,11 @@ def report(results: list[Result], source: str) -> str:
     return '\n'.join(out)
 
 
-class GitHub:
-
-    def __init__(self, repo: str, token: str):
-        self.session = requests.Session()
-        self.session.headers.update({
-            'Authorization': f'Bearer {token}',
-            'Accept': 'application/vnd.github+json',
-            'X-GitHub-Api-Version': '2022-11-28',
-        })
-        self.repo_url = f'{GITHUB_API}/repos/{repo}'
-
-    def request(self, method: str, url: str, **kwargs):
-        response = self.session.request(method, url, timeout=30, **kwargs)
-        response.raise_for_status()
-        return response.json() if response.content else None
-
-    def paginated(self, url: str, **params) -> list:
-        items = []
-        params['per_page'] = 100
-        while url:
-            response = self.session.get(url, params=params, timeout=30)
-            response.raise_for_status()
-            items += response.json()
-            url = response.links.get('next', {}).get('url')
-            # The next link already carries the parameters.
-            params = {}
-        return items
-
-    def open_release_prs(self) -> list[dict]:
-        return [
-            pr for pr in self.paginated(f'{self.repo_url}/pulls', state='open')
-            if pr['base']['ref'].startswith(RELEASE_PREFIX)
-        ]
-
-
-class PullRequest:
-
-    def __init__(self, github: GitHub, number: int):
-        self.github = github
-        self.pr_url = f'{github.repo_url}/pulls/{number}'
-        self.issue_url = f'{github.repo_url}/issues/{number}'
-
-    def head(self) -> str:
-        return self.github.request('GET', self.pr_url)['head']['sha']
-
-    def own_reviews(self) -> list:
-        return [
-            r for r in self.github.paginated(f'{self.pr_url}/reviews')
-            if MARKER in (r['body'] or '') and r['state'] == 'APPROVED'
-        ]
-
-    def own_comments(self) -> list:
-        return [
-            c for c in self.github.paginated(f'{self.issue_url}/comments')
-            if MARKER in (c['body'] or '')
-        ]
-
-    def approve(self, head: str, body: str):
-        if any(r['commit_id'] == head for r in self.own_reviews()):
-            return
-        self.github.request('POST',
-                            f'{self.pr_url}/reviews',
-                            json={
-                                'commit_id': head,
-                                'event': 'APPROVE',
-                                'body': f'{MARKER}\n{body}',
-                            })
-
-    def dismiss_approvals(self, message: str):
-        for review in self.own_reviews():
-            self.github.request(
-                'PUT',
-                f'{self.pr_url}/reviews/{review["id"]}/dismissals',
-                json={'message': message})
-
-    def set_comment(self, body: str | None):
-        """Creates, updates or (with None) deletes the comment of this check."""
-        own = self.own_comments()
-        if body is None:
-            for comment in own:
-                self.github.request('DELETE', comment['url'])
-            return
-        body = f'{MARKER}\n{body}'
-        if own:
-            self.github.request('PATCH', own[0]['url'], json={'body': body})
-        else:
-            self.github.request('POST',
-                                f'{self.issue_url}/comments',
-                                json={'body': body})
+def open_release_prs(github: GitHub) -> list[dict]:
+    return [
+        pr for pr in github.paginated(f'{github.repo_url}/pulls', state='open')
+        if pr['base']['ref'].startswith(RELEASE_PREFIX)
+    ]
 
 
 def check(base: str, source: str, head: str, pr: PullRequest | None):
@@ -283,10 +198,10 @@ def recheck(github: GitHub, remote: str, source: str, dry_run: bool):
 
     Their originals may have landed in the source since.
     """
-    for data in github.open_release_prs():
+    for data in open_release_prs(github):
         number = data['number']
         base_ref = data['base']['ref']
-        pr = PullRequest(github, number)
+        pr = PullRequest(github, number, MARKER)
         if not pr.own_comments():
             continue
         print(f'PR #{number} into {base_ref}:')
@@ -330,7 +245,7 @@ def main() -> int:
 
     if not args.base:
         parser.error('give --base, or --recheck-from')
-    pr = PullRequest(github, args.pr) if github and args.pr else None
+    pr = PullRequest(github, args.pr, MARKER) if github and args.pr else None
     head = args.head or (pr.head() if pr else None)
     if not head:
         parser.error('give --head, or --repo and --pr')
