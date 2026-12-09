@@ -64,6 +64,10 @@ public: // Common/utilities
     /// and has a reading.
     [[nodiscard]] bool heater_held() const;
 
+    /// The chamber has a heater and its target is in the heating range. True also while the heater is held, failed
+    /// or lost: the chamber still waits for the heat.
+    [[nodiscard]] bool heating_requested() const;
+
 #if HAS_HTCONTROLLER()
     /// The HT controller's heater fault worth a dialog: a latched fault, or a retry fault that keeps coming back.
     /// A lost controller keeps the last state.

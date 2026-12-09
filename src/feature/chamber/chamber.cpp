@@ -299,6 +299,17 @@ bool Chamber::heater_held() const {
 #endif
 }
 
+bool Chamber::heating_requested() const {
+#if HAS_HTCONTROLLER()
+    std::lock_guard _lg(mutex_);
+    // Not backend(): it does not count a lost controller
+    return puppies::htcontroller.get_presence() != puppies::HtController::Presence::absent
+        && XlChamberCooling::mode(target_temperature_) == XlChamberCooling::Mode::heating;
+#else
+    return false;
+#endif
+}
+
 #if HAS_HTCONTROLLER()
 bool Chamber::heater_fault_reported() const {
     std::lock_guard _lg(mutex_);

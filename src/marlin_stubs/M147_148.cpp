@@ -4,6 +4,7 @@
 /**
  * ### M147 - Turns on the chamber filtration for the current print only (overrides fillament settings)
  * (the filtration has to be enabled in the settings)
+ * While the chamber target asks for the chamber heater, the filtration stays off, also with M147.
  *
  * #### Usage
  *
