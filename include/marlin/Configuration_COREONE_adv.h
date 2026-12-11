@@ -977,8 +977,8 @@
             #define PRECISE_HOMING_COREXY_RETRIES 6     // count: maximum number of refinement attempts
             #define XY_HOMING_HOLDING_CURRENT 900       // mA: holding current for fixed motor
             #define XY_HOMING_MEASURE_CURRENTS { 550, 650 } // mA: candidate holding currents for the measured motor, calibration picks one (preferred first)
-            #define XY_HOMING_MEASURE_SENS_MIN -6       // minimum sensitivity threshold for measured motor
-            #define XY_HOMING_MEASURE_SENS_MAX -4       // maximum sensitivity threshold for measured motor
+            #define XY_HOMING_MEASURE_SENS_MIN -5       // minimum sensitivity threshold for measured motor
+            #define XY_HOMING_MEASURE_SENS_MAX -3       // maximum sensitivity threshold for measured motor
             #define XY_HOMING_MEASURE_FR 70.f           // mm/s: bumping feedrate
             #define XY_HOMING_ORIGIN_OFFSET 5.f         // mm: parallel distance from initial origin
             #define XY_HOMING_ORIGIN_BUMP_RETRIES 10    // count: maximum number of measurement attempts
