@@ -1102,15 +1102,19 @@ uint32_t tmc_feedrate_to_period(AxisEnum axis_id, uint16_t msteps, const float f
 
 #if HAS_DRIVER(TMC2130)
   #if !BOARD_IS_DWARF()
+  uint32_t get_homing_stall_threshold_xy([[maybe_unused]] float motor_feedrate_mm_s) {
+  #ifdef STALL_THRESHOLD_TMC2130
+      return STALL_THRESHOLD_TMC2130;
+  #else
+      return tmc_feedrate_to_period(X_AXIS, get_microsteps_x(), motor_feedrate_mm_s * 0.8f, get_steps_per_unit_x());
+  #endif
+  }
+
   uint32_t get_homing_stall_threshold(AxisEnum axis_id) {
       switch (axis_id) {
       case X_AXIS:
       case Y_AXIS:
-  #ifdef STALL_THRESHOLD_TMC2130
-          return STALL_THRESHOLD_TMC2130;
-  #else
-          return static_cast<uint32_t>(tmc_period_to_feedrate(X_AXIS, get_microsteps_x(), static_cast<uint32_t>(HOMING_FEEDRATE_XY / 60 * 0.8f), get_steps_per_unit_x()));
-  #endif
+          return get_homing_stall_threshold_xy(HOMING_FEEDRATE_XY / 60);
       case Z_AXIS:
           return 400;
       default:

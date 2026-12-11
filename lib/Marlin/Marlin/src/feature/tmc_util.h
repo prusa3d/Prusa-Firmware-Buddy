@@ -81,6 +81,10 @@ float tmc_period_to_feedrate(AxisEnum axis_id, uint16_t msteps, const uint32_t p
  */
 uint32_t tmc_feedrate_to_period(AxisEnum axis_id, uint16_t msteps, const float feedrate, const float steps_per_mm);
 
+/// Stall detection threshold (TCOOLTHRS) for an XY motor running at @p motor_feedrate_mm_s.
+/// Stall detection is armed only above 80 % of that speed, so it stays off while accelerating.
+uint32_t get_homing_stall_threshold_xy(float motor_feedrate_mm_s);
+
 uint32_t get_homing_stall_threshold(AxisEnum axis_id);
 
 class TMCStorage {

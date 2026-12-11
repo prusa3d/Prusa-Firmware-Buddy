@@ -31,6 +31,7 @@
 #include "../endstops.h"
 
 #include <feature/motordriver_util.h>
+#include <feature/tmc_util.h>
 #include <lcd/ultralcd.h>
 #include <configuration.hpp> // for axis_home_*_diff
 
@@ -318,6 +319,8 @@ static bool measure_axis_distance(const AxisEnum axis, const ab_steps_t origin_s
 #if HAS_TRINAMIC
     const int8_t axis_orig_sens = axis_stepper.sgt();
     axis_stepper.sgt(params.sensitivity);
+    const float single_motor_feedrate_mm_s = params.feedrate * std::numbers::sqrt2_v<float>; // head is moving diagonally
+    axis_stepper.stall_max_period(get_homing_stall_threshold_xy(single_motor_feedrate_mm_s));
 #endif
     ScopeGuard state_restorer([&]() {
 #if HAS_TRINAMIC
