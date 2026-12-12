@@ -365,6 +365,10 @@ void ScreenFilamentDetail::save_changes() {
                 filament_type_.set_visible(item.value());
             }
 
+        } else if constexpr (std::is_base_of_v<WiSpin, T> && !std::is_arithmetic_v<std::remove_cvref_t<decltype(params.*(T::parameter_ptr))>>) {
+            // The special value of the spin is an empty optional, not a number
+            params.*(T::parameter_ptr) = item.value_opt();
+
         } else if constexpr (true) {
             // Note: the static_cast is needed because of WiSpin which always works with floats storing to int16_t temperatures
             params.*(T::parameter_ptr) = static_cast<std::remove_cvref_t<decltype(params.*(T::parameter_ptr))>>(item.value());
