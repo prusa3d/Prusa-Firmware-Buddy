@@ -32,7 +32,7 @@ def bincc_folder(src_folder: Path, dst_folder: Path):
         logger.error('no {} found', dst_folder.name)
         return 1
 
-    for filename in os.listdir(src_folder.resolve()):
+    for filename in sorted(os.listdir(src_folder.resolve())):
         if filename.endswith(".png"):
             name = "png_" + filename.rstrip("png").rstrip(".")
             bin2cc((src_folder / filename).resolve(),
@@ -61,7 +61,7 @@ def to_indexed_folder(src_folder: Path, dst_folder: Path):
         logger.error('no {} found', src_folder.name)
         return 1
 
-    for filename in os.listdir(src_folder.resolve()):
+    for filename in sorted(os.listdir(src_folder.resolve())):
         if filename.endswith(".png"):
             to_indexed((src_folder / filename).resolve(),
                        (dst_folder / filename).resolve())

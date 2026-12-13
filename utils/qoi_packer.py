@@ -28,7 +28,7 @@ def main():
 
     png_files = []
     if os.path.isdir(args.input.resolve()):
-        for filename in os.listdir(args.input.resolve()):
+        for filename in sorted(os.listdir(args.input.resolve())):
             if filename.endswith('.png'):
                 png_files.append((args.input.resolve() / filename).resolve())
     else:
