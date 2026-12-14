@@ -24,6 +24,7 @@ void remote_bed::safe_state() {
 
 #elif HAS_AC_CONTROLLER()
     #include <puppies/ac_controller.hpp>
+    #include <algorithm>
 
 float remote_bed::get_heater_current() {
     // TODO BFW-7165
@@ -38,7 +39,8 @@ float remote_bed::get_heater_voltage() {
 }
 
 uint16_t remote_bed::get_mcu_temperature() {
-    return static_cast<uint16_t>(buddy::puppies::ac_controller.get_mcu_temp().value_or(0));
+    // The controller reports its MCU temperature signed; this interface has no use for values below zero
+    return static_cast<uint16_t>(std::max(buddy::puppies::ac_controller.get_mcu_temp().value_or(0), 0.0f));
 }
 
 void remote_bed::safe_state() {

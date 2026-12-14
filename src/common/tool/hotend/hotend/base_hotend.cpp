@@ -5,6 +5,7 @@
 #include <module/temperature.h>
 #include <filament.hpp>
 #include <feature/compatibility_checks/filament_compatibility.hpp>
+#include <feature/cold_start/cold_start.hpp>
 
 #include <option/board_is_master_board.h>
 #if BOARD_IS_MASTER_BOARD()
@@ -43,6 +44,14 @@ void BaseHotend::set_nozzle_target_temp(TargetTemperature set) {
 
     const int16_t new_temp = std::min<int16_t>(set, base_config_.max_nozzle_temp - HEATER_MAXTEMP_SAFETY_MARGIN);
 
+    // Heating requested while the hotend is too cold for its sensors to tell "cold" from "disconnected":
+    // take the target, but keep the heater off until cold_start releases it.
+    if (new_temp <= 0) {
+        cold_hold_ = false;
+    } else if (nozzle_target_temp_ <= 0 && buddy::cold_start::nozzle_locked()) {
+        cold_hold_ = true;
+    }
+
     if (nozzle_target_temp_ != new_temp) {
         nozzle_target_temp_ = new_temp;
 
@@ -56,19 +65,35 @@ void BaseHotend::set_nozzle_target_temp(TargetTemperature set) {
     }
 }
 
+void BaseHotend::release_cold_hold() {
+    if (!cold_hold_) {
+        return;
+    }
+    cold_hold_ = false;
+
+    if (is_thermally_managed()) {
+        // Heating starts now: arm the protections as if the target was set just now
+        handle_nozzle_target_change();
+    }
+}
+
 void BaseHotend::handle_nozzle_target_change() {
+    // The protections follow what the heater does, not what was requested:
+    // while held, nothing heats, and there is no progress to watch for
+    [[maybe_unused]] const TargetTemperature effective_target = effective_nozzle_target_temp();
+
     nozzle_temp_residency_start_ms_ = 0;
     nozzle_temp_reached_ = false;
 #if ENABLED(AUTO_POWER_CONTROL)
-    if (nozzle_target_temp_ > 0) {
+    if (effective_target > 0) {
         powerManager.power_on();
     }
 #endif
 #if WATCH_HOTENDS
-    heater_watch_.arm(nozzle_target_temp_);
+    heater_watch_.arm(effective_target);
 #endif
 #if ENABLED(THERMAL_PROTECTION_HOTENDS)
-    thermal_runaway_.reset(nozzle_target_temp_);
+    thermal_runaway_.reset(effective_target);
 #endif
 }
 
@@ -101,14 +126,14 @@ void BaseHotend::manage() {
         thermalManager.max_temp_error((heater_ind_t)tool_.to_raw());
     }
 
-    if ((nozzle_target_temp() > 0) && (curr_nozzle_temp < base_config_.min_nozzle_temp)) {
+    if ((effective_nozzle_target_temp() > 0) && (curr_nozzle_temp < base_config_.min_nozzle_temp)) {
         thermalManager.min_temp_error((heater_ind_t)tool_.to_raw());
     }
 
     manage_temp_residency();
 
 #if ENABLED(THERMAL_PROTECTION_HOTENDS)
-    if (thermal_runaway_.step(curr_nozzle_temp, nozzle_target_temp(), THERMAL_PROTECTION_PERIOD, THERMAL_PROTECTION_HYSTERESIS)) {
+    if (thermal_runaway_.step(curr_nozzle_temp, effective_nozzle_target_temp(), THERMAL_PROTECTION_PERIOD, THERMAL_PROTECTION_HYSTERESIS)) {
         invoke_thermal_runaway(ErrCode::ERR_TEMPERATURE_HOTEND_THERMAL_RUNAWAY);
     }
 #endif

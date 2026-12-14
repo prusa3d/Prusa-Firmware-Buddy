@@ -6,6 +6,7 @@
 #include <puppies/xbuddy_extension.hpp>
 #include <feature/chamber/chamber.hpp>
 #include <feature/chamber_filtration/chamber_filtration.hpp>
+#include <feature/cold_start/cold_start.hpp>
 #include <marlin_server.hpp>
 #include <leds/side_strip_handler.hpp>
 #include <bsod/bsod.h>
@@ -93,10 +94,18 @@ void XBuddyExtension::step() {
 
     // Trigger fatal error due to chamber temperature only if we get valid values, that are not reasonable
     if (temp.has_value()) {
-        static constexpr Temperature chamber_mintemp = 0.0f;
         static constexpr Temperature chamber_maxtemp = 85.0f;
 
-        if (*temp <= chamber_mintemp) {
+    #if HAS_COLD_START()
+        // A low reading is fatal only if it is a disconnected thermistor,
+        // or if something is heating and the room was not verified to be this cold
+        const bool chamber_mintemp_fault = cold_start::chamber_fault();
+    #else
+        static constexpr Temperature chamber_mintemp = 0.0f;
+        const bool chamber_mintemp_fault = (*temp <= chamber_mintemp);
+    #endif
+
+        if (chamber_mintemp_fault) {
             fatal_error(ErrCode::ERR_TEMPERATURE_CHAMBER_MINTEMP);
         } else if (*temp > chamber_maxtemp) {
             fatal_error(ErrCode::ERR_TEMPERATURE_CHAMBER_MAXTEMP);

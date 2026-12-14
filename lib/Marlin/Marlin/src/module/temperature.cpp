@@ -113,6 +113,7 @@
 #include <option/has_ac_controller.h>
 #include <option/has_dwarf.h>
 #include <option/has_local_bed.h>
+#include <feature/cold_start/cold_start.hpp>
 #include <option/has_remote_bed.h>
 #include <option/has_modular_bed.h>
 #include <option/has_toolchanger.h>
@@ -177,6 +178,10 @@ Temperature thermalManager;
 
   // Init min and max temp with extreme values to prevent false errors during startup
   static MarlinTemptableRawMinMax minmaxtemp_raw_BED;
+  #if HAS_COLD_START()
+    /// Limits used while the room is verified to be cold: only a disconnected thermistor is below these
+    static MarlinTemptableRawMinMax minmaxtemp_raw_BED_cold;
+  #endif
 
   #if WATCH_BED
   static constexpr HeaterWatch::Config watch_bed_config {
@@ -450,7 +455,15 @@ void Temperature::manage_heater() {
       #endif
 
       {
-        #if ENABLED(PIDTEMPBED)
+        #if ENABLED(PIDTEMPBED) && HAS_COLD_START()
+          // In a verified cold room the bed may be heated from below BED_MINTEMP, at limited power
+          const float bed_mintemp = buddy::cold_start::mintemp_relaxed() ? buddy::cold_start::bed_sensor_fault_temp : BED_MINTEMP;
+          int bed_pwm = WITHIN(temp_bed.celsius, bed_mintemp, BED_MAXTEMP) ? (int)get_pid_output_bed() : 0;
+          if (temp_bed.celsius < BED_MINTEMP) {
+            bed_pwm = std::min<int>(bed_pwm, buddy::cold_start::bed_warmup_max_pwm);
+          }
+          temp_bed.soft_pwm_amount = bed_pwm;
+        #elif ENABLED(PIDTEMPBED)
           temp_bed.soft_pwm_amount = WITHIN(temp_bed.celsius, BED_MINTEMP, BED_MAXTEMP) ? (int)get_pid_output_bed() : 0;
         #else
           // Check if temperature is within the correct band
@@ -761,6 +774,9 @@ void Temperature::init() {
 
   #if HAS_HEATED_BED
     minmaxtemp_raw_BED = MarlinTemptableRawMinMax::compute(TT_NAME(THERMISTORBED), BED_MINTEMP, BED_MAXTEMP);
+    #if HAS_COLD_START()
+      minmaxtemp_raw_BED_cold = MarlinTemptableRawMinMax::compute(TT_NAME(THERMISTORBED), buddy::cold_start::bed_sensor_fault_temp, BED_MAXTEMP);
+    #endif
   #endif // HAS_HEATED_BED
 
   manage_heater();
@@ -844,7 +860,11 @@ void Temperature::readings_ready() {
         || (temp_bed.soft_pwm_amount > 0)
       #endif
     ;
-      minmaxtemp_raw_BED.check_temperror(temp_bed.raw, H_BED, bed_on);
+      #if HAS_COLD_START()
+        (buddy::cold_start::mintemp_relaxed() ? minmaxtemp_raw_BED_cold : minmaxtemp_raw_BED).check_temperror(temp_bed.raw, H_BED, bed_on);
+      #else
+        minmaxtemp_raw_BED.check_temperror(temp_bed.raw, H_BED, bed_on);
+      #endif
     #endif
   #endif
 }

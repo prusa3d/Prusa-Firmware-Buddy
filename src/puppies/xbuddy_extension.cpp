@@ -118,7 +118,8 @@ std::optional<float> XBuddyExtension::get_chamber_temp() const {
     if (!valid.load()) {
         return std::nullopt;
     }
-    return static_cast<float>(chamber_temperature_dc.load()) / 10.0f;
+    // The register carries a two's complement int16_t
+    return static_cast<float>(static_cast<int16_t>(chamber_temperature_dc.load())) / 10.0f;
 }
 
 std::optional<XBuddyExtension::FilamentSensorState> XBuddyExtension::get_gpio_filament_sensor_state() const {

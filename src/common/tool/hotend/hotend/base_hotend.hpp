@@ -14,6 +14,8 @@ public:
 
     void set_nozzle_target_temp(TargetTemperature set) final override;
 
+    void release_cold_hold() final override;
+
 #if HAS_TEMP_HEATBREAK_CONTROL
     void set_heatbreak_target_temp(TargetTemperature set) override;
 #endif

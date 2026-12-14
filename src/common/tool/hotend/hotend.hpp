@@ -100,6 +100,21 @@ public:
 
     virtual void set_nozzle_target_temp(TargetTemperature set) = 0;
 
+    /// @returns whether the heater is kept off although a target is set, because the hotend is too cold
+    /// for its sensors to be supervised. The target temperature keeps reporting what was requested,
+    /// so that everything waiting for or saving the target works as usual.
+    bool is_cold_held() const {
+        return cold_hold_;
+    }
+
+    /// Target the heater is actually driven to
+    TargetTemperature effective_nozzle_target_temp() const {
+        return cold_hold_ ? 0 : nozzle_target_temp_;
+    }
+
+    /// Lets the heater go for the target. To be called by cold_start only.
+    virtual void release_cold_hold() {}
+
     const HotendPIDConfig &nozzle_pid_config() const {
         return nozzle_pid_config_;
     }
@@ -196,6 +211,9 @@ protected:
     // optimize out the ifs and prevent disabling safety checks
     static constexpr bool is_thermally_managed_ = true;
 #endif
+
+    /// See is_cold_held(). Read from the temperature ISR.
+    std::atomic<bool> cold_hold_ = false;
 
 #if ENABLED(MODEL_DETECT_STUCK_THERMISTOR)
     bool thermal_model_protection_ok_ : 1 = false;

@@ -12,7 +12,9 @@
 #include "temperature.hpp"
 #include <ac_controller/modbus.hpp>
 #include <anfc/modbus.hpp>
+#include <algorithm>
 #include <cstdlib>
+#include <limits>
 #include <span>
 #include <modbus/traits.hpp>
 #include <option/has_ac_controller.h>
@@ -36,8 +38,10 @@ void read_register_file_callback(xbuddy_extension::modbus::Status &status) {
     status.fan_rpm[0] = hal::fan1::get_rpm();
     status.fan_rpm[1] = hal::fan2::get_rpm();
     status.fan_rpm[2] = hal::fan3::get_rpm();
-    // Note: Mainboard expects this in decidegree Celsius.
-    status.temperature = static_cast<uint16_t>(10 * temperature::raw_to_celsius(hal::temperature::get_raw()));
+    // Note: Mainboard expects this in decidegree Celsius, as a two's complement int16_t.
+    // A negative float must not be converted straight to uint16_t, that is undefined.
+    const float decidegree = std::clamp(10 * temperature::raw_to_celsius(hal::temperature::get_raw()), -1000.0f, 3000.0f);
+    status.temperature = static_cast<uint16_t>(static_cast<int16_t>(decidegree));
     status.gpio_filament_sensor = static_cast<uint16_t>(hal::filament_sensor::get_gpio());
 
     {
@@ -141,12 +145,27 @@ bool write_register_file_callback(const xbuddy_extension::modbus::Chunk &chunk) 
 
 #if HAS_AC_CONTROLLER()
 
+/// Temperature received as a float over Cyphal, as a register in decidegree Celsius (two's complement
+/// int16_t), limited to -100 .. 300 °C. NaN is sent as -100 °C: converting it would be undefined and
+/// yields 0 on this MCU, which the mainboard could not tell from a bed at 0.0 °C.
+constexpr uint16_t decidegree_register(float celsius) {
+    // The comparison is false for NaN, which is then not used in any arithmetic
+    const float limited = celsius > -100.0f ? std::min(celsius * 10, 3000.0f) : -1000.0f;
+    return static_cast<uint16_t>(static_cast<int16_t>(limited));
+}
+static_assert(decidegree_register(23.5f) == 235);
+static_assert(decidegree_register(-5.0f) == 0xFFCE);
+static_assert(decidegree_register(-500.0f) == 0xFC18 && decidegree_register(500.0f) == 3000);
+static_assert(decidegree_register(std::numeric_limits<float>::quiet_NaN()) == 0xFC18);
+
 void read_register_file_callback(ac_controller::modbus::Status &modbus_status) {
     ac_controller::Status status;
     cyphal::application().request_ac_controller(status);
 
-    modbus_status.mcu_temp = static_cast<uint16_t>(status.mcu_temp * 10);
-    modbus_status.bed_temp = static_cast<uint16_t>(status.bed_temp * 10);
+    // Decidegree Celsius as two's complement int16_t, like the chamber temperature above:
+    // converting a negative float straight to uint16_t is undefined, and the mainboard decodes int16_t.
+    modbus_status.mcu_temp = decidegree_register(status.mcu_temp);
+    modbus_status.bed_temp = decidegree_register(status.bed_temp);
     modbus_status.bed_voltage = static_cast<uint16_t>(status.bed_voltage * 10);
     modbus_status.bed_fan_rpm = status.bed_fan_rpm;
     modbus_status.psu_fan_rpm = status.psu_fan_rpm;
