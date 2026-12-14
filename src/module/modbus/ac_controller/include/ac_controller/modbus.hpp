@@ -14,8 +14,8 @@ namespace ac_controller::modbus {
 struct Status {
     static constexpr uint16_t address = 0x8000;
 
-    uint16_t mcu_temp; ///< MCU temperature (decidegree Celsius)
-    uint16_t bed_temp; ///< bed temperature (decidegree Celsius)
+    uint16_t mcu_temp; ///< MCU temperature (decidegree Celsius, two's complement int16_t)
+    uint16_t bed_temp; ///< bed temperature (decidegree Celsius, two's complement int16_t)
     uint16_t bed_voltage; ///< bed voltage (deci Volt)
     std::array<uint16_t, 2> bed_fan_rpm; ///< bed fan RPM (RPM)
     uint16_t psu_fan_rpm; ///< PSU fan RPM (RPM)
