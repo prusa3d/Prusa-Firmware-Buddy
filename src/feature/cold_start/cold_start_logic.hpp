@@ -49,6 +49,7 @@ struct Inputs {
     uint32_t now_s = 0;
     std::optional<float> chamber; ///< nullopt = no valid data from the extension board
     float bed = 0;
+    bool bed_valid = true; ///< false = no bed reading (Core One L: no data from the AC controller)
     std::optional<float> nozzle; ///< nullopt = no reading (INDX: no tool picked)
     std::optional<float> heatbreak; ///< nullopt = no heatbreak sensor
     std::optional<float> head; ///< Coldest sensor of the INDX head electronics, nullopt = no data
@@ -75,10 +76,11 @@ public:
     constexpr Outputs step(const Inputs &in, const Config &cfg = {}) {
         const bool heating = in.bed_heating || in.nozzle_heating;
 
-        // 1) Two independent thermistors (bed on the mainboard ADC, chamber on the extension board)
-        //    agreeing while nothing heats is the evidence that a low reading is the room, not a broken wire.
+        // 1) Two independent thermistors agreeing while nothing heats is the evidence that a low reading is
+        //    the room, not a broken wire. The chamber is measured by the extension board, the bed by the
+        //    mainboard (Core One) or by the AC controller (Core One L, relayed by the extension board).
         //    A later disagreement does not revoke it: after a print the bed stays warm much longer than the air.
-        const bool agreeing = !heating && in.chamber.has_value() && *in.chamber > cfg.chamber_sensor_fault_temp
+        const bool agreeing = !heating && in.bed_valid && in.chamber.has_value() && *in.chamber > cfg.chamber_sensor_fault_temp
             && std::abs(*in.chamber - in.bed) <= cfg.max_idle_spread;
         if (!agreeing) {
             agreeing_since_s_.reset();

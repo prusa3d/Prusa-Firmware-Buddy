@@ -16,6 +16,11 @@
     #include <puppies/INDX.hpp>
 #endif
 
+#include <option/has_ac_controller.h>
+#if HAS_AC_CONTROLLER()
+    #include <puppies/ac_controller.hpp>
+#endif
+
 namespace buddy::cold_start {
 
 namespace {
@@ -29,7 +34,15 @@ void step() {
     Inputs in;
     in.now_s = ticks_s();
     in.chamber = chamber().thermistor_temperature();
+#if HAS_AC_CONTROLLER()
+    // Taken from the controller in one read: degBed() is 0 °C while it has no data,
+    // and that must not pass for a cold bed
+    const auto bed_temp = puppies::ac_controller.get_bed_temp();
+    in.bed_valid = bed_temp.has_value();
+    in.bed = bed_temp.value_or(0);
+#else
     in.bed = thermalManager.degBed();
+#endif
     in.bed_heating = thermalManager.degTargetBed() > 0 || thermalManager.temp_bed.soft_pwm_amount > 0;
 
     for (const auto tool : PhysicalToolIndex::all()) {

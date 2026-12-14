@@ -224,6 +224,64 @@ TEST_CASE("No data from the extension board") {
     CHECK_FALSE(out.nozzle_locked);
 }
 
+TEST_CASE("Core One L: no bed reading from the AC controller, no verification") {
+    Logic l;
+    // The mainboard substitutes 0 degC for a missing reading; it would agree with a cold chamber
+    Inputs in = coreone(-3, 0, -3, 0);
+    in.bed_valid = false;
+    auto out = settle(l, in);
+    CHECK_FALSE(out.mintemp_relaxed);
+    CHECK_FALSE(out.nozzle_locked);
+    in.now_s = 600;
+    in.bed_heating = true;
+    CHECK(l.step(in).chamber_fault);
+
+    // Once the reading is there, the room is verified as usual
+    Logic l2;
+    out = settle(l2, coreone(-3, -2, -3, 0));
+    CHECK(out.mintemp_relaxed);
+    CHECK(out.nozzle_locked);
+}
+
+TEST_CASE("Core One L: the agreement time starts over when the bed reading comes back") {
+    Logic l;
+    Inputs in = coreone(-3, -2, -3, 0);
+    l.step(in);
+
+    // A gap in the controller data in the middle of the 10 s ...
+    in.now_s = 6;
+    in.bed_valid = false;
+    l.step(in);
+    in.bed_valid = true;
+    in.now_s = 7;
+    l.step(in);
+
+    // ... means 10 s from its end, not from the start
+    in.now_s = 12;
+    CHECK_FALSE(l.step(in).mintemp_relaxed);
+    in.now_s = 16;
+    CHECK_FALSE(l.step(in).mintemp_relaxed);
+    in.now_s = 17;
+    CHECK(l.step(in).mintemp_relaxed);
+
+    // Losing the reading later does not revoke the verification
+    in.now_s = 30;
+    in.bed_valid = false;
+    in.bed_heating = true;
+    const auto out = l.step(in);
+    CHECK(out.mintemp_relaxed);
+    CHECK_FALSE(out.chamber_fault);
+}
+
+TEST_CASE("Core One L: a bed value the extension board sends for NaN does not verify the room") {
+    Logic l;
+    // -100 degC is what the extension board sends when the controller reports NaN
+    auto out = settle(l, coreone(-3, -100, -3, 0));
+    CHECK_FALSE(out.mintemp_relaxed);
+    CHECK_FALSE(out.nozzle_locked);
+    CHECK(l.step(heating(coreone(-3, -100, -3, 0, 600))).chamber_fault);
+}
+
 TEST_CASE("INDX: power-on in a freezing workshop, no tool picked") {
     Logic l;
     auto out = settle(l, indx(-4, -5, std::nullopt, -4));
