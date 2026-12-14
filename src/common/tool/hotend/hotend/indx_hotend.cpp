@@ -10,6 +10,7 @@
 #include <puppies/INDX.hpp>
 #include <common/aggregate_arity.hpp>
 #include <feature/indx_hotend_temp_model/hotend_temp_model.hpp>
+#include <feature/cold_start/cold_start.hpp>
 #include <bsod/bsod.h>
 
 LOG_COMPONENT_REF(Marlin);
@@ -42,7 +43,7 @@ void IndxHotend::handle_nozzle_target_change() {
     if (pending_thermal_runaway) {
         buddy::puppies::indx.set_hotend_target_temp(0);
     } else {
-        buddy::puppies::indx.set_hotend_target_temp(nozzle_target_temp());
+        buddy::puppies::indx.set_hotend_target_temp(effective_nozzle_target_temp());
     }
 
     // Temp change indicates possible filament parameters change, recompute
@@ -56,6 +57,12 @@ void IndxHotend::start_heating() {
     buddy::hotend_temp_model().set_tool(tool_.currently_selected_virtual_tool());
     // Sync now (manage() didn't run while parked) so the first manage() won't re-fire on a park-time reset.
     last_head_reset_count_ = buddy::puppies::indx.get_reset_counter();
+
+    // In a cold room, a tool coming from the dock starts held back: its temperature is not known yet,
+    // and the head halts if told to heat a nozzle that is below its limit.
+    // cold_start releases it as soon as it has seen the reading and found it warm enough.
+    cold_hold_ = (nozzle_target_temp() > 0) && buddy::cold_start::mintemp_relaxed();
+
     handle_nozzle_target_change();
 }
 

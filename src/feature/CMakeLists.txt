@@ -53,6 +53,10 @@ if(HAS_CHAMBER_API)
   add_subdirectory(chamber)
 endif()
 
+if(HAS_COLD_START)
+  add_subdirectory(cold_start)
+endif()
+
 if(HAS_CHAMBER_FILTRATION_API)
   add_subdirectory(chamber_filtration)
 endif()

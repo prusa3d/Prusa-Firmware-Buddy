@@ -594,6 +594,10 @@ set_feature_for_printers(HAS_CONFIG_STORE_WO_BACKEND "XL_DEV_KIT")
 set_feature_for_printers_master_board(
   HAS_CHAMBER_API "XL" "COREONE" "COREONE_INDX" "COREONEL" "COREONEL_INDX"
   )
+# Supervised warm-up from below the MINTEMP limits. Needs the chamber thermistor (standard xBuddy
+# extension) as a reference independent of the mainboard ADC, and a bed driven by the mainboard: on
+# the Core One L the bed is regulated by the AC controller, which has limits of its own.
+set_feature_for_printers_master_board(HAS_COLD_START "COREONE" "COREONE_INDX")
 set_feature_for_printers_master_board(
   HAS_CHAMBER_FILTRATION_API "COREONE" "COREONE_INDX" "COREONEL" "COREONEL_INDX" "XL"
   )

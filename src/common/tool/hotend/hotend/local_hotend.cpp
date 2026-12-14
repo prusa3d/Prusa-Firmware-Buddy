@@ -58,7 +58,7 @@ void LocalHotend::handle_nozzle_target_change() {
     BaseHotend::handle_nozzle_target_change();
     // If turning off the hotend, set the hotend off immediately
     // This shortcut was originally in Temperature::disable_heaters
-    if (nozzle_target_temp_ <= 0) {
+    if (effective_nozzle_target_temp() <= 0) {
         nozzle_heater_pwm_ = 0;
         digitalWrite(local_config_.nozzle_heater_marlin_pin, false);
     }
@@ -122,7 +122,7 @@ void LocalHotend::manage() {
                 .hotend_index = tool_.to_raw(),
                 .fan_speed = t.print_fan_speed, // FIXME: Bit of a cockup if we have multiple hotends.
                     .current_temp = curr_nozzle_temp,
-                .target_temp = nozzle_target_temp(),
+                .target_temp = effective_nozzle_target_temp(),
 #if ENABLED(PID_EXTRUSION_SCALING)
                 .e_volume_delta = (thermalManager.extrusion_scaling_enabled && is_current_tool) ? e_volume_delta : 0,
 #endif
@@ -169,7 +169,7 @@ void LocalHotend::manage() {
 void LocalHotend::isr_on_readings_ready() {
     static_assert(PhysicalToolIndex::count == 1, "Multiple local hotends are not supported");
 
-    const bool heater_on = (nozzle_target_temp() > 0 || nozzle_heater_pwm() > PWM255(0));
+    const bool heater_on = (effective_nozzle_target_temp() > 0 || nozzle_heater_pwm() > PWM255(0));
 
     {
         auto &acc = thermalManager.temp_hotend.acc;

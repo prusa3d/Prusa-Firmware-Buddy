@@ -12,6 +12,7 @@
 #include "temperature.hpp"
 #include <ac_controller/modbus.hpp>
 #include <anfc/modbus.hpp>
+#include <algorithm>
 #include <cstdlib>
 #include <span>
 #include <modbus/traits.hpp>
@@ -36,8 +37,10 @@ void read_register_file_callback(xbuddy_extension::modbus::Status &status) {
     status.fan_rpm[0] = hal::fan1::get_rpm();
     status.fan_rpm[1] = hal::fan2::get_rpm();
     status.fan_rpm[2] = hal::fan3::get_rpm();
-    // Note: Mainboard expects this in decidegree Celsius.
-    status.temperature = static_cast<uint16_t>(10 * temperature::raw_to_celsius(hal::temperature::get_raw()));
+    // Note: Mainboard expects this in decidegree Celsius, as a two's complement int16_t.
+    // A negative float must not be converted straight to uint16_t, that is undefined.
+    const float decidegree = std::clamp(10 * temperature::raw_to_celsius(hal::temperature::get_raw()), -1000.0f, 3000.0f);
+    status.temperature = static_cast<uint16_t>(static_cast<int16_t>(decidegree));
     status.gpio_filament_sensor = static_cast<uint16_t>(hal::filament_sensor::get_gpio());
 
     {

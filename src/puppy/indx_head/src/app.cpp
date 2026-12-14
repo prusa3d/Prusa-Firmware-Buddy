@@ -37,6 +37,13 @@ constexpr tpis::fixed min_nozzle_temp = tpis::fixed(5);
 constexpr tpis::fixed max_tpis_ambient_temp = tpis::fixed(100);
 constexpr tpis::fixed min_tpis_ambient_temp = tpis::fixed(10);
 constexpr uint32_t invalid_nozzle_temp_timeout_ms = 1000 * 2;
+
+/// The lower limits are enforced only while the heater is commanded on, like the bed and nozzle MINTEMP
+/// on the mainboard. Otherwise the head could not even idle in a cold room: it would panic before the
+/// mainboard had a chance to warm the chamber up. The mainboard does not command heating until the head
+/// is above its limits.
+/// Readings at or below this are a sensor failure regardless (disconnected board NTC reads below the table).
+constexpr int16_t sensor_fault_temp_degC = -30;
 /// Target nozzle temperature in DegC
 std::atomic<uint16_t> target_temp = 0;
 constexpr uint16_t max_target_temp = 300;
@@ -84,7 +91,8 @@ int16_t validate_board_temperature() {
     constexpr int16_t min_board_temp_degC = 10;
     constexpr int16_t max_board_temp_degC = 95;
     const int16_t board_temp_degC = hal::adc::get_board_temp();
-    if (board_temp_degC < min_board_temp_degC) {
+    const bool heating_requested = target_temp.load() > 0;
+    if (board_temp_degC <= sensor_fault_temp_degC || (heating_requested && board_temp_degC < min_board_temp_degC)) {
         hal::panic(indx_head::errors::FaultStatusMask::board_min_temp);
     } else if (board_temp_degC > max_board_temp_degC) {
         hal::panic(indx_head::errors::FaultStatusMask::board_max_temp);
@@ -133,15 +141,18 @@ void step_hotend() {
     hal::CheckedTemperatureReading nozzle_temp_reading = hal::i2c::read_tpis_temperature();
 
     if (nozzle_temp_reading.valid) {
+        const bool heating_requested = target_temp.load() > 0;
+
         if (nozzle_temp_reading.temps.object_temperature_celsius > max_nozzle_temp) {
             hal::panic(indx_head::errors::FaultStatusMask::nozzle_max_temp);
-        } else if (nozzle_temp_reading.temps.object_temperature_celsius < min_nozzle_temp) {
+        } else if (heating_requested && nozzle_temp_reading.temps.object_temperature_celsius < min_nozzle_temp) {
             hal::panic(indx_head::errors::FaultStatusMask::nozzle_min_temp);
         }
 
         if (nozzle_temp_reading.temps.ambient_temperature_celsius > max_tpis_ambient_temp) {
             hal::panic(indx_head::errors::FaultStatusMask::tpis_ambient_max_temp);
-        } else if (nozzle_temp_reading.temps.ambient_temperature_celsius < min_tpis_ambient_temp) {
+        } else if (nozzle_temp_reading.temps.ambient_temperature_celsius <= tpis::fixed(sensor_fault_temp_degC)
+            || (heating_requested && nozzle_temp_reading.temps.ambient_temperature_celsius < min_tpis_ambient_temp)) {
             hal::panic(indx_head::errors::FaultStatusMask::tpis_ambient_min_temp);
         }
 

@@ -202,6 +202,7 @@
     #include <e2ee/key.hpp>
 #endif
 
+#include <feature/cold_start/cold_start.hpp>
 #include <option/has_chamber_filtration_api.h>
 #if HAS_CHAMBER_FILTRATION_API()
     #include <feature/chamber_filtration/chamber_filtration.hpp>
@@ -940,6 +941,11 @@ static void cycle() {
 
 #if HAS_HT_HOTEND()
     buddy::check_hotend_burn_risk();
+#endif
+
+#if HAS_COLD_START()
+    // Must run after chamber().step() and before xbuddy_extension().step()
+    buddy::cold_start::step();
 #endif
 
 #if XBUDDY_EXTENSION_VARIANT_IS_STANDARD()

@@ -46,7 +46,7 @@ struct Status {
     static constexpr uint16_t address = 0x8000;
 
     std::array<uint16_t, fan_count> fan_rpm; /// RPM of the fan
-    uint16_t temperature; /// decidegree Celsius (eg. 23.5°C = 235 in the register)
+    uint16_t temperature; /// decidegree Celsius, two's complement int16_t (eg. 23.5°C = 235, -5.0°C = 0xFFCE in the register)
     uint16_t gpio_filament_sensor; ///< Single GPIO sensor (PA5 on standard, PA9 on iX)
 
     /// 8x TMP1826 sensors on EXT connector (PC14)
