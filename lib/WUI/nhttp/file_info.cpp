@@ -290,6 +290,7 @@ FileInfo::FileInfo(const char *filepath, bool can_keep_alive, bool json_errors, 
     : can_keep_alive(can_keep_alive)
     , after_upload(after_upload)
     , json_errors(json_errors)
+    , currently_printing(wui_is_file_being_printed(filepath))
     , method(method)
     , api(api)
     , etag(etag) {
@@ -351,7 +352,7 @@ void FileInfo::step(std::string_view, bool, uint8_t *output, size_t output_size,
 
         const char *extra_hdrs[] = {
             "Read-Only: false\r\n",
-            wui_is_file_being_printed(filepath) ? "Currently-Printing: true\r\n" : "Currently-Printing: false\r\n",
+            currently_printing ? "Currently-Printing: true\r\n" : "Currently-Printing: false\r\n",
             nullptr
         };
         written = write_headers(output, output_size, after_upload ? Status::Created : Status::Ok, ContentType::ApplicationJson, handling, std::nullopt, etag, extra_hdrs);

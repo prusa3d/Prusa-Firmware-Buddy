@@ -68,23 +68,34 @@ void LazyDirViewBase::ChangeDirectory(const char *p, SortPolicy sp, const char *
         if (!dp) {
             return false;
         }
+        bool found_long = false;
         while (dirent *fno = dp.read()) {
-            if (strcmp(firstDirEntry, fno->d_name) != 0) {
+            const bool same_short = strcmp(firstDirEntry, fno->d_name) == 0;
+            const bool same_long = fno->lfn != nullptr && strcmp(firstDirEntry, fno->lfn) == 0;
+            if (!same_short && !same_long) {
                 continue;
             }
 
             // Check if the entry isn't a link or something we don't support
             const auto eref = EntryRef(*fno, canonical_path);
             if (!eref.is_valid()) {
-                return false;
+                if (same_short) {
+                    // This anchor cannot be used. Drop any earlier long-name candidate.
+                    files_data[0].Clear();
+                    return false;
+                }
+                continue;
             }
 
-            // windowStartsFrom will be fine tuned later during iteration over the whole dir content
-            // And the dir must closed here, because the search cycle uses a different search pattern
             files_data[0].CopyFrom(eref);
-            return true;
+            // A short-name hit wins: another file's long name can be that same string.
+            // A name longer than any short name cannot, so this long-name hit is final.
+            if (same_short || strlen(firstDirEntry) > filename_defs::max_short_filename_length) {
+                return true;
+            }
+            found_long = true;
         }
-        return false;
+        return found_long;
     }();
 
     // If not found, set the first item to be dir up

@@ -47,7 +47,9 @@ struct Request {
         GCodeLiteral gcode_interrupt; // Type::GcodeInterrupt
         float babystep; // Type::Babystep
         struct {
-            char filename[filename_defs::path_buffer_size];
+            // Short-name directories plus the selected long file name.
+            // Clipping that name can open a different file.
+            char filename[filename_defs::hybrid_path_buffer_size];
             static_assert(std::to_underlying(PreviewSkipIfAble::_count) <= (1 << 2));
             PreviewSkipIfAble skip_preview : 2;
             ResetToolMapping reset_tool_mapping : 1;

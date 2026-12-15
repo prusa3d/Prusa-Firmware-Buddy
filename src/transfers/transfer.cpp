@@ -378,9 +378,8 @@ void Transfer::notify_created() {
     if (HAS_HUMAN_INTERACTIONS() && filename_is_printable(slot.destination()) && printer_state::remote_print_ready(/*preview_only=*/true)) {
         // While it looks a counter-intuitive, this print_start only shows the
         // print preview / one click print, doesn't really start the print.
-        char sfn_path[filename_defs::path_buffer_size];
-        get_SFN_path_copy(slot.destination(), sfn_path, sizeof(sfn_path));
-        marlin_client::print_start(sfn_path);
+        // Long path: a shared 8.3 name opens the first matching file.
+        marlin_client::print_start(slot.destination());
     }
 
     already_notified = true;

@@ -18,12 +18,14 @@
 
 #include <lfn.h>
 #include <buddy/filename_defs.hpp>
+#include <gcode/gcode_info.hpp>
 #include <state/printer_state.hpp>
 
 #include <ctime>
 #include <cstring>
 #include <cstdio>
 #include <atomic>
+#include <array>
 #include <span>
 
 #include <lwip/netif.h>
@@ -282,9 +284,9 @@ StartPrintResult wui_start_print(std::span<char> filename, bool autostart_if_abl
 
     const bool printer_can_print = printer_state::remote_print_ready(!autostart_if_able);
 
-    // Turn it into the short name, to improve buffer length, avoid strange
-    // chars like spaces in it, etc.
-    get_SFN_path(filename);
+    // Keep the long name. Distinct files can share one 8.3 name, and opening
+    // that short name returns the first directory entry. The short name is
+    // recorded separately for hosts.
 
     if (autostart_if_able) {
         if (printer_can_print) {
@@ -314,14 +316,25 @@ bool wui_uploaded_gcode(std::span<char> filename, bool start_print) {
 
 bool wui_is_file_being_printed(const char *filename) {
 
-    if (!marlin_client::is_printing()) {
+    if (!marlin_client::is_printing() || filename == nullptr || filename[0] == '\0') {
         return false;
     }
 
-    char sfn[filename_defs::path_buffer_size];
-    strlcpy(sfn, filename, sizeof(sfn));
+    // The path that was opened. A clipped copy can name a different file.
+    const char *open_path = GCodeInfo::getInstance().GetGcodeFilepath();
+    if (open_path != nullptr && open_path[0] != '\0' && strcmp(open_path, filename) == 0) {
+        return true;
+    }
+
+    std::array<char, filename_defs::hybrid_path_buffer_size> sfn;
+    if (strlcpy(sfn.data(), filename, sfn.size()) >= sfn.size()) {
+        return false;
+    }
     get_SFN_path(sfn);
-    return marlin_vars().media_SFN_path.equals(sfn);
+    if (sfn[0] == '\0') {
+        return false;
+    }
+    return marlin_vars().media_SFN_path.equals(sfn.data());
 }
 
 bool wui_media_inserted() {

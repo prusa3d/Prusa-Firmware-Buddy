@@ -1611,6 +1611,11 @@ void print_start(const char *filename, const GCodeReaderPosition &resume_pos, Pr
     if (filename == nullptr) {
         return;
     }
+    if (strlen(filename) >= filename_defs::hybrid_path_buffer_size) {
+        // A clipped path can name a different file.
+        log_error(MarlinServer, "Refusing print, path does not fit");
+        return;
+    }
 
     // Clear warnings before print, like heaters disabled after 30 minutes.
     clear_warning(WarningType::HeatersTimeout);
@@ -1657,16 +1662,19 @@ void print_start(const char *filename, const GCodeReaderPosition &resume_pos, Pr
         //   would not be updating the file downloaded range... not unblocking
         //   the scan.
         gcode_info_scan::cancel_scan();
-        // We need a copy of the sfn as well because get_LFN needs the address mutable :/
-        std::array<char, filename_defs::path_buffer_size> filepath_sfn;
-        strlcpy(filepath_sfn.data(), filename, filepath_sfn.size());
-
-        std::array<char, filename_defs::filename_buffer_size> filename_lfn;
+        // Open this path as given. Its 8.3 form is ambiguous when several long names share it.
+        // One struct: the async callback only has room for a single pointer.
+        struct {
+            std::array<char, filename_defs::hybrid_path_buffer_size> open_path {};
+            std::array<char, filename_defs::path_buffer_size> filepath_sfn {};
+            std::array<char, filename_defs::filename_buffer_size> filename_lfn {};
+        } paths;
+        strlcpy(paths.open_path.data(), filename, paths.open_path.size());
 
         // Do this in the async job thread to prevent blocking Marlin on I/O and possibly causing a watchdog reset
         AsyncJob async_job;
-        async_job.issue([&](AsyncJobExecutionControl &) {
-            get_LFN(filename_lfn.data(), filename_lfn.size(), filepath_sfn.data());
+        async_job.issue([&paths](AsyncJobExecutionControl &) {
+            resolve_print_path(paths.open_path.data(), paths.filepath_sfn, paths.filename_lfn.data(), paths.filename_lfn.size());
         });
         while (async_job.is_active()) {
             ::idle(true);
@@ -1676,15 +1684,21 @@ void print_start(const char *filename, const GCodeReaderPosition &resume_pos, Pr
         {
             MarlinVarsLockGuard lock;
 
-            // update media_SFN_path
-            strlcpy(marlin_vars().media_SFN_path.get_modifiable_ptr(lock), filepath_sfn.data(), marlin_vars().media_SFN_path.max_length());
+            // Hosts and power-panic read the short path. A clipped copy can name a different file.
+            char *sfn_slot = marlin_vars().media_SFN_path.get_modifiable_ptr(lock);
+            if (paths.filepath_sfn[0] != '\0' && strlen(paths.filepath_sfn.data()) < marlin_vars().media_SFN_path.max_length()) {
+                strlcpy(sfn_slot, paths.filepath_sfn.data(), marlin_vars().media_SFN_path.max_length());
+            } else {
+                sfn_slot[0] = '\0';
+                log_error(MarlinServer, "No short path for '%s'", paths.filename_lfn.data());
+            }
 
             // set media_LFN
-            strlcpy(marlin_vars().media_LFN.get_modifiable_ptr(lock), filename_lfn.data(), marlin_vars().media_LFN.max_length());
+            strlcpy(marlin_vars().media_LFN.get_modifiable_ptr(lock), paths.filename_lfn.data(), marlin_vars().media_LFN.max_length());
         }
 
-        // Update GCodeInfo
-        GCodeInfo::getInstance().set_gcode_file(filepath_sfn.data(), filename_lfn.data());
+        // Readers open this path, so the long name stays intact.
+        GCodeInfo::getInstance().set_gcode_file(paths.open_path.data(), paths.filename_lfn.data());
     }
 
     // Mostly we do not allow printing when some FSM is open (for example Load/Unload).
@@ -1915,7 +1929,12 @@ static void crash_recovery_tool_pickup() {
 
 void media_prefetch_lazy_start() {
     print_state.file_open_reported = false;
-    media_prefetch.start(marlin_vars().media_SFN_path.get_ptr(), GCodeReaderPosition { stream_restore_info(), media_position() });
+    // Prefetch opens the stored reader path. The short path is ambiguous when several files share it.
+    const char *open_path = GCodeInfo::getInstance().GetGcodeFilepath();
+    if (open_path == nullptr || open_path[0] == '\0') {
+        open_path = marlin_vars().media_SFN_path.get_ptr();
+    }
+    media_prefetch.start(open_path, GCodeReaderPosition { stream_restore_info(), media_position() });
 }
 
 void media_prefetch_start() {
@@ -2069,44 +2088,32 @@ void update_sfn() {
         return;
     }
 
-    // Put into one struct so that we can squeeze it through a std::inplace_function capture
+    // One struct: the async callback only has room for a single pointer.
     struct {
-        MutablePath filepath_sfn;
-        const char *lfn;
+        std::array<char, filename_defs::hybrid_path_buffer_size> open_path {};
+        std::array<char, filename_defs::path_buffer_size> filepath_sfn {};
+        std::array<char, filename_defs::filename_buffer_size> filename_lfn {};
         bool found = false;
-    } d;
+    } paths;
 
-    // Copy the current SFN + LFN from marlin vars
-    marlin_vars().media_SFN_path.copy_to(d.filepath_sfn.get_buffer(), d.filepath_sfn.maximum_length());
-    log_info(MarlinServer, "Old SFN: %s", d.filepath_sfn.get());
+    {
+        MutablePath dir;
+        marlin_vars().media_SFN_path.copy_to(dir.get_buffer(), dir.maximum_length());
+        log_info(MarlinServer, "Old SFN: %s", dir.get());
+        dir.pop();
 
-    // Pop filename, leave path only
-    d.filepath_sfn.pop();
-
-    // This is done on the marlin thread, so we can keep using the pointer
-    d.lfn = marlin_vars().media_LFN.get_ptr();
+        const char *lfn = marlin_vars().media_LFN.get_ptr();
+        const int open_len = snprintf(paths.open_path.data(), paths.open_path.size(), "%s/%s", dir.get(), lfn);
+        // A clipped path can name a different file, so keep the previous one.
+        if (lfn[0] == '\0' || open_len <= 0 || static_cast<size_t>(open_len) >= paths.open_path.size()) {
+            return;
+        }
+    }
 
     // Do this in the async job thread to prevent blocking Marlin on I/O and possibly causing a watchdog reset
     AsyncJob async_job;
-    async_job.issue([&d](AsyncJobExecutionControl &) {
-        Directory dir { d.filepath_sfn.get() };
-        if (!dir) {
-            return;
-        }
-
-        struct dirent *ent;
-        while ((ent = dir.read())) {
-            if ((strcasecmp(ent->d_name, d.lfn) == 0) || (strcasecmp(ent->lfn, d.lfn) == 0)) {
-                break;
-            }
-        }
-
-        if (!ent) {
-            return;
-        }
-
-        d.found = true;
-        d.filepath_sfn.push(ent->d_name);
+    async_job.issue([&paths](AsyncJobExecutionControl &) {
+        paths.found = resolve_print_path(paths.open_path.data(), paths.filepath_sfn, paths.filename_lfn.data(), paths.filename_lfn.size());
     });
 
     while (async_job.is_active()) {
@@ -2114,14 +2121,16 @@ void update_sfn() {
     }
 
     // We haven't found the file -> do nothing. Fail open is sorted out later in the code.
-    if (!d.found) {
+    if (!paths.found) {
         return;
     }
 
-    // Update the relevant variables
-    log_info(MarlinServer, "New SFN: %s", d.filepath_sfn.get());
-    marlin_vars().media_SFN_path.set(d.filepath_sfn.get());
-    GCodeInfo::getInstance().set_gcode_file(d.filepath_sfn.get(), d.lfn);
+    log_info(MarlinServer, "New SFN: %s", paths.filepath_sfn[0] != '\0' ? paths.filepath_sfn.data() : "");
+    if (paths.filepath_sfn[0] != '\0') {
+        marlin_vars().media_SFN_path.set(paths.filepath_sfn.data());
+    }
+    // Readers open the long name. Hosts and power panic read the short path.
+    GCodeInfo::getInstance().set_gcode_file(paths.open_path.data(), paths.filename_lfn.data());
 
 #if HAS_POWER_PANIC()
     power_panic::refresh_sfn();
@@ -2154,6 +2163,7 @@ void print_resume(void) {
         server.print_state = State::PowerPanic_Resume;
 #endif
     } else {
+        // M23 stores the selected file here. The path opened for the previous print can still be set.
         print_start(marlin_vars().media_SFN_path.get_ptr(), GCodeReaderPosition(), marlin_server::PreviewSkipIfAble::all);
     }
 }
