@@ -56,7 +56,7 @@ static constexpr std::array filter_list {
 };
 
 static constexpr uint8_t low_freq_limit_hz = 35;
-static constexpr uint8_t high_freq_limit_hz = 70;
+static constexpr uint8_t high_freq_limit_hz = 80;
 
 const char *to_string(Type type);
 const char *to_short_string(Type type);

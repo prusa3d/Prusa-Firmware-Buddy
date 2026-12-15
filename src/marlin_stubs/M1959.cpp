@@ -53,9 +53,10 @@ struct FrequencyRange {
 
 constexpr FrequencyRange frequency_range {
     .start = 30,
-    .end = 80,
+    .end = 100,
     .increment = 1,
 };
+static_assert(frequency_range.end > input_shaper::high_freq_limit_hz, "Measure past the highest accepted shaper frequency");
 
 static constexpr size_t sample_count(FrequencyRange frequency_range) {
     return (frequency_range.end - frequency_range.start) / frequency_range.increment;
