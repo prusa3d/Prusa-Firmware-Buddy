@@ -346,7 +346,6 @@ static PhasesInputShaperCalibration measuring_axis(
         }
 
         max_axis_gain = std::max(max_axis_gain, result->gain[logicalAxis]);
-        result->gain[logicalAxis] = max(result->gain[logicalAxis] - 1.f, 0.f);
         spectrum.samples[i] = result->gain_square();
         frequency += frequency_range.increment;
     }
@@ -354,7 +353,7 @@ static PhasesInputShaperCalibration measuring_axis(
 
     // Below the resonance, an accelerometer moving with the axis measures gain ~1; a detached or misoriented one stays near 0.
     constexpr float min_axis_gain = 0.5f;
-    spectrum.valid = max_axis_gain >= min_axis_gain && spectrum.max() > 0.f;
+    spectrum.valid = max_axis_gain >= min_axis_gain;
     if (spectrum.is_valid()) {
         return next_phase;
     } else {
