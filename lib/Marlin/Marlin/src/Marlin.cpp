@@ -544,6 +544,9 @@ void setup() {
 
   #if ENABLED(USE_WATCHDOG)
     watchdog_init();          // Reinit watchdog after HAL_get_reset_source call
+  #elif !defined(_DEBUG)
+    // Every printer config defines USE_WATCHDOG on its own, so an edit there can drop it unnoticed
+    #error "Release builds must define USE_WATCHDOG: it resets the MCU, heaters off, when the firmware hangs"
   #endif
 
   #if HAS_HT_HOTEND()
