@@ -195,6 +195,10 @@ public:
 
         lis2dh12_operating_mode_set(&stlib_context, LIS2DH12_NM_10bit);
 
+        // Always set, BOOT does not reset it
+        static_assert(accelerometer::full_scale_g == 4.f);
+        lis2dh12_full_scale_set(&stlib_context, LIS2DH12_4g);
+
         lis2dh12_data_rate_set(&stlib_context, LIS2DH12_ODR_5kHz376_LP_1kHz344_NM_HP);
 
         hw_good_flag = true;

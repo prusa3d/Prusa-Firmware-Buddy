@@ -104,6 +104,9 @@ void init() {
     // low-power mode off, high resolution mode off
     lis2dh12_operating_mode_set(&dev_ctx, LIS2DH12_NM_10bit);
 
+    // Always set, BOOT does not reset it. Matches accelerometer::full_scale_g on the buddy.
+    lis2dh12_full_scale_set(&dev_ctx, LIS2DH12_4g);
+
     // enable interrupt when axis data are ready
     lis2dh12_ctrl_reg3_t reg3 {};
     reg3.i1_zyxda = true;

@@ -45,7 +45,7 @@ static float convert(AccelerometerSample sample) {
     // This is already utilized in pseudo_project() which doesn't
     // normalize the vector's magnitude. As for the precision concerns,
     // accelerometer::raw_to_accel() adds multiplicative factor of
-    // 5.985687e-04 so we need about 4 orders of magnitude leaway.
+    // about 1.2e-03 so we need about 4 orders of magnitude leaway.
     // We are also squaring the samples and then summing a bunch of them,
     // so let's say 12 orders of magnitude, meaning we should be fine.
     return static_cast<float>(sample.value);

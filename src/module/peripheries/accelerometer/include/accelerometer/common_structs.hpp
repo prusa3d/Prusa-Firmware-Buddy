@@ -18,11 +18,15 @@ struct RawAcceleration {
     int16_t val[3];
 };
 
+/// Full scale every accelerometer is set to, in g.
+/// M958 excites resonances that exceed ±2 g, so ±2 g would clip them.
+inline constexpr float full_scale_g = 4.f;
+
 constexpr float raw_to_accel(const int16_t &raw) {
     static constexpr float standard_gravity = 9.80665f;
     static constexpr int16_t max_value = 0b0111'1111'1111'1111;
-    static constexpr float factor2g = 2.f * standard_gravity / max_value;
-    return raw * factor2g;
+    static constexpr float factor = full_scale_g * standard_gravity / max_value;
+    return raw * factor;
 }
 
 enum class Error {

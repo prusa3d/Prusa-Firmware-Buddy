@@ -41,11 +41,12 @@ public:
     ///    to prevent interference with other SPI devices on the bus
     ///  * enables non-latched active-high data-ready interrupt on pin INT1
     ///  * starts high-precision sampling at 1.6kHz
+    ///  * sets the ±4 g full scale
     /// Return false if SPI failed.
     [[nodiscard]] bool setup() {
         // Note: This is done in multiple commands, because addresses
         //       are not contiguous.
-        return setup_reg_ctrl1234() && setup_reg_ctrl7();
+        return setup_reg_ctrl1234() && setup_reg_ctrl6() && setup_reg_ctrl7();
     }
 
     /// Retrieves single sample if available.
@@ -128,6 +129,25 @@ private:
             .ctrl2 = ctrl2_chipselect_pullup_disconnect | ctrl2_block_data_update | ctrl2_interface_address_increment | ctrl2_i2c_disable,
             .ctrl3 = 0,
             .ctrl4 = ctrl4_int1_drdy,
+        };
+        Command rx;
+        return command(tx, rx);
+    }
+
+    /// Setup CTRL6 register:
+    ///  * sets the ±4 g full scale; the power-on default is ±2 g
+    /// Return false if SPI failed.
+    [[nodiscard]] bool setup_reg_ctrl6() {
+        struct Command {
+            uint8_t address;
+            uint8_t ctrl6;
+        };
+        constexpr uint8_t address_write_ctrl6 = 0x25;
+        constexpr uint8_t ctrl6_full_scale_4g = 0b00'01'0'0'00;
+
+        constexpr Command tx {
+            .address = address_write_ctrl6,
+            .ctrl6 = ctrl6_full_scale_4g,
         };
         Command rx;
         return command(tx, rx);
