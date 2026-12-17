@@ -9,6 +9,8 @@
 #include <option/has_indx_head.h>
 #include <Marlin/src/core/types.h>
 #include <utils/enum_array.hpp>
+#include <algorithm>
+#include <limits>
 #include <numbers>
 #include <accelerometer/common_structs.hpp>
 #include <bsod/bsod.h>
@@ -100,8 +102,8 @@ public:
         // Accelerometer is fixed to the head upside down (its Z points down) and diagonal to the logical axes. Therefore, we need to perform a 45° rotation.
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
         constexpr float sin45 = std::numbers::sqrt2_v<float> / 2;
-        out.val[X_AXIS] = static_cast<int16_t>((-sample.val[1]) * cos45 + sample.val[0] * sin45);
-        out.val[Y_AXIS] = static_cast<int16_t>((-sample.val[1]) * sin45 - sample.val[0] * cos45);
+        out.val[X_AXIS] = saturate_raw((-sample.val[1]) * cos45 + sample.val[0] * sin45);
+        out.val[Y_AXIS] = saturate_raw((-sample.val[1]) * sin45 - sample.val[0] * cos45);
         out.val[Z_AXIS] = -sample.val[2];
 #elif PRINTER_IS_PRUSA_XL()
         // The dwarf carries the accelerometer upright: its X points up, its Y to printer -Y and its Z to printer +X.
@@ -120,7 +122,7 @@ public:
         // TODO find out the real angle
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
         constexpr float sin45 = std::numbers::sqrt2_v<float> / 2;
-        out.val[Z_AXIS] = static_cast<int16_t>(sample.val[1] * cos45 + sample.val[2] * sin45);
+        out.val[Z_AXIS] = saturate_raw(sample.val[1] * cos45 + sample.val[2] * sin45);
 #else
     #error
 #endif
@@ -164,6 +166,12 @@ public:
 #endif
 
 private:
+    /// Converts a rotated sample back to a raw value. Rotating two axes near full scale exceeds
+    /// the int16_t range, so the result is clamped to it instead of wrapping around.
+    static int16_t saturate_raw(float value) {
+        return static_cast<int16_t>(std::clamp<float>(value, std::numeric_limits<int16_t>::min(), std::numeric_limits<int16_t>::max()));
+    }
+
     /// Projects printer XY acceleration onto the CoreXY motor axes.
     template <typename ACCELERATION>
     static ACCELERATION corexy_motor_coords(const ACCELERATION &printer) {
@@ -171,8 +179,8 @@ private:
         // Motor A moves the head along X + Y, motor B along X - Y.
         constexpr float cos45 = std::numbers::sqrt2_v<float> / 2;
         ACCELERATION out;
-        out.val[A_AXIS] = static_cast<int16_t>((printer.val[X_AXIS] + printer.val[Y_AXIS]) * cos45);
-        out.val[B_AXIS] = static_cast<int16_t>((printer.val[X_AXIS] - printer.val[Y_AXIS]) * cos45);
+        out.val[A_AXIS] = saturate_raw((printer.val[X_AXIS] + printer.val[Y_AXIS]) * cos45);
+        out.val[B_AXIS] = saturate_raw((printer.val[X_AXIS] - printer.val[Y_AXIS]) * cos45);
         out.val[Z_AXIS] = printer.val[Z_AXIS];
         return out;
     }
