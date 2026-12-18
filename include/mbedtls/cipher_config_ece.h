@@ -21,6 +21,8 @@
 #define MBEDTLS_CIPHER_C
 #define MBEDTLS_CTR_DRBG_C
 #define MBEDTLS_ENTROPY_C
+// Keep the entropy context within the 512-byte allocation in Connect.
+#define MBEDTLS_ENTROPY_FORCE_SHA256
 #define MBEDTLS_ENTROPY_HARDWARE_ALT
 #define MBEDTLS_NO_PLATFORM_ENTROPY
 // We don't need full 20 sources pre-configured and we want the structure to
@@ -32,6 +34,7 @@
 #define MBEDTLS_PK_PARSE_C
 #define MBEDTLS_SHA1_C
 #define MBEDTLS_SHA256_C
+#define MBEDTLS_SHA512_C
 #define MBEDTLS_MD5_C
 #define MBEDTLS_SSL_CLI_C
 #define MBEDTLS_SSL_TLS_C
@@ -44,6 +47,7 @@
 #define MBEDTLS_ECDH_C
 #define MBEDTLS_BIGNUM_C
 #define MBEDTLS_ECP_DP_SECP256R1_ENABLED
+#define MBEDTLS_ECP_DP_SECP384R1_ENABLED
 #define MBEDTLS_ECP_C
 
 #if HAS_E2EE_SUPPORT()
@@ -80,6 +84,7 @@
 // Prefer smaller code over fast computations (our CPU is idle most of the time anyway).
 #define MBEDTLS_AES_FEWER_TABLES
 #define MBEDTLS_SHA256_SMALLER
+#define MBEDTLS_SHA512_SMALLER
 
 // For symmetric connect transfer encrypiton
 #define MBEDTLS_CIPHER_MODE_CTR
