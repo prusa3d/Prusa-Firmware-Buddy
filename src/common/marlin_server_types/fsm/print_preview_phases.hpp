@@ -106,6 +106,11 @@ inline constexpr EnumArray<PhasesPrintPreview, PhaseResponses, CountPhases<Phase
 
 namespace fsm_print_preview {
 
+struct GCodeIncompatibleData {
+    uint16_t general_checks_mask = 0;
+    uint16_t virtual_tool_checks_mask = 0;
+};
+
 struct FilamentIncompatibleData {
     uint8_t encoded_filament;
     uint8_t target_virtual_tool;

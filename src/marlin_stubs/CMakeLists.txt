@@ -12,6 +12,7 @@ target_sources(
           M591.cpp
           M862_1.cpp
           M862_4.cpp
+          M862_common.cpp
           M865.cpp
           M876.cpp
           M9140_M9150.cpp

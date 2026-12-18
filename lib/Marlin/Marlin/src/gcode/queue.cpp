@@ -116,6 +116,14 @@ void GCodeQueue::clear() {
   buddy::cork::tracker.clear();
 }
 
+void GCodeQueue::clear_pending() {
+  if (length > 1) {
+    length = 1;
+    index_w = (index_r + 1) % BUFSIZE;
+    buddy::cork::tracker.clear();
+  }
+}
+
 /**
  * Once a new command is in the ring buffer, call this to commit it
  */

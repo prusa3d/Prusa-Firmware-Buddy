@@ -51,3 +51,7 @@ target_include_directories(
          ${OPTIONS_INCLUDE_DIR}
   )
 add_catch_test(gcode_parser_custom_types_tests)
+
+add_executable(m862_parse_tests ${CMAKE_CURRENT_SOURCE_DIR}/m862_parse_tests.cpp)
+target_include_directories(m862_parse_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
+add_catch_test(m862_parse_tests)

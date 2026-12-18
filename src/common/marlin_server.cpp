@@ -1552,6 +1552,10 @@ bool is_printing() {
     }
 }
 
+bool is_serial_printing() {
+    return server.print_is_serial || server.print_state == State::SerialPrintInit;
+}
+
 bool is_processing() {
     return queue.has_commands_queued()
         || planner.processing()

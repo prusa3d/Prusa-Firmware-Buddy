@@ -16,7 +16,11 @@ class WindowMenuCompatibilityChecks final : public WindowMenuVirtual {
 public:
     WindowMenuCompatibilityChecks(window_t *parent, Rect16 rect);
 
-    struct GCodeMode {};
+    struct GCodeMode {
+        /// Optional bitmasks of failed checks passed via FSM phase data (used by runtime serial M862.* checks).
+        /// When both masks are zero, checks are generated from GCodeInfo as usual for media print previews.
+        fsm_print_preview::GCodeIncompatibleData explicit_checks {};
+    };
     struct FilamentMode {
         FilamentType filament;
         VirtualToolIndex tool;
