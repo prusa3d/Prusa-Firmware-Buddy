@@ -560,6 +560,17 @@ bool PrusaToolChanger::purge_tool(PhysicalToolIndex tool) {
     conf_restorer.sample();
     ScopeGuard conf_resetter = [&] { conf_restorer.restore_clear(); };
 
+    // The wipe parks and re-picks the tool outside tool_change(), so loop() would see the tool
+    // leave the carriage mid-print and report it as a toolfall ("Toolchanger problem has been
+    // detected"). Block the tool check for the wipe the same way tool_change() does.
+    if (block_tool_check.exchange(true)) {
+        bsod("Recursion in purge_tool()");
+    }
+    ScopeGuard tool_check_resetter = [&] {
+        block_tool_check = false;
+        picked_update = false; // Wait for a fresh dwarf status before checking toolfall again
+    };
+
     if (!park(dwarf)) {
         return false;
     }
