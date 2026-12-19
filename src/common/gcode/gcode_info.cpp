@@ -48,8 +48,8 @@ const char *GCodeInfo::GetGcodeFilepath() {
     return gcode_file_path.data();
 }
 
-void GCodeInfo::set_gcode_file(const char *filepath_sfn, const char *filename_lfn) {
-    strlcpy(gcode_file_path.data(), filepath_sfn, gcode_file_path.size());
+void GCodeInfo::set_gcode_file(const char *filepath, const char *filename_lfn) {
+    strlcpy(gcode_file_path.data(), filepath, gcode_file_path.size());
     strlcpy(gcode_file_name.data(), filename_lfn, gcode_file_name.size());
 }
 

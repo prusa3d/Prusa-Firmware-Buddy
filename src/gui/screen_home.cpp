@@ -176,7 +176,8 @@ bool screen_home_data_t::need_check_wifi_credentials = true;
         return false;
     }
 
-    sb.append_string(entry.name.canonical());
+    // Long name. The newest file can share an 8.3 name with an older one.
+    sb.append_string(entry.name.display());
     return sb.is_ok();
 }
 
@@ -461,7 +462,7 @@ void screen_home_data_t::windowEvent(window_t *sender, GUI_event_t event, void *
                 // TODO this should be done in main thread before media is reported as inserted
                 // if it is not the latest gcode might not be selected
 
-                std::array<char, filename_defs::path_buffer_size> filepath;
+                std::array<char, filename_defs::hybrid_path_buffer_size> filepath;
                 if (find_latest_gcode(filepath.data(), filepath.size())) {
                     marlin_client::print_start(filepath.data());
                 }

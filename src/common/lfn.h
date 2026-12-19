@@ -48,4 +48,20 @@ void get_SFN_path_copy(const char *lfn, char *sfn_out, size_t size);
  * (Yes, SFN can be _longer_ than LFN in some cases)
  */
 void get_SFN_path(std::span<char> path);
+
+/// Split `open_path` into a long basename and an 8.3 path.
+///
+/// `open_path` is restored before return (it is modified temporarily). Its
+/// last component may be a long or a short name. `lfn` receives the long
+/// basename. `sfn_path` receives the same path with that component replaced
+/// by the 8.3 name, when the result fits.
+///
+/// A full long-name match wins over a different entry that only shares the
+/// short name. A proper prefix of another name does not match. If the short
+/// path does not fit, `sfn_path` is empty: a clipped name can select a
+/// different file.
+///
+/// Returns true when a directory entry matched. With no match, `lfn` is the
+/// requested basename and `sfn_path` is that path when it fits.
+bool resolve_print_path(char *open_path, std::span<char> sfn_path, char *lfn, size_t lfn_size);
 #endif

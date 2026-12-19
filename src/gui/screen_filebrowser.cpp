@@ -89,7 +89,8 @@ void screen_filebrowser_data_t::printTheFile() {
     // save the top browser item
     browser().save_top_canonical();
 
-    std::array<char, filename_defs::path_buffer_size> path;
+    // Last component is a long name, which does not fit in an 8.3 path buffer.
+    std::array<char, filename_defs::hybrid_path_buffer_size> path;
     const auto written = browser().WriteNameToPrint(path.data(), path.size());
     if (written < 0 || static_cast<size_t>(written) >= path.size()) {
         log_error(GUI, "Failed to prepare file path for print");

@@ -25,19 +25,21 @@ static constexpr char slash = '/';
 WindowFileBrowser::WindowFileBrowser(window_t *parent, Rect16 rect, const char *root, const char *media_path)
     : window_file_list_t(parent, rect, root) {
 
-    // initialize the directory
-    // here the strncpy is meant to be - need the rest of the buffer zeroed
-    strncpy(canonical_path, media_path, sizeof(canonical_path));
-    // ensure null character at the end no matter what
-    canonical_path[sizeof(canonical_path) - 1] = '\0';
-    char *canonical_at_cursor;
-    if (char *c = strrchr(canonical_path, '/')) {
-        // cut by the filename to retain only the directory path
-        *c = 0;
-        // the next characters after c contain the filename
-        canonical_at_cursor = c + 1;
+    // The last component is a long file name. It does not fit in the directory
+    // buffer, and a clipped name can select a different file.
+    const char *canonical_at_cursor = nullptr;
+    const char *path = media_path != nullptr ? media_path : "";
+    if (const char *last_slash = strrchr(path, '/')) {
+        const size_t dir_len = static_cast<size_t>(last_slash - path);
+        if (dir_len < sizeof(canonical_path)) {
+            memcpy(canonical_path, path, dir_len);
+            canonical_path[dir_len] = '\0';
+            canonical_at_cursor = last_slash + 1;
+        } else {
+            canonical_path[0] = '\0';
+        }
     } else {
-        canonical_at_cursor = nullptr;
+        strlcpy(canonical_path, path, sizeof(canonical_path));
     }
     // check if we are on this browser's storage, if not move to its root directory
     if (storage::type(canonical_path) != storage::type(root)) {
@@ -86,7 +88,17 @@ void WindowFileBrowser::clear_first_visible_canonical() {
 }
 
 int WindowFileBrowser::WriteNameToPrint(char *buff, size_t sz) {
-    return snprintf(buff, sz, "%s/%s", canonical_path, current_canonical());
+    // Display name. Distinct long names can share one 8.3 name, and opening
+    // that short name returns the first directory entry.
+    const char *canonical = current_canonical();
+    if (canonical == nullptr) {
+        return -1;
+    }
+    const char *name = current_display();
+    if (name == nullptr || name[0] == '\0') {
+        name = canonical;
+    }
+    return snprintf(buff, sz, "%s/%s", canonical_path, name);
 }
 
 void WindowFileBrowser::handle_click() {

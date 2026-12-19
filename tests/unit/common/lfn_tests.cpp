@@ -113,6 +113,98 @@ TEST_CASE("get_SFN_path: file not found keeps path intact", "[lfn]") {
     CHECK(sentinel_intact(buf, path_buffer_size));
 }
 
+TEST_CASE("resolve_print_path: shared short name keeps the selected long name", "[lfn]") {
+    testFiles0 = {
+        { "TDK-B66036G0000X187-test1.gcode", 1, false, std::string("TDK-B6~1.GCO") },
+        { "TDK-B66036G0000X187-test2.gcode", 2, false, std::string("TDK-B6~1.GCO") },
+        { "TDK-B66036G0000X187-test3.gcode", 3, false, std::string("TDK-B6~1.GCO") },
+    };
+
+    char open_path[160];
+    strcpy(open_path, "/usb/TDK-B66036G0000X187-test2.gcode");
+    char sfn[64];
+    char lfn[160];
+
+    CHECK(resolve_print_path(open_path, std::span<char>(sfn, sizeof(sfn)), lfn, sizeof(lfn)));
+
+    // The path that will be opened is still test2, not the first short-name hit.
+    CHECK(std::string(open_path) == "/usb/TDK-B66036G0000X187-test2.gcode");
+    CHECK(std::string(lfn) == "TDK-B66036G0000X187-test2.gcode");
+    CHECK(std::string(sfn) == "/usb/TDK-B6~1.GCO");
+}
+
+TEST_CASE("resolve_print_path: short-name lookup stays on the first short-name hit", "[lfn]") {
+    testFiles0 = {
+        { "TDK-B66036G0000X187-test1.gcode", 1, false, std::string("TDK-B6~1.GCO") },
+        { "TDK-B66036G0000X187-test2.gcode", 2, false, std::string("TDK-B6~1.GCO") },
+    };
+
+    char open_path[160];
+    strcpy(open_path, "/usb/TDK-B6~1.GCO");
+    char sfn[64];
+    char lfn[160];
+
+    CHECK(resolve_print_path(open_path, std::span<char>(sfn, sizeof(sfn)), lfn, sizeof(lfn)));
+
+    CHECK(std::string(open_path) == "/usb/TDK-B6~1.GCO");
+    CHECK(std::string(lfn) == "TDK-B66036G0000X187-test1.gcode");
+    CHECK(std::string(sfn) == "/usb/TDK-B6~1.GCO");
+}
+
+TEST_CASE("resolve_print_path: a shared prefix is not a match", "[lfn]") {
+    testFiles0 = {
+        { "TDK-B66036G0000X187-test1.gcode", 1, false, std::string("TDK-B6~1.GCO") },
+        { "TDK-B66036G0000X187-test2.gcode", 2, false, std::string("TDK-B6~1.GCO") },
+    };
+
+    char open_path[160];
+    strcpy(open_path, "/usb/TDK-B66036G0000X187-test");
+    char sfn[160];
+    char lfn[160];
+
+    CHECK_FALSE(resolve_print_path(open_path, std::span<char>(sfn, sizeof(sfn)), lfn, sizeof(lfn)));
+
+    CHECK(std::string(open_path) == "/usb/TDK-B66036G0000X187-test");
+    CHECK(std::string(lfn) == "TDK-B66036G0000X187-test");
+    CHECK(std::string(sfn) == "/usb/TDK-B66036G0000X187-test");
+}
+
+TEST_CASE("resolve_print_path: distinct short names stay distinct", "[lfn]") {
+    testFiles0 = {
+        { "Chess Box - Bottom_0.3mm_PLA_MK3S_16h3m.gcode", 1, false, std::string("CHESSB~1.GCO") },
+        { "Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode", 2, false, std::string("CHESSB~2.GCO") },
+    };
+
+    char open_path[160];
+    strcpy(open_path, "/usb/Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode");
+    char sfn[64];
+    char lfn[160];
+
+    CHECK(resolve_print_path(open_path, std::span<char>(sfn, sizeof(sfn)), lfn, sizeof(lfn)));
+
+    CHECK(std::string(lfn) == "Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode");
+    CHECK(std::string(sfn) == "/usb/CHESSB~2.GCO");
+    CHECK(std::string(open_path) == "/usb/Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode");
+}
+
+TEST_CASE("resolve_print_path: short path that does not fit is left empty", "[lfn]") {
+    testFiles0 = {
+        { "long-display-name.gcode", 1, false, std::string("ONLYNAME.GCO") },
+    };
+
+    char open_path[160];
+    strcpy(open_path, "/usb/long-display-name.gcode");
+    // "/usb/" (5) + "ONLYNAME.GCO" (12) + NUL needs 18 bytes.
+    char sfn[8];
+    char lfn[160];
+
+    CHECK(resolve_print_path(open_path, std::span<char>(sfn, sizeof(sfn)), lfn, sizeof(lfn)));
+
+    CHECK(std::string(lfn) == "long-display-name.gcode");
+    CHECK(sfn[0] == '\0');
+    CHECK(std::string(open_path) == "/usb/long-display-name.gcode");
+}
+
 TEST_CASE("get_SFN_path: no slash in path keeps path intact", "[lfn]") {
     testFiles0 = {};
 

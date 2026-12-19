@@ -31,6 +31,7 @@ private:
     bool can_keep_alive : 1;
     bool after_upload : 1;
     bool json_errors : 1;
+    bool currently_printing : 1;
     ReqMethod method;
     APIVersion api;
 

@@ -106,6 +106,35 @@ TEST_CASE("window_file_list: Load focuses the given file", "[window_file_list]")
     }
 }
 
+TEST_CASE("window_file_list: short name focuses the short-name entry", "[window_file_list]") {
+    // The file's long name is the folder's short name. Going up passes that
+    // short name, and the folder is the entry that should stay focused.
+    testFiles0 = {
+        { "My Folder", 1, true, std::string("BOX.GCO") },
+        { "BOX.GCO", 2, false, std::string("OTHER~1.GCO") },
+        { "other.gcode", 3, false, std::string("OTHER~2.GCO") },
+    };
+
+    window_file_list_t fl(nullptr, rect_for_items(window_file_list_t::item_buffer_size), "/usb");
+    fl.Load(WF_SORT_BY_NAME, "BOX.GCO", nullptr);
+
+    CHECK(fl.current_canonical() == std::string("BOX.GCO"));
+    CHECK(fl.current_display() == std::string("My Folder"));
+}
+
+TEST_CASE("window_file_list: long name focuses the selected file", "[window_file_list]") {
+    testFiles0 = {
+        { "Chess Box - Bottom_0.3mm_PLA_MK3S_16h3m.gcode", 1, false, std::string("CHESSB~1.GCO") },
+        { "Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode", 2, false, std::string("CHESSB~2.GCO") },
+    };
+
+    window_file_list_t fl(nullptr, rect_for_items(window_file_list_t::item_buffer_size), "/usb");
+    fl.Load(WF_SORT_BY_NAME, "Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode", nullptr);
+
+    CHECK(fl.current_display() == std::string("Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode"));
+    CHECK(fl.current_canonical() == std::string("CHESSB~2.GCO"));
+}
+
 TEST_CASE("window_file_list: sort by time", "[window_file_list]") {
     testFiles0 = {
         { "old.g", 1, false },

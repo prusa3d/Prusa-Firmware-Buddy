@@ -253,12 +253,13 @@ public:
     /// Returns LFN of the file (without path) - display purposes
     const char *GetGcodeFilename();
 
-    /// Returns SFN filepath - referencing purposes, do not display
+    /// Path opened for this file. The last component is the long name, so this is
+    /// not always an 8.3 path. Not for display.
     const char *GetGcodeFilepath();
 
-    /// Set the filename (LFN) and filepath (SFN) of the gcode we're going to store the info for in GCodeInfo
+    /// Set the filename (LFN) and the path used to open the file.
     /// The strings get copied into member variables, so no lifetime requirements.
-    void set_gcode_file(const char *filepath_sfn, const char *filename_lfn);
+    void set_gcode_file(const char *filepath, const char *filename_lfn);
 
     /**
      * @brief Checks if the file still exists and can be potentially printed.
@@ -293,9 +294,8 @@ private:
     /** Iterate over items separated by some delimeter character */
     std::optional<std::string_view> iterate_items(std::span<char> &buffer, char separator);
 
-    /// stores current gcode file path
-    /// SFN filepath (used for referencing the file)
-    std::array<char, filename_defs::path_buffer_size> gcode_file_path = { '\0' };
+    /// Path opened for this file. Holds a long name in the last component.
+    std::array<char, filename_defs::hybrid_path_buffer_size> gcode_file_path = { '\0' };
 
     /// stores current gcode file name
     /// LFN filename (used for display)

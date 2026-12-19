@@ -464,3 +464,36 @@ TEST_CASE("LazyDirView::FastScrollToEnd", "[LazyDirView]") {
     CHECK(ldv.window_offset() == 6);
     CHECK(ldv_files(ldv) == StringList { "07.g", "08.g", "09.g", "10.g", "11.g", "12.g", "13.g", "14.g", "15.g" });
 }
+
+TEST_CASE("LazyDirView: short name anchors on the short-name entry", "[LazyDirView]") {
+    using LDV = LazyDirView<9>;
+
+    // The file's long name is the folder's short name. The short name is the
+    // anchor, so the window starts on the folder.
+    testFiles0 = {
+        { "My Folder", 1, true, std::string("BOX.GCO") },
+        { "BOX.GCO", 2, false, std::string("OTHER~1.GCO") },
+        { "other.gcode", 3, false, std::string("OTHER~2.GCO") },
+    };
+
+    LDV ldv;
+    ldv.ChangeDirectory("path", LDV::SortPolicy::BY_NAME, "BOX.GCO");
+
+    CHECK(ldv.canonical_name_at(0).first == std::string("BOX.GCO"));
+    CHECK(ldv.display_name_at(0).first == std::string("My Folder"));
+}
+
+TEST_CASE("LazyDirView: long name anchors on the selected file", "[LazyDirView]") {
+    using LDV = LazyDirView<9>;
+
+    testFiles0 = {
+        { "Chess Box - Bottom_0.3mm_PLA_MK3S_16h3m.gcode", 1, false, std::string("CHESSB~1.GCO") },
+        { "Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode", 2, false, std::string("CHESSB~2.GCO") },
+    };
+
+    LDV ldv;
+    ldv.ChangeDirectory("path", LDV::SortPolicy::BY_NAME, "Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode");
+
+    CHECK(ldv.display_name_at(0).first == std::string("Chess Box- Top_0.3mm_PLA_MK3S_8h19m.gcode"));
+    CHECK(ldv.canonical_name_at(0).first == std::string("CHESSB~2.GCO"));
+}

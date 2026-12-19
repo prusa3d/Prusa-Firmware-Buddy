@@ -228,8 +228,8 @@ private:
         /// Number of commands stored in the buffer
         size_t commands_in_buffer = 0;
 
-        /// A way to pass the filename to the worker in a managed way
-        std::array<char, filename_defs::path_buffer_size> filepath = { '\0' };
+        /// Selected path passed to the worker, including a long file name.
+        std::array<char, filename_defs::hybrid_path_buffer_size> filepath = { '\0' };
 
     } shared_state;
 

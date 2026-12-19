@@ -6,6 +6,7 @@
  *  Refactoring by DRracer 2020-04-08
  */
 #include <algorithm>
+#include <cstring>
 #include "window_file_list.hpp"
 #include "WindowMenuItems.hpp"
 #include "gui.hpp"
@@ -64,6 +65,15 @@ bool window_file_list_t::IsPathRoot(const char *path) const {
 }
 
 void window_file_list_t::Load(WF_Sort_t sort, const char *canonical_at_cursor, const char *top_canonical) {
+    // An empty saved name is "no anchor", same as nullptr. Otherwise the
+    // selected file is never used to position the list.
+    if (canonical_at_cursor && canonical_at_cursor[0] == '\0') {
+        canonical_at_cursor = nullptr;
+    }
+    if (top_canonical && top_canonical[0] == '\0') {
+        top_canonical = nullptr;
+    }
+
     ldv.ChangeDirectory(
         canonical_path,
         (sort == WF_SORT_BY_NAME) ? LDV::SortPolicy::BY_NAME : LDV::SortPolicy::BY_CRMOD_DATETIME,
@@ -97,12 +107,35 @@ void window_file_list_t::Load(WF_Sort_t sort, const char *canonical_at_cursor, c
         std::optional<int> target_focused_index;
 
         // If we've been given canonical_at_cursor, try looking it up in the ldv window
-        if (canonical_at_cursor && canonical_at_cursor[0]) {
+        if (canonical_at_cursor) {
+            // A short name selects that entry: another file's long name can be
+            // the same text. A longer name is the selected file.
+            const bool short_name = strlen(canonical_at_cursor) <= filename_defs::max_short_filename_length;
+            std::optional<int> display_match;
+            std::optional<int> canonical_match;
             for (int i = 0, e = ldv.WindowSize(); i < e; i++) {
-                if (!strcmp(canonical_at_cursor, ldv.canonical_name_at(i).first)) {
-                    target_focused_index = scroll_offset() + i;
+                const char *canonical = ldv.canonical_name_at(i).first;
+                const char *display = ldv.display_name_at(i).first;
+                const int index = scroll_offset() + i;
+                if (short_name) {
+                    if (canonical != nullptr && strcmp(canonical_at_cursor, canonical) == 0) {
+                        canonical_match = index;
+                        break;
+                    }
+                    if (!display_match && display != nullptr && strcmp(canonical_at_cursor, display) == 0) {
+                        display_match = index;
+                    }
+                } else if (display != nullptr && strcmp(canonical_at_cursor, display) == 0) {
+                    display_match = index;
                     break;
+                } else if (!canonical_match && canonical != nullptr && strcmp(canonical_at_cursor, canonical) == 0) {
+                    canonical_match = index;
                 }
+            }
+            if (short_name) {
+                target_focused_index = canonical_match ? canonical_match : display_match;
+            } else {
+                target_focused_index = display_match ? display_match : canonical_match;
             }
         }
 
