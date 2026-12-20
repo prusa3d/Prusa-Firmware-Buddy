@@ -38,3 +38,19 @@ void Hotend::set_nozzle_pid_config_compat(const PID_t &set) {
     // Note: Keeping original kC, not covered by the heater sleftest
     set_nozzle_pid_config(pid);
 }
+
+NozzleHeaterInhibitor::NozzleHeaterInhibitor(bool enable) {
+    const auto tool = PhysicalToolIndex::currently_selected_opt();
+    if (!enable || !tool) {
+        return;
+    }
+    hotend_ = &Hotend::for_tool(*tool);
+    was_inhibited_ = hotend_->is_nozzle_heater_inhibited();
+    hotend_->set_nozzle_heater_inhibited(true);
+}
+
+NozzleHeaterInhibitor::~NozzleHeaterInhibitor() {
+    if (hotend_) {
+        hotend_->set_nozzle_heater_inhibited(was_inhibited_);
+    }
+}

@@ -124,6 +124,18 @@ public:
         return PWM255(nozzle_heater_pwm_);
     }
 
+    /// While set, the nozzle heater output is held at 0; the target temperature is kept.
+    /// Keeps heater PWM noise off the loadcell during threshold-triggered probing.
+    /// Honored only by hotends whose heater is driven from this board, a no-op otherwise.
+    /// !!! To be accessed only from the marlin task
+    void set_nozzle_heater_inhibited(bool set) {
+        nozzle_heater_inhibited_ = set;
+    }
+
+    bool is_nozzle_heater_inhibited() const {
+        return nozzle_heater_inhibited_;
+    }
+
 #if HAS_TEMP_HEATBREAK
     Temperature heatbreak_temp() const {
         return heatbreak_temp_;
@@ -189,6 +201,8 @@ protected:
 
     bool nozzle_temp_reached_ : 1 = false;
 
+    bool nozzle_heater_inhibited_ = false;
+
 #if HAS_INDX()
     bool is_thermally_managed_ : 1 = true;
 #else
@@ -200,4 +214,16 @@ protected:
 #if ENABLED(MODEL_DETECT_STUCK_THERMISTOR)
     bool thermal_model_protection_ok_ : 1 = false;
 #endif
+};
+
+/// Inhibits the nozzle heater of the currently selected tool for the guard's lifetime.
+/// Restores the previous state on destruction, so guards can nest.
+class NozzleHeaterInhibitor : public Uncopyable {
+public:
+    explicit NozzleHeaterInhibitor(bool enable = true);
+    ~NozzleHeaterInhibitor();
+
+private:
+    Hotend *hotend_ = nullptr;
+    bool was_inhibited_ = false;
 };
