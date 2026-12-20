@@ -117,6 +117,12 @@ namespace {
     constexpr float travel_clearance_mm = 10.0f;
     constexpr float final_clearance_mm = 20.0f;
 
+    // A touch counts only when the next one lands at the same height: a false
+    // trigger from loadcell noise happens at a random height in mid-air.
+    constexpr uint8_t touchpoint_probe_attempts = 4;
+    constexpr float touchpoint_agreement_mm = 0.1f;
+    constexpr float touchpoint_reprobe_lift_mm = 2.0f;
+
     constexpr feedRate_t approach_feedrate = MMM_TO_MMS(1200);
     constexpr feedRate_t leave_feedrate = MMM_TO_MMS(1200);
     constexpr feedRate_t dive_feedrate = MMM_TO_MMS(6000);
@@ -138,17 +144,30 @@ namespace {
         planner.synchronize();
     }
 
-    /// machine Z where the nozzle touched the touchpoint, nan if it never did.
+    /// machine Z where two consecutive touches of the touchpoint agreed, nan if they never did.
     float find_touchpoint_z() {
         pressure_advance::PressureAdvanceDisabler pa_disabler;
         Loadcell::HighPrecisionEnabler loadcell_high_precision_enabler(loadcell);
 
-        if (!do_homing_move(Z_AXIS, Z_PROBE_LOW_POINT - current_machine_position().z)) {
-            log_error(NozzleCleanerLite, "touchpoint not found above Z %.1fmm", static_cast<double>(Z_PROBE_LOW_POINT));
-            return std::numeric_limits<float>::quiet_NaN();
+        float previous_z = std::numeric_limits<float>::quiet_NaN();
+        for (uint8_t attempt = 0; attempt < touchpoint_probe_attempts; ++attempt) {
+            if (!do_homing_move(Z_AXIS, Z_PROBE_LOW_POINT - current_machine_position().z)) {
+                log_error(NozzleCleanerLite, "touchpoint not found above Z %.1fmm", static_cast<double>(Z_PROBE_LOW_POINT));
+                return std::numeric_limits<float>::quiet_NaN();
+            }
+
+            const float z = current_machine_position().z;
+            if (std::abs(z - previous_z) <= touchpoint_agreement_mm) {
+                return z;
+            }
+            log_info(NozzleCleanerLite, "touch at Z=%.3f, probing again to confirm", static_cast<double>(z));
+
+            previous_z = z;
+            move_to_machine_pos_z(z + touchpoint_reprobe_lift_mm, approach_feedrate);
         }
 
-        return current_machine_position().z;
+        log_error(NozzleCleanerLite, "touchpoint touches did not agree within %.2fmm", static_cast<double>(touchpoint_agreement_mm));
+        return std::numeric_limits<float>::quiet_NaN();
     }
 
     // Queue a move given in pad coordinates.
