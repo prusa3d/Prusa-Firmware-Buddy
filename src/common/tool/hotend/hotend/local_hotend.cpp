@@ -85,6 +85,13 @@ void LocalHotend::manage() {
         nozzle_temp_ = marlin_temptable_lookup(local_config_.nozzle_temp_table, filtered_raw_temp);
     }
 
+#if WATCH_HOTENDS
+    if (nozzle_heater_inhibited_) {
+        // No heating progress is possible while inhibited; keep restarting the watch period
+        heater_watch_.arm(nozzle_target_temp());
+    }
+#endif
+
     // !!! MUST be called after temps are set properly
     BaseHotend::manage();
 
@@ -114,7 +121,8 @@ void LocalHotend::manage() {
             .feed_forward = 0,
         };
 
-        if (curr_nozzle_temp > base_config_.min_nozzle_temp && curr_nozzle_temp < base_config_.max_nozzle_temp) {
+        // Skipping the regulator while inhibited freezes its integral, so it resumes without windup
+        if (!nozzle_heater_inhibited_ && curr_nozzle_temp > base_config_.min_nozzle_temp && curr_nozzle_temp < base_config_.max_nozzle_temp) {
             static_assert(PhysicalToolIndex::count == 1);
             regulation_result = nozzle_regulator_.get_pid_output_hotend(HotendRegulatorArgs {
                 .pid = nozzle_pid_config(),

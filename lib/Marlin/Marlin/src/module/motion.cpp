@@ -1123,6 +1123,8 @@ bool homeaxis(const AxisEnum axis, const feedRate_t fr_mm_s, bool invert_home_di
   #if ENABLED(NOZZLE_LOAD_CELL) && HOMING_Z_WITH_PROBE
     // Enable loadcell high precision across the entire axis homing to prime the noise filters
     auto loadcellPrecisionEnabler = Loadcell::HighPrecisionEnabler(loadcell, axis == Z_AXIS);
+    // Heater PWM couples into the loadcell, and Z homing triggers on a bare force threshold
+    NozzleHeaterInhibitor heater_inhibitor(axis == Z_AXIS && homing_z_with_probe && !invert_home_dir);
     if (axis == Z_AXIS && !loadcell_wait_streaming()) {
       return false;
     }

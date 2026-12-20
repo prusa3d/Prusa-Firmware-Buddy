@@ -142,6 +142,8 @@ namespace {
     float find_touchpoint_z() {
         pressure_advance::PressureAdvanceDisabler pa_disabler;
         Loadcell::HighPrecisionEnabler loadcell_high_precision_enabler(loadcell);
+        // Heater PWM couples into the loadcell, and this probe triggers on a bare force threshold
+        NozzleHeaterInhibitor heater_inhibitor;
 
         if (!do_homing_move(Z_AXIS, Z_PROBE_LOW_POINT - current_machine_position().z)) {
             log_error(NozzleCleanerLite, "touchpoint not found above Z %.1fmm", static_cast<double>(Z_PROBE_LOW_POINT));
