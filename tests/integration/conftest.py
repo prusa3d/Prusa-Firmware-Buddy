@@ -108,8 +108,7 @@ def specific_eeprom_variables():
 
 @pytest.fixture
 def eeprom_variables(specific_eeprom_variables):
-    DEFAULT_EEPROM_CONTENT.update(specific_eeprom_variables)
-    return DEFAULT_EEPROM_CONTENT
+    return {**DEFAULT_EEPROM_CONTENT, **specific_eeprom_variables}
 
 
 def get_hash(*items):
