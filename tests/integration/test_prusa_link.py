@@ -7,7 +7,9 @@ import struct
 from .actions import encoder, screen, temperature, network, utils
 from simulator import MachineType, Thermistor, Printer
 
-PRUSALINK_PASSWORD = '0123456789123456'
+# The firmware stores the password in a 16 byte buffer including the
+# terminating NUL, so it can have at most 15 characters.
+PRUSALINK_PASSWORD = '012345678912345'
 PRUSALINK_EEPROM = {
     'PrusaLink Password':
     struct.pack('<16s', bytearray(PRUSALINK_PASSWORD.encode('utf-8')))
