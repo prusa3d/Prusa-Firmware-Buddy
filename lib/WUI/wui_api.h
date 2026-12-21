@@ -170,6 +170,7 @@ enum class StartPrintResult {
 ///
 /// @param[in] autostart_if_able true  - printer will start print without asking (in case filament, printer type and other checks are satisfied)
 ///                              false - printer will not start print without asking, but it will show one click print if able to
+///                                      (not over the result of the last print)
 StartPrintResult wui_start_print(std::span<char> filename, bool autostart_if_able);
 
 ////////////////////////////////////////////////////////////////////////////

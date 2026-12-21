@@ -1,0 +1,119 @@
+"""
+Files downloaded from Prusa Connect while the printer is not printing.
+"""
+import asyncio
+import struct
+from pathlib import Path
+
+import aiohttp
+import pytest
+
+from .actions import utils
+from .fake_connect import FakeConnect, HOST_FROM_SIMULATOR, TOKEN
+from .test_prusa_link import (PRUSALINK_EEPROM, gcode_file, stop_print,
+                              valid_headers, wait_for_printer_state,
+                              wui_base_url)
+from simulator import Printer
+
+pytestmark = [pytest.mark.asyncio]
+
+# A binary gcode of about 900 kB, with its first gcode block at about 10 %.
+BGCODE = 'test_binary_heatshrink.bgcode'
+
+# The printer asks Connect for the file in segments of this size.
+SEGMENT_SIZE = 256 * 1024
+
+
+@pytest.fixture
+def fake_connect_port(unused_tcp_port_factory):
+    return unused_tcp_port_factory()
+
+
+@pytest.fixture
+def specific_eeprom_variables(fake_connect_port):
+    return {
+        **PRUSALINK_EEPROM,
+        'Connect Host':
+        struct.pack('<21s', HOST_FROM_SIMULATOR.encode()),
+        'Connect Token':
+        struct.pack('<21s', TOKEN.encode()),
+        'Connect Port':
+        struct.pack('<H', fake_connect_port),
+        'Connect TLS':
+        struct.pack('<B', False),
+        'Connect Enabled':
+        struct.pack('<B', True),
+    }
+
+
+@pytest.fixture
+async def fake_connect(fake_connect_port):
+    connect = FakeConnect(fake_connect_port)
+    await connect.start()
+    yield connect
+    await connect.stop()
+
+
+@pytest.fixture
+def bgcode():
+    tests_dir = Path(__file__).parents[1]
+    return (tests_dir / 'unit' / 'common' / 'gcode' / 'reader' /
+            BGCODE).read_bytes()
+
+
+@pytest.fixture
+async def printer_on_connect(printer_factory, printer_flash_dir, data_dir,
+                             fake_connect):
+    # Sliced with input shaper, so that the printer starts it without asking.
+    gcode = (data_dir / gcode_file).read_bytes()
+    check = b'M862.1 P0.4 ; nozzle diameter check\n'
+    assert gcode.count(check) == 1
+    gcode = gcode.replace(check, check + b'M862.6 P"Input Shaper"\n')
+    (printer_flash_dir / gcode_file).write_bytes(gcode)
+
+    async with printer_factory() as printer:
+        printer: Printer
+        await utils.wait_for_bootstrap(printer)
+        await asyncio.wait_for(fake_connect.connected.wait(), timeout=120)
+
+        async with aiohttp.ClientSession(
+                base_url=wui_base_url(printer)) as client:
+            yield printer, client
+
+
+async def test_download_keeps_stopped_print_result(printer_on_connect,
+                                                   fake_connect, bgcode):
+    """
+    A file downloaded from Connect (e.g. added to the queue) while the printer
+    shows the result of the last print must not open its preview: the user
+    has to clear the bed and set the printer ready first, and the preview
+    would lock the screen until the file is downloaded enough.
+    """
+    _, client = printer_on_connect
+    async with client.post('/api/v1/files/usb/BOX~1.GCO',
+                           headers=valid_headers()) as start:
+        assert start.status == 204
+    await wait_for_printer_state(client, 'PRINTING', timeout_s=60)
+
+    await stop_print(client, timeout_s=120)
+    await wait_for_printer_state(client, 'STOPPED', timeout_s=120)
+
+    await fake_connect.start_download(command_id=0x100,
+                                      path='/usb/queued.bgcode',
+                                      file=bgcode,
+                                      rate_bytes_per_s=32 * 1024)
+
+    # Opening the preview would end the stopped print and report IDLE. The
+    # printer opens it when the download starts; data past the first segment
+    # means the download is well underway. Stop before the download finishes,
+    # the simulator's emulated USB drive crashes when the file is completed.
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 60
+    while fake_connect.bytes_sent <= SEGMENT_SIZE:
+        assert loop.time() < deadline, 'The download did not progress'
+        async with client.get('/api/v1/status',
+                              headers=valid_headers()) as status_r:
+            assert status_r.status == 200
+            state = (await status_r.json())['printer']['state']
+        assert state == 'STOPPED', f'{fake_connect.bytes_sent} B downloaded'
+        await asyncio.sleep(0.5)

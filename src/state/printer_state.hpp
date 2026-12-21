@@ -97,6 +97,12 @@ StateWithDialog get_state_with_dialog(bool ready = false);
 
 bool remote_print_ready(bool preview_only);
 
+/// Whether an uploaded file may open the print preview (one-click print).
+///
+/// The preview does not replace the screen with the result of the last print,
+/// so that the user can clear the bed and set the printer ready first.
+bool upload_preview_allowed();
+
 bool has_job();
 
 const char *to_str(DeviceState state);
