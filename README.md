@@ -13,7 +13,7 @@ The currently supported models are:
 
 ### Requirements
 
-- Python 3.8 or newer
+- Python 3.12 or newer
 - system installation of Python's `requests` package (use either pip or your system package manager)
 
 ### Cloning this repository

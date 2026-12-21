@@ -3,7 +3,7 @@ ecdsa~=0.18
 gcovr~=7.2
 jsonschema~=4.25.1
 ndeflib~=0.3.3
-numpy==1.26.4
+numpy==2.5.5
 nunavut~=2.3
 pillow~=12.3
 pip~=23.0
