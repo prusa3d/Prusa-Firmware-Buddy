@@ -843,6 +843,8 @@ PrintPreview::Result PrintPreview::stateToResult() const {
     case State::init:
     case State::download_wait:
     case State::loading:
+    // Internal transition, nothing is asked of the user. Reporting it as a question would show a false attention state to Connect and Link.
+    case State::checks_done:
         return Result::Wait;
 
     case State::preview_wait_user:
@@ -864,7 +866,6 @@ PrintPreview::Result PrintPreview::stateToResult() const {
     case State::mmu_filament_inserted_unload:
     case State::mmu_filament_inserted_wait_user:
 #endif
-    case State::checks_done:
 #if HAS_E2EE_SUPPORT()
     case State::untrusted_identity:
 #endif
