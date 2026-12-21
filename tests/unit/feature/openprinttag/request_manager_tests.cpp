@@ -17,6 +17,13 @@
 #include <vector>
 
 using namespace buddy::openprinttag;
+
+// VirtualToolIndex::all() does not skip disabled tools, so the tests never call is_enabled(). GCC removes the
+// call, but clang keeps a reference to it, and the link fails without a definition.
+template <>
+bool VirtualToolIndex::is_enabled() const {
+    return true;
+}
 using Error = Request::Error;
 
 namespace {
