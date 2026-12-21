@@ -2,6 +2,7 @@
 Files downloaded from Prusa Connect while the printer is not printing.
 """
 import asyncio
+import logging
 import struct
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from .test_prusa_link import (PRUSALINK_EEPROM, gcode_file, stop_print,
                               valid_headers, wait_for_printer_state,
                               wui_base_url)
 from simulator import Printer
+
+logger = logging.getLogger(__name__)
 
 pytestmark = [pytest.mark.asyncio]
 
@@ -117,6 +120,46 @@ async def test_download_keeps_stopped_print_result(printer_on_connect,
             state = (await status_r.json())['printer']['state']
         assert state == 'STOPPED', f'{fake_connect.bytes_sent} B downloaded'
         await asyncio.sleep(0.5)
+
+
+async def test_download_preview_waits_only_for_file_start(
+        printer_on_connect, fake_connect, bgcode):
+    """
+    A file downloaded from Connect to an idle printer opens its preview. The
+    preview shows "Downloading" only until the start of the file (metadata,
+    thumbnails and the first gcode) is there, not for the whole download.
+    """
+    printer, _ = printer_on_connect
+    await fake_connect.start_download(command_id=0x100,
+                                      path='/usb/idle.bgcode',
+                                      file=bgcode,
+                                      rate_bytes_per_s=len(bgcode) // 90)
+
+    seen_downloading = False
+    # Two reads in a row, so that a single misread does not count.
+    reads_without_downloading = 0
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 180
+    while not fake_connect.download_done:
+        assert loop.time() < deadline, 'The download did not progress'
+        text = (await screen.read(printer)).lower()
+        sent_percent = 100 * fake_connect.bytes_sent // len(bgcode)
+        logger.info('%d %% downloaded, screen: %s', sent_percent, text)
+        if 'downloading' in text:
+            seen_downloading = True
+            reads_without_downloading = 0
+        elif seen_downloading:
+            reads_without_downloading += 1
+            if reads_without_downloading == 2:
+                logger.info('Downloading left the screen at %d %%',
+                            sent_percent)
+                # The preview shows the file name.
+                assert 'idle' in text, 'Downloading left for something else'
+                assert sent_percent < 50
+                return
+
+    pytest.fail('Downloading did not leave the screen until the whole file '
+                f'was downloaded (seen downloading: {seen_downloading})')
 
 
 async def test_download_wait_back_returns_home(printer_on_connect,
