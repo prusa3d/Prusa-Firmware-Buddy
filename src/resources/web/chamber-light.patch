@@ -1,0 +1,141 @@
+diff --git a/src/index.js b/src/index.js
+index 95bc60a..01b4dbd 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -15,6 +15,7 @@ import { getJson, initAuth } from "./auth.js";
+ import { initMenu } from "./printer/components/menu";
+ import { translateLabels } from "./locale_provider";
+ import { handleError } from "./printer/components/errors";
++import { updateChamberLight } from "./printer/components/chamberLight";
+ import langSelect from "./printer/components/dropdown/language";
+
+ const UPDATE_INTERVAL = process.env.UPDATE_INTERVAL;
+@@ -115,6 +116,10 @@ async function appLoop(printerInfo) {
+         }
+       });
+
++      if (responses.status?.ok) {
++        updateChamberLight(responses.status.payload.data.printer?.chamber_light);
++      }
++
+       if (initialized) {
+         update(responses);
+       } else {
+diff --git a/src/printer/components/chamberLight.js b/src/printer/components/chamberLight.js
+new file mode 100644
+index 0000000..bc1411d
+--- /dev/null
++++ b/src/printer/components/chamberLight.js
+@@ -0,0 +1,48 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++import { getJson } from "../../auth";
++import { handleError } from "./errors";
++
++let current;
++let lastOn = 100;
++
++export function updateChamberLight(percent) {
++  const group = document.getElementById("chamber-light");
++  if (!group) return;
++  const toggle = group.querySelector("button");
++  const select = group.querySelector("select");
++  if (toggle.disabled) return;
++
++  group.hidden = !Number.isInteger(percent);
++  if (group.hidden || current === percent) return;
++
++  current = percent;
++  if (percent) lastOn = percent;
++  toggle.setAttribute("aria-pressed", String(percent > 0));
++
++  // Include settings between the presets made through the printer or API.
++  select.length = 0;
++  for (let value = 0; value <= 100; value++) {
++    if (value % 10 === 0 || value === percent) {
++      select.add(new Option(value + "%", value));
++    }
++  }
++  select.value = percent;
++
++  async function setBrightness(value) {
++    toggle.disabled = select.disabled = true;
++    try {
++      await getJson(`/api/v1/chamber/light/${value}`, { method: "PUT" });
++    } catch (error) {
++      select.value = current;
++      handleError(error);
++      return;
++    } finally {
++      toggle.disabled = select.disabled = false;
++    }
++    updateChamberLight(value);
++  }
++
++  toggle.onclick = () => setBrightness(current ? 0 : lastOn);
++  select.onchange = () => setBrightness(Number(select.value));
++}
+diff --git a/src/styles.css b/src/styles.css
+index 6f51e8d..0e74c87 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -413,6 +413,29 @@ nav .burger-icon.burger-open {
+   transition-duration: 0.5s;
+   background: 0 0;
+ }
++#chamber-light {
++  order: 2;
++  align-self: center;
++  margin: 0 0.5rem;
++}
++#chamber-light:not([hidden]) {
++  display: flex;
++}
++#chamber-light button, #chamber-light select {
++  background: transparent;
++  color: $text-white;
++  font-size: 0.85rem;
++  border: none;
++  padding: 0.35rem;
++  cursor: pointer;
++}
++#chamber-light button[aria-pressed="true"] {
++  color: $orange;
++}
++#chamber-light option {
++  background: #333;
++}
++
+ #lang-dropdown {
+   order: 2;
+   align-items: center;
+@@ -2133,7 +2156,7 @@ input .autoresize {
+   .dropdown li {
+     padding: 2px 4px;
+   }
+-  #lang-dropdown {
++  #chamber-light, #lang-dropdown {
+     order: 4;
+   }
+   .burger-menu {
+diff --git a/templates/pages/index.html b/templates/pages/index.html
+index c8544e4..e80a777 100644
+--- a/templates/pages/index.html
++++ b/templates/pages/index.html
+@@ -31,6 +31,16 @@
+               />
+             </a>
+           </div>
++          {% if env.WITH_V1_API %}
++          <div id="chamber-light" hidden>
++            <button type="button" aria-label="Chamber light" title="Chamber light" aria-pressed="false">
++              <svg width="1.4em" height="1.4em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
++                <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
++              </svg>
++            </button>
++            <select aria-label="Chamber light brightness" title="Chamber light brightness"></select>
++          </div>
++          {% endif %}
+           <select id="lang-dropdown" data-type="dropdown"></select>
+           {% include "components/menu.html" %}
+         </nav>

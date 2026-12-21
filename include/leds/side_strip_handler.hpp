@@ -45,9 +45,6 @@ public:
     leds::ColorRGBW color() const;
 
 private:
-    /// The chamber light as the dimmer has it right now
-    ColorRGBW light_color() const;
-
     struct CustomColorState {
         ColorRGBW color;
         uint32_t start_ms;
@@ -59,6 +56,7 @@ private:
 
     // Values are initialized from config store by load_config() in constructor
     uint8_t max_brightness;
+    std::optional<uint32_t> brightness_change_ms;
 
     std::optional<CustomColorState> custom_color;
 };

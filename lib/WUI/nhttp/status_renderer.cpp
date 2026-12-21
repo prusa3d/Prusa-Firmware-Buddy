@@ -11,6 +11,12 @@
     #include <connect/connect.hpp>
 #endif
 
+#include <option/has_side_leds.h>
+#if HAS_SIDE_LEDS()
+    #include "../link_content/chamber_light.hpp"
+    #include <leds/side_strip_handler.hpp>
+#endif
+
 using namespace marlin_server;
 using transfers::Monitor;
 
@@ -73,6 +79,9 @@ json::JsonResult StatusRenderer::renderState(size_t resume_point, json::JsonOutp
             }
             JSON_FIELD_INT("flow", VirtualToolIndex::currently_selected_opt().transform([] (auto tool) { return marlin_vars().virtual_tools[tool].flow_factor.get(); }).value_or(0)) JSON_COMMA;
             JSON_FIELD_INT("speed", marlin_vars().print_speed) JSON_COMMA;
+#if HAS_SIDE_LEDS()
+            JSON_FIELD_INT("chamber_light", link_content::chamber_light_percent(leds::SideStripHandler::instance().get_max_brightness())) JSON_COMMA;
+#endif
             JSON_FIELD_INT("fan_hotend", marlin_vars().active_hotend().heatbreak_fan_rpm) JSON_COMMA;
             JSON_FIELD_INT("fan_print", marlin_vars().active_hotend().print_fan_rpm);
         JSON_OBJ_END;
