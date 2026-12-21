@@ -104,8 +104,8 @@ endif()
 # /web directory
 add_gzip_resource("web/favicon.ico" "/web/favicon.ico")
 add_gzip_resource("web/index.html" "/web/index.html")
-add_gzip_resource("web/main.b41402ed4d6d019ca007.js" "/web/main.b41402ed4d6d019ca007.js")
-add_gzip_resource("web/main.71c989a4a290e5c10892.css" "/web/main.71c989a4a290e5c10892.css")
+add_gzip_resource("web/main.a5585a4659d61b60c343.js" "/web/main.a5585a4659d61b60c343.js")
+add_gzip_resource("web/main.e0ec1276504fb4f47305.css" "/web/main.e0ec1276504fb4f47305.css")
 
 # add languages
 set(compile_mo_py "${CMAKE_SOURCE_DIR}/utils/translations_and_fonts/compile_mo.py")

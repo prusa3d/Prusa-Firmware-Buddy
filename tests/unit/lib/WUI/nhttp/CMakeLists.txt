@@ -12,6 +12,7 @@ add_executable(
   # Some handlers are stubbed out.
   ${CMAKE_CURRENT_SOURCE_DIR}/server_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/req_parser_tests.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/chamber_light_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/headers_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/job_command_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/file_command_tests.cpp

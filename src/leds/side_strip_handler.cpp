@@ -28,12 +28,22 @@ void SideStripHandler::set_custom_color(ColorRGBW color, uint32_t duration_ms, u
 void SideStripHandler::update() {
     std::lock_guard lock(mutex);
 
+    constexpr uint32_t fade_ms = 500;
+    constexpr auto base_color = has_white_led() ? ColorRGBW(0, 0, 0, 255) : ColorRGBW(255, 255, 255);
+    const uint32_t now = ticks_ms();
     auto &controller = controller_instance();
-    if (custom_color && ticks_ms() - custom_color->start_ms < custom_color->duration_ms) {
+    if (custom_color && now - custom_color->start_ms < custom_color->duration_ms) {
         controller.set(custom_color->color, custom_color->transition_ms);
     } else {
-        // The dimmer fades the light, the transition only eases a custom color out
-        controller.set(light_color(), custom_color ? custom_color->transition_ms : 0);
+        // Keep a fixed target while activity wakes the idle dimmer. Following
+        // its changing output would restart the transition on every frame.
+        const bool fading = brightness_change_ms && now - *brightness_change_ms < fade_ms;
+        const auto brightness = fading ? max_brightness : buddy::LightDimmer::instance().brightness(max_brightness, buddy::DimDuringAlerts::yes);
+        const uint32_t transition_ms = custom_color ? custom_color->transition_ms : (fading ? fade_ms : 0);
+        controller.set(base_color.clamp(brightness), transition_ms);
+        if (!fading) {
+            brightness_change_ms.reset();
+        }
         custom_color.reset();
     }
     controller.update();
@@ -52,17 +62,15 @@ uint8_t SideStripHandler::get_max_brightness() const {
 void SideStripHandler::set_max_brightness(uint8_t value) {
     config_store().side_leds_max_brightness.set(value);
     std::lock_guard lock(mutex);
-    max_brightness = value;
+    if (max_brightness != value) {
+        max_brightness = value;
+        brightness_change_ms = ticks_ms();
+    }
 }
 
 leds::ColorRGBW SideStripHandler::color() const {
     std::lock_guard lock(mutex);
     return controller_instance().color();
-}
-
-ColorRGBW SideStripHandler::light_color() const {
-    constexpr auto base_color = has_white_led() ? ColorRGBW(0, 0, 0, 255) : ColorRGBW(255, 255, 255);
-    return base_color.clamp(buddy::LightDimmer::instance().brightness(max_brightness, buddy::DimDuringAlerts::yes));
 }
 
 } // namespace leds

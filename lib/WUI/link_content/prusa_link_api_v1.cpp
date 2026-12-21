@@ -24,6 +24,13 @@
 #include <span>
 #include <unistd.h>
 
+#include <option/has_side_leds.h>
+#if HAS_SIDE_LEDS()
+    #include "chamber_light.hpp"
+    #include <feature/activity_tracker/activity_tracker.hpp>
+    #include <leds/side_strip_handler.hpp>
+#endif
+
 namespace nhttp::link_content {
 
 using http::Method;
@@ -158,6 +165,19 @@ Selector::Accepted PrusaLinkApiV1::accept(const RequestParser &parser, handler::
             out.next = StatusPage(Status::NoContent, parser);
             return Accepted::Accepted;
         }
+#if HAS_SIDE_LEDS()
+    } else if (auto value = remove_prefix(suffix, "chamber/light/"); value.has_value()) {
+        if (parser.method != Method::Put) {
+            out.next = StatusPage(Status::MethodNotAllowed, parser);
+        } else if (auto brightness = parse_chamber_light(*value); brightness.has_value()) {
+            leds::SideStripHandler::instance().set_max_brightness(*brightness);
+            buddy::ActivityTracker::instance().activity_ping();
+            out.next = StatusPage(Status::NoContent, parser);
+        } else {
+            out.next = StatusPage(Status::BadRequest, parser);
+        }
+        return Accepted::Accepted;
+#endif
     } else if (suffix == "status") {
         auto status = Monitor::instance.status();
         optional<TransferId> id;
