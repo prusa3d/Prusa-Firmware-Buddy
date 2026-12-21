@@ -8,7 +8,7 @@ from pathlib import Path
 import aiohttp
 import pytest
 
-from .actions import utils
+from .actions import encoder, screen, utils
 from .fake_connect import FakeConnect, HOST_FROM_SIMULATOR, TOKEN
 from .test_prusa_link import (PRUSALINK_EEPROM, gcode_file, stop_print,
                               valid_headers, wait_for_printer_state,
@@ -117,3 +117,51 @@ async def test_download_keeps_stopped_print_result(printer_on_connect,
             state = (await status_r.json())['printer']['state']
         assert state == 'STOPPED', f'{fake_connect.bytes_sent} B downloaded'
         await asyncio.sleep(0.5)
+
+
+async def test_download_wait_back_returns_home(printer_on_connect,
+                                               fake_connect, bgcode):
+    """
+    The "Downloading" screen of the preview can be left with its Back button,
+    so that the user can use the printer meanwhile. The download continues
+    and the preview does not come back.
+    """
+    printer, client = printer_on_connect
+    await fake_connect.start_download(command_id=0x100,
+                                      path='/usb/back.bgcode',
+                                      file=bgcode,
+                                      rate_bytes_per_s=len(bgcode) // 180)
+    await asyncio.wait_for(screen.wait_for_text(printer, 'downloading'),
+                           timeout=60)
+
+    # Back is the only button.
+    await encoder.click(printer)
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 20
+    while not await screen.is_on_homescreen(printer):
+        assert loop.time() < deadline, 'Back did not leave the preview'
+    sent_at_back = fake_connect.bytes_sent
+
+    # The printer asks for the file in segments, so data past the first one
+    # means it keeps downloading. Stop before the download finishes, the
+    # simulator's emulated USB drive crashes when the file is completed.
+    deadline = loop.time() + 120
+    # Two reads in a row, so that a single misread does not count.
+    reads_off_homescreen = 0
+    while fake_connect.bytes_sent <= SEGMENT_SIZE:
+        assert loop.time() < deadline, 'The download did not continue'
+        text = (await screen.read(printer)).lower()
+        assert 'downloading' not in text, 'The preview came back'
+        if all(fragment in text for fragment in ('preheat', 'settings')):
+            reads_off_homescreen = 0
+        else:
+            reads_off_homescreen += 1
+            assert reads_off_homescreen < 2, 'The printer left the home screen'
+    assert not fake_connect.download_done
+    assert sent_at_back < SEGMENT_SIZE, 'Back pressed too late to tell'
+
+    async with client.get('/api/v1/status',
+                          headers=valid_headers()) as status_r:
+        assert status_r.status == 200
+        assert (await status_r.json())['printer']['state'] == 'IDLE'

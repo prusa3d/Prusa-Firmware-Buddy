@@ -43,7 +43,6 @@ using Phase = PhasesPrintPreview;
 
 namespace {
 const auto text_loading = N_("Loading...");
-const auto text_downloading = N_("Downloading...");
 const auto text_header_print = N_("PRINT");
 
 #if HAS_LARGE_DISPLAY()
@@ -97,6 +96,14 @@ private:
     GCodeInfoWithDescription gcode_description;
 };
 
+class FrameDownloadWait : FramePrompt {
+public:
+    FrameDownloadWait(window_frame_t *parent)
+        : FramePrompt(parent, Phase::download_wait,
+            _("Downloading..."),
+            _("Waiting until enough of the file is downloaded to print it.\n\nGo back to use the printer meanwhile. The print does not start, but the file keeps downloading.")) {}
+};
+
 #if HAS_E2EE_SUPPORT()
 class FrameUntrustedIdentity : FramePrompt {
 public:
@@ -135,7 +142,7 @@ private:
 namespace {
 using Frames = FrameDefinitionList<ScreenPrintPreview::FrameStorage,
     FrameDefinition<Phase::loading, FrameWait, text_loading>,
-    FrameDefinition<Phase::download_wait, FrameWait, text_downloading>,
+    FrameDefinition<Phase::download_wait, frames::FrameDownloadWait>,
     FrameDefinition<Phase::main_dialog, frames::FrameThumbnailPreview>,
     FrameDefinition<Phase::unfinished_selftest, FramePrompt, Phase::unfinished_selftest, map_print_preview_phase_to_error_code>,
     FrameDefinition<Phase::new_firmware_available, FramePrompt, Phase::new_firmware_available, map_print_preview_phase_to_error_code>,

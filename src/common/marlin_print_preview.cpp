@@ -426,7 +426,7 @@ PrintPreview::Result PrintPreview::Loop() {
         break;
 
     case State::download_wait: {
-        if (response == Response::Quit) {
+        if (response == Response::Back) {
             gcode_info_scan::cancel_scan();
             ChangeState(State::inactive);
             return Result::Abort;
