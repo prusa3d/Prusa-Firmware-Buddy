@@ -42,7 +42,7 @@ namespace ClientResponses {
 inline constexpr EnumArray<PhasesPrintPreview, PhaseResponses, CountPhases<PhasesPrintPreview>()> PrintPreviewResponses {
     { PhasesPrintPreview::loading, {} },
         { PhasesPrintPreview::download_wait, {
-                                                 Response::Quit,
+                                                 Response::Back,
                                              } },
         { PhasesPrintPreview::main_dialog, {
 #if PRINTER_IS_PRUSA_XL()

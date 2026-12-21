@@ -617,6 +617,15 @@ bool remote_print_ready(bool preview_only) {
     }
 }
 
+bool upload_preview_allowed() {
+    if (!remote_print_ready(/*preview_only=*/true)) {
+        return false;
+    }
+
+    const State print_state = marlin_vars().print_state;
+    return print_state != State::Finished && print_state != State::Aborted;
+}
+
 bool has_job() {
     switch (get_state(false)) {
     case DeviceState::Printing:

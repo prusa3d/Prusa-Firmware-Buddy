@@ -12,6 +12,10 @@ bool remote_print_ready(bool preview_only) {
     return true;
 }
 
+bool upload_preview_allowed() {
+    return true;
+}
+
 bool has_job() {
     return false;
 }

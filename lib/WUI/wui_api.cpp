@@ -280,24 +280,19 @@ void add_time_to_timestamp(int32_t secs_to_add, struct tm *timestamp) {
 
 StartPrintResult wui_start_print(std::span<char> filename, bool autostart_if_able) {
 
-    const bool printer_can_print = printer_state::remote_print_ready(!autostart_if_able);
-
     // Turn it into the short name, to improve buffer length, avoid strange
     // chars like spaces in it, etc.
     get_SFN_path(filename);
 
     if (autostart_if_able) {
-        if (printer_can_print) {
+        if (printer_state::remote_print_ready(/*preview_only=*/false)) {
             marlin_client::print_start(filename.data(), marlin_server::PreviewSkipIfAble::all);
             return marlin_client::is_print_started() ? StartPrintResult::PrintStarted : StartPrintResult::Failed;
         } else {
             return StartPrintResult::Failed;
         }
     } else {
-        // The conditional here is just an optimization, to save bothering
-        // marlin. If it couldn't print/initialte the preview, it would just do
-        // nothing anyway.
-        if (printer_can_print) {
+        if (printer_state::upload_preview_allowed()) {
             marlin_client::print_start(filename.data());
         }
         // We were not asked to print. Showing the preview is "best effort",

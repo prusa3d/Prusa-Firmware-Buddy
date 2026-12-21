@@ -375,7 +375,7 @@ Transfer::State Transfer::step(bool is_printing) {
 void Transfer::notify_created() {
     ChangedPath::instance.changed_path(slot.destination(), ChangedPath::Type::File, ChangedPath::Incident::Created);
 
-    if (HAS_HUMAN_INTERACTIONS() && filename_is_printable(slot.destination()) && printer_state::remote_print_ready(/*preview_only=*/true)) {
+    if (HAS_HUMAN_INTERACTIONS() && filename_is_printable(slot.destination()) && printer_state::upload_preview_allowed()) {
         // While it looks a counter-intuitive, this print_start only shows the
         // print preview / one click print, doesn't really start the print.
         char sfn_path[filename_defs::path_buffer_size];

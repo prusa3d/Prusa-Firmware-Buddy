@@ -7,7 +7,9 @@ import struct
 from .actions import encoder, screen, temperature, network, utils
 from simulator import MachineType, Thermistor, Printer
 
-PRUSALINK_PASSWORD = '0123456789123456'
+# The firmware stores the password in a 16 byte buffer including the
+# terminating NUL, so it can have at most 15 characters.
+PRUSALINK_PASSWORD = '012345678912345'
 PRUSALINK_EEPROM = {
     'PrusaLink Password':
     struct.pack('<16s', bytearray(PRUSALINK_PASSWORD.encode('utf-8')))
@@ -339,3 +341,93 @@ async def test_upload_notauth(wui_client: aiohttp.ClientSession):
     data.add_field('file', b'', filename='empty.gcode')
     response = await wui_client.post('/api/files/sdcard', data=data)
     assert response.status == 401
+
+
+@pytest.fixture
+async def printer_with_compatible_file(printer_factory, printer_flash_dir,
+                                       data_dir):
+    """
+    Like printer_with_files, but the gcode is marked as sliced with input
+    shaper, so the printer has nothing to complain about when it is started.
+    """
+    gcode = (data_dir / gcode_file).read_bytes()
+    check = b'M862.1 P0.4 ; nozzle diameter check\n'
+    assert gcode.count(check) == 1
+    gcode = gcode.replace(check, check + b'M862.6 P"Input Shaper"\n')
+    (printer_flash_dir / gcode_file).write_bytes(gcode)
+
+    async with printer_factory() as printer:
+        printer: Printer
+        await utils.wait_for_bootstrap(printer)
+        await screen.wait_for_text(printer, 'Print')
+
+        async with aiohttp.ClientSession(
+                base_url=wui_base_url(printer)) as client:
+            yield client
+
+
+async def wait_for_printer_state(client: aiohttp.ClientSession, expected: str,
+                                 timeout_s: float):
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout_s
+    state = None
+    while loop.time() < deadline:
+        async with client.get('/api/v1/status',
+                              headers=valid_headers()) as status_r:
+            assert status_r.status == 200
+            state = (await status_r.json())['printer']['state']
+        if state == expected:
+            return
+        await asyncio.sleep(0.2)
+    pytest.fail(f'Never got {expected}, last state: {state}')
+
+
+async def stop_print(client: aiohttp.ClientSession, timeout_s: float):
+    """
+    Stop the print, retrying while the printer is not ready to be stopped
+    yet (it already reports PRINTING while it finishes starting the print).
+    """
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout_s
+    while True:
+        async with client.post('/api/job',
+                               headers=valid_headers(),
+                               data='{"command":"cancel"}') as stop:
+            if stop.status == 204:
+                return
+            assert stop.status == 409, stop.status
+        assert loop.time() < deadline, 'The print could not be stopped'
+        await asyncio.sleep(1)
+
+
+async def test_upload_keeps_stopped_print_result(printer_with_compatible_file,
+                                                 data_dir):
+    """
+    Uploading a file (without printing it) must not open its preview over the
+    result of the last print: the user still has to clear the bed and set the
+    printer ready.
+    """
+    client = printer_with_compatible_file
+    async with client.post('/api/v1/files/usb/BOX~1.GCO',
+                           headers=valid_headers()) as start:
+        assert start.status == 204
+    await wait_for_printer_state(client, 'PRINTING', timeout_s=60)
+
+    await stop_print(client, timeout_s=120)
+    await wait_for_printer_state(client, 'STOPPED', timeout_s=120)
+
+    async with client.put('/api/v1/files/usb/second.gcode',
+                          headers=valid_headers(),
+                          data=(data_dir / gcode_file).read_bytes()) as upload:
+        assert upload.ok, upload.status
+
+    # Opening the preview would end the stopped print and report IDLE.
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 5
+    while loop.time() < deadline:
+        async with client.get('/api/v1/status',
+                              headers=valid_headers()) as status_r:
+            assert status_r.status == 200
+            state = (await status_r.json())['printer']['state']
+        assert state == 'STOPPED'
+        await asyncio.sleep(0.2)
