@@ -131,7 +131,7 @@ PuppyBootstrap::BootstrapResult PuppyBootstrap::run(
 #if HAS_PUPPIES_BOOTLOADER()
     while (true) {
         reset_all_puppies();
-        const auto assignment = run_address_assignment();
+        const auto assignment = run_address_assignment(minimal_config);
         result = assignment.config;
         if (!assignment.contested && is_puppy_config_ok(result, minimal_config)) {
             // done, continue with bootstrap
@@ -269,7 +269,7 @@ bool PuppyBootstrap::is_puppy_config_ok(PuppyBootstrap::BootstrapResult result, 
     return (result.docks_preset & minimal_config.docks_preset) == minimal_config.docks_preset;
 }
 
-PuppyBootstrap::AddressAssignmentResult PuppyBootstrap::run_address_assignment() {
+PuppyBootstrap::AddressAssignmentResult PuppyBootstrap::run_address_assignment(BootstrapResult minimal_config) {
     BootstrapResult result = {};
 
     // The assign_address broadcast is adopted by every puppy listening at
@@ -286,6 +286,7 @@ PuppyBootstrap::AddressAssignmentResult PuppyBootstrap::run_address_assignment()
     for (auto dock = DOCKS.begin(); dock != DOCKS.end(); ++dock) {
         auto puppy_type = to_puppy_type(*dock);
         auto address = get_boot_address_for_dock(*dock);
+        const bool required = minimal_config.is_dock_occupied(*dock);
 
         bootstrap_state_set(0, BootstrapStage::looking_for_puppies);
         log_info(Puppies, "Discovering whats in dock %s %d",
@@ -294,7 +295,7 @@ PuppyBootstrap::AddressAssignmentResult PuppyBootstrap::run_address_assignment()
         auto outcome = DiscoverResult::silent;
         for (unsigned attempt = 1; attempt <= dock_discover_attempts; ++attempt) {
             if (attempt > 1) {
-                log_warning(Puppies, "Dock %d: discovery attempt %u (re-running assign+reset to evict a stray)",
+                log_warning(Puppies, "Dock %d: discovery attempt %u (re-running assign+reset)",
                     std::to_underlying(*dock), attempt);
             }
 
@@ -318,10 +319,10 @@ PuppyBootstrap::AddressAssignmentResult PuppyBootstrap::run_address_assignment()
             }
 
             outcome = discover(puppy_type, address);
-            if (outcome != DiscoverResult::contested) {
-                // found, or genuinely silent (empty dock) — re-running
-                // assign+reset can only help against a stray, don't burn
-                // boot time on an empty dock.
+            if (outcome == DiscoverResult::found || (outcome == DiscoverResult::silent && !required)) {
+                // A required puppy may still be at DEFAULT_ADDRESS after a
+                // missed assignment. Retry without resetting this dock;
+                // only optional silent docks can be treated as empty.
                 break;
             }
         }
@@ -335,6 +336,11 @@ PuppyBootstrap::AddressAssignmentResult PuppyBootstrap::run_address_assignment()
             return { .config = result, .contested = true };
         } else {
             log_info(Puppies, "Dock %d: no puppy discovered", std::to_underlying(*dock));
+            if (required) {
+                // Do not let an unassigned required puppy adopt the next
+                // dock's address. The caller handles the missing config.
+                return { .config = result, .contested = false };
+            }
         }
     }
 

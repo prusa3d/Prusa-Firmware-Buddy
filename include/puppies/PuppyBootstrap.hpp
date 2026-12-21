@@ -88,7 +88,7 @@ public:
 
     /// Outcome of probing one address for the expected puppy bootloader.
     /// contested - puppy answered but not the expected puppy, re run assign + reset and retry
-    /// silent - the address is not answering at all and retrying is pointless.
+    /// silent - the address is not answering; a required puppy may still be unassigned.
     /// found - the expected puppy bootloader answered
     enum class DiscoverResult : uint8_t {
         found,
@@ -254,7 +254,7 @@ private:
         bool contested = false;
     };
 
-    AddressAssignmentResult run_address_assignment();
+    AddressAssignmentResult run_address_assignment(BootstrapResult minimal_config);
     void assign_address(BootloaderProtocol::Address current_address, BootloaderProtocol::Address new_address);
     bool is_puppy_config_ok(BootstrapResult result, BootstrapResult minimal_config);
     bool verify_address_assignment(BootstrapResult result);
