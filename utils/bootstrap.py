@@ -23,7 +23,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from urllib.parse import urlparse
 
-assert sys.version_info >= (3, 8), 'Python 3.8+ is required.'
+assert sys.version_info >= (3, 12), 'Python 3.12+ is required.'
 is_windows = platform.system() == 'Windows'
 project_root_dir = Path(__file__).resolve().parent.parent
 dependencies_dir = project_root_dir / '.dependencies'
