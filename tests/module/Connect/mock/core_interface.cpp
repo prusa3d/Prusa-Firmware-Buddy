@@ -2,7 +2,6 @@
 #include "os_porting.hpp"
 #include <variant>
 #include <cstring>
-#include <cstdbool>
 #include <ctype.h>
 #include <cstdio>
 #include <assert.h>
