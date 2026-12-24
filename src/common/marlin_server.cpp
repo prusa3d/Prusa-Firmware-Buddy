@@ -2556,6 +2556,9 @@ static void _server_print_loop(void) {
                 fsm_create(PhasesPrinting::active);
             }
         }
+        // Moving the vents blocks this loop, so without publishing now, clients would see the pre-print state until the move ends
+        _server_update_vars();
+
 #if HAS_CHAMBER_VENTS()
         {
             // Find the highest chamber target temperature across the filaments used by the print

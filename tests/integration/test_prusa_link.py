@@ -7,7 +7,9 @@ import struct
 from .actions import encoder, screen, temperature, network, utils
 from simulator import MachineType, Thermistor, Printer
 
-PRUSALINK_PASSWORD = '0123456789123456'
+# The firmware stores the password in a 16 byte buffer including the
+# terminating NUL, so it can have at most 15 characters.
+PRUSALINK_PASSWORD = '012345678912345'
 PRUSALINK_EEPROM = {
     'PrusaLink Password':
     struct.pack('<16s', bytearray(PRUSALINK_PASSWORD.encode('utf-8')))
@@ -339,3 +341,112 @@ async def test_upload_notauth(wui_client: aiohttp.ClientSession):
     data.add_field('file', b'', filename='empty.gcode')
     response = await wui_client.post('/api/files/sdcard', data=data)
     assert response.status == 401
+
+
+@pytest.fixture
+async def printer_with_compatible_file(printer_factory, printer_flash_dir,
+                                       data_dir):
+    """
+    Like printer_with_files, but the gcode is marked as sliced with input
+    shaper, so the printer has nothing to complain about when it is started.
+    """
+    gcode = (data_dir / gcode_file).read_bytes()
+    check = b'M862.1 P0.4 ; nozzle diameter check\n'
+    assert gcode.count(check) == 1
+    gcode = gcode.replace(check, check + b'M862.6 P"Input Shaper"\n')
+    (printer_flash_dir / gcode_file).write_bytes(gcode)
+
+    async with printer_factory() as printer:
+        printer: Printer
+        await utils.wait_for_bootstrap(printer)
+        await screen.wait_for_text(printer, 'Print')
+
+        async with aiohttp.ClientSession(
+                base_url=wui_base_url(printer)) as client:
+            yield client
+
+
+async def observe_states_until_printing(client: aiohttp.ClientSession,
+                                        timeout_s: float):
+    """
+    Poll the state endpoints as fast as possible until the print job timer has
+    started ticking (meaning PrintPreview has completed and actual printing is
+    underway).
+
+    Returns the list of distinct consecutive (v1 status, v1 job, legacy job)
+    state triples observed.
+    """
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout_s
+    seen = []
+    headers = valid_headers()
+    while loop.time() < deadline:
+        async with client.get('/api/v1/status', headers=headers) as status_r:
+            assert status_r.status == 200
+            status = await status_r.json()
+        async with client.get('/api/v1/job', headers=headers) as job_v1_r:
+            assert job_v1_r.status in (200, 204)
+            if job_v1_r.status == 200:
+                job_v1 = (await job_v1_r.json())['state']
+            else:
+                job_v1 = None
+        async with client.get('/api/job', headers=headers) as job_r:
+            assert job_r.status == 200
+            job = await job_r.json()
+
+        state = (status['printer']['state'], job_v1, job['state'])
+        if not seen or seen[-1] != state:
+            seen.append(state)
+            logging.info('Print start state: %s', state)
+
+        if status.get('job', {}).get('time_printing', 0) > 0:
+            return seen
+        await asyncio.sleep(0)
+
+    pytest.fail(f'Print never started ticking, observed states: {seen}')
+
+
+async def test_print_start_is_not_attention(printer_with_compatible_file):
+    """
+    Starting a print remotely (as PrusaLink / Connect do) must never report
+    ATTENTION, PAUSED or an error while the preview checks are being skipped
+    through. Nothing is asked of the user in this flow.
+    """
+    client = printer_with_compatible_file
+    async with client.post('/api/v1/files/usb/BOX~1.GCO',
+                           headers=valid_headers()) as start:
+        assert start.status == 204
+
+    seen = await observe_states_until_printing(client, timeout_s=60)
+    assert seen[-1][0] == 'PRINTING', seen
+
+    for printer_state, job_v1_state, job_state in seen:
+        assert printer_state != 'ATTENTION', seen
+        assert job_v1_state != 'PAUSED', seen
+        assert job_state != 'Error', seen
+
+
+async def test_print_start_question_is_attention(printer_with_files):
+    """
+    The counterpart of the test above: when the printer really has something
+    to ask (the gcode isn't sliced for input shaper), it must still report
+    ATTENTION.
+    """
+    client = printer_with_files
+    async with client.post('/api/v1/files/usb/BOX~1.GCO',
+                           headers=valid_headers()) as start:
+        assert start.status == 204
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 60
+    state = None
+    while loop.time() < deadline:
+        async with client.get('/api/v1/status',
+                              headers=valid_headers()) as status_r:
+            assert status_r.status == 200
+            status = await status_r.json()
+        state = status['printer']['state']
+        if state == 'ATTENTION':
+            return
+        await asyncio.sleep(0.2)
+    pytest.fail(f'Never got ATTENTION, last state: {state}')
