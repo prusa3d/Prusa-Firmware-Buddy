@@ -1,0 +1,14 @@
+name: revo-build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y flex bison gperf libncurses-dev
+      - run: python utils/build.py --preset mk3.5 --bootloader yes
+      - uses: actions/upload-artifact@v4
+        with: { name: firmware, path: build/products/*.bbf }

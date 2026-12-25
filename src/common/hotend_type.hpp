@@ -26,6 +26,8 @@ enum class HotendType : uint8_t {
 #if PRINTER_IS_PRUSA_MK3_5()
     /// E3D Revo (MK3.5 only)
     e3d_revo = 2,
+    /// E3D Revo High Flow 60 W (MK3.5 only)
+    e3d_revo_60w = 4,
 #endif
 
 #if HAS_HT_HOTEND()
@@ -49,6 +51,7 @@ static constexpr std::array hotend_type_list {
 #endif
 #if PRINTER_IS_PRUSA_MK3_5()
         HotendType::e3d_revo,
+        HotendType::e3d_revo_60w,
 #endif
 };
 

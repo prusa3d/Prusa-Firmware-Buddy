@@ -120,6 +120,31 @@ static constexpr HeaterConfig_t Config_HeaterNozzle[] = {
     }
 };
 
+static constexpr HeaterConfig_t Config_HeaterNozzle_Revo60W[] = {
+    {
+        .partname = "Nozzle",
+        .type = heater_type_t::Nozzle,
+        .getTemp = []() { return Hotend::for_tool(0).nozzle_temp(); },
+        .setTargetTemp = [](int target_temp) { thermalManager.setTargetHotend(target_temp, 0); },
+        .get_pid = []() { return Hotend::for_tool(0).nozzle_pid_config_compat(); },
+        .set_pid = [](const PID_t &pid) { Hotend::for_tool(0).set_nozzle_pid_config_compat(pid); },
+        .heatbreak_fan_fnc = Fans::heat_break,
+        .print_fan_fnc = Fans::print,
+        .heat_time_ms = 45000,
+        .start_temp = 40,
+        .undercool_temp = 37,
+        .target_temp = 290,
+        .heat_min_temp = 205,
+        .heat_max_temp = 275,
+        .heatbreak_min_temp = 10,
+        .heatbreak_max_temp = 45,
+        .heater_load_stable_ms = 200,
+        .heater_full_load_min_W = 35,
+        .heater_full_load_max_W = 75,
+        .min_pwm_to_measure = 26,
+    }
+};
+
 static constexpr HeaterConfig_t Config_HeaterBed = {
     .partname = "Bed",
     .type = heater_type_t::Bed,
@@ -180,6 +205,9 @@ protected:
 #if HAS_HEATERS_SELFTEST_GCODE()
 namespace selftest {
 HeaterConfig_t nozzle_heater_config() {
+    if (config_store().hotend_type.get(0) == HotendType::e3d_revo_60w) {
+        return Config_HeaterNozzle_Revo60W[0];
+    }
     return Config_HeaterNozzle[0];
 }
 HeaterConfig_t bed_heater_config() {
@@ -282,7 +310,11 @@ void CSelftest::Loop() {
         }
         break;
     case stsHeaters_noz_ena:
-        selftest::phaseHeaters_noz_ena(pNozzles, Config_HeaterNozzle);
+        if (config_store().hotend_type.get(0) == HotendType::e3d_revo_60w) {
+            selftest::phaseHeaters_noz_ena(pNozzles, Config_HeaterNozzle_Revo60W);
+        } else {
+            selftest::phaseHeaters_noz_ena(pNozzles, Config_HeaterNozzle);
+        }
         break;
     case stsHeaters_bed_ena:
         selftest::phaseHeaters_bed_ena(pBed, Config_HeaterBed);

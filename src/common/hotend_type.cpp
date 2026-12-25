@@ -18,6 +18,8 @@ const char *hotend_type_name(HotendType t) {
 #if PRINTER_IS_PRUSA_MK3_5()
     case HotendType::e3d_revo:
         return "E3D Revo";
+    case HotendType::e3d_revo_60w:
+        return "E3D Revo HF 60W";
 #endif
 
 #if HAS_HT_HOTEND()
@@ -49,6 +51,8 @@ int8_t hotend_type_heater_selftest_offset(HotendType t) {
 #if PRINTER_IS_PRUSA_MK3_5()
     case HotendType::e3d_revo:
         return 40;
+    case HotendType::e3d_revo_60w:
+        return 0; // Separate selftest profile already has absolute limits
 #endif
 
 #if HAS_HT_HOTEND()
